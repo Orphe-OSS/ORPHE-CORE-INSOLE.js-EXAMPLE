@@ -4,9 +4,22 @@
     HulaSessionRecorder,
     DEFAULT_OPTIONS,
     DEFAULT_SENSOR_MAP,
-    SENSOR_LAYOUT,
+    DEFAULT_HARDWARE_REVISION,
+    sensorLayoutFor,
     getSensorPosition,
   } = window.HulaMotion;
+
+  // センサー位置の日本語名（SDK の pressureSensorLabelsFor(rev) の ja と同じ）。ch4・ch5 は版で変わる
+  const SENSOR_REGION_LABELS = {
+    "toe-medial": "つま先内側",
+    "ball-medial": "母趾球",
+    "toe-lateral": "つま先外側",
+    "ball-lateral": "小趾球",
+    "lateral-arch": "土踏まず外側",
+    "ball-center": "中足部中央",
+    "lateral-midfoot": "中足部外側",
+    heel: "踵",
+  };
 
   const SIDE_LABEL = {
     left: "左",
@@ -422,6 +435,11 @@
     sensorMaps: {
       left: DEFAULT_SENSOR_MAP.slice(),
       right: DEFAULT_SENSOR_MAP.slice(),
+    },
+    // 足ごとのインソールのハードウェアの版（接続後の profile.hardware_revision。未接続・不明は INSL1.1）
+    hardwareRevision: {
+      left: DEFAULT_HARDWARE_REVISION,
+      right: DEFAULT_HARDWARE_REVISION,
     },
     eventLog: [],
     signalHistory: [],
@@ -1221,6 +1239,7 @@
     state.deviceToSide[index] = side;
     const selector = $(`side-${index}`);
     if (selector) selector.value = side;
+    setSideHardwareRevision(side, deviceHardwareRevision(index));
     renderDeviceInfo(index, info, side);
   }
 
@@ -1228,14 +1247,43 @@
     state.manualSide[index] = side;
     if (state.connected[index]) {
       state.deviceToSide[index] = side;
+      setSideHardwareRevision(side, deviceHardwareRevision(index));
       renderDeviceInfo(index, state.devices[index].profile.device_information || {}, side);
     }
+  }
+
+  /** 接続したインソールの版（begin() 前・不明は null） */
+  function deviceHardwareRevision(index) {
+    const device = state.devices[index];
+    return (device && device.profile && device.profile.hardware_revision) || null;
+  }
+
+  /** 足ごとのセンサー配置（点の位置・写真・チャネル割り当て・部位分け）を版に合わせる */
+  function setSideHardwareRevision(side, revision) {
+    const next = detector.setHardwareRevision(side, revision ?? DEFAULT_HARDWARE_REVISION);
+    const changed = state.hardwareRevision[side] !== next;
+    state.hardwareRevision[side] = next;
+    applyInsoleMapRevision(side);
+    if (!changed) return;
+    layoutSensorDots();
+    renderSensorMaps();
+    const result = detector.updatePressure(side, state.latest[side].pressure, Date.now(), state.sensorMaps[side]);
+    state.latest.left.features = result.frame.feet.left;
+    state.latest.right.features = result.frame.feet.right;
+    renderFrame(result);
+  }
+
+  /** 写真（INSL1.0 / INSL1.1）は .insole-map の data-revision で CSS が切り替える */
+  function applyInsoleMapRevision(side) {
+    const map = document.querySelector(`.insole-map.is-${side}`);
+    if (map) map.dataset.revision = state.hardwareRevision[side];
   }
 
   function renderDeviceInfo(index, info, side) {
     $(`device-side-${index}`).textContent = SIDE_LABEL[side] || "未割当";
     const mount = Number.isFinite(info.mount_position) ? `${info.mount_position} (${SIDE_LABEL[side] || side})` : "不明";
-    $(`device-meta-${index}`).textContent = `mount_position: ${mount}`;
+    const revision = deviceHardwareRevision(index) || `不明（${DEFAULT_HARDWARE_REVISION} として表示）`;
+    $(`device-meta-${index}`).textContent = `mount_position: ${mount} / hardware_revision: ${revision}`;
     const battery = $(`battery-icon-${index}`);
     if (battery) {
       const batteryValue = Number(info.battery);
@@ -1868,7 +1916,13 @@
   function buildSessionPayload() {
     const payload = recorder.toJSON();
     payload.sensorMaps = state.sensorMaps;
-    payload.sensorLayout = SENSOR_LAYOUT;
+    // hardwareRevision が無い旧セッションは INSL1.0 の配置で記録されたものとして読む
+    payload.hardwareRevision = { ...state.hardwareRevision };
+    payload.sensorLayout = sensorLayoutFor(state.hardwareRevision.right);
+    payload.sensorLayouts = {
+      left: sensorLayoutFor(state.hardwareRevision.left),
+      right: sensorLayoutFor(state.hardwareRevision.right),
+    };
     payload.sonification = getAudioSettings();
     payload.enabledSteps = { ...detector.options.enabledSteps };
     payload.debugSession = {
@@ -2133,7 +2187,12 @@
         left: state.sensorMaps.left.slice(),
         right: state.sensorMaps.right.slice(),
       },
-      sensorLayout: SENSOR_LAYOUT,
+      hardwareRevision: { ...state.hardwareRevision },
+      sensorLayout: sensorLayoutFor(state.hardwareRevision.right),
+      sensorLayouts: {
+        left: sensorLayoutFor(state.hardwareRevision.left),
+        right: sensorLayoutFor(state.hardwareRevision.right),
+      },
       detectorOptions: { ...detector.options },
       capturePlan: {
         gestures: ["kaholo", "hela", "ami"],
@@ -2202,6 +2261,7 @@
       forefootRatio: foot.forefootRatio,
       nonHeelRatio: foot.nonHeelRatio,
       sensorMap: foot.sensorMap,
+      hardwareRevision: foot.hardwareRevision,
     };
   }
 
@@ -2413,7 +2473,7 @@
       const container = $(`sensor-map-${side}`);
       if (!container) return;
       container.innerHTML = "";
-      SENSOR_LAYOUT.forEach((sensor, index) => {
+      sensorLayoutFor(state.hardwareRevision[side]).forEach((sensor, index) => {
         const label = document.createElement("label");
         label.className = "map-select";
         const options = DEFAULT_SENSOR_MAP.map((rawIndex) => {
@@ -2421,7 +2481,7 @@
           return `<option value="${rawIndex}" ${selected}>信号${rawIndex + 1}</option>`;
         }).join("");
         label.innerHTML = `
-          <span>図の${sensor.label}</span>
+          <span>図の${sensor.label}（${SENSOR_REGION_LABELS[sensor.region] || sensor.region}）</span>
           <select data-map-side="${side}" data-physical-index="${index}">
             ${options}
           </select>
@@ -2445,7 +2505,7 @@
     const warning = $(`sensor-map-warning-${side}`);
     if (!warning) return;
     const unique = new Set(state.sensorMaps[side]);
-    if (unique.size !== SENSOR_LAYOUT.length) {
+    if (unique.size !== DEFAULT_SENSOR_MAP.length) {
       warning.textContent = "同じ信号が複数の図番号に割り当てられています。実機確認用には一意にしてください。";
       warning.classList.add("is-error");
     } else {
@@ -2456,10 +2516,13 @@
 
   function layoutSensorDots() {
     ["left", "right"].forEach((side) => {
-      SENSOR_LAYOUT.forEach((sensor, index) => {
+      const revision = state.hardwareRevision[side];
+      applyInsoleMapRevision(side);
+      sensorLayoutFor(revision).forEach((sensor, index) => {
         const dot = $(`${side}-sensor-${index}`);
         if (!dot) return;
-        const position = getSensorPosition(index, side);
+        dot.title = `${sensor.label}: ${SENSOR_REGION_LABELS[sensor.region] || sensor.region}`;
+        const position = getSensorPosition(index, side, revision);
         dot.style.left = `${position.x * 100}%`;
         dot.style.top = `${position.y * 100}%`;
         dot.innerHTML = `<span class="sensor-label">${sensor.label}</span><span class="sensor-value">0</span>`;

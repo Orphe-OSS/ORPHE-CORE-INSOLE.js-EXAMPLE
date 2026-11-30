@@ -109,16 +109,16 @@ class ChartFeed {
 //--------------------------------------------------
 // 圧力の集計（TOTAL PRESSURE ゲージ用）
 //--------------------------------------------------
-function computeFootPressureState(values, side) {
+function computeFootPressureState(values, side, rev) {
     if (!Array.isArray(values)) return null;
-    const layout = OrpheCoreInsoleJS.OrpheInsoleUtils.SENSOR_LAYOUT_IMAGE;
+    // 版別・左右反転済みの写真座標（showcase/viz-pressure.js の pressureImageLayout）
+    const layout = pressureImageLayout(rev, side);
     let load = 0, x = 0, y = 0;
     values.slice(0, 6).forEach((raw, index) => {
         const value = Math.max(0, Number(raw) || 0);
         const point = layout[index];
-        const imageX = side === 'R' ? 1 - point.x : point.x;
         load += value;
-        x += (imageX - 0.5) * FOOT_LOCAL_X_RANGE * value;
+        x += (point.x - 0.5) * FOOT_LOCAL_X_RANGE * value;
         y += (0.5 - point.y) * FOOT_LOCAL_Y_RANGE * value;
     });
     if (load <= 0) return { side, load: 0, cop: { x: 0, y: 0 } };
@@ -282,6 +282,9 @@ const latestEuler = [null, null];
 const latestQuat = [null, null];
 const latestPressure = [null, null];
 const sides = ['L', 'R'];
+// 接続中デバイスのハードウェア版（圧力センサ配置）。デモ再生中は既定の INSL1.1 で表示する
+// （このファイルは viz-pressure.js より先に読まれるため、DEFAULT_INSOLE_REVISION はここでは使えない）
+const liveRevisions = ['INSL1.1', 'INSL1.1'];
 
 let pressurePanels = [];
 let imuPanels = [];
@@ -302,6 +305,7 @@ function dispatchFrame(deviceId, frame, isLive) {
         lastLiveAtDev[deviceId] = lastLiveAt;
     }
 
+    pressurePanels[deviceId].setRevision(isLive ? liveRevisions[deviceId] : DEFAULT_INSOLE_REVISION);
     pressurePanels[deviceId].push(frame);
     imuPanels[deviceId].push(frame);
     if (frame.press) latestPressure[deviceId] = frame.press.slice(0, 6);
@@ -454,6 +458,8 @@ function enableStepAnalysisWhenReady(deviceId, tries = 12) {
 function applyMountPositionWhenReady(insole, tries = 20) {
     const info = insole.profile.device_information;
     if (info && typeof info.mount_position !== 'undefined') {
+        // hardware_revision は begin() の中で device_information と同時に決まる（未設定なら INSL1.1）
+        liveRevisions[insole.id] = insoleRevisionOf(insole);
         applySide(insole.id, (info.mount_position & 0b1) === 1 ? 'R' : 'L');
         return;
     }
@@ -627,7 +633,7 @@ function startRenderLoop() {
                 }
                 if (eulerFeeds[id].flush()) eulerFeeds[id].chart.update();
 
-                const foot = computeFootPressureState(latestPressure[id], sides[id]);
+                const foot = computeFootPressureState(latestPressure[id], sides[id], pressurePanels[id].getRevision());
                 if (foot && sides[id] === 'L') left = foot;
                 if (foot && sides[id] === 'R') right = foot;
             }

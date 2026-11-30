@@ -24,19 +24,80 @@
 
   var CH = 6;
 
+  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
   /**
    * 圧力センサの位置（足うらを上から見た図）。x: 0 = 外側（小指側）… 1 = 内側（親指側）、
-   * y: 0 = つま先 … 1 = かかと。ORPHE-INSOLE.js の OrpheInsoleUtils.SENSOR_LAYOUT_IMAGE と同じ値。
-   * press.values[i] は公式のセンサ番号 i + 1 に対応する。
+   * y: 0 = つま先 … 1 = かかと。ORPHE-CORE-INSOLE.js の OrpheInsoleUtils.sensorLayoutImageFor(rev) と同じ値
+   * （SDK にその関数があれば、読み込み時にそちらの座標で上書きする）。
+   * press.values[i] は公式のセンサ番号 i + 1 に対応する。配置はハードウェアの版（profile.hardware_revision）で変わる。
+   *   INSL1.1（既定）: ch4 = 小趾球（前足部の外側）、ch5 = 土踏まず（外）
+   *   INSL1.0（旧）  : ch4 = 中足部（中）、ch5 = 中足部（外）
+   * zone はリザルト（summary()）の「つま先・まんなか・かかと」のどれに集計するか（ゲーム画面の足の下の帯は
+   * 版に関係なく ch1・3 / ch2・4・5 / ch6 で、zone は使わない）。
    */
-  var LAYOUT = [
-    { x: 0.7596, y: 0.1680, zone: 'fore', name: 'つま先（内）' },
-    { x: 0.7513, y: 0.3320, zone: 'fore', name: '母趾球' },
-    { x: 0.4024, y: 0.2210, zone: 'fore', name: 'つま先（外）' },
-    { x: 0.5245, y: 0.3483, zone: 'mid', name: '中足部（中）' },
-    { x: 0.2884, y: 0.3681, zone: 'mid', name: '中足部（外）' },
-    { x: 0.5552, y: 0.8206, zone: 'heel', name: 'かかと' }
-  ];
+  var DEFAULT_REVISION = 'INSL1.1';
+  var LAYOUTS = {
+    'INSL1.1': [
+      { x: 0.7596, y: 0.1680, zone: 'fore', name: 'つま先（内）' },
+      { x: 0.7513, y: 0.3320, zone: 'fore', name: '母趾球' },
+      { x: 0.4024, y: 0.2210, zone: 'fore', name: 'つま先（外）' },
+      { x: 0.2757, y: 0.3816, zone: 'fore', name: '小趾球' },
+      { x: 0.3347, y: 0.5985, zone: 'mid', name: '土踏まず（外）' },
+      { x: 0.5552, y: 0.8206, zone: 'heel', name: 'かかと' }
+    ],
+    'INSL1.0': [
+      { x: 0.7596, y: 0.1680, zone: 'fore', name: 'つま先（内）' },
+      { x: 0.7513, y: 0.3320, zone: 'fore', name: '母趾球' },
+      { x: 0.4024, y: 0.2210, zone: 'fore', name: 'つま先（外）' },
+      { x: 0.5245, y: 0.3483, zone: 'mid', name: '中足部（中）' },
+      { x: 0.2884, y: 0.3681, zone: 'mid', name: '中足部（外）' },
+      { x: 0.5552, y: 0.8206, zone: 'heel', name: 'かかと' }
+    ]
+  };
+
+  (function syncWithSdk() {
+    var sdk = root.OrpheCoreInsoleJS;
+    var U = sdk && sdk.OrpheInsoleUtils;
+    if (!U || typeof U.sensorLayoutImageFor !== 'function') return;
+    Object.keys(LAYOUTS).forEach(function (rev) {
+      try {
+        var pts = U.sensorLayoutImageFor(rev);
+        if (!pts || pts.length < LAYOUTS[rev].length) return;
+        LAYOUTS[rev].forEach(function (pt, i) {
+          if (isFinite(pts[i].x) && isFinite(pts[i].y)) { pt.x = pts[i].x; pt.y = pts[i].y; }
+        });
+      } catch (e) { /* SDK の版が古い: 手元の値を使う */ }
+    });
+  })();
+
+  /** 版（'INSL1.0' | 'INSL1.1'）を正規化する。分からない値・null は既定の INSL1.1 */
+  function normalizeRevision(rev) { return LAYOUTS[rev] ? rev : DEFAULT_REVISION; }
+
+  function layoutFor(rev) { return LAYOUTS[normalizeRevision(rev)]; }
+
+  /**
+   * 配置から、圧力の中心を 0〜1 / -1〜+1 に引きのばすための範囲を求める。
+   * x はセンサの最小〜最大（内外の割合）、y はセンサの上下の中点と半幅（つま先寄り・かかと寄り）
+   */
+  var GEOMETRY = {};
+  function geometryFor(rev) {
+    rev = normalizeRevision(rev);
+    if (GEOMETRY[rev]) return GEOMETRY[rev];
+    var L = LAYOUTS[rev], xMin = 1, xMax = 0, yMin = 1, yMax = 0;
+    for (var i = 0; i < L.length; i++) {
+      xMin = Math.min(xMin, L[i].x); xMax = Math.max(xMax, L[i].x);
+      yMin = Math.min(yMin, L[i].y); yMax = Math.max(yMax, L[i].y);
+    }
+    GEOMETRY[rev] = { xMin: xMin, xMax: xMax, yMid: (yMin + yMax) / 2, yHalf: Math.max(0.05, (yMax - yMin) / 2) };
+    return GEOMETRY[rev];
+  }
+
+  /** つま先寄り（+1）〜かかと寄り（-1） */
+  function foreOf(copY, rev) {
+    var g = geometryFor(rev);
+    return clamp((g.yMid - copY) / g.yHalf, -1, 1);
+  }
 
   /**
    * 感度（step-detector.js の LEVELS と同じ番号）。rise = 1 ふみに必要な立ち上がり。
@@ -79,7 +140,6 @@
     defaultDtMs: 5
   };
 
-  function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
   function zeros() { return [0, 0, 0, 0, 0, 0]; }
   function median3(a, b, c) { return a > b ? (b > c ? b : (a > c ? c : a)) : (a > c ? a : (b > c ? c : b)); }
 
@@ -120,13 +180,36 @@
     this.onStep = options.onStep || null;
     this.record = false;     // true の間だけ、リザルト用の集計（stats）をためる
     this.feet = [makeFoot(), makeFoot()];
+    this.revisions = [DEFAULT_REVISION, DEFAULT_REVISION];   // 足ごとのハードウェアの版（センサの配置）
   }
 
-  UdonInsolePressure.LAYOUT = LAYOUT;
+  /** 既定（INSL1.1）の配置。足ごとの配置は press.layout(foot) か UdonInsolePressure.layoutFor(rev) */
+  UdonInsolePressure.LAYOUT = LAYOUTS[DEFAULT_REVISION];
+  UdonInsolePressure.LAYOUTS = LAYOUTS;
+  UdonInsolePressure.DEFAULT_REVISION = DEFAULT_REVISION;
+  UdonInsolePressure.layoutFor = layoutFor;
+  UdonInsolePressure.normalizeRevision = normalizeRevision;
   UdonInsolePressure.LEVELS = LEVELS;
   UdonInsolePressure.DEFAULTS = DEFAULTS;
   UdonInsolePressure.CHANNELS = CH;
   UdonInsolePressure.levelById = levelById;
+
+  /**
+   * その足のインソールのハードウェアの版を設定する（接続後の profile.hardware_revision。null なら INSL1.1）。
+   * @returns {boolean} 版が変わったか
+   */
+  UdonInsolePressure.prototype.setRevision = function (foot, rev) {
+    if (foot !== 0 && foot !== 1) return false;
+    rev = normalizeRevision(rev);
+    if (this.revisions[foot] === rev) return false;
+    this.revisions[foot] = rev;
+    return true;
+  };
+
+  UdonInsolePressure.prototype.revision = function (foot) { return this.revisions[foot] || DEFAULT_REVISION; };
+
+  /** その足のセンサの配置（LAYOUTS の 1 つ） */
+  UdonInsolePressure.prototype.layout = function (foot) { return layoutFor(this.revision(foot)); };
 
   /** 感度をプリセット番号（1〜5）で設定 */
   UdonInsolePressure.prototype.setLevel = function (id) {
@@ -195,7 +278,7 @@
    */
   UdonInsolePressure.prototype.cop = function (foot) {
     var st = this.feet[foot];
-    return { x: st.copX, y: st.copY, fore: clamp((0.5 - st.copY) / 0.33, -1, 1), valid: st.copValid };
+    return { x: st.copX, y: st.copY, fore: foreOf(st.copY, this.revision(foot)), valid: st.copValid };
   };
 
   /** 直近（既定 6 秒）に、しきい値に届かなかった山がいくつあったか（感度アシスト用） */
@@ -214,27 +297,29 @@
    * リザルト用の集計。record = true の間に届いたサンプルから、足うらのどこに体重がのっていたかを出す。
    * @returns {{ ok:boolean, ms:number, loadedRatio:number, share:number[], fore:number, mid:number, heel:number,
    *            inner:number, steps:number, rel:number }}
-   *   share = センサごとの割合（合計 1）、fore/mid/heel = つま先・まんなか・かかとの割合、
+   *   share = センサごとの割合（合計 1）、fore/mid/heel = つま先・まんなか・かかとの割合（LAYOUT の zone ごと）、
+   *   revision = 集計に使った配置の版、
    *   inner = 内側（親指側）の割合、steps = 圧力で見つけたふみの数（ゲームが数えたふみ数とは、加速度と
    *   まとめたぶんだけ違うことがある）、rel = その押しぐあいの平均（いつもの押しぐあい = 1）
    */
   UdonInsolePressure.prototype.summary = function (foot) {
     var s = this.feet[foot].stats;
+    var rev = this.revision(foot), L = layoutFor(rev), g = geometryFor(rev);
     var total = 0, i;
     for (i = 0; i < CH; i++) total += s.impulse[i];
     var out = {
       ok: s.ms >= 3000 && total > 0, ms: s.ms, loadedRatio: s.ms > 0 ? s.loadedMs / s.ms : 0,
-      share: zeros(), fore: 0, mid: 0, heel: 0, inner: 0, steps: s.steps, rel: s.steps ? s.relSum / s.steps : 0
+      share: zeros(), fore: 0, mid: 0, heel: 0, inner: 0, revision: rev, steps: s.steps, rel: s.steps ? s.relSum / s.steps : 0
     };
     if (total <= 0) return out;
     var wx = 0;
     for (i = 0; i < CH; i++) {
       out.share[i] = s.impulse[i] / total;
-      out[LAYOUT[i].zone] += out.share[i];
-      wx += out.share[i] * LAYOUT[i].x;
+      out[L[i].zone] += out.share[i];
+      wx += out.share[i] * L[i].x;
     }
-    // センサの x の範囲（0.29〜0.76）を 0〜1 に引きのばす
-    out.inner = clamp((wx - 0.2884) / (0.7596 - 0.2884), 0, 1);
+    // センサの x の範囲（配置の最小〜最大。INSL1.1 で 0.28〜0.76）を 0〜1 に引きのばす
+    out.inner = clamp((wx - g.xMin) / (g.xMax - g.xMin), 0, 1);
     return out;
   };
 
@@ -331,8 +416,8 @@
     for (i = 0; i < CH; i++) st.pads[i] += (clamp(st.d[i] / (full * c.padShare), 0, 1) - st.pads[i]) * aL;
     st.copValid = sum >= bumpMin;
     if (st.copValid) {
-      var cx = 0, cy = 0;
-      for (i = 0; i < CH; i++) { cx += st.d[i] * LAYOUT[i].x; cy += st.d[i] * LAYOUT[i].y; }
+      var cx = 0, cy = 0, L = layoutFor(this.revisions[foot]);
+      for (i = 0; i < CH; i++) { cx += st.d[i] * L[i].x; cy += st.d[i] * L[i].y; }
       var aC = 1 - Math.exp(-dt / c.copTauMs);
       st.copX += (cx / sum - st.copX) * aC;
       st.copY += (cy / sum - st.copY) * aC;
@@ -368,7 +453,7 @@
         step = {
           foot: foot, t: tMs, source: 'press', peak: 0,
           rise: amp, rel: amp / Math.max(st.span, spanFloor),
-          fore: clamp((0.5 - st.copY) / 0.33, -1, 1)
+          fore: foreOf(st.copY, this.revisions[foot])
         };
         st.cur = step;
         if (this.record) st.stats.steps++;

@@ -13,13 +13,29 @@
  */
 
 const HISTORY = 100; // グラフに表示するサンプル数
-const LABELS = ['1 つま先内', '2 母趾球', '3 つま先外', '4 中足中央', '5 中足外', '6 踵'];
+const U = OrpheCoreInsoleJS.OrpheInsoleUtils;
+const DEFAULT_REVISION = 'INSL1.1'; // 接続前は INSL1.1 の配置で表示する
 const COLORS = ['#45e6e6', '#ff6040', '#ffffff', '#7f7f7f', '#ffcd56', '#9966ff'];
 
 const charts = [];
 const pending = [[], []]; // 受信したサンプルを描画まで溜めておく
 const calibrationKeys = [];
 const refetching = [false, false];
+const revisions = [DEFAULT_REVISION, DEFAULT_REVISION]; // デバイスごとのハードウェア版（圧力センサーの配置）
+
+// ch の表示名（番号 + 部位名）。④⑤ の位置はハードウェア版で変わる
+function labelsFor(revision) {
+  return U.pressureSensorLabelsFor(revision).map((label, index) => `${index + 1} ${label.ja}`);
+}
+
+// 接続後に判明したハードウェア版をグラフの凡例に反映する（begin() 前は null なので既定版）
+function syncRevision(id) {
+  const revision = (insoles[id].profile && insoles[id].profile.hardware_revision) ?? DEFAULT_REVISION;
+  if (revisions[id] === revision) return false;
+  revisions[id] = revision;
+  labelsFor(revision).forEach((label, ch) => { charts[id].data.datasets[ch].label = label; });
+  return true;
+}
 
 // insole.profile.pressure_calibrations を表示用の { sensor_index, func, coeffs } 配列にする（欠けた ch は null）
 function pressureCalibrationOf(insole) {
@@ -50,7 +66,7 @@ function renderCalibration(id) {
   const calibration = connected ? pressureCalibrationOf(insole) : null;
   const state = insole.connectionState;
   const fetching = refetching[id];
-  const key = JSON.stringify([connected, state, fetching, calibration]);
+  const key = JSON.stringify([connected, state, fetching, calibration, revisions[id]]);
   if (calibrationKeys[id] === key) return false;
   calibrationKeys[id] = key;
 
@@ -74,7 +90,7 @@ function renderCalibration(id) {
   const body = document.getElementById(`calibration-body${id}`);
   body.replaceChildren();
   if (connected) {
-    LABELS.forEach((label, index) => {
+    labelsFor(revisions[id]).forEach((label, index) => {
       const row = calibration && calibration[index];
       const source = row || defaultCalibrationOf(index);
       if (!source) return;
@@ -113,7 +129,7 @@ function createChart(canvas) {
     type: 'line',
     data: {
       labels: [],
-      datasets: LABELS.map((label, i) => ({
+      datasets: labelsFor(DEFAULT_REVISION).map((label, i) => ({
         label,
         data: [],
         borderColor: COLORS[i],
@@ -154,8 +170,9 @@ window.onload = function () {
   function render() {
     charts.forEach((chart, id) => {
       // 圧力通知がなくても、校正値の取得・切断を表示に反映する。
+      const revisionChanged = syncRevision(id);
       const calibrationChanged = renderCalibration(id);
-      if (pending[id].length === 0 && !calibrationChanged) return;
+      if (pending[id].length === 0 && !calibrationChanged && !revisionChanged) return;
       for (const values of pending[id].splice(0)) {
         chart.data.labels.push('');
         values.forEach((v, ch) => chart.data.datasets[ch].data.push(v));

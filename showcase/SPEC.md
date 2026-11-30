@@ -180,7 +180,8 @@ examples/showcase/
 ├── viz-3d.js         # p5.js + STL 姿勢表示（VIEW移植）
 ├── demo-data.js      # 合成歩行データ生成 + CSVパーサ
 ├── assets/
-│   ├── orphe-insole-left.png / -right.png   # hula-motion-sonifier から流用
+│   ├── orphe-insole-left-insl1-1.png / -right-insl1-1.png   # INSL1.1（既定）の十字印入り写真
+│   ├── orphe-insole-left.png / -right.png   # INSL1.0 の写真（hula-motion-sonifier から流用）
 │   └── models/orphe_shoeL3.stl / orphe_shoeR3.stl  # ORPHE-CORE.js から流用
 ├── SPEC.md           # 本書
 └── README.md         # 起動方法

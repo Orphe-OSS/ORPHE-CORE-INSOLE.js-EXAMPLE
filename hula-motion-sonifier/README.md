@@ -166,14 +166,35 @@ The page remembers volume and ambience in `localStorage`. Session JSON records t
 
 ## Sensor layout and mapping
 
-The pressure map uses the current physical six-sensor layout:
+The pressure map follows the insole hardware revision. After connecting, the page reads
+`profile.hardware_revision` (`INSL1.0` | `INSL1.1`) per foot and switches the sensor positions, the insole photo,
+the mapping labels, and the region grouping. Unknown revisions (and `test.html`) use `INSL1.1`.
 
-* `1` and `3`: toe / upper forefoot.
-* `2` and `4`: ball / lower forefoot.
-* `5`: lateral midfoot.
-* `6`: heel.
+| Sensor (`press.values[i]`) | INSL1.1 (default) | INSL1.0 (legacy) |
+| --- | --- | --- |
+| `1` (`values[0]`) | toe, medial | toe, medial |
+| `2` (`values[1]`) | first metatarsal head (ball, medial) | first metatarsal head (ball, medial) |
+| `3` (`values[2]`) | toe, lateral | toe, lateral |
+| `4` (`values[3]`) | fifth metatarsal head (ball, lateral) | center of the midfoot |
+| `5` (`values[4]`) | lateral arch (midfoot) | lateral midfoot |
+| `6` (`values[5]`) | heel | heel |
 
-The detector first maps raw `press.values` into those physical positions. The page exposes per-foot mapping controls so hardware signal order can be swapped without changing the detector code. Session JSON includes both the active `sensorMaps` and the physical `sensorLayout`.
+Regions used by the detector:
+
+| Region | INSL1.1 | INSL1.0 |
+| --- | --- | --- |
+| toe | `1 + 3` | `1 + 3` |
+| ball | `2 + 4` | `2 + 4` |
+| forefoot | `1-4` | `1-4` |
+| midfoot | `5` | `5` |
+| heel | `6` | `6` |
+| medial | `1 + 2` | `1 + 2` |
+| lateral | `3 + 4 + 5` | `3 + 5` |
+
+Sensor coordinates are the SDK's `OrpheInsoleUtils.sensorLayoutImageFor(rev)` mirrored to a right-foot base
+(`x: 0` = medial); the left foot mirrors them back.
+
+The detector first maps raw `press.values` into those physical positions. The page exposes per-foot mapping controls so hardware signal order can be swapped without changing the detector code. Session JSON includes the active `sensorMaps`, the per-foot `hardwareRevision`, and the physical layout (`sensorLayouts` per foot; `sensorLayout` is the right foot). Sessions without `hardwareRevision` were recorded before this field existed and should be read as `INSL1.0`.
 
 ## Files
 

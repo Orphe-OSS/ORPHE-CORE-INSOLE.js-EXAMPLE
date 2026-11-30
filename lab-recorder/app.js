@@ -374,6 +374,12 @@
     return insole && insole.profile.device_information ? insole.profile.device_information.mount_position : null;
   }
 
+  // begin() で SDK が判定したハードウェア版（圧力センサーの配置）。begin() 前は null
+  function hardwareRevisionOf(id) {
+    const insole = Array.isArray(root.insoles) ? root.insoles[id] : null;
+    return (insole && insole.profile && insole.profile.hardware_revision) || null;
+  }
+
   async function resolveFirmware(id) {
     const insole = Array.isArray(root.insoles) ? root.insoles[id] : null;
     // advertisement の版 → FW 情報のビルド ID の順に解決する（取得できなければ null）
@@ -914,6 +920,7 @@
       deviceId: id,
       side: entry.side,
       firmwareVersion: entry.firmwareVersion,
+      hardwareRevision: hardwareRevisionOf(id),
       samples,
       batches: live.batches,
       dropped,

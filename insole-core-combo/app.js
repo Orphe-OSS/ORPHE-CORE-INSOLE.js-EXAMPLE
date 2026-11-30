@@ -511,6 +511,8 @@ function insoleSide(i) {
 }
 
 function updateSideBadge(i) {
+  // ハードウェア版は begin() で決まる（データ受信中に呼ばれるので確定済み。同一版なら no-op）
+  pressurePanels[i].setRevision(insoleRevisionOf(insoles[i]));
   const side = insoleSide(i);
   if (!side) return;
   pressurePanels[i].setFoot(side);   // 足型画像の左右を切替（同一 side なら no-op）

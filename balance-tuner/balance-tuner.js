@@ -21,22 +21,24 @@
     [SIDE_LEFT]: -0.28,
     [SIDE_RIGHT]: 0.28
   };
-  const FOOT_LOCAL_X_RANGE = 0.58;
-  const FOOT_LOCAL_Y_RANGE = 0.9;
+  // 圧力センサーの配置はハードウェア版で変わる。接続前・デモは INSL1.1
+  const DEFAULT_HARDWARE_REVISION = "INSL1.1";
   const AUDIO_MODES = {
     tuner: "tuner",
     harmony: "harmony"
   };
 
-  // 圧力チャネルの画像座標は SDK の共通定義（OrpheCoreInsoleJS.OrpheInsoleUtils.SENSOR_LAYOUT_IMAGE）を正とする。
-  // orphe-core-insole.js が公開する名前空間 OrpheCoreInsoleJS から解決する。
+  // 圧力チャネルの座標は SDK の共通定義（OrpheCoreInsoleJS.OrpheInsoleUtils の sensorLayoutFor / sensorLayoutImageFor）を正とする。
+  // x/y は足ローカル座標（x+ が内側、y+ がつま先側）、imageX/imageY は左足写真上の比率。
   const InsoleUtils = root.OrpheCoreInsoleJS && root.OrpheCoreInsoleJS.OrpheInsoleUtils;
   if (!InsoleUtils) {
     throw new Error('balance-tuner: orphe-core-insole.js を先に読み込んでください（OrpheCoreInsoleJS.OrpheInsoleUtils が見つかりません）');
   }
-  const SensorLayout = InsoleUtils.SENSOR_LAYOUT_IMAGE.map(
-    (sensor) => createSensorPoint(sensor.x, sensor.y, sensor.label)
-  );
+  const SensorLayouts = {
+    "INSL1.0": createSensorLayout("INSL1.0"),
+    "INSL1.1": createSensorLayout("INSL1.1")
+  };
+  const SensorLayout = SensorLayouts[DEFAULT_HARDWARE_REVISION];
 
   const appState = {
     runningDemo: true,
@@ -58,19 +60,30 @@
     audio: null
   };
 
-  function createSensorPoint(imageX, imageY, label) {
-    return {
-      x: (imageX - 0.5) * FOOT_LOCAL_X_RANGE,
-      y: (0.5 - imageY) * FOOT_LOCAL_Y_RANGE,
-      imageX,
-      imageY,
-      label
-    };
+  function createSensorLayout(revision) {
+    const imageLayout = InsoleUtils.sensorLayoutImageFor(revision);
+    return InsoleUtils.sensorLayoutFor(revision).map((sensor, index) => ({
+      x: sensor.x,
+      y: sensor.y,
+      imageX: imageLayout[index].x,
+      imageY: imageLayout[index].y,
+      label: sensor.label
+    }));
+  }
+
+  function normalizeRevision(revision) {
+    return SensorLayouts[revision] ? revision : DEFAULT_HARDWARE_REVISION;
+  }
+
+  function sensorLayoutForSide(side) {
+    const foot = appState.feet[side];
+    return SensorLayouts[normalizeRevision(foot && foot.revision)];
   }
 
   function createFootStore(side) {
     return {
       side,
+      revision: DEFAULT_HARDWARE_REVISION,
       connected: false,
       lastTimestamp: 0,
       lastLocalTime: 0,
@@ -136,15 +149,15 @@
     };
   }
 
-  // SENSOR_LAYOUT_IMAGE は左足画像のマーカー座標なので、右足画像では x を反転する。
+  // sensorLayoutImageFor() は左足画像のマーカー座標なので、右足画像では x を反転する。
   function sensorImageX(side, imageX) {
     return side === SIDE_RIGHT ? 1 - imageX : imageX;
   }
 
-  function footLocalToImage(side, point) {
+  function footImageToMap(side, point) {
     return {
-      x: sensorImageX(side, clamp(point.x / FOOT_LOCAL_X_RANGE + 0.5, 0, 1)),
-      y: clamp(0.5 - point.y / FOOT_LOCAL_Y_RANGE, 0, 1)
+      x: sensorImageX(side, clamp(point.x, 0, 1)),
+      y: clamp(point.y, 0, 1)
     };
   }
 
@@ -157,16 +170,21 @@
         valid: false,
         load,
         local: null,
+        image: null,
         global: null,
         values: validation.values,
         issues: validation.issues.concat(["load below threshold"])
       };
     }
 
-    const local = SensorLayout.reduce((point, sensor, index) => {
+    const layout = sensorLayoutForSide(side);
+    const cop = InsoleUtils.computeCoP(validation.values, layout, { minLoad: MIN_LOAD });
+    const local = { x: cop.x, y: cop.y };
+    // 写真上の CoP（センサー点と同じ写真座標の加重平均）
+    const image = layout.reduce((point, sensor, index) => {
       const weight = validation.values[index] / load;
-      point.x += sensor.x * weight;
-      point.y += sensor.y * weight;
+      point.x += sensor.imageX * weight;
+      point.y += sensor.imageY * weight;
       return point;
     }, { x: 0, y: 0 });
 
@@ -175,6 +193,7 @@
       valid: validation.issues.length === 0,
       load,
       local,
+      image,
       global: footLocalToGlobal(side, local),
       values: validation.values,
       issues: validation.issues
@@ -279,10 +298,10 @@
     };
   }
 
-  function generateFootPressureFromTarget(localTarget, targetLoad, phase) {
+  function generateFootPressureFromTarget(side, localTarget, targetLoad, phase) {
     const sigmaX = 0.17;
     const sigmaY = 0.27;
-    const weights = SensorLayout.map((sensor, index) => {
+    const weights = sensorLayoutForSide(side).map((sensor, index) => {
       const dx = (sensor.x - localTarget.x) / sigmaX;
       const dy = (sensor.y - localTarget.y) / sigmaY;
       const pulse = 0.05 * Math.sin(phase + index * 1.7);
@@ -316,8 +335,8 @@
     };
 
     return {
-      [SIDE_LEFT]: generateFootPressureFromTarget(leftLocal, leftLoad, timeSeconds),
-      [SIDE_RIGHT]: generateFootPressureFromTarget(rightLocal, rightLoad, timeSeconds + 0.9)
+      [SIDE_LEFT]: generateFootPressureFromTarget(SIDE_LEFT, leftLocal, leftLoad, timeSeconds),
+      [SIDE_RIGHT]: generateFootPressureFromTarget(SIDE_RIGHT, rightLocal, rightLoad, timeSeconds + 0.9)
     };
   }
 
@@ -501,7 +520,7 @@
     centerMarker.setAttribute("aria-hidden", "true");
     container.appendChild(centerMarker);
 
-    SensorLayout.forEach((sensor, index) => {
+    sensorLayoutForSide(side).forEach((sensor, index) => {
       const dot = root.document.createElement("div");
       dot.className = "sensor-dot";
       dot.dataset.index = String(index);
@@ -512,6 +531,24 @@
     });
 
     container.dataset.side = side;
+    // 写真は版で切り替える（styles.css の .foot-map[data-rev]）
+    container.dataset.rev = normalizeRevision(appState.feet[side].revision);
+  }
+
+  function footMapFor(side) {
+    return side === SIDE_LEFT ? appState.dom.leftFootMap : appState.dom.rightFootMap;
+  }
+
+  // 接続中のデバイスのハードウェア版を足に反映する（begin() 前は null なので既定版）
+  function syncFootRevision(side, deviceState) {
+    const profile = deviceState.insole && deviceState.insole.profile;
+    const revision = normalizeRevision(profile && profile.hardware_revision);
+    const foot = appState.feet[side];
+    if (foot.revision === revision) {
+      return;
+    }
+    foot.revision = revision;
+    setupFootMap(footMapFor(side), side);
   }
 
   function setupDevices() {
@@ -543,6 +580,7 @@
         markDeviceCleared(deviceState);
       });
       instance.onEvent("onStartNotify", () => {
+        syncFootRevision(resolveDeviceSide(deviceState), deviceState);
         applyStreamingMode(deviceState);
       });
       instance.onEvent("onError", (error) => {
@@ -556,6 +594,7 @@
       });
       instance.on("press", (press) => {
         const side = resolveDeviceSide(deviceState);
+        syncFootRevision(side, deviceState);
         updateFootPressure(side, press.values, press.timestamp || nowMs(), true);
       });
 
@@ -1025,8 +1064,8 @@
     });
 
     const marker = container.querySelector(".foot-estimated-center");
-    if (marker && foot.local) {
-      const imagePoint = footLocalToImage(foot.side, foot.local);
+    if (marker && foot.image) {
+      const imagePoint = footImageToMap(foot.side, foot.image);
       marker.style.left = `${imagePoint.x * 100}%`;
       marker.style.top = `${imagePoint.y * 100}%`;
       marker.classList.add("is-visible");
@@ -1083,6 +1122,7 @@
   return {
     AUDIO_MODES,
     SensorLayout,
+    SensorLayouts,
     validatePressureValues,
     computeFootState,
     combineFootStates,

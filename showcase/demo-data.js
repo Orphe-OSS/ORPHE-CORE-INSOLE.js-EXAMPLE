@@ -42,22 +42,22 @@ const DemoData = (function () {
 
     /**
      * 1サンプル分を合成する。
-     * チャネル割当は hula-motion-sonifier の SENSOR_LAYOUT に合わせる:
-     *   0:toe-medial 1:ball-medial 2:toe-lateral 3:ball-center 4:lateral-midfoot 5:heel
+     * チャネル割当は INSL1.1（既定のハードウェア版）の配置に合わせる:
+     *   0:toe-medial 1:ball-medial 2:toe-lateral 3:ball-lateral 4:arch-lateral 5:heel
      */
     function sampleAt(t, phase, mirror) {
         const STANCE = 0.6; // 接地期の割合
         const noise = (amp) => (Math.random() - 0.5) * 2 * amp;
         const m = mirror ? -1 : 1; // 右足は左右対称に反転
 
-        // --- 圧力: かかと→中足→母趾球→つま先 へ荷重が移動 ---
+        // --- 圧力: かかと→土踏まず外側→小趾球・母趾球→つま先 へ荷重が移動 ---
         const press = [
-            1800 * bump(phase, 0.52, 0.09),  // 0 toe-medial
-            2600 * bump(phase, 0.42, 0.12),  // 1 ball-medial
-            1300 * bump(phase, 0.48, 0.09),  // 2 toe-lateral
-            2400 * bump(phase, 0.38, 0.12),  // 3 ball-center
-            1500 * bump(phase, 0.25, 0.14),  // 4 lateral-midfoot
-            2800 * bump(phase, 0.12, 0.11),  // 5 heel
+            1800 * bump(phase, 0.52, 0.09),  // 0 toe-medial（つま先内側）
+            2600 * bump(phase, 0.40, 0.12),  // 1 ball-medial（母趾球）
+            1300 * bump(phase, 0.50, 0.09),  // 2 toe-lateral（つま先外側）
+            2200 * bump(phase, 0.37, 0.12),  // 3 ball-lateral（小趾球）
+            1500 * bump(phase, 0.24, 0.13),  // 4 arch-lateral（土踏まず外側）
+            2800 * bump(phase, 0.12, 0.11),  // 5 heel（踵）
         ].map(v => Math.max(0, Math.round(v + noise(50))));
 
         // --- 加速度 [G]: 重力1G + 着地衝撃 + 周期的な揺れ ---

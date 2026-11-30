@@ -3,20 +3,21 @@
  *
  * センサ座標はインソール画像内の白い十字マーカー（左足画像基準・0..1の比率）に合わせる。
  * 右足表示時は x を鏡像反転する。
- * チャネルの物理配置はモデルにより異なる場合があるため、配置を変えるときは
- * SENSOR_LAYOUT の並びだけを修正すればよい。
+ * センサ配置はハードウェア版（INSL1.0 / INSL1.1）で異なるため、座標と呼び名は
+ * SDK（OrpheCoreInsoleJS.OrpheInsoleUtils）の版別関数から取り、setRevision() で切り替える。
  */
-const PRESSURE_SENSOR_LAYOUT = [
-    { x: 0.7596, y: 0.1680 },  // p0
-    { x: 0.7513, y: 0.3320 },  // p1
-    { x: 0.4024, y: 0.2210 },  // p2
-    { x: 0.5245, y: 0.3483 },  // p3
-    { x: 0.2884, y: 0.3681 },  // p4
-    { x: 0.5552, y: 0.8206 },  // p5
-];
+const DEFAULT_INSOLE_REVISION = 'INSL1.1';
+
+/** 接続済みインソールのハードウェア版（begin() 前・不明時は既定の INSL1.1） */
+function insoleRevisionOf(insole) {
+    return insole?.profile?.hardware_revision ?? DEFAULT_INSOLE_REVISION;
+}
 
 function createPressurePanel(deviceId, defaultFoot) {
+    const U = OrpheCoreInsoleJS.OrpheInsoleUtils;
     let foot = defaultFoot;
+    let rev = DEFAULT_INSOLE_REVISION;
+    let layout = U.sensorLayoutImageFor(rev);
     let latest = null;
     let maxSeen = 1500;  // 色スケールの上限（観測値に追従して伸びる）
     let dots = [];
@@ -24,7 +25,7 @@ function createPressurePanel(deviceId, defaultFoot) {
     let mapEl, copEl;
 
     function position(i) {
-        const p = PRESSURE_SENSOR_LAYOUT[i];
+        const p = layout[i];
         return { x: foot === 'R' ? 1 - p.x : p.x, y: p.y };
     }
 
@@ -40,7 +41,7 @@ function createPressurePanel(deviceId, defaultFoot) {
         mapEl = document.getElementById(`footmap${deviceId}`);
         copEl = document.getElementById(`cop_dot${deviceId}`);
 
-        dots = PRESSURE_SENSOR_LAYOUT.map((_, i) => {
+        dots = layout.map((_, i) => {
             const dot = document.createElement('span');
             dot.className = 'sensor-dot';
             dot.innerHTML = `<span>p${i + 1}</span>`;  // 表示は 1 始まり（p1〜p6）
@@ -50,7 +51,34 @@ function createPressurePanel(deviceId, defaultFoot) {
         setFoot(foot, true);
 
         feed = new ChartFeed(makeLineChart(`chart_press${deviceId}`, 'ORPHE INSOLE pressure [ADC]',
-            ['p1', 'p2', 'p3', 'p4', 'p5', 'p6']));
+            seriesLabels()));
+        applyLabels();
+    }
+
+    /** 凡例・tooltip 用の「p1 Toe (medial)」形式のラベル（版ごとの呼び名。UI が英語なので en） */
+    function seriesLabels() {
+        return U.pressureSensorLabelsFor(rev).map((l, i) => `p${i + 1} ${l.en}`);
+    }
+
+    function applyLabels() {
+        const labels = seriesLabels();
+        dots.forEach((dot, i) => { dot.title = labels[i]; });
+        if (feed) {
+            feed.chart.data.datasets.forEach((ds, i) => { ds.label = labels[i]; });
+            feed.chart.update('none');
+        }
+    }
+
+    /** ハードウェア版（'INSL1.0' | 'INSL1.1'）を切り替え、配置・写真・呼び名を差し替える */
+    function setRevision(nextRev) {
+        const value = nextRev || DEFAULT_INSOLE_REVISION;
+        if (value === rev) return;
+        rev = value;
+        layout = U.sensorLayoutImageFor(rev);
+        // 写真は CSS で切り替える（data-rev="INSL1.0" のときだけ旧写真）
+        mapEl.dataset.rev = rev;
+        layoutDots();
+        applyLabels();
     }
 
     function setFoot(side, force) {
@@ -93,5 +121,5 @@ function createPressurePanel(deviceId, defaultFoot) {
         }
     }
 
-    return { init, setFoot, push, render };
+    return { init, setFoot, setRevision, push, render };
 }

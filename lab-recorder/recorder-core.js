@@ -562,6 +562,7 @@
    * @param {number} input.deviceId
    * @param {string|null} [input.side] 'left' | 'right' | null
    * @param {string|null} [input.firmwareVersion]
+   * @param {string|null} [input.hardwareRevision] 'INSL1.0' | 'INSL1.1'（圧力センサーの配置。不明は null）
    * @param {Array} input.samples FIFO で回収したサンプル（Toolkit の result.raw.samples）
    * @param {Array<{hostRxMs:number, deviceTimeMaxMs:number, serials:number[]}>} input.batches
    * @param {number} [input.dropped] 回復不能ロス累計（FifoRecorder onStopped の dropped）
@@ -631,6 +632,7 @@
       deviceId: input.deviceId,
       side: input.side || null,
       firmwareVersion: input.firmwareVersion || null,
+      hardwareRevision: input.hardwareRevision || null,
       entries,
       hostRxBySerial,
       clock,
@@ -808,6 +810,7 @@
       lines.push(
         `# device_${report.deviceId}_side: ${report.side || ""}`,
         `# device_${report.deviceId}_firmware_version: ${report.firmwareVersion || ""}`,
+        `# device_${report.deviceId}_hardware_revision: ${report.hardwareRevision || ""}`,
         `# device_${report.deviceId}_clock_method: ${clock.method || "none"}`,
         `# device_${report.deviceId}_clock_offset_ms: ${clock.available ? clock.offsetMs.toFixed(3) : ""}`,
         `# device_${report.deviceId}_clock_device_ref_ms: ${isFiniteNumber(clock.deviceRefMs) ? clock.deviceRefMs.toFixed(3) : ""}`,
@@ -824,7 +827,7 @@
       "# host_time_est_method: device_time_ms + clock_offset_ms + clock_drift_ppm*1e-6*(device_time_ms - clock_device_ref_ms); realtime-pre-post = offset from min-latency of realtime notifications received for a few seconds before and after the FIFO recording (drift from the two), fifo-min-latency = fallback from FIFO batch arrival times (100 ms class)",
       "# host_time_est_bias_note: a residual constant bias up to one BLE connection interval (about 7.5-15 ms) remains in host_time_est; clock_uncertainty_ms is the jitter of the low-latency tail, not that bias",
       `# sampling_rate_hz_note: nominal IMU ODR ${NOMINAL_IMU_ODR_HZ} Hz (4 or 8 frames per serial packet depending on firmware; see loss report frames_per_serial_packet); see loss report for the measured rate`,
-      "# pressure_note: press_N_adc uses the official sensor numbering 1..6 (SDK press.values[N-1]); raw ADC counts, not calibrated force",
+      "# pressure_note: press_N_adc uses the official sensor numbering 1..6 (SDK press.values[N-1]); raw ADC counts, not calibrated force; sensors 4 and 5 sit at different positions per device_N_hardware_revision (INSL1.1: 4 = ball lateral, 5 = arch lateral; INSL1.0: 4 = midfoot center, 5 = midfoot lateral)",
       "# missing_value: empty field",
       "# read_hint: skip lines starting with '#' (pandas comment='#', MATLAB detectImportOptions + CommentStyle '#')"
     );
@@ -987,6 +990,7 @@
         device_id: report.deviceId,
         side: report.side,
         firmware_version: report.firmwareVersion,
+        hardware_revision: report.hardwareRevision || null,
         samples: report.sampleCount,
         duration_ms: report.durationMs,
         clock: {
@@ -1092,8 +1096,8 @@
     press_1_adc: ["ADC counts", "Pressure sensor 1 (toe, medial) in the official numbering; SDK `press.values[0]`. Raw uint16 ADC counts, not calibrated force.", "0–65535", "empty"],
     press_2_adc: ["ADC counts", "Pressure sensor 2 (first metatarsal head, medial); `press.values[1]`.", "0–65535", "empty"],
     press_3_adc: ["ADC counts", "Pressure sensor 3 (toe, lateral); `press.values[2]`.", "0–65535", "empty"],
-    press_4_adc: ["ADC counts", "Pressure sensor 4 (midfoot, central); `press.values[3]`.", "0–65535", "empty"],
-    press_5_adc: ["ADC counts", "Pressure sensor 5 (midfoot, lateral); `press.values[4]`.", "0–65535", "empty"],
+    press_4_adc: ["ADC counts", "Pressure sensor 4; `press.values[3]`. Position depends on the hardware revision (header line `device_N_hardware_revision`): INSL1.1 = fifth metatarsal head (ball, lateral); INSL1.0 = midfoot, central.", "0–65535", "empty"],
+    press_5_adc: ["ADC counts", "Pressure sensor 5; `press.values[4]`. Position depends on the hardware revision: INSL1.1 = arch, lateral; INSL1.0 = midfoot, lateral.", "0–65535", "empty"],
     press_6_adc: ["ADC counts", "Pressure sensor 6 (heel); `press.values[5]`.", "0–65535", "empty"]
   };
 
@@ -1146,6 +1150,7 @@
       "| `recording_start_host`, `recording_stop_host` | host wall-clock at start / stop button (ISO 8601 with offset) |",
       "| `host_timezone` | IANA zone name and UTC offset of the host |",
       "| `device_N_side`, `device_N_firmware_version` | per-device provenance |",
+      "| `device_N_hardware_revision` | pressure sensor layout of the insole (`INSL1.1` or `INSL1.0`; empty when unknown). Sensors 4 and 5 sit at different positions per revision (see `press_4_adc`, `press_5_adc`) |",
       "| `device_N_clock_method` | `realtime-pre-post` (calibrated before and after, drift estimated), `realtime-pre` / `realtime-post` (one side only, no drift), `fifo-min-latency` (fallback from FIFO batch arrivals, 100 ms class), `none` |",
       "| `device_N_clock_offset_ms`, `device_N_clock_device_ref_ms`, `device_N_clock_drift_ppm` | parameters of `host_time_est = device_time_ms + offset + drift × 1e-6 × (device_time_ms − device_ref)` |",
       "| `device_N_clock_uncertainty_ms` | jitter of the low-latency tail (5th percentile − minimum) of the calibration notifications; the random part of the mapping error. The systematic part (≤ one BLE connection interval) is not included |",

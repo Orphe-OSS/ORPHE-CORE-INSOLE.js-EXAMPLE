@@ -101,21 +101,16 @@ class ChartFeed {
     }
 }
 
-function pressurePositionForSide(layoutPoint, side) {
-    return {
-        x: side === 'R' ? 1 - layoutPoint.x : layoutPoint.x,
-        y: layoutPoint.y,
-    };
-}
-
-function computeFootPressureState(values, side) {
+/** 写真座標（版別・左右反転済み）の加重平均を足ローカル座標に変換して推定中心を求める */
+function computeFootPressureState(values, side, rev) {
     if (!Array.isArray(values)) return null;
+    const layout = pressureImageLayout(rev, side);
     let load = 0;
     let x = 0;
     let y = 0;
     values.slice(0, 6).forEach((raw, index) => {
         const value = Math.max(0, Number(raw) || 0);
-        const imagePoint = pressurePositionForSide(PRESSURE_SENSOR_LAYOUT[index], side);
+        const imagePoint = layout[index];
         const localX = (imagePoint.x - 0.5) * FOOT_LOCAL_X_RANGE;
         const localY = (0.5 - imagePoint.y) * FOOT_LOCAL_Y_RANGE;
         load += value;
@@ -310,6 +305,8 @@ const latestQuat = [null, null];
 let swapPitchRoll = false;
 const latestPressure = [null, null];
 const sides = ['L', 'R'];                      // 表示上のL/R（mount_position で更新）
+// 接続中デバイスのハードウェア版（圧力センサ配置）。デモ再生中は既定の INSL1.1 で表示する
+const liveRevisions = [DEFAULT_INSOLE_REVISION, DEFAULT_INSOLE_REVISION];
 
 let pressurePanels = [];
 let imuPanels = [];
@@ -342,6 +339,7 @@ function dispatchFrame(deviceId, frame, isLive) {
         lastLiveAtDev[deviceId] = lastLiveAt;
     }
 
+    pressurePanels[deviceId].setRevision(isLive ? liveRevisions[deviceId] : DEFAULT_INSOLE_REVISION);
     pressurePanels[deviceId].push(frame);
     imuPanels[deviceId].push(frame);
     if (frame.press) {
@@ -503,6 +501,8 @@ function applySide(deviceId, side) {
 function applyMountPositionWhenReady(insole, tries = 20) {
     const info = insole.profile.device_information;
     if (info && typeof info.mount_position !== 'undefined') {
+        // hardware_revision は begin() の中で device_information と同時に決まる（未設定なら INSL1.1）
+        liveRevisions[insole.id] = insoleRevisionOf(insole);
         applySide(insole.id, (info.mount_position & 0b1) === 1 ? 'R' : 'L');
         return;
     }
@@ -1089,7 +1089,7 @@ window.onload = function () {
         let right = null;
         for (let id = 0; id < 2; id++) {
             const side = sides[id];
-            const foot = computeFootPressureState(latestPressure[id], side);
+            const foot = computeFootPressureState(latestPressure[id], side, pressurePanels[id].getRevision());
             if (!foot) continue;
             if (side === 'L') left = foot;
             if (side === 'R') right = foot;

@@ -508,11 +508,20 @@
       filter: drop-shadow(0 14px 22px rgba(13, 24, 30, 0.16));
     }
 
+    /* 写真はインソールのハードウェアの版で切り替える（data-revision は app.js が入れる。既定は INSL1.1） */
     .insole-map.is-left {
-      background-image: url("./assets/orphe-insole-left.png");
+      background-image: url("./assets/orphe-insole-left-insl1-1.png");
     }
 
     .insole-map.is-right {
+      background-image: url("./assets/orphe-insole-right-insl1-1.png");
+    }
+
+    .insole-map.is-left[data-revision="INSL1.0"] {
+      background-image: url("./assets/orphe-insole-left.png");
+    }
+
+    .insole-map.is-right[data-revision="INSL1.0"] {
       background-image: url("./assets/orphe-insole-right.png");
     }
 
@@ -1621,7 +1630,7 @@
               </div>
             </div>
             <div class="panel-body foot-body">
-              <div class="insole-map is-left" aria-label="左足の足裏圧マップ">
+              <div class="insole-map is-left" data-revision="INSL1.1" aria-label="左足の足裏圧マップ">
                 <span id="left-sensor-0" class="sensor-dot sensor-0">0</span>
                 <span id="left-sensor-1" class="sensor-dot sensor-1">0</span>
                 <span id="left-sensor-2" class="sensor-dot sensor-2">0</span>
@@ -1653,7 +1662,7 @@
               </div>
             </div>
             <div class="panel-body foot-body">
-              <div class="insole-map is-right" aria-label="右足の足裏圧マップ">
+              <div class="insole-map is-right" data-revision="INSL1.1" aria-label="右足の足裏圧マップ">
                 <span id="right-sensor-0" class="sensor-dot sensor-0">0</span>
                 <span id="right-sensor-1" class="sensor-dot sensor-1">0</span>
                 <span id="right-sensor-2" class="sensor-dot sensor-2">0</span>

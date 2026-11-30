@@ -66,6 +66,26 @@
     return (typeof mp === 'number' && isFinite(mp)) ? (mp & 1) : null;
   }
 
+  /**
+   * ハードウェアの版（'INSL1.0' | 'INSL1.1'）。センサ ch4・ch5 の位置が版で違う。
+   * begin() が終わるまでは null（そのあいだは INSL1.1 として扱う）
+   */
+  function revisionOf(index) {
+    var profile = insoles[index] && insoles[index].profile;
+    return (profile && profile.hardware_revision) || null;
+  }
+
+  /** 足ごとの版をゲームへ知らせる（センサの配置を合わせる） */
+  function sendRevisions() {
+    var revs = [null, null];
+    slots.forEach(function (s) { if (s.state !== 'off') revs[s.foot] = revisionOf(s.index); });
+    try {
+      if (game() && game().setInsoleRevision) { game().setInsoleRevision(0, revs[0]); game().setInsoleRevision(1, revs[1]); }
+    } catch (error) {
+      console.warn('[ORPHE INSOLE]', error);
+    }
+  }
+
   /** どちらの足のデータとしてゲームへ渡すかを決め直す */
   function remap() {
     slots.forEach(function (s) { s.side = s.state === 'off' ? null : sideOf(s.index); });
@@ -83,6 +103,7 @@
     slots[0].foot = feet[0];
     slots[1].foot = feet[1];
     if (changed) notify(0, 'remap');
+    sendRevisions();
     render();
   }
 
@@ -245,6 +266,7 @@
       return [
         s.state, 'foot=' + (s.foot === 0 ? 'L' : 'R'), 'side=' + (s.side === null ? 'unknown' : (s.side === 0 ? 'L' : 'R')),
         'hz=' + val(s.hz), 'lost_packets=' + s.lost, 'device=' + val(device && device.name),
+        'hardware_revision=' + val(revisionOf(index)),
         'firmware=' + (fw ? fw.buildId + ' ' + fw.major + '.' + fw.minor + '.' + fw.patch + ' (' + fw.releaseDate + ')' : 'n/a'),
         'battery=' + val(info.battery), 'mount_position=' + val(info.mount_position),
         'range_acc=' + val(info.range && info.range.acc), 'range_gyro=' + val(info.range && info.range.gyro)
