@@ -37,9 +37,13 @@ if (typeof buildCoreToolkit === 'function' && typeof bles !== 'undefined') {
                 });
             }
         });
-        // ジャイロは、生データのきろく（画面上の ● ボタン）にだけ使います。ふみの判定には使いません
+        // ジャイロは、足が動いている間の重力の向き（上下）を追いかけるのに使います（着地の判定）。生データのきろくにも残します
         ble.on('converted_gyro', function (gyro) {
             UdonGame.pushGyro(index, gyro);
+        });
+        // 届かなかったパケット（シリアル番号の飛び）。欠けた区間の「ふみ」を補うのに使います（game.js の fillMissed）
+        ble.on('lost_data', function (info) {
+            if (UdonGame.noteLoss) UdonGame.noteLoss(index, info);
         });
         ble.onEvent('onConnect', function () {
             UdonGame.coreEvent(index, 'connect');
