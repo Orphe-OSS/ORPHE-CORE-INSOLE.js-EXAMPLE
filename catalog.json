@@ -810,6 +810,51 @@
       "device": "both"
     },
     {
+      "id": "game-super-boxing",
+      "title": "SUPER VIRTUAL BOXING",
+      "path": "GAME-SUPER-BOXING/",
+      "type": "web-app",
+      "status": "public",
+      "audience": [
+        "game-player",
+        "educator"
+      ],
+      "value": "First-person 3D boxing with an ORPHE CORE held in each hand: real punches are measured by speed and angle, so a rising hook flies as a rising hook and counts as both a hook and an uppercut. Read the opponent's guard and punch the opening, guard with quiet fists, slip and duck. Three opponents, guided calibration with a live check, a motion lab and optional recording of a bout. Also playable on a keyboard. Beta: shipped as a built bundle with the SDK inside; defence detection still needs real-device verification.",
+      "topics": [
+        "game",
+        "virtual sports",
+        "boxing",
+        "punch",
+        "gyro",
+        "quaternion",
+        "first person"
+      ],
+      "data": [
+        "sensorValues",
+        "quat"
+      ],
+      "devices": 2,
+      "validation": [
+        "static-page-check",
+        "thumbnail-exists",
+        "needs-device-verification"
+      ],
+      "category": "virtual-sports",
+      "difficulty": "intermediate",
+      "featured": false,
+      "thumbnail": "_thumbnails/super-boxing.png",
+      "sort_order": 209,
+      "links": {
+        "demo": "GAME-SUPER-BOXING/index.html",
+        "source": "GAME-SUPER-BOXING/"
+      },
+      "requires_device": true,
+      "device_count": 2,
+      "needs_real_device_validation": true,
+      "public_navigation": "listed",
+      "device": "core"
+    },
+    {
       "id": "game-sprint-100m-vs",
       "title": "100m Sprint VS",
       "path": "GAME-SPRINT-100M-VS/",
