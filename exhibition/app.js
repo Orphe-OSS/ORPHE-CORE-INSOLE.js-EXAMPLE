@@ -17,8 +17,6 @@ const HISTORY = 160;           // チャートに表示するサンプル数
 const RENDER_INTERVAL_MS = 40; // 描画間隔（約25fps。チャート8枚+3DなのでShowcaseより控えめ）
 const LIVE_TIMEOUT_MS = 1500;  // ライブ受信がこの時間途絶えたらデモ再生に戻る
 const PRESSURE_GAUGE_MAX = 10000;
-const FOOT_LOCAL_X_RANGE = 0.58;
-const FOOT_LOCAL_Y_RANGE = 0.9;
 const FOOTMAP_ASPECT = 0.411;  // 足型画像の 幅/高さ（showcase の .insole-map と同じ）
 const STEP_AVG_WINDOW = 5;     // 「直近N歩の平均」のN
 const STEP_STALE_MS = 8000;    // これ以上新しい歩が来なければ淡色表示
@@ -109,22 +107,6 @@ class ChartFeed {
 //--------------------------------------------------
 // 圧力の集計（TOTAL PRESSURE ゲージ用）
 //--------------------------------------------------
-function computeFootPressureState(values, side, rev) {
-    if (!Array.isArray(values)) return null;
-    // 版別・左右反転済みの写真座標（showcase/viz-pressure.js の pressureImageLayout）
-    const layout = pressureImageLayout(rev, side);
-    let load = 0, x = 0, y = 0;
-    values.slice(0, 6).forEach((raw, index) => {
-        const value = Math.max(0, Number(raw) || 0);
-        const point = layout[index];
-        load += value;
-        x += (point.x - 0.5) * FOOT_LOCAL_X_RANGE * value;
-        y += (0.5 - point.y) * FOOT_LOCAL_Y_RANGE * value;
-    });
-    if (load <= 0) return { side, load: 0, cop: { x: 0, y: 0 } };
-    return { side, load, cop: { x: x / load, y: y / load } };
-}
-
 function createPressureGauge() {
     const dom = {
         totalValue: document.getElementById('pressure_total_value'),
@@ -282,9 +264,6 @@ const latestEuler = [null, null];
 const latestQuat = [null, null];
 const latestPressure = [null, null];
 const sides = ['L', 'R'];
-// 接続中デバイスのハードウェア版（圧力センサ配置）。デモ再生中は既定の INSL1.1 で表示する
-// （このファイルは viz-pressure.js より先に読まれるため、DEFAULT_INSOLE_REVISION はここでは使えない）
-const liveRevisions = ['INSL1.1', 'INSL1.1'];
 
 let pressurePanels = [];
 let imuPanels = [];
@@ -305,7 +284,8 @@ function dispatchFrame(deviceId, frame, isLive) {
         lastLiveAtDev[deviceId] = lastLiveAt;
     }
 
-    pressurePanels[deviceId].setRevision(isLive ? liveRevisions[deviceId] : DEFAULT_INSOLE_REVISION);
+    const revision = isLive ? connectedInsoleRevision(insoles[deviceId]) : frame.hardwareRevision;
+    if (pressurePanels[deviceId].setRevision(revision)) latestPressure[deviceId] = null;
     pressurePanels[deviceId].push(frame);
     imuPanels[deviceId].push(frame);
     if (frame.press) latestPressure[deviceId] = frame.press.slice(0, 6);
@@ -458,8 +438,6 @@ function enableStepAnalysisWhenReady(deviceId, tries = 12) {
 function applyMountPositionWhenReady(insole, tries = 20) {
     const info = insole.profile.device_information;
     if (info && typeof info.mount_position !== 'undefined') {
-        // hardware_revision は begin() の中で device_information と同時に決まる（未設定なら INSL1.1）
-        liveRevisions[insole.id] = insoleRevisionOf(insole);
         applySide(insole.id, (info.mount_position & 0b1) === 1 ? 'R' : 'L');
         return;
     }
@@ -498,6 +476,12 @@ window.onload = function () {
             {
                 streamingMode: 4,          // press + acc + gyro + quat（この画面は全部使う）
                 autoReconnect: true,
+                onStateChange({ connected }) {
+                    if (connected || lastLiveAtDev[id] === -Infinity) return;
+                    lastLiveAtDev[id] = -Infinity;
+                    latestPressure[id] = null;
+                    if (!pressurePanels[id].setRevision(null)) pressurePanels[id].clearPressure();
+                },
                 sensorDataMode: 'realtime',
                 // 接続はRawだけで確立し、Step Analysisは接続後に追加する
                 // （enableStepAnalysisWhenReady。最終形は realtime-full-step 相当）

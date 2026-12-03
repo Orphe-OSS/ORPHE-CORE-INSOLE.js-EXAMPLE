@@ -2136,13 +2136,14 @@
     };
   }
 
-  // つないだインソールのハードウェアの版（profile.hardware_revision）。null = まだ分からない（INSL1.1 として扱う）
+  var DEMO_INSOLE_REVISION = 'INSL1.1';
+  // 接続した足ごとの版（profile.hardware_revision）。null は INSL1.0 の配置で扱う
   var insoleRevs = [null, null];
 
   /** 足ごとのセンサの配置を、いまのモードに合わせる（おためしは INSL1.1）。変わった足の足うらマップは描き直す */
   function applyRevisions() {
     for (var f = 0; f < 2; f++) {
-      if (!press.setRevision(f, state.mode === 'demo' ? UdonInsolePressure.DEFAULT_REVISION : insoleRevs[f])) continue;
+      if (!press.setRevision(f, state.mode === 'demo' ? DEMO_INSOLE_REVISION : insoleRevs[f])) continue;
       ['hud', 'tryout'].forEach(function (k) {
         var m = soleMaps[k][f];
         if (m) soleMaps[k][f] = buildSoleMap(m.host, m.foot);
@@ -2625,7 +2626,7 @@
     },
     /**
      * insole-connect.js から: その足につないだインソールのハードウェアの版（'INSL1.0' | 'INSL1.1' | null）。
-     * センサの配置（圧力の中心・足うらマップ・帯）を版に合わせる。null は INSL1.1 として扱う
+     * センサの配置（圧力の中心・足うらマップ・帯）を版に合わせる。null は INSL1.0 として扱う
      */
     setInsoleRevision: function (foot, rev) {
       if (foot !== 0 && foot !== 1) return;

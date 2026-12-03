@@ -68,7 +68,7 @@
 
   /**
    * ハードウェアの版（'INSL1.0' | 'INSL1.1'）。センサ ch4・ch5 の位置が版で違う。
-   * begin() が終わるまでは null（そのあいだは INSL1.1 として扱う）
+   * 接続中のプロファイルから読み、取得できなければ null を返す
    */
   function revisionOf(index) {
     var profile = insoles[index] && insoles[index].profile;
@@ -78,7 +78,7 @@
   /** 足ごとの版をゲームへ知らせる（センサの配置を合わせる） */
   function sendRevisions() {
     var revs = [null, null];
-    slots.forEach(function (s) { if (s.state !== 'off') revs[s.foot] = revisionOf(s.index); });
+    slots.forEach(function (s) { if (s.state === 'on') revs[s.foot] = revisionOf(s.index); });
     try {
       if (game() && game().setInsoleRevision) { game().setInsoleRevision(0, revs[0]); game().setInsoleRevision(1, revs[1]); }
     } catch (error) {
@@ -224,6 +224,7 @@
       // 自分でスイッチを切ったときは disconnect() が後始末をする。ここは電池切れ・電波切れのとき
       if (s.state !== 'on') return;
       setState(index, 'retry');
+      sendRevisions();
       notify(s.foot, 'disconnect');
     });
     insole.onEvent('onReconnectSuccess', function () {

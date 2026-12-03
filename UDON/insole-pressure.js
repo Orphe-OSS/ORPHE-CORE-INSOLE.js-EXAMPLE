@@ -31,12 +31,12 @@
    * y: 0 = つま先 … 1 = かかと。ORPHE-CORE-INSOLE.js の OrpheInsoleUtils.sensorLayoutImageFor(rev) と同じ値
    * （SDK にその関数があれば、読み込み時にそちらの座標で上書きする）。
    * press.values[i] は公式のセンサ番号 i + 1 に対応する。配置はハードウェアの版（profile.hardware_revision）で変わる。
-   *   INSL1.1（既定）: ch4 = 小趾球（前足部の外側）、ch5 = 土踏まず（外）
+   *   INSL1.1: ch4 = 小趾球（前足部の外側）、ch5 = 土踏まず（外）
    *   INSL1.0（旧）  : ch4 = 中足部（中）、ch5 = 中足部（外）
    * zone はリザルト（summary()）の「つま先・まんなか・かかと」のどれに集計するか（ゲーム画面の足の下の帯は
    * 版に関係なく ch1・3 / ch2・4・5 / ch6 で、zone は使わない）。
    */
-  var DEFAULT_REVISION = 'INSL1.1';
+  var DEFAULT_REVISION = 'INSL1.0';
   var LAYOUTS = {
     'INSL1.1': [
       { x: 0.7596, y: 0.1680, zone: 'fore', name: 'つま先（内）' },
@@ -71,8 +71,8 @@
     });
   })();
 
-  /** 版（'INSL1.0' | 'INSL1.1'）を正規化する。分からない値・null は既定の INSL1.1 */
-  function normalizeRevision(rev) { return LAYOUTS[rev] ? rev : DEFAULT_REVISION; }
+  /** 版（'INSL1.0' | 'INSL1.1'）を正規化する。分からない値・null は既定の INSL1.0 */
+  function normalizeRevision(rev) { return rev === 'INSL1.1' ? rev : DEFAULT_REVISION; }
 
   function layoutFor(rev) { return LAYOUTS[normalizeRevision(rev)]; }
 
@@ -183,7 +183,7 @@
     this.revisions = [DEFAULT_REVISION, DEFAULT_REVISION];   // 足ごとのハードウェアの版（センサの配置）
   }
 
-  /** 既定（INSL1.1）の配置。足ごとの配置は press.layout(foot) か UdonInsolePressure.layoutFor(rev) */
+  /** 既定（INSL1.0）の配置。足ごとの配置は press.layout(foot) か UdonInsolePressure.layoutFor(rev) */
   UdonInsolePressure.LAYOUT = LAYOUTS[DEFAULT_REVISION];
   UdonInsolePressure.LAYOUTS = LAYOUTS;
   UdonInsolePressure.DEFAULT_REVISION = DEFAULT_REVISION;
@@ -195,7 +195,7 @@
   UdonInsolePressure.levelById = levelById;
 
   /**
-   * その足のインソールのハードウェアの版を設定する（接続後の profile.hardware_revision。null なら INSL1.1）。
+   * その足のインソールのハードウェアの版を設定する（接続後の profile.hardware_revision。null なら INSL1.0）。
    * @returns {boolean} 版が変わったか
    */
   UdonInsolePressure.prototype.setRevision = function (foot, rev) {
@@ -203,6 +203,7 @@
     rev = normalizeRevision(rev);
     if (this.revisions[foot] === rev) return false;
     this.revisions[foot] = rev;
+    this.feet[foot] = makeFoot(this.feet[foot]);
     return true;
   };
 

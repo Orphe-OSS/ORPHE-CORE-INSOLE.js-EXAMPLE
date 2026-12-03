@@ -436,7 +436,7 @@
       left: DEFAULT_SENSOR_MAP.slice(),
       right: DEFAULT_SENSOR_MAP.slice(),
     },
-    // 足ごとのインソールのハードウェアの版（接続後の profile.hardware_revision。未接続・不明は INSL1.1）
+    // 足ごとのインソールのハードウェアの版（接続後の profile.hardware_revision。未接続・不明は INSL1.0）
     hardwareRevision: {
       left: DEFAULT_HARDWARE_REVISION,
       right: DEFAULT_HARDWARE_REVISION,
@@ -1162,7 +1162,6 @@
         onDisconnect: () => {
           debugLog("onDisconnect", { index });
           updateConnectionStatus(index, false);
-          delete state.deviceToSide[index];
           setDeviceStatus(index, "未接続");
         },
         onError: (error) => debugError("device.onError", error, { index }),
@@ -1246,10 +1245,18 @@
   function setManualSide(index, side) {
     state.manualSide[index] = side;
     if (state.connected[index]) {
+      const previousSide = state.deviceToSide[index];
       state.deviceToSide[index] = side;
+      refreshSideHardwareRevision(previousSide);
       setSideHardwareRevision(side, deviceHardwareRevision(index));
       renderDeviceInfo(index, state.devices[index].profile.device_information || {}, side);
     }
+  }
+
+  function refreshSideHardwareRevision(side) {
+    if (!side) return;
+    const index = state.connected.findIndex((connected, id) => connected && state.deviceToSide[id] === side);
+    setSideHardwareRevision(side, index < 0 ? null : deviceHardwareRevision(index));
   }
 
   /** 接続したインソールの版（begin() 前・不明は null） */
@@ -1265,6 +1272,7 @@
     state.hardwareRevision[side] = next;
     applyInsoleMapRevision(side);
     if (!changed) return;
+    state.latest[side].pressure.fill(0);
     layoutSensorDots();
     renderSensorMaps();
     const result = detector.updatePressure(side, state.latest[side].pressure, Date.now(), state.sensorMaps[side]);
@@ -1297,6 +1305,11 @@
 
   function updateConnectionStatus(index, connected) {
     state.connected[index] = connected;
+    if (!connected) {
+      const side = state.deviceToSide[index];
+      delete state.deviceToSide[index];
+      refreshSideHardwareRevision(side);
+    }
     const switchInput = $(`connect-${index}`);
     const toolkit = $(`toolkit-card-${index}`);
     const toolkitUi = $(`toolkit-ui-${index}`);

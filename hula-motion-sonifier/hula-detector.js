@@ -63,7 +63,7 @@
   // Sensor positions on the insole photo, right-foot based (x: 0 = medial, 1 = lateral; y: 0 = toe, 1 = heel).
   // The left foot mirrors x (1 - x). Values are the SDK's OrpheInsoleUtils.sensorLayoutImageFor(rev)
   // (left-foot photo, x = 1 is medial) mirrored to the right foot. ch4 / ch5 moved in INSL1.1.
-  const DEFAULT_HARDWARE_REVISION = "INSL1.1";
+  const DEFAULT_HARDWARE_REVISION = "INSL1.0";
   const SENSOR_LAYOUTS = {
     "INSL1.1": [
       { label: 1, x: 0.2404, y: 0.168, region: "toe-medial" },
@@ -106,7 +106,7 @@
   })();
 
   function normalizeHardwareRevision(revision) {
-    return SENSOR_LAYOUTS[revision] ? revision : DEFAULT_HARDWARE_REVISION;
+    return revision === "INSL1.1" ? revision : DEFAULT_HARDWARE_REVISION;
   }
 
   function sensorLayoutFor(revision) {
@@ -422,8 +422,8 @@
     }
 
     /**
-     * Sets the insole hardware revision ("INSL1.0" | "INSL1.1") for one side.
-     * Unknown values (e.g. null before begin()) fall back to INSL1.1. Returns the normalized revision.
+     * 片足のインソールの版を設定し、適用した版を返す。
+     * 接続前などで版が不明なときは INSL1.0 を使う。
      */
     setHardwareRevision(side, revision) {
       if (!SIDES.includes(side)) {

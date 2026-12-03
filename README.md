@@ -39,7 +39,7 @@ insoles[0].on('press', (press) => draw(press.values));
 - 実機が無いときは `OrpheCoreInsoleJS.createInsoleSimulator()` で擬似 INSOLE を使えます（例: `quaternion-validation/?sim=1`）。
 - 旧 API との対応表は [ORPHE-CORE-INSOLE.js の README](https://github.com/Orphe-OSS/ORPHE-CORE-INSOLE.js#旧-api-からの移行) にあります。
 
-上記URLは公開済みの `v0.5.0` タグを参照します。未リリースのSDKを検証する場合は、下記のローカル切替手順を使ってください。
+上記 URL は `v0.5.0` タグを参照し、タグ公開後に CDN から取得できます。公開前の SDK を検証する場合は、下記のローカル切替手順を使ってください。
 
 ## 構成
 
@@ -125,13 +125,13 @@ INSOLE の圧力センサー ④⑤ の位置は、ハードウェア版で異�
 
 | 版 | ④ | ⑤ |
 |---|---|---|
-| INSL1.1（既定） | 小趾球 | 土踏まず外側 |
-| INSL1.0 | 中足部中央 | 中足部外側 |
+| INSL1.1 | 小趾球 | 土踏まず外側 |
+| INSL1.0（版不明時の既定） | 中足部中央 | 中足部外側 |
 
 位置や名前を使う example は、次の方針で版を切り替えます。
 
-- 既定は INSL1.1 で表示します。デモ再生も INSL1.1 です。
-- 接続後に `ble.profile.hardware_revision`（SDK v0.5.0 以降）を読み、`'INSL1.0'` なら旧配置に切り替えます。左右 2 台では足ごとに持ちます。
+- 接続後に `ble.profile.hardware_revision`（SDK v0.5.0 以降）を足ごとに読み、その版の配置を使います。未接続時や共有ブリッジの Secondary タブなどで版を取得できない場合は INSL1.0 で表示します。
+- INSL1.1 用の合成デモはデータに合わせて INSL1.1 で表示します。showcase で CSV を再生するときは、記録された `hardware_revision` を使います。列がない旧形式や空欄の行は INSL1.0 で表示します。
 - 座標と名前は自前で持たず、`OrpheCoreInsoleJS.OrpheInsoleUtils` の `sensorLayoutImageFor(rev)`（写真上の座標）、`sensorLayoutFor(rev)`（CoP 用の足座標）、`pressureSensorLabelsFor(rev)`（呼び名）から取ります。
 - インソール写真は `showcase/assets/orphe-insole-{left,right}-insl1-1.png`（INSL1.1）と `orphe-insole-{left,right}.png`（INSL1.0）を使い分けます。
 

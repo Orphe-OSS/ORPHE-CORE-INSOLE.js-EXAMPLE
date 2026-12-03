@@ -6,17 +6,26 @@
  * センサ配置はハードウェア版（INSL1.0 / INSL1.1）で異なるため、座標と呼び名は
  * SDK（OrpheCoreInsoleJS.OrpheInsoleUtils）の版別関数から取り、setRevision() で切り替える。
  */
-const DEFAULT_INSOLE_REVISION = 'INSL1.1';
+const DEFAULT_INSOLE_REVISION = 'INSL1.0';
 
-/** 接続済みインソールのハードウェア版（begin() 前・不明時は既定の INSL1.1） */
-function insoleRevisionOf(insole) {
-    return insole?.profile?.hardware_revision ?? DEFAULT_INSOLE_REVISION;
+function connectedInsoleRevision(insole) {
+    return insole.sharedBridgeRole === 'secondary' ? null : insole.profile.hardware_revision;
 }
 
 /** 版と左右に合わせたインソール写真上のセンサ座標（0..1。右足は x を反転） */
 function pressureImageLayout(rev, side) {
     const U = OrpheCoreInsoleJS.OrpheInsoleUtils;
     return U.sensorLayoutImageFor(rev).map(p => ({ x: side === 'R' ? 1 - p.x : p.x, y: p.y }));
+}
+
+/** 左右を並べた表示で x は画面右向き、y はつま先向き。 */
+function computeFootPressureState(values, side, revision) {
+    if (!Array.isArray(values)) return null;
+    const utils = OrpheCoreInsoleJS.OrpheInsoleUtils;
+    const layout = utils.sensorLayoutFor(revision);
+    const { x, y, load } = utils.computeCoP(values, layout, { minLoad: Number.MIN_VALUE });
+    // 左足写真と同じ x 軸で計算されるので、右足は写真に合わせて反転する。
+    return { side, load, cop: { x: side === 'R' ? -x : x, y } };
 }
 
 /** 版に合った ch1〜6 の呼び名（表示言語に合わせて ja / en） */
@@ -67,6 +76,7 @@ function createPressurePanel(deviceId, defaultFoot) {
             mapEl.appendChild(dot);
             return dot;
         });
+        mapEl.dataset.rev = rev;
         setFoot(foot, true);
 
         const names = pressureSensorNames(rev);
@@ -87,12 +97,26 @@ function createPressurePanel(deviceId, defaultFoot) {
     /** ハードウェア版（'INSL1.0' | 'INSL1.1'）を切り替え、配置・写真・呼び名を差し替える */
     function setRevision(nextRev) {
         const value = nextRev || DEFAULT_INSOLE_REVISION;
-        if (value === rev) return;
+        if (value === rev) return false;
         rev = value;
+        clearPressure(false);
         // 写真は CSS で切り替える（data-rev="INSL1.0" のときだけ旧写真）
         if (mapEl) mapEl.dataset.rev = rev;
         layoutDots();
         applyLabels();
+        return true;
+    }
+
+    function clearPressure(updateChart = true) {
+        latest = null;
+        maxSeen = 1500;
+        copEl.style.display = 'none';
+        dots.forEach(dot => { dot.style.backgroundColor = ''; });
+        totalEl.textContent = '0';
+        feed.pending.length = 0;
+        feed.chart.data.labels.length = 0;
+        feed.chart.data.datasets.forEach(dataset => { dataset.data.length = 0; });
+        if (updateChart) feed.chart.update('none');
     }
 
     function push(frame) {
@@ -128,5 +152,5 @@ function createPressurePanel(deviceId, defaultFoot) {
         }
     }
 
-    return { init, setFoot, setRevision, getRevision: () => rev, push, render };
+    return { init, setFoot, setRevision, getRevision: () => rev, push, render, clearPressure };
 }

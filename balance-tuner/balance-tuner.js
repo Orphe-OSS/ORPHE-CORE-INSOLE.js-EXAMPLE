@@ -21,8 +21,8 @@
     [SIDE_LEFT]: -0.28,
     [SIDE_RIGHT]: 0.28
   };
-  // 圧力センサーの配置はハードウェア版で変わる。接続前・デモは INSL1.1
-  const DEFAULT_HARDWARE_REVISION = "INSL1.1";
+  const DEFAULT_HARDWARE_REVISION = "INSL1.0";
+  const DEMO_HARDWARE_REVISION = "INSL1.1";
   const AUDIO_MODES = {
     tuner: "tuner",
     harmony: "harmony"
@@ -52,8 +52,8 @@
     samples: [],
     latest: null,
     feet: {
-      [SIDE_LEFT]: createFootStore(SIDE_LEFT),
-      [SIDE_RIGHT]: createFootStore(SIDE_RIGHT)
+      [SIDE_LEFT]: createFootStore(SIDE_LEFT, DEMO_HARDWARE_REVISION),
+      [SIDE_RIGHT]: createFootStore(SIDE_RIGHT, DEMO_HARDWARE_REVISION)
     },
     devices: [],
     dom: {},
@@ -72,7 +72,7 @@
   }
 
   function normalizeRevision(revision) {
-    return SensorLayouts[revision] ? revision : DEFAULT_HARDWARE_REVISION;
+    return revision === "INSL1.1" ? revision : DEFAULT_HARDWARE_REVISION;
   }
 
   function sensorLayoutForSide(side) {
@@ -80,10 +80,10 @@
     return SensorLayouts[normalizeRevision(foot && foot.revision)];
   }
 
-  function createFootStore(side) {
+  function createFootStore(side, revision = DEFAULT_HARDWARE_REVISION) {
     return {
       side,
-      revision: DEFAULT_HARDWARE_REVISION,
+      revision,
       connected: false,
       lastTimestamp: 0,
       lastLocalTime: 0,
@@ -500,7 +500,7 @@
     });
     dom.centerButton.addEventListener("click", () => calibrateCenter());
     dom.demoToggle.addEventListener("click", () => {
-      appState.runningDemo = !appState.runningDemo;
+      setDemoMode(!appState.runningDemo);
       updateBadges();
     });
     dom.streamingMode.addEventListener("change", () => {
@@ -539,16 +539,24 @@
     return side === SIDE_LEFT ? appState.dom.leftFootMap : appState.dom.rightFootMap;
   }
 
-  // 接続中のデバイスのハードウェア版を足に反映する（begin() 前は null なので既定版）
-  function syncFootRevision(side, deviceState) {
-    const profile = deviceState.insole && deviceState.insole.profile;
-    const revision = normalizeRevision(profile && profile.hardware_revision);
+  function syncFootRevision(side, deviceState, sourceChanged = false) {
+    const revision = appState.runningDemo
+      ? DEMO_HARDWARE_REVISION
+      : normalizeRevision(deviceState?.insole?.profile?.hardware_revision);
     const foot = appState.feet[side];
-    if (foot.revision === revision) {
-      return;
-    }
-    foot.revision = revision;
+    if (foot.revision === revision && !sourceChanged) return;
+
+    appState.feet[side] = createFootStore(side, revision);
     setupFootMap(footMapFor(side), side);
+  }
+
+  function setDemoMode(enabled) {
+    if (appState.runningDemo === enabled) return;
+    appState.runningDemo = enabled;
+    [SIDE_LEFT, SIDE_RIGHT].forEach((side) => {
+      const device = appState.devices.find((item) => item.connected && resolveDeviceSide(item) === side);
+      syncFootRevision(side, device, true);
+    });
   }
 
   function setupDevices() {
@@ -572,7 +580,7 @@
 
       instance.onEvent("onConnect", () => {
         deviceState.connected = true;
-        appState.runningDemo = false;
+        setDemoMode(false);
         updateBadges();
         refreshToolkitButton(deviceIndex);
       });
@@ -593,6 +601,7 @@
         root.setTimeout(() => refreshToolkitButton(deviceIndex), 0);
       });
       instance.on("press", (press) => {
+        if (appState.runningDemo) return;
         const side = resolveDeviceSide(deviceState);
         syncFootRevision(side, deviceState);
         updateFootPressure(side, press.values, press.timestamp || nowMs(), true);
@@ -645,7 +654,11 @@
 
   function markDeviceCleared(deviceState) {
     deviceState.connected = false;
-    appState.feet[deviceState.side].connected = false;
+    if (!appState.runningDemo) {
+      const side = deviceState.side;
+      const device = appState.devices.find((item) => item.connected && resolveDeviceSide(item) === side);
+      syncFootRevision(side, device, true);
+    }
     updateBadges();
     refreshToolkitButton(deviceState.index);
   }

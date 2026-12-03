@@ -21,8 +21,8 @@
     [SIDE_LEFT]: -0.28,
     [SIDE_RIGHT]: 0.28
   };
-  // 圧力センサーの配置はハードウェア版で変わる。接続前・デモは INSL1.1
-  const DEFAULT_HARDWARE_REVISION = "INSL1.1";
+  const DEFAULT_HARDWARE_REVISION = "INSL1.0";
+  const DEMO_HARDWARE_REVISION = "INSL1.1";
   const PRESSURE_IMAGE_PATHS = {
     "INSL1.0": {
       [SIDE_LEFT]: "../showcase/assets/orphe-insole-left.png",
@@ -259,7 +259,7 @@
   }
 
   function normalizeRevision(revision) {
-    return SensorLayouts[revision] ? revision : DEFAULT_HARDWARE_REVISION;
+    return revision === "INSL1.1" ? revision : DEFAULT_HARDWARE_REVISION;
   }
 
   function sensorLayoutForSide(side) {
@@ -286,8 +286,8 @@
       protocol: "quiet"
     },
     feet: {
-      [SIDE_LEFT]: createFootState(SIDE_LEFT),
-      [SIDE_RIGHT]: createFootState(SIDE_RIGHT)
+      [SIDE_LEFT]: createFootState(SIDE_LEFT, DEMO_HARDWARE_REVISION),
+      [SIDE_RIGHT]: createFootState(SIDE_RIGHT, DEMO_HARDWARE_REVISION)
     },
     pressureRange: {
       min: Infinity,
@@ -302,10 +302,10 @@
     return Math.min(max, Math.max(min, value));
   }
 
-  function createFootState(side) {
+  function createFootState(side, revision = DEFAULT_HARDWARE_REVISION) {
     return {
       side,
-      revision: DEFAULT_HARDWARE_REVISION,
+      revision,
       connected: false,
       lastTimestamp: 0,
       lastLocalTime: 0,
@@ -662,7 +662,7 @@
       });
     }
     dom.demoToggle.addEventListener("click", () => {
-      appState.runningDemo = !appState.runningDemo;
+      setDemoMode(!appState.runningDemo);
       updateSourceBadge();
     });
     dom.streamingMode.addEventListener("change", () => {
@@ -695,17 +695,25 @@
     return appState.pressureImages[path] || null;
   }
 
-  // 接続中のデバイスのハードウェア版を足に反映する（begin() 前は null なので既定版）
-  function syncFootRevision(side, deviceState) {
-    const profile = deviceState.insole && deviceState.insole.profile;
-    const revision = normalizeRevision(profile && profile.hardware_revision);
+  function syncFootRevision(side, deviceState, sourceChanged = false) {
+    const revision = appState.runningDemo
+      ? DEMO_HARDWARE_REVISION
+      : normalizeRevision(deviceState?.insole?.profile?.hardware_revision);
     const foot = appState.feet[side];
-    if (foot.revision === revision) {
-      return;
-    }
-    foot.revision = revision;
+    if (foot.revision === revision && !sourceChanged) return;
+
+    appState.feet[side] = createFootState(side, revision);
     pressureImageFor(side);
     drawAllCanvases();
+  }
+
+  function setDemoMode(enabled) {
+    if (appState.runningDemo === enabled) return;
+    appState.runningDemo = enabled;
+    [SIDE_LEFT, SIDE_RIGHT].forEach((side) => {
+      const device = appState.devices.find((item) => item.connected && resolveDeviceSide(item) === side);
+      syncFootRevision(side, device, true);
+    });
   }
 
   function setupDevices() {
@@ -731,7 +739,7 @@
 
       instance.onEvent("onConnect", () => {
         deviceState.connected = true;
-        appState.runningDemo = false;
+        setDemoMode(false);
         updateSourceBadge();
         updateDeviceConnectionUi(deviceState);
       });
@@ -747,9 +755,10 @@
         root.setTimeout(() => refreshToolkitButton(deviceIndex), 0);
       });
       instance.on("press", (press) => {
+        if (appState.runningDemo) return;
         const side = resolveDeviceSide(deviceState);
-        appState.feet[side].connected = true;
         syncFootRevision(side, deviceState);
+        appState.feet[side].connected = true;
         updateFootPressure(side, press.values, press.timestamp || performance.now());
       });
       instance.on("converted_acc", (acc) => {
@@ -800,7 +809,11 @@
 
   function markDeviceCleared(deviceState) {
     deviceState.connected = false;
-    appState.feet[deviceState.side].connected = false;
+    if (!appState.runningDemo) {
+      const side = deviceState.side;
+      const device = appState.devices.find((item) => item.connected && resolveDeviceSide(item) === side);
+      syncFootRevision(side, device, true);
+    }
     updateDeviceConnectionUi(deviceState);
   }
 

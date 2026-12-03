@@ -14,7 +14,7 @@
 
 const HISTORY = 100; // グラフに表示するサンプル数
 const U = OrpheCoreInsoleJS.OrpheInsoleUtils;
-const DEFAULT_REVISION = 'INSL1.1'; // 接続前は INSL1.1 の配置で表示する
+const DEFAULT_REVISION = 'INSL1.0';
 const COLORS = ['#45e6e6', '#ff6040', '#ffffff', '#7f7f7f', '#ffcd56', '#9966ff'];
 
 const charts = [];
@@ -30,10 +30,17 @@ function labelsFor(revision) {
 
 // 接続後に判明したハードウェア版をグラフの凡例に反映する（begin() 前は null なので既定版）
 function syncRevision(id) {
-  const revision = (insoles[id].profile && insoles[id].profile.hardware_revision) ?? DEFAULT_REVISION;
+  const insole = insoles[id];
+  const revision = (insole.isConnected() ? insole.profile.hardware_revision : null) ?? DEFAULT_REVISION;
   if (revisions[id] === revision) return false;
   revisions[id] = revision;
-  labelsFor(revision).forEach((label, ch) => { charts[id].data.datasets[ch].label = label; });
+  const chart = charts[id];
+  chart.data.labels.length = 0;
+  labelsFor(revision).forEach((label, ch) => {
+    const dataset = chart.data.datasets[ch];
+    dataset.label = label;
+    dataset.data.length = 0;
+  });
   return true;
 }
 

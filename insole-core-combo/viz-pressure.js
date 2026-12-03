@@ -6,11 +6,12 @@
  * センサ配置はハードウェア版（INSL1.0 / INSL1.1）で異なるため、座標と呼び名は
  * SDK（OrpheCoreInsoleJS.OrpheInsoleUtils）の版別関数から取り、setRevision() で切り替える。
  */
-const DEFAULT_INSOLE_REVISION = 'INSL1.1';
+const DEFAULT_INSOLE_REVISION = 'INSL1.0';
 
-/** 接続済みインソールのハードウェア版（begin() 前・不明時は既定の INSL1.1） */
+/** 接続済みインソールのハードウェア版（begin() 前・不明時は既定の INSL1.0） */
 function insoleRevisionOf(insole) {
-    return insole?.profile?.hardware_revision ?? DEFAULT_INSOLE_REVISION;
+    if (insole.sharedBridgeRole === 'secondary') return DEFAULT_INSOLE_REVISION;
+    return insole.profile.hardware_revision ?? DEFAULT_INSOLE_REVISION;
 }
 
 function createPressurePanel(deviceId, defaultFoot) {
@@ -48,6 +49,7 @@ function createPressurePanel(deviceId, defaultFoot) {
             mapEl.appendChild(dot);
             return dot;
         });
+        mapEl.dataset.rev = rev;
         setFoot(foot, true);
 
         feed = new ChartFeed(makeLineChart(`chart_press${deviceId}`, 'ORPHE INSOLE pressure [ADC]',
@@ -72,13 +74,15 @@ function createPressurePanel(deviceId, defaultFoot) {
     /** ハードウェア版（'INSL1.0' | 'INSL1.1'）を切り替え、配置・写真・呼び名を差し替える */
     function setRevision(nextRev) {
         const value = nextRev || DEFAULT_INSOLE_REVISION;
-        if (value === rev) return;
+        if (value === rev) return false;
         rev = value;
+        clearPressure(false);
         layout = U.sensorLayoutImageFor(rev);
         // 写真は CSS で切り替える（data-rev="INSL1.0" のときだけ旧写真）
         mapEl.dataset.rev = rev;
         layoutDots();
         applyLabels();
+        return true;
     }
 
     function setFoot(side, force) {
@@ -87,6 +91,17 @@ function createPressurePanel(deviceId, defaultFoot) {
         mapEl.classList.toggle('is-left', side === 'L');
         mapEl.classList.toggle('is-right', side === 'R');
         layoutDots();
+    }
+
+    function clearPressure(updateChart = true) {
+        latest = null;
+        maxSeen = 1500;
+        copEl.style.display = 'none';
+        dots.forEach(dot => { dot.style.backgroundColor = ''; });
+        feed.pending.length = 0;
+        feed.chart.data.labels.length = 0;
+        feed.chart.data.datasets.forEach(dataset => { dataset.data.length = 0; });
+        if (updateChart) feed.chart.update('none');
     }
 
     function push(frame) {
@@ -121,5 +136,5 @@ function createPressurePanel(deviceId, defaultFoot) {
         }
     }
 
-    return { init, setFoot, setRevision, push, render };
+    return { init, setFoot, setRevision, push, render, clearPressure };
 }

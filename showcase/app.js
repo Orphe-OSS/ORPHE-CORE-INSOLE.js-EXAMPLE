@@ -12,8 +12,6 @@
 const HISTORY = 200;           // チャートに表示するサンプル数
 const RENDER_INTERVAL_MS = 33; // 描画間隔（約30fps）
 const LIVE_TIMEOUT_MS = 1500;  // ライブ受信がこの時間途絶えたらデモ再生に戻る
-const FOOT_LOCAL_X_RANGE = 0.58;
-const FOOT_LOCAL_Y_RANGE = 0.9;
 const FOOT_CENTER_X = { L: -0.28, R: 0.28 };
 const STATO_WINDOW_MS = 30000;
 const PRESSURE_GAUGE_MAX = 10000;
@@ -99,28 +97,6 @@ class ChartFeed {
         }
         return true;
     }
-}
-
-/** 写真座標（版別・左右反転済み）の加重平均を足ローカル座標に変換して推定中心を求める */
-function computeFootPressureState(values, side, rev) {
-    if (!Array.isArray(values)) return null;
-    const layout = pressureImageLayout(rev, side);
-    let load = 0;
-    let x = 0;
-    let y = 0;
-    values.slice(0, 6).forEach((raw, index) => {
-        const value = Math.max(0, Number(raw) || 0);
-        const imagePoint = layout[index];
-        const localX = (imagePoint.x - 0.5) * FOOT_LOCAL_X_RANGE;
-        const localY = (0.5 - imagePoint.y) * FOOT_LOCAL_Y_RANGE;
-        load += value;
-        x += localX * value;
-        y += localY * value;
-    });
-    if (load <= 0) {
-        return { side, values, load: 0, cop: { x: 0, y: 0 } };
-    }
-    return { side, values, load, cop: { x: x / load, y: y / load } };
 }
 
 function combineFootPressureStates(left, right) {
@@ -305,8 +281,6 @@ const latestQuat = [null, null];
 let swapPitchRoll = false;
 const latestPressure = [null, null];
 const sides = ['L', 'R'];                      // 表示上のL/R（mount_position で更新）
-// 接続中デバイスのハードウェア版（圧力センサ配置）。デモ再生中は既定の INSL1.1 で表示する
-const liveRevisions = [DEFAULT_INSOLE_REVISION, DEFAULT_INSOLE_REVISION];
 
 let pressurePanels = [];
 let imuPanels = [];
@@ -339,7 +313,8 @@ function dispatchFrame(deviceId, frame, isLive) {
         lastLiveAtDev[deviceId] = lastLiveAt;
     }
 
-    pressurePanels[deviceId].setRevision(isLive ? liveRevisions[deviceId] : DEFAULT_INSOLE_REVISION);
+    const revision = isLive ? connectedInsoleRevision(insoles[deviceId]) : frame.hardwareRevision;
+    if (pressurePanels[deviceId].setRevision(revision)) latestPressure[deviceId] = null;
     pressurePanels[deviceId].push(frame);
     imuPanels[deviceId].push(frame);
     if (frame.press) {
@@ -351,7 +326,7 @@ function dispatchFrame(deviceId, frame, isLive) {
     }
     if (frame.euler) latestEuler[deviceId] = frame.euler;
 
-    if (Recorder.recording) Recorder.add(deviceId, frame, isLive);
+    if (Recorder.recording) Recorder.add(deviceId, frame, isLive, revision);
 }
 
 //--------------------------------------------------
@@ -372,9 +347,9 @@ const Recorder = {
     stop() {
         this.recording = false;
     },
-    add(deviceId, frame, isLive) {
+    add(deviceId, frame, isLive, hardwareRevision) {
         if (isLive) this.liveSeen = true;
-        this.rows.push({ device: deviceId, ...frame });
+        this.rows.push({ device: deviceId, ...frame, hardwareRevision });
     },
     toCSV() {
         const fmt = (v, d) => (v === null || v === undefined) ? '' : v.toFixed(d);
@@ -389,6 +364,7 @@ const Recorder = {
                 fmt(f.gyro?.x, 2), fmt(f.gyro?.y, 2), fmt(f.gyro?.z, 2),
                 fmt(f.quat?.w, 5), fmt(f.quat?.x, 5), fmt(f.quat?.y, 5), fmt(f.quat?.z, 5),
                 fmt(f.euler?.pitch, 5), fmt(f.euler?.roll, 5), fmt(f.euler?.yaw, 5),
+                f.hardwareRevision ?? '',
             ].join(','));
         }
         return lines.join('\n');
@@ -501,8 +477,6 @@ function applySide(deviceId, side) {
 function applyMountPositionWhenReady(insole, tries = 20) {
     const info = insole.profile.device_information;
     if (info && typeof info.mount_position !== 'undefined') {
-        // hardware_revision は begin() の中で device_information と同時に決まる（未設定なら INSL1.1）
-        liveRevisions[insole.id] = insoleRevisionOf(insole);
         applySide(insole.id, (info.mount_position & 0b1) === 1 ? 'R' : 'L');
         return;
     }
@@ -533,6 +507,12 @@ window.onload = function () {
             {
                 streamingMode: 4,
                 autoReconnect: true,
+                onStateChange({ connected }) {
+                    if (connected || lastLiveAtDev[id] === -Infinity) return;
+                    lastLiveAtDev[id] = -Infinity;
+                    latestPressure[id] = null;
+                    if (!pressurePanels[id].setRevision(null)) pressurePanels[id].clearPressure();
+                },
                 sensorDataMode: 'realtime',
                 outputs: { sensorValues: true, stepAnalysis: false },
                 fifo: {

@@ -180,11 +180,10 @@ The page remembers volume and ambience in `localStorage`. Session JSON records t
 
 ## Sensor layout and mapping
 
-The pressure map follows the insole hardware revision. After connecting, the page reads
-`profile.hardware_revision` (`INSL1.0` | `INSL1.1`) per foot and switches the sensor positions, the insole photo,
-the mapping labels, and the region grouping. Unknown revisions (and `test.html`) use `INSL1.1`.
+接続後に足ごとの `profile.hardware_revision` を読み、圧力センサーの位置・写真・ラベル・部位の集計を切り替えます。
+版が不明な場合は INSL1.0、`test.html` の合成データは INSL1.1 の配置を使います。
 
-| Sensor (`press.values[i]`) | INSL1.1 (default) | INSL1.0 (legacy) |
+| Sensor (`press.values[i]`) | INSL1.1 | INSL1.0 |
 | --- | --- | --- |
 | `1` (`values[0]`) | toe, medial | toe, medial |
 | `2` (`values[1]`) | first metatarsal head (ball, medial) | first metatarsal head (ball, medial) |
