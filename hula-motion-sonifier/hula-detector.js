@@ -60,14 +60,60 @@
     sampleRecordIntervalMs: 50,
   };
 
-  const SENSOR_LAYOUT = [
-    { label: 1, x: 0.25, y: 0.17, region: "toe-medial" },
-    { label: 2, x: 0.25, y: 0.34, region: "ball-medial" },
-    { label: 3, x: 0.64, y: 0.22, region: "toe-lateral" },
-    { label: 4, x: 0.54, y: 0.35, region: "ball-center" },
-    { label: 5, x: 0.79, y: 0.37, region: "lateral-midfoot" },
-    { label: 6, x: 0.60, y: 0.88, region: "heel" },
-  ];
+  // Sensor positions on the insole photo, right-foot based (x: 0 = medial, 1 = lateral; y: 0 = toe, 1 = heel).
+  // The left foot mirrors x (1 - x). Values are the SDK's OrpheInsoleUtils.sensorLayoutImageFor(rev)
+  // (left-foot photo, x = 1 is medial) mirrored to the right foot. ch4 / ch5 moved in INSL1.1.
+  const DEFAULT_HARDWARE_REVISION = "INSL1.0";
+  const SENSOR_LAYOUTS = {
+    "INSL1.1": [
+      { label: 1, x: 0.2404, y: 0.168, region: "toe-medial" },
+      { label: 2, x: 0.2487, y: 0.332, region: "ball-medial" },
+      { label: 3, x: 0.5976, y: 0.221, region: "toe-lateral" },
+      { label: 4, x: 0.7243, y: 0.3816, region: "ball-lateral" },
+      { label: 5, x: 0.6653, y: 0.5985, region: "lateral-arch" },
+      { label: 6, x: 0.4448, y: 0.8206, region: "heel" },
+    ],
+    "INSL1.0": [
+      { label: 1, x: 0.2404, y: 0.168, region: "toe-medial" },
+      { label: 2, x: 0.2487, y: 0.332, region: "ball-medial" },
+      { label: 3, x: 0.5976, y: 0.221, region: "toe-lateral" },
+      { label: 4, x: 0.4755, y: 0.3483, region: "ball-center" },
+      { label: 5, x: 0.7116, y: 0.3681, region: "lateral-midfoot" },
+      { label: 6, x: 0.4448, y: 0.8206, region: "heel" },
+    ],
+  };
+
+  // In the browser, prefer the SDK's coordinates when it provides them (SDK v0.5.0+).
+  (function syncLayoutsWithSdk() {
+    const sdk = typeof globalThis !== "undefined" ? globalThis.OrpheCoreInsoleJS : null;
+    const U = sdk && sdk.OrpheInsoleUtils;
+    if (!U || typeof U.sensorLayoutImageFor !== "function") return;
+    Object.keys(SENSOR_LAYOUTS).forEach((revision) => {
+      try {
+        const points = U.sensorLayoutImageFor(revision);
+        if (!Array.isArray(points) || points.length < SENSOR_LAYOUTS[revision].length) return;
+        SENSOR_LAYOUTS[revision].forEach((sensor, index) => {
+          const point = points[index];
+          if (Number.isFinite(point.x) && Number.isFinite(point.y)) {
+            sensor.x = 1 - point.x;
+            sensor.y = point.y;
+          }
+        });
+      } catch (error) {
+        // Older SDK: keep the bundled values.
+      }
+    });
+  })();
+
+  function normalizeHardwareRevision(revision) {
+    return revision === "INSL1.1" ? revision : DEFAULT_HARDWARE_REVISION;
+  }
+
+  function sensorLayoutFor(revision) {
+    return SENSOR_LAYOUTS[normalizeHardwareRevision(revision)];
+  }
+
+  const SENSOR_LAYOUT = SENSOR_LAYOUTS[DEFAULT_HARDWARE_REVISION];
 
   const DEFAULT_SENSOR_MAP = [0, 1, 2, 3, 4, 5];
 
@@ -103,15 +149,19 @@
     return map.map((rawIndex) => raw[rawIndex] || 0);
   }
 
-  function getSensorPosition(index, side) {
-    const sensor = SENSOR_LAYOUT[index];
+  function getSensorPosition(index, side, revision) {
+    const sensor = sensorLayoutFor(revision)[index];
     const x = side === SIDE_LEFT ? 1 - sensor.x : sensor.x;
     return { ...sensor, x };
   }
 
-  function computeFootFeatures(values, side, sensorMap) {
+  function computeFootFeatures(values, side, sensorMap, revision) {
+    const hardwareRevision = normalizeHardwareRevision(revision);
     const pressure = mapPressureToPhysicalSensors(values, sensorMap);
     const total = sum(pressure);
+    // Regions (p0..p5 = ch1..ch6). The groups are the same in both revisions except "lateral":
+    //   INSL1.1: ch4 = little-toe ball (lateral forefoot), ch5 = lateral arch (midfoot)
+    //   INSL1.0: ch4 = center of the midfoot, ch5 = lateral midfoot
     const toe = pressure[0] + pressure[2];
     const ball = pressure[1] + pressure[3];
     const forefoot = toe + ball;
@@ -119,10 +169,12 @@
     const nonHeel = forefoot + midfoot;
     const heel = pressure[5];
     const medial = pressure[0] + pressure[1];
-    const lateral = pressure[2] + pressure[4];
+    const lateral = hardwareRevision === "INSL1.0"
+      ? pressure[2] + pressure[4]
+      : pressure[2] + pressure[3] + pressure[4];
     const denominator = total || 1;
     const cop = pressure.reduce((point, value, index) => {
-      const sensor = getSensorPosition(index, side);
+      const sensor = getSensorPosition(index, side, hardwareRevision);
       point.x += sensor.x * value;
       point.y += sensor.y * value;
       return point;
@@ -135,6 +187,7 @@
       pressure,
       rawPressure: normalizePressure(values),
       sensorMap: normalizeSensorMap(sensorMap),
+      hardwareRevision,
       total,
       toe,
       ball,
@@ -263,9 +316,12 @@
     }
 
     reset() {
+      if (!this.hardwareRevision) {
+        this.hardwareRevision = { left: DEFAULT_HARDWARE_REVISION, right: DEFAULT_HARDWARE_REVISION };
+      }
       this.lastPressure = {
-        left: computeFootFeatures([], SIDE_LEFT),
-        right: computeFootFeatures([], SIDE_RIGHT),
+        left: computeFootFeatures([], SIDE_LEFT, undefined, this.hardwareRevision.left),
+        right: computeFootFeatures([], SIDE_RIGHT, undefined, this.hardwareRevision.right),
       };
       this.motion = {
         left: { acc: null, previousAcc: null, samples: [] },
@@ -365,11 +421,23 @@
       };
     }
 
+    /**
+     * 片足のインソールの版を設定し、適用した版を返す。
+     * 接続前などで版が不明なときは INSL1.0 を使う。
+     */
+    setHardwareRevision(side, revision) {
+      if (!SIDES.includes(side)) {
+        throw new Error(`Unknown side: ${side}`);
+      }
+      this.hardwareRevision[side] = normalizeHardwareRevision(revision);
+      return this.hardwareRevision[side];
+    }
+
     updatePressure(side, values, timestamp = Date.now(), sensorMap) {
       if (!SIDES.includes(side)) {
         throw new Error(`Unknown side: ${side}`);
       }
-      this.lastPressure[side] = computeFootFeatures(values, side, sensorMap);
+      this.lastPressure[side] = computeFootFeatures(values, side, sensorMap, this.hardwareRevision[side]);
       return this.update(timestamp);
     }
 
@@ -626,7 +694,7 @@
       const edges = [];
       SIDES.forEach((side) => {
         const foot = frame.feet[side];
-        const previousFoot = this.lastFrame ? this.lastFrame.feet[side] : computeFootFeatures([], side);
+        const previousFoot = this.lastFrame ? this.lastFrame.feet[side] : computeFootFeatures([], side, undefined, this.hardwareRevision[side]);
         const pressureRise = foot.total - previousFoot.total;
         const flatReady = foot.total >= this.options.footFlatTotalPressure
           && foot.heelRatio >= this.options.footFlatHeelRatio
@@ -1366,7 +1434,11 @@
   return {
     DEFAULT_OPTIONS,
     SENSOR_LAYOUT,
+    SENSOR_LAYOUTS,
+    DEFAULT_HARDWARE_REVISION,
     DEFAULT_SENSOR_MAP,
+    normalizeHardwareRevision,
+    sensorLayoutFor,
     SIDE_LEFT,
     SIDE_RIGHT,
     computeFootFeatures,

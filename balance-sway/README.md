@@ -36,7 +36,7 @@ Source: https://shop.orphe.io/en/products/orphe-insole-%CE%B2-evaluation-kit and
 
 ## Implementation Notes
 
-- CoP is calculated as a weighted average over the approximate `SensorLayout` positions in `balance-sway.js`.
+- CoP は、SDK の `sensorLayoutFor(revision)` で取得した座標を `OrpheInsoleUtils.computeCoP()` に渡して計算します。配置と写真は足ごとの `profile.hardware_revision` に合わせます。版が不明な場合は INSL1.0、合成デモは INSL1.1 です。CSV のヘッダー前に `# hardware_revision_left/right` として出力します。
 - The global CoP is a load-weighted combination of the current left and right foot CoP values.
 - Connection uses the `buildInsoleToolkit()` switch UI from `orphe-core-insole-toolkit.js`. The page subscribes to the toolkit-owned `insoles[0]` / `insoles[1]` (`OrpheCoreInsole`) with `on('press' | 'converted_acc' | 'converted_gyro' | 'quat', ...)` and `onEvent('onConnect' | 'onDisconnect' | 'onStartNotify' | 'onError', ...)`, and switches the streaming mode with `commands.setDataStreamingMode()`.
 - The `Six Sensors / Foot` panel now uses the `examples/showcase/` pressure-map graphics: ORPHE INSOLE left/right PNGs, the showcase six-point pressure layout, dynamic blue-to-red pressure scaling, a cyan CoP marker, and left/right volume bars.

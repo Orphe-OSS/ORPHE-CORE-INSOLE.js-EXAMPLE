@@ -12,8 +12,6 @@
 const HISTORY = 200;           // チャートに表示するサンプル数
 const RENDER_INTERVAL_MS = 33; // 描画間隔（約30fps）
 const LIVE_TIMEOUT_MS = 1500;  // ライブ受信がこの時間途絶えたらデモ再生に戻る
-const FOOT_LOCAL_X_RANGE = 0.58;
-const FOOT_LOCAL_Y_RANGE = 0.9;
 const FOOT_CENTER_X = { L: -0.28, R: 0.28 };
 const STATO_WINDOW_MS = 30000;
 const PRESSURE_GAUGE_MAX = 10000;
@@ -99,33 +97,6 @@ class ChartFeed {
         }
         return true;
     }
-}
-
-function pressurePositionForSide(layoutPoint, side) {
-    return {
-        x: side === 'R' ? 1 - layoutPoint.x : layoutPoint.x,
-        y: layoutPoint.y,
-    };
-}
-
-function computeFootPressureState(values, side) {
-    if (!Array.isArray(values)) return null;
-    let load = 0;
-    let x = 0;
-    let y = 0;
-    values.slice(0, 6).forEach((raw, index) => {
-        const value = Math.max(0, Number(raw) || 0);
-        const imagePoint = pressurePositionForSide(PRESSURE_SENSOR_LAYOUT[index], side);
-        const localX = (imagePoint.x - 0.5) * FOOT_LOCAL_X_RANGE;
-        const localY = (0.5 - imagePoint.y) * FOOT_LOCAL_Y_RANGE;
-        load += value;
-        x += localX * value;
-        y += localY * value;
-    });
-    if (load <= 0) {
-        return { side, values, load: 0, cop: { x: 0, y: 0 } };
-    }
-    return { side, values, load, cop: { x: x / load, y: y / load } };
 }
 
 function combineFootPressureStates(left, right) {
@@ -342,6 +313,8 @@ function dispatchFrame(deviceId, frame, isLive) {
         lastLiveAtDev[deviceId] = lastLiveAt;
     }
 
+    const revision = isLive ? connectedInsoleRevision(insoles[deviceId]) : frame.hardwareRevision;
+    if (pressurePanels[deviceId].setRevision(revision)) latestPressure[deviceId] = null;
     pressurePanels[deviceId].push(frame);
     imuPanels[deviceId].push(frame);
     if (frame.press) {
@@ -353,7 +326,7 @@ function dispatchFrame(deviceId, frame, isLive) {
     }
     if (frame.euler) latestEuler[deviceId] = frame.euler;
 
-    if (Recorder.recording) Recorder.add(deviceId, frame, isLive);
+    if (Recorder.recording) Recorder.add(deviceId, frame, isLive, revision);
 }
 
 //--------------------------------------------------
@@ -374,9 +347,9 @@ const Recorder = {
     stop() {
         this.recording = false;
     },
-    add(deviceId, frame, isLive) {
+    add(deviceId, frame, isLive, hardwareRevision) {
         if (isLive) this.liveSeen = true;
-        this.rows.push({ device: deviceId, ...frame });
+        this.rows.push({ device: deviceId, ...frame, hardwareRevision });
     },
     toCSV() {
         const fmt = (v, d) => (v === null || v === undefined) ? '' : v.toFixed(d);
@@ -391,6 +364,7 @@ const Recorder = {
                 fmt(f.gyro?.x, 2), fmt(f.gyro?.y, 2), fmt(f.gyro?.z, 2),
                 fmt(f.quat?.w, 5), fmt(f.quat?.x, 5), fmt(f.quat?.y, 5), fmt(f.quat?.z, 5),
                 fmt(f.euler?.pitch, 5), fmt(f.euler?.roll, 5), fmt(f.euler?.yaw, 5),
+                f.hardwareRevision ?? '',
             ].join(','));
         }
         return lines.join('\n');
@@ -533,6 +507,12 @@ window.onload = function () {
             {
                 streamingMode: 4,
                 autoReconnect: true,
+                onStateChange({ connected }) {
+                    if (connected || lastLiveAtDev[id] === -Infinity) return;
+                    lastLiveAtDev[id] = -Infinity;
+                    latestPressure[id] = null;
+                    if (!pressurePanels[id].setRevision(null)) pressurePanels[id].clearPressure();
+                },
                 sensorDataMode: 'realtime',
                 outputs: { sensorValues: true, stepAnalysis: false },
                 fifo: {
@@ -1089,7 +1069,7 @@ window.onload = function () {
         let right = null;
         for (let id = 0; id < 2; id++) {
             const side = sides[id];
-            const foot = computeFootPressureState(latestPressure[id], side);
+            const foot = computeFootPressureState(latestPressure[id], side, pressurePanels[id].getRevision());
             if (!foot) continue;
             if (side === 'L') left = foot;
             if (side === 'R') right = foot;
