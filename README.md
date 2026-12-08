@@ -39,7 +39,7 @@ insoles[0].on('press', (press) => draw(press.values));
 - 実機が無いときは `OrpheCoreInsoleJS.createInsoleSimulator()` で擬似 INSOLE を使えます（例: `quaternion-validation/?sim=1`）。
 - 旧 API との対応表は [ORPHE-CORE-INSOLE.js の README](https://github.com/Orphe-OSS/ORPHE-CORE-INSOLE.js#旧-api-からの移行) にあります。
 
-上記 URL は `v0.5.0` タグを参照し、タグ公開後に CDN から取得できます。公開前の SDK を検証する場合は、下記のローカル切替手順を使ってください。
+上記URLは公開済みの `v0.5.0` タグを参照します。未リリースのSDKを検証する場合は、下記のローカル切替手順を使ってください。
 
 ## 構成
 
