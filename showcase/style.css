@@ -171,10 +171,19 @@ html {
 }
 
 .insole-map.is-left {
-  background-image: url("./assets/orphe-insole-left.png");
+  background-image: url("./assets/orphe-insole-left-insl1-1.png");
 }
 
 .insole-map.is-right {
+  background-image: url("./assets/orphe-insole-right-insl1-1.png");
+}
+
+/* INSL1.0（旧配置）の個体では、④⑤の十字印が旧位置にある写真を使う */
+.insole-map.is-left[data-rev="INSL1.0"] {
+  background-image: url("./assets/orphe-insole-left.png");
+}
+
+.insole-map.is-right[data-rev="INSL1.0"] {
   background-image: url("./assets/orphe-insole-right.png");
 }
 

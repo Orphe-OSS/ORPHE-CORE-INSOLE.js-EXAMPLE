@@ -119,6 +119,22 @@ node scripts/bump-sdk.mjs v0.3.1      # example・README・scripts の CDN 参�
 FIFO や欠損判定のように複数の example で使う処理は、ページごとに実装しません。
 SDK の責務はライブラリ（ORPHE-CORE-INSOLE.js の `develop` への PR）に、UI 向けの処理は `assets/js/` にまとめます。詳しくは [AGENTS.md](AGENTS.md) を参照してください。
 
+### 圧力センサーの配置（INSL1.0 / INSL1.1）
+
+INSOLE の圧力センサー ④⑤ の位置は、ハードウェア版で異なります（ほかの ch は同じ位置です）。
+
+| 版 | ④ | ⑤ |
+|---|---|---|
+| INSL1.1 | 小趾球 | 土踏まず外側 |
+| INSL1.0（版不明時の既定） | 中足部中央 | 中足部外側 |
+
+位置や名前を使う example は、次の方針で版を切り替えます。
+
+- 接続後に `ble.profile.hardware_revision`（SDK v0.5.0 以降）を足ごとに読み、その版の配置を使います。未接続時や共有ブリッジの Secondary タブなどで版を取得できない場合は INSL1.0 で表示します。
+- INSL1.1 用の合成デモはデータに合わせて INSL1.1 で表示します。showcase で CSV を再生するときは、記録された `hardware_revision` を使います。列がない旧形式や空欄の行は INSL1.0 で表示します。
+- 座標と名前は自前で持たず、`OrpheCoreInsoleJS.OrpheInsoleUtils` の `sensorLayoutImageFor(rev)`（写真上の座標）、`sensorLayoutFor(rev)`（CoP 用の足座標）、`pressureSensorLabelsFor(rev)`（呼び名）から取ります。
+- インソール写真は `showcase/assets/orphe-insole-{left,right}-insl1-1.png`（INSL1.1）と `orphe-insole-{left,right}.png`（INSL1.0）を使い分けます。
+
 ## 移元から変えたこと
 
 - ライブラリの呼び出しを、旧 `Orphe` / `OrpheInsole` の API から新しい共通 API（`OrpheCoreInsole`）に書き直しました。

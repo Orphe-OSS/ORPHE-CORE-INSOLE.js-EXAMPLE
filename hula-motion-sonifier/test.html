@@ -214,20 +214,26 @@
     let now = Date.now();
     const log = document.getElementById("log");
 
+    // 疑似パターンは INSL1.1 の配置（p0..p5 = ch1..ch6）:
+    //   1 つま先内側 / 2 母趾球 / 3 つま先外側 / 4 小趾球 / 5 土踏まず外側 / 6 踵
+    //   内側 = 1+2、外側 = 3+4+5、前足部 = 1-4、中足部 = 5
+    detector.setHardwareRevision("left", "INSL1.1");
+    detector.setHardwareRevision("right", "INSL1.1");
+
     const pressure = {
-      grounded: [34, 34, 34, 34, 54, 120],
+      grounded: [34, 40, 30, 38, 44, 120],
       light: [8, 8, 8, 8, 5, 5],
-      leftHeavy: [70, 70, 60, 60, 70, 100],
-      rightHeavy: [70, 70, 60, 60, 70, 100],
+      leftHeavy: [70, 70, 60, 64, 66, 100],
+      rightHeavy: [70, 70, 60, 64, 66, 100],
       forefootPoint: [24, 24, 24, 24, 4, 0],
-      support: [74, 74, 66, 66, 70, 120],
-      heelsUp: [80, 80, 72, 72, 70, 5],
-      swayLeft: [78, 72, 58, 58, 72, 88],
-      swayRight: [52, 50, 46, 46, 58, 70],
-      amiMedial: [112, 104, 40, 44, 44, 48],
-      amiLateral: [42, 46, 112, 88, 96, 44],
-      amiFront: [112, 96, 108, 88, 42, 32],
-      amiBack: [42, 48, 42, 48, 78, 156],
+      support: [74, 74, 66, 70, 62, 120],
+      heelsUp: [84, 84, 74, 78, 30, 5],
+      swayLeft: [78, 72, 58, 60, 70, 88],
+      swayRight: [52, 50, 46, 48, 56, 70],
+      amiMedial: [112, 104, 40, 30, 28, 48],
+      amiLateral: [42, 46, 112, 104, 92, 44],
+      amiFront: [112, 96, 108, 96, 30, 32],
+      amiBack: [42, 48, 42, 40, 96, 156],
     };
 
     function step(left, right, dt = 260) {

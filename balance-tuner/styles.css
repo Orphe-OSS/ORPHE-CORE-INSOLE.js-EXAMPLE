@@ -467,10 +467,18 @@ body[data-sonification-mode="harmony"] .meter-target {
 }
 
 .foot-map.is-left {
-  background-image: url("../showcase/assets/orphe-insole-left.png");
+  background-image: url("../showcase/assets/orphe-insole-left-insl1-1.png");
 }
 
 .foot-map.is-right {
+  background-image: url("../showcase/assets/orphe-insole-right-insl1-1.png");
+}
+
+.foot-map.is-left[data-rev="INSL1.0"] {
+  background-image: url("../showcase/assets/orphe-insole-left.png");
+}
+
+.foot-map.is-right[data-rev="INSL1.0"] {
   background-image: url("../showcase/assets/orphe-insole-right.png");
 }
 

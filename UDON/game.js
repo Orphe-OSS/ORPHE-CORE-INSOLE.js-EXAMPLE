@@ -447,10 +447,10 @@
   }
 
   var demo = { timer: null, pulses: [[], []], soles: [[], []], next: 0 };
-  // おためしモードでまねる足うらの圧力。実機と同じく、のせていなくても 220 前後の値が出ていて、
-  // 立っているだけで かかと・中足部に少し圧がかかっている
+  // おためしモードでまねる足うらの圧力（INSL1.1 の配置）。実機と同じく、のせていなくても 220 前後の値が出ていて、
+  // 立っているだけで かかと・土踏まず（外）・母趾球・小趾球に少し圧がかかっている
   var DEMO_FLOOR = [220, 222, 220, 256, 222, 221];
-  var DEMO_STAND = [0, 10, 0, 40, 90, 150];
+  var DEMO_STAND = [0, 30, 0, 45, 60, 150];
 
   function demoTick() {
     var now = performance.now();
@@ -473,7 +473,7 @@
     }
   }
 
-  /** おためしモード × INSOLE: かかとから着いて、つま先へぬける 1 歩ぶんの圧力をまねる */
+  /** おためしモード × INSOLE: かかとから着いて、足の外がわを通り、つま先へぬける 1 歩ぶんの圧力をまねる（INSL1.1） */
   function demoPress(foot, now) {
     var v = DEMO_FLOOR.map(function (base, ch) { return base + DEMO_STAND[ch] + (Math.random() - 0.5) * 3; });
     var list = demo.soles[foot];
@@ -482,8 +482,8 @@
       if (u > 1) { list.splice(i, 1); continue; }
       var e = Math.pow(Math.sin(Math.PI * u), 0.7) * list[i].amp * 900;
       v[5] += e * 0.45 * (1.25 - u);          // かかと
-      v[4] += e * 0.26;                        // 中足部（外）
-      v[3] += e * 0.12;                        // 中足部（中）
+      v[4] += e * 0.22 * (1 - u) * 1.6;        // 土踏まず（外）
+      v[3] += e * 0.16 * u * 1.6;              // 小趾球
       v[1] += e * 0.16 * u * 1.6;              // 母趾球
       v[0] += e * 0.10 * u * u * 2;            // つま先（内）
       v[2] += e * 0.05 * u * u * 2;            // つま先（外）
@@ -497,6 +497,7 @@
     if (state.mode !== mode) { detector.reset(); press.reset(); fusion.reset(); }   // 実機とおためしのデータを混ぜない
     state.mode = mode;
     stage.dataset.mode = mode;
+    applyRevisions();
     if (mode === 'demo' && !demo.timer) demo.timer = setInterval(demoTick, 10);
     if (mode !== 'demo' && demo.timer) { clearInterval(demo.timer); demo.timer = null; }
   }
@@ -1197,14 +1198,15 @@
       var side = i === 0 ? 'L' : 'R';
       var name = i === 0 ? '左足' : '右足';
       if (!f.ok) {
-        html += '<figure class="u-sole-foot is-none">' + UdonArt.insoleMap(side, { layout: UdonInsolePressure.LAYOUT }) +
+        html += '<figure class="u-sole-foot is-none">' + UdonArt.insoleMap(side, { layout: press.layout(i) }) +
           '<figcaption><b>' + name + '</b><p>きろくがありません</p></figcaption></figure>';
         return;
       }
       var max = Math.max.apply(null, f.share) || 1;
       var zones = [['つま先', f.fore], ['まんなか', f.mid], ['かかと', f.heel]];
       html += '<figure class="u-sole-foot">' +
-        UdonArt.insoleMap(side, { layout: UdonInsolePressure.LAYOUT, values: f.share.map(function (v) { return v / max; }) }) +
+        // 集計したときの配置（インソールの版）で描く
+        UdonArt.insoleMap(side, { layout: UdonInsolePressure.layoutFor(f.revision), values: f.share.map(function (v) { return v / max; }) }) +
         '<figcaption><b>' + name + '</b><ul class="u-sole-zones">' + zones.map(function (z) {
           return '<li><span>' + z[0] + '</span><i><em style="width:' + pct(z[1]) + '%"></em></i><b>' + pct(z[1]) + '<small>%</small></b></li>';
         }).join('') + '</ul>' +
@@ -1799,6 +1801,8 @@
     var px = leg.x + 330 * k, py = y + 800 * k;   // 足首のあたり
     var pads = press.pads(i);
     var live = soleLoad(i) !== null;
+    // 帯は版に関係なく同じ ch の組み合わせ。INSL1.1: つま先 / 母趾球・小趾球・土踏まず（外） / かかと、
+    // INSL1.0: つま先 / 母趾球・中足部（中・外） / かかと
     var zone = live ? [Math.max(pads[0], pads[2]), Math.max(pads[1], pads[3], pads[4]), pads[5]] : [0, 0, 0];
     ctx.save();
     ctx.translate(px, py); ctx.rotate(leg.tilt); ctx.translate(-px, -py);
@@ -2124,11 +2128,27 @@
   var soleMaps = { hud: [null, null], tryout: [null, null] };
 
   function buildSoleMap(host, foot) {
-    host.innerHTML = UdonArt.insoleMap(foot === 0 ? 'L' : 'R', { layout: UdonInsolePressure.LAYOUT });
+    host.innerHTML = UdonArt.insoleMap(foot === 0 ? 'L' : 'R', { layout: press.layout(foot) });
     return {
+      host: host, foot: foot,
       pads: Array.prototype.slice.call(host.querySelectorAll('.udon-pad')),
       cop: host.querySelector('.udon-cop'), shown: -1
     };
+  }
+
+  var DEMO_INSOLE_REVISION = 'INSL1.1';
+  // 接続した足ごとの版（profile.hardware_revision）。null は INSL1.0 の配置で扱う
+  var insoleRevs = [null, null];
+
+  /** 足ごとのセンサの配置を、いまのモードに合わせる（おためしは INSL1.1）。変わった足の足うらマップは描き直す */
+  function applyRevisions() {
+    for (var f = 0; f < 2; f++) {
+      if (!press.setRevision(f, state.mode === 'demo' ? DEMO_INSOLE_REVISION : insoleRevs[f])) continue;
+      ['hud', 'tryout'].forEach(function (k) {
+        var m = soleMaps[k][f];
+        if (m) soleMaps[k][f] = buildSoleMap(m.host, m.foot);
+      });
+    }
   }
 
   function paintSoleMap(map, foot, now) {
@@ -2603,6 +2623,15 @@
           toast('INSOLE の接続が切れました。つながり直したら「つづける」を押してください');
         }
       }
+    },
+    /**
+     * insole-connect.js から: その足につないだインソールのハードウェアの版（'INSL1.0' | 'INSL1.1' | null）。
+     * センサの配置（圧力の中心・足うらマップ・帯）を版に合わせる。null は INSL1.0 として扱う
+     */
+    setInsoleRevision: function (foot, rev) {
+      if (foot !== 0 && foot !== 1) return;
+      insoleRevs[foot] = rev || null;
+      applyRevisions();
     },
     press: press,
     /** scripts.js から: 接続・切断の通知（表示の更新は届いているデータを見て行うので、ここでは切断だけ扱う） */

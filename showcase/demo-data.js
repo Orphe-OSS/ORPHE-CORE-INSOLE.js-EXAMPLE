@@ -7,10 +7,12 @@
  * そのままデモ再生のソースとして差し替えられる。
  *
  * フレーム形式（ライブ受信と共通。app.js の dispatchFrame に渡す単位）:
- *   { device, t[ms], serial, press:[6]|null, acc:{x,y,z}[G]|null,
+ *   { device, t[ms], serial, hardwareRevision?, press:[6]|null, acc:{x,y,z}[G]|null,
  *     gyro:{x,y,z}[dps]|null, quat:{w,x,y,z}|null, euler:{pitch,roll,yaw}[rad]|null }
  */
 const DemoData = (function () {
+
+    const DEMO_HARDWARE_REVISION = 'INSL1.1';
 
     const CSV_HEADER = [
         'device', 'timestamp', 'serial_number',
@@ -18,7 +20,7 @@ const DemoData = (function () {
         'acc_x', 'acc_y', 'acc_z',
         'gyro_x', 'gyro_y', 'gyro_z',
         'quat_w', 'quat_x', 'quat_y', 'quat_z',
-        'euler_pitch', 'euler_roll', 'euler_yaw',
+        'euler_pitch', 'euler_roll', 'euler_yaw', 'hardware_revision',
     ];
 
     // 歩行周期内のガウス状の山。phase, center は 0..1
@@ -42,22 +44,22 @@ const DemoData = (function () {
 
     /**
      * 1サンプル分を合成する。
-     * チャネル割当は hula-motion-sonifier の SENSOR_LAYOUT に合わせる:
-     *   0:toe-medial 1:ball-medial 2:toe-lateral 3:ball-center 4:lateral-midfoot 5:heel
+     * チャネル割当は INSL1.1（合成歩行データのハードウェア版）の配置に合わせる:
+     *   0:toe-medial 1:ball-medial 2:toe-lateral 3:ball-lateral 4:arch-lateral 5:heel
      */
     function sampleAt(t, phase, mirror) {
         const STANCE = 0.6; // 接地期の割合
         const noise = (amp) => (Math.random() - 0.5) * 2 * amp;
         const m = mirror ? -1 : 1; // 右足は左右対称に反転
 
-        // --- 圧力: かかと→中足→母趾球→つま先 へ荷重が移動 ---
+        // --- 圧力: かかと→土踏まず外側→小趾球・母趾球→つま先 へ荷重が移動 ---
         const press = [
-            1800 * bump(phase, 0.52, 0.09),  // 0 toe-medial
-            2600 * bump(phase, 0.42, 0.12),  // 1 ball-medial
-            1300 * bump(phase, 0.48, 0.09),  // 2 toe-lateral
-            2400 * bump(phase, 0.38, 0.12),  // 3 ball-center
-            1500 * bump(phase, 0.25, 0.14),  // 4 lateral-midfoot
-            2800 * bump(phase, 0.12, 0.11),  // 5 heel
+            1800 * bump(phase, 0.52, 0.09),  // 0 toe-medial（つま先内側）
+            2600 * bump(phase, 0.40, 0.12),  // 1 ball-medial（母趾球）
+            1300 * bump(phase, 0.50, 0.09),  // 2 toe-lateral（つま先外側）
+            2200 * bump(phase, 0.37, 0.12),  // 3 ball-lateral（小趾球）
+            1500 * bump(phase, 0.24, 0.13),  // 4 arch-lateral（土踏まず外側）
+            2800 * bump(phase, 0.12, 0.11),  // 5 heel（踵）
         ].map(v => Math.max(0, Math.round(v + noise(50))));
 
         // --- 加速度 [G]: 重力1G + 着地衝撃 + 周期的な揺れ ---
@@ -98,8 +100,8 @@ const DemoData = (function () {
             const t = Math.round(i * 1000 / hz);
             const phaseL = (t % CYCLE_MS) / CYCLE_MS;
             const phaseR = (phaseL + 0.5) % 1;
-            rows.push({ device: 0, t, serial: i, ...sampleAt(t, phaseL, false) });
-            rows.push({ device: 1, t, serial: i, ...sampleAt(t, phaseR, true) });
+            rows.push({ device: 0, t, serial: i, hardwareRevision: DEMO_HARDWARE_REVISION, ...sampleAt(t, phaseL, false) });
+            rows.push({ device: 1, t, serial: i, hardwareRevision: DEMO_HARDWARE_REVISION, ...sampleAt(t, phaseR, true) });
         }
         return rows;
     }
@@ -130,6 +132,7 @@ const DemoData = (function () {
         const rows = [];
         for (let i = 1; i < lines.length; i++) {
             const cols = lines[i].split(',');
+            const revision = cols[idx.hardware_revision]?.trim();
             const press = [0, 1, 2, 3, 4, 5].map(k => num(cols, `press${k}`));
             const acc = { x: num(cols, 'acc_x'), y: num(cols, 'acc_y'), z: num(cols, 'acc_z') };
             const gyro = { x: num(cols, 'gyro_x'), y: num(cols, 'gyro_y'), z: num(cols, 'gyro_z') };
@@ -139,6 +142,7 @@ const DemoData = (function () {
                 device: num(cols, 'device') ?? 0,
                 t: num(cols, 'timestamp') ?? 0,
                 serial: num(cols, 'serial_number') ?? i,
+                hardwareRevision: revision === 'INSL1.0' || revision === 'INSL1.1' ? revision : null,
                 press: press.every(v => v === null) ? null : press.map(v => v ?? 0),
                 acc: acc.x === null ? null : acc,
                 gyro: gyro.x === null ? null : gyro,

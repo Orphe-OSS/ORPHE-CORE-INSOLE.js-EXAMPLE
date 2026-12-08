@@ -47,7 +47,7 @@
   function createLive() {
     return {
       firstSerial: null, latestSerial: null, firstDeviceTimeMs: null, latestDeviceTimeMs: null,
-      samples: 0, batches: [], lag: 0, maxLag: 0, droppedLive: 0,
+      samples: 0, framesPerPacket: Core.FRAMES_PER_PACKET, batches: [], lag: 0, maxLag: 0, droppedLive: 0,
       droppedTotal: null, drainRecovered: 0, catchupRecovered: 0
     };
   }
@@ -374,6 +374,12 @@
     return insole && insole.profile.device_information ? insole.profile.device_information.mount_position : null;
   }
 
+  // begin() で SDK が判定したハードウェア版（圧力センサーの配置）。begin() 前は null
+  function hardwareRevisionOf(id) {
+    const insole = Array.isArray(root.insoles) ? root.insoles[id] : null;
+    return (insole && insole.profile && insole.profile.hardware_revision) || null;
+  }
+
   async function resolveFirmware(id) {
     const insole = Array.isArray(root.insoles) ? root.insoles[id] : null;
     // advertisement の版 → FW 情報のビルド ID の順に解決する（取得できなければ null）
@@ -447,6 +453,10 @@
     for (const sample of samples) {
       if (!sample || !Number.isInteger(sample.serial_number)) continue;
       serials.add(sample.serial_number);
+      // 1 serial のフレーム数は FW で 4 / 8 と変わるので、packet_number の最大値から覚えておく
+      if (Number.isInteger(sample.packet_number) && sample.packet_number + 1 > live.framesPerPacket) {
+        live.framesPerPacket = sample.packet_number + 1;
+      }
       if (Number.isFinite(sample.t) && sample.t > maxT) maxT = sample.t;
       if (live.firstSerial === null) {
         live.firstSerial = sample.serial_number;
@@ -910,6 +920,7 @@
       deviceId: id,
       side: entry.side,
       firmwareVersion: entry.firmwareVersion,
+      hardwareRevision: hardwareRevisionOf(id),
       samples,
       batches: live.batches,
       dropped,

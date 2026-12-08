@@ -575,7 +575,7 @@
   /**
    * ORPHE INSOLE の足うらマップ（上から見たインソールと、6 つの圧力センサ）。side: 'L' | 'R'
    * センサの丸には class="udon-pad" と data-ch（0〜5）が付く。ゲーム中は game.js が r と fill-opacity を書きかえる。
-   * opts.layout = センサの位置（insole-pressure.js の LAYOUT。x: 0 = 外側 … 1 = 内側、y: 0 = つま先 … 1 = かかと）
+   * opts.layout = センサの位置（insole-pressure.js の press.layout(foot) / layoutFor(rev)。版で ch4・ch5 の位置が変わる。x: 0 = 外側 … 1 = 内側、y: 0 = つま先 … 1 = かかと）
    * opts.values = センサごとの押しぐあい 0〜1（リザルトの静止画用）
    */
   function insoleMap(side, opts) {

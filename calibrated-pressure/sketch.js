@@ -8,18 +8,41 @@
  *
  * 校正値は begin() の中でデバイスから自動取得され、insole.profile.pressure_calibrations に入る
  * （orphe-core-insole.js の形式: 6ch ぶんの { func, coefficients } または null）。
- * 取得できない ch・デバイスは null になり、SDK 内蔵の既定係数（ch ごとの 4 次多項式）で換算される。
+ * 取得できない ch・デバイスは null になり、SDK 内蔵の既定式（全 ch 共通の指数関数。ADC ≤ 240 は 0）で換算される。
  * 接続中は insole.commands.fetchPressureCalibrations() で取り直せる（失敗しても例外は出ず null）。
  */
 
 const HISTORY = 100; // グラフに表示するサンプル数
-const LABELS = ['1 つま先内', '2 母趾球', '3 つま先外', '4 中足中央', '5 中足外', '6 踵'];
+const U = OrpheCoreInsoleJS.OrpheInsoleUtils;
+const DEFAULT_REVISION = 'INSL1.0';
 const COLORS = ['#45e6e6', '#ff6040', '#ffffff', '#7f7f7f', '#ffcd56', '#9966ff'];
 
 const charts = [];
 const pending = [[], []]; // 受信したサンプルを描画まで溜めておく
 const calibrationKeys = [];
 const refetching = [false, false];
+const revisions = [DEFAULT_REVISION, DEFAULT_REVISION]; // デバイスごとのハードウェア版（圧力センサーの配置）
+
+// ch の表示名（番号 + 部位名）。④⑤ の位置はハードウェア版で変わる
+function labelsFor(revision) {
+  return U.pressureSensorLabelsFor(revision).map((label, index) => `${index + 1} ${label.ja}`);
+}
+
+// 接続後に判明したハードウェア版をグラフの凡例に反映する（begin() 前は null なので既定版）
+function syncRevision(id) {
+  const insole = insoles[id];
+  const revision = (insole.isConnected() ? insole.profile.hardware_revision : null) ?? DEFAULT_REVISION;
+  if (revisions[id] === revision) return false;
+  revisions[id] = revision;
+  const chart = charts[id];
+  chart.data.labels.length = 0;
+  labelsFor(revision).forEach((label, ch) => {
+    const dataset = chart.data.datasets[ch];
+    dataset.label = label;
+    dataset.data.length = 0;
+  });
+  return true;
+}
 
 // insole.profile.pressure_calibrations を表示用の { sensor_index, func, coeffs } 配列にする（欠けた ch は null）
 function pressureCalibrationOf(insole) {
@@ -28,10 +51,15 @@ function pressureCalibrationOf(insole) {
   return list.map((c, index) => c && { sensor_index: index, func: c.func, coeffs: c.coefficients });
 }
 
-// SDK の既定係数（ch ごとの 4 次多項式）。古い SDK では無いので表に出さない
-function defaultCoefficientsOf(index) {
-  const table = window.OrpheCoreInsoleJS && window.OrpheCoreInsoleJS.DEFAULT_PRESSURE_COEFFICIENTS;
-  return table ? table[index] : null;
+// SDK の既定式を { func, coeffs } で返す。
+// v0.4.0 以降は全 ch 共通の指数関数（DEFAULT_PRESSURE_CALIBRATION）、それより前は ch ごとの 4 次多項式。どちらも無ければ表に出さない
+function defaultCalibrationOf(index) {
+  const sdk = window.OrpheCoreInsoleJS || {};
+  if (sdk.DEFAULT_PRESSURE_CALIBRATION) {
+    return { func: sdk.DEFAULT_PRESSURE_CALIBRATION.func, coeffs: sdk.DEFAULT_PRESSURE_CALIBRATION.coefficients };
+  }
+  const table = sdk.DEFAULT_PRESSURE_COEFFICIENTS;
+  return table && table[index] ? { func: 1, coeffs: table[index] } : null;
 }
 
 // 校正値の取り直し（SDK が対応していれば使える）
@@ -45,7 +73,7 @@ function renderCalibration(id) {
   const calibration = connected ? pressureCalibrationOf(insole) : null;
   const state = insole.connectionState;
   const fetching = refetching[id];
-  const key = JSON.stringify([connected, state, fetching, calibration]);
+  const key = JSON.stringify([connected, state, fetching, calibration, revisions[id]]);
   if (calibrationKeys[id] === key) return false;
   calibrationKeys[id] = key;
 
@@ -69,12 +97,11 @@ function renderCalibration(id) {
   const body = document.getElementById(`calibration-body${id}`);
   body.replaceChildren();
   if (connected) {
-    LABELS.forEach((label, index) => {
+    labelsFor(revisions[id]).forEach((label, index) => {
       const row = calibration && calibration[index];
-      const defaults = row ? null : defaultCoefficientsOf(index);
-      if (!row && !defaults) return;
-      const func = row ? row.func : 1;
-      const coeffs = row ? row.coeffs : defaults;
+      const source = row || defaultCalibrationOf(index);
+      if (!source) return;
+      const { func, coeffs } = source;
       const tr = document.createElement('tr');
       const values = [label, row ? '個体別' : '既定', func === 0 ? '指数関数 (0)' : '4次多項式 (1)',
         ...coeffs.map((value, i) => func === 0 && i > 2
@@ -109,7 +136,7 @@ function createChart(canvas) {
     type: 'line',
     data: {
       labels: [],
-      datasets: LABELS.map((label, i) => ({
+      datasets: labelsFor(DEFAULT_REVISION).map((label, i) => ({
         label,
         data: [],
         borderColor: COLORS[i],
@@ -150,8 +177,9 @@ window.onload = function () {
   function render() {
     charts.forEach((chart, id) => {
       // 圧力通知がなくても、校正値の取得・切断を表示に反映する。
+      const revisionChanged = syncRevision(id);
       const calibrationChanged = renderCalibration(id);
-      if (pending[id].length === 0 && !calibrationChanged) return;
+      if (pending[id].length === 0 && !calibrationChanged && !revisionChanged) return;
       for (const values of pending[id].splice(0)) {
         chart.data.labels.push('');
         values.forEach((v, ch) => chart.data.datasets[ch].data.push(v));
