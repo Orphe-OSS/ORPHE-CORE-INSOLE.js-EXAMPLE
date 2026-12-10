@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8" />
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%}</style>
+</head><body><canvas id="game-canvas"></canvas>
+<script type="module">
+import { runLab } from './lab.js';
+const p = new URLSearchParams(location.search);
+runLab(document.getElementById('game-canvas'), p.get('lab') || 'top', p);
+</script></body></html>

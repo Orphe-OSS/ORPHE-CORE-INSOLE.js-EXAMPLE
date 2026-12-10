@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex">
+  <title>SUPER VIRTUAL SKATEBOARD　STREET RUN</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css?v=20261210b">
+  <!-- three.js とポストプロセスは import map 経由で読む。モジュールには同じ ?v= を付けて古いキャッシュとの混在を防ぐ。 -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+        "./course.js": "./course.js?v=20261210b",
+        "./sim.js": "./sim.js?v=20261210b",
+        "./demo.js": "./demo.js?v=20261210b",
+        "./world.js": "./world.js?v=20261210b",
+        "./skater.js": "./skater.js?v=20261210b",
+        "./fx.js": "./fx.js?v=20261210b",
+        "./audio.js": "./audio.js?v=20261210b",
+        "./motion-ext.js": "./motion-ext.js?v=20261210b"
+      }
+    }
+  </script>
+  <!-- ORPHE CORE / INSOLE 統合 SDK と、SUPER VIRTUAL シリーズ共通の入力層 SuperMotion -->
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="../assets/js/super-motion.js"></script>
+  <script type="module" src="main.js?v=20261210b"></script>
+</head>
+<body>
+  <div id="stage" data-screen="loading">
+    <canvas id="game-canvas"></canvas>
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+    <div id="flash"></div>
+
+    <!-- ===== ラン中の HUD ===== -->
+    <div id="hud" class="hud" aria-hidden="true">
+      <div class="hud-event">
+        <span class="hud-tag">SKATEBOARD</span>
+        <span class="hud-lane">STREET RUN</span>
+      </div>
+      <div class="hud-timer">
+        <span class="hud-label">TIME</span>
+        <span class="digits" id="hud-time">0.0</span>
+      </div>
+      <div class="hud-progress">
+        <div class="progress-rail">
+          <div class="progress-fill" id="hud-fill"></div>
+          <div class="progress-pips" id="hud-pips"></div>
+          <div class="progress-me" id="hud-me"></div>
+        </div>
+        <div class="progress-labels">
+          <span>START</span>
+          <span class="progress-dist">ゴールまで <b id="hud-dist">0</b> m</span>
+          <span>FINISH</span>
+        </div>
+      </div>
+      <div class="hud-score">
+        <span class="hud-label">SCORE</span>
+        <span class="digits" id="hud-score">0</span>
+        <span class="score-add" id="hud-add"></span>
+      </div>
+
+      <!-- コンボ: 倍率と残り時間、つないだトリックの名前 -->
+      <div class="hud-combo" id="hud-combo">
+        <div class="combo-mult"><span class="hud-label">COMBO</span><b id="combo-mult">×1</b></div>
+        <div class="combo-bar"><i id="combo-fill"></i></div>
+        <div class="combo-line" id="combo-line"></div>
+      </div>
+
+      <div class="hud-speed" id="hud-speed-wrap">
+        <svg viewBox="0 0 200 112" aria-hidden="true">
+          <defs>
+            <linearGradient id="speed-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#22e3ff"/><stop offset="0.6" stop-color="#b6ff3c"/><stop offset="1" stop-color="#ffd34d"/>
+            </linearGradient>
+          </defs>
+          <path class="speed-arc-bg" d="M 16 104 A 84 84 0 0 1 184 104"/>
+          <path class="speed-arc" id="speed-arc" d="M 16 104 A 84 84 0 0 1 184 104"/>
+        </svg>
+        <div class="speed-num"><b class="digits" id="hud-speed">0</b><span>km/h</span></div>
+        <div class="push-hint" id="push-hint"><kbd>↑</kbd> 後ろ足で踏んで PUSH</div>
+      </div>
+
+      <!-- オーリーの合図: 輪がしぼんで重なったら跳ぶ -->
+      <div class="ollie-cue" id="ollie-cue">
+        <div class="ollie-ring"><i id="ollie-ring-in"></i></div>
+        <span class="ollie-word" id="ollie-word">OLLIE!</span>
+        <small id="ollie-sub">両足ジャンプ</small>
+      </div>
+
+      <!-- 空中: いま入れているトリック -->
+      <div class="air-readout" id="air-readout">
+        <span class="air-trick" id="air-trick">OLLIE</span>
+        <span class="air-sub" id="air-sub">ひねって SPIN / 足を振って FLIP</span>
+      </div>
+
+      <!-- グラインド中のバランス -->
+      <div class="balance" id="balance">
+        <span class="balance-name" id="balance-name">50-50 GRIND</span>
+        <div class="balance-track"><i class="balance-safe"></i><i class="balance-mid"></i><i class="balance-dot" id="balance-dot"></i></div>
+        <span class="balance-sub"><b id="balance-dist">0.0</b> m　|　傾きを打ち消してバランス、ジャンプで飛び降りる</span>
+      </div>
+
+      <div class="popup-layer" id="popups"></div>
+      <div class="bail-word" id="bail-word">BAIL</div>
+    </div>
+
+    <!-- ===== タイトル ===== -->
+    <div class="screen" id="start-layer">
+      <div class="title-block">
+        <div class="eyebrow"><span data-home-slot></span><b>ORPHE</b><span>VIRTUAL SPORTS</span></div>
+        <h1 class="title">
+          <span class="title-en">SUPER VIRTUAL<br>SKATEBOARD</span>
+          <span class="title-ja">スーパーバーチャルスケートボード <em>STREET RUN</em></span>
+        </h1>
+        <p class="lead">後ろ足で地面を蹴って加速、両足ジャンプでオーリー、ひねって 180 / 360。<br>夕暮れの坂道でレール・ステア・ギャップをつなぎ、コンボを伸ばせ。</p>
+        <p class="lead-en">Push with your back foot, hop to ollie, twist to spin. Link rails, stairs and gaps down a blue-hour street.</p>
+        <div class="mode-row" id="stance-row" role="radiogroup" aria-label="スタンス / Stance">
+          <button type="button" class="mode-btn on" data-stance="regular" role="radio" aria-checked="true"><b>REGULAR</b><span>左足が前<small>右足でプッシュ</small></span></button>
+          <button type="button" class="mode-btn" data-stance="goofy" role="radio" aria-checked="false"><b>GOOFY</b><span>右足が前<small>左足でプッシュ</small></span></button>
+        </div>
+        <div class="cta-row">
+          <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">スタート</span></button>
+          <span class="cta-hint"><kbd>Enter</kbd> / その場で両足ジャンプ</span>
+        </div>
+        <div class="records">
+          <span>自己ベスト BEST <b id="best-score">—</b></span>
+          <span>評価 RANK <b id="best-rank">—</b></span>
+        </div>
+        <div class="howto">
+          <div class="howto-col">
+            <span class="howto-head">ORPHE CORE（両足の甲）</span>
+            <span><i class="bi bi-chevron-double-up"></i> 後ろ足で足踏み → プッシュ（加速）</span>
+            <span><i class="bi bi-arrow-up-circle-fill"></i> 両足ジャンプ → オーリー</span>
+            <span><i class="bi bi-arrow-repeat"></i> 跳んで足をひねる → 180 / 360</span>
+            <span><i class="bi bi-arrow-left-right"></i> つま先／かかとに体重 → 曲がる・バランス</span>
+          </div>
+          <div class="howto-col">
+            <span class="howto-head">KEYBOARD</span>
+            <span><kbd>↑</kbd> プッシュ　<kbd>Space</kbd> オーリー</span>
+            <span><kbd>←</kbd><kbd>→</kbd> 曲がる / グラインドのバランス</span>
+            <span><kbd>A</kbd><kbd>D</kbd> スピン（空中で 1 回 = 180°）</span>
+            <span><kbd>S</kbd> キックフリップ　<kbd>W</kbd> ヒールフリップ　<kbd>Esc</kbd> リセット</span>
+          </div>
+        </div>
+      </div>
+      <footer class="credit">
+        © 2026 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.
+        <a href="https://orphe.io/" target="_blank" rel="noopener">https://orphe.io/</a>
+      </footer>
+    </div>
+
+    <!-- ===== カウントダウン ===== -->
+    <div class="screen" id="countdown-layer" style="display:none;">
+      <div class="count-wrap">
+        <div class="count-caption" id="countdown-caption">READY</div>
+        <div class="count-number"><span id="countdown-number">3</span></div>
+        <div class="count-note" id="countdown-note">まっすぐ立って静止 — 傾きのゼロ点を合わせています</div>
+      </div>
+    </div>
+
+    <!-- ===== ゴール / リザルト ===== -->
+    <div class="screen" id="finish-layer" style="display:none;">
+      <div class="finish-banner" id="finish-banner"><span id="finish-word">FINISH</span></div>
+      <div class="result-card" id="result-card">
+        <div class="result-head">
+          <span class="result-tag">RUN RESULT · STREET RUN</span>
+          <span class="result-badge" id="result-badge">NEW BEST</span>
+        </div>
+        <div class="result-main">
+          <div class="result-score">
+            <span class="result-label">スコア / Score</span>
+            <div class="result-score-value"><b id="final-score">0</b></div>
+            <div class="result-break" id="result-break"></div>
+          </div>
+          <div class="result-rank" id="result-rank"><span>S</span><small>RANK</small></div>
+        </div>
+        <div class="result-stats">
+          <div><span>タイム / Time</span><b><span id="res-time">0.0</span><i> 秒</i></b></div>
+          <div><span>最大コンボ / Best combo</span><b id="res-combo">×1</b></div>
+          <div><span>セクション / Spots</span><b id="res-spots">0/0</b></div>
+          <div><span>最長グラインド / Grind</span><b><span id="res-grind">0.0</span><i> m</i></b></div>
+          <div><span>最高速 / Top speed</span><b><span id="res-speed">0</span><i> km/h</i></b></div>
+          <div><span>トリック / Tricks</span><b id="res-tricks-n">0</b></div>
+          <div><span>リング / Rings</span><b id="res-rings">0</b></div>
+          <div><span>転倒 / Bails</span><b id="res-bails">0</b></div>
+        </div>
+        <div class="result-tricks" id="res-tricks"></div>
+        <p class="result-comment" id="res-comment"></p>
+        <div class="result-actions">
+          <button type="button" class="hx-btn primary" id="retry"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
+          <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
+          <span class="cta-hint"><kbd>Enter</kbd> / 両足ジャンプでもう一度</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 右上のボタン ===== -->
+    <div id="topbar">
+      <button type="button" class="icon-btn" id="btn-sound" title="サウンド / Sound"><i class="bi bi-volume-up-fill"></i></button>
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="全画面 / Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+    </div>
+
+    <!-- ===== ORPHE CORE 接続パネル（CoreToolkit の UI が入る） ===== -->
+    <aside id="core-dock" class="dock">
+      <div class="dock-head">
+        <span class="dock-title">ORPHE CORE</span><span class="dock-sub">接続 / CONNECT</span>
+      </div>
+      <div class="dock-row" id="dock-row-0">
+        <span class="foot-chip"><b>L</b><span id="dock-role-0">左足・前</span></span>
+        <div id="toolkit_placeholder1" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-0">未接続</span>
+      </div>
+      <div class="dock-row" id="dock-row-1">
+        <span class="foot-chip"><b>R</b><span id="dock-role-1">右足・後ろ</span></span>
+        <div id="toolkit_placeholder2" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-1">未接続</span>
+      </div>
+      <div id="ble-support-message" class="dock-note" style="display:none;">
+        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
+      </div>
+      <div class="dock-meter">
+        <span id="dock-meter-l">HEEL</span>
+        <div class="meter-track"><i class="meter-mid"></i><i class="meter-dot" id="dock-lean-dot"></i></div>
+        <span id="dock-meter-r">TOE</span>
+      </div>
+      <div class="dock-check">
+        <span class="check-item" id="check-push"><i class="bi bi-chevron-double-up"></i> プッシュ</span>
+        <span class="check-item" id="check-ollie"><i class="bi bi-arrow-up-circle-fill"></i> オーリー</span>
+        <span class="check-item" id="check-spin"><i class="bi bi-arrow-repeat"></i> スピン</span>
+        <span class="check-item" id="check-flip"><i class="bi bi-lightning-charge-fill"></i> フリップ</span>
+      </div>
+      <label class="dock-range">
+        <span>傾きの感度 <b id="gain-value">1.6</b></span>
+        <input type="range" id="gain-range" min="0.8" max="3" step="0.1" value="1.6">
+      </label>
+      <p class="dock-hint" id="dock-hint">スイッチを ON にして CORE を選択。進行方向（画面）に前足を向けて横向きに立ちます。キーボードだけでも遊べます。</p>
+    </aside>
+
+    <!-- ===== 読み込み中 ===== -->
+    <div id="loading">
+      <div class="loading-title">SUPER VIRTUAL SKATEBOARD</div>
+      <div class="loading-bar"><i id="loading-fill"></i></div>
+      <div class="loading-note" id="loading-note">ストリートを準備中... / Setting up the street</div>
+    </div>
+    <div id="demo-badge" hidden>DEMO — 自動プレイ中</div>
+  </div>
+  <script src="../assets/js/site-analytics.js"></script>
+  <script src="../assets/js/home-button.js"></script>
+</body>
+</html>
