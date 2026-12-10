@@ -7,17 +7,17 @@
   <title>SUPER VIRTUAL BREAKIN'　CYPHER BATTLE</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261210c">
+  <link rel="stylesheet" href="style.css?v=20261210e">
   <!-- three.js とポストプロセスは import map で読む。モジュールには同じ ?v= を付ける（古いキャッシュとの混在を防ぐ）。 -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./dancer.js": "./dancer.js?v=20261210c",
-        "./world.js": "./world.js?v=20261210c",
-        "./fx.js": "./fx.js?v=20261210c",
-        "./audio.js": "./audio.js?v=20261210c"
+        "./dancer.js": "./dancer.js?v=20261210e",
+        "./world.js": "./world.js?v=20261210e",
+        "./fx.js": "./fx.js?v=20261210e",
+        "./audio.js": "./audio.js?v=20261210e"
       }
     }
   </script>
@@ -26,7 +26,11 @@
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
   <script src="../assets/js/super-motion.js"></script>
-  <script type="module" src="main.js?v=20261210c"></script>
+  <!-- ORPHE のロゴ・ループのマーク・シューズ CG（共通部品）と、改善メモ（共通部品） -->
+  <script src="../assets/js/orphe-brand.js"></script>
+  <script src="../assets/models/orphe-shoe-data.js"></script>
+  <script src="../assets/js/playtest-notes.js"></script>
+  <script type="module" src="main.js?v=20261210e"></script>
   <script src="../assets/js/site-analytics.js"></script>
 </head>
 <body>
@@ -94,7 +98,7 @@
     <!-- ===== タイトル ===== -->
     <div class="screen" id="start-layer">
       <div class="title-block">
-        <div class="eyebrow"><span>VIRTUAL SPORTS</span></div>
+        <div class="eyebrow"><img class="brand-logo" alt="ORPHE"><span>VIRTUAL SPORTS</span></div>
         <h1 class="title">
           <span class="title-en">SUPER VIRTUAL BREAKIN'</span>
           <span class="title-ja">スーパーバーチャルブレイキン <em>CYPHER BATTLE</em></span>
@@ -136,7 +140,8 @@
     <div class="screen" id="countdown-layer" style="display:none;">
       <div class="count-wrap">
         <div class="count-caption" id="countdown-caption">そのまま静止 / STAND STILL</div>
-        <div class="count-number"><span id="countdown-number">3</span></div>
+        <!-- 数字を囲む輪は ORPHE のループのマーク（2 つの輪）。main.js が共通部品から形を入れる -->
+        <div class="count-number"><i class="count-loop" id="count-loop" aria-hidden="true"></i><span id="countdown-number">3</span></div>
       </div>
     </div>
 
@@ -162,6 +167,7 @@
           <button type="button" class="hx-btn ghost" id="title-btn"><i class="bi bi-house-fill"></i> タイトルへ</button>
           <span class="cta-hint"><kbd>Enter</kbd> / 両足ジャンプ 2 回でもリトライ</span>
         </div>
+        <div class="result-brand"><span>POWERED BY ORPHE CORE</span><img class="brand-logo" alt="ORPHE"></div>
       </div>
     </div>
 

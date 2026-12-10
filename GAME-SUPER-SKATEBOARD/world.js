@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ROAD_HALF, STEP_H, STEP_D, KICKER_H } from './course.js';
+import { drawLogo } from './brand.js';
 
 const SIDE_W = 2.6;                         // sidewalk width
 const WALL_X = ROAD_HALF + SIDE_W;          // building line
@@ -401,7 +402,22 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
       const latin = /^[\x20-\x7e]+$/.test(text);
       const face = latin ? DISPLAY : JP;
       const weight = latin ? '400' : '900';
-      if (vertical) {
+      if (text === 'ORPHE' || text === 'ORPHE CORE') {
+        // the ORPHE logo itself (shared artwork) instead of lettering: neon tube or painted, like the other signs
+        const ink = neon ? '#ffffff' : ctx._ink, glow = neon ? col : null;
+        if (vertical) drawLogo(ctx, x + w / 2, y + h / 2, h - pad * 7, { part: 'full', color: ink, glow, rotate: Math.PI / 2 });
+        else {
+          const lw = 262, size = 66, gap = 26;
+          ctx.font = `400 ${size}px ${DISPLAY}`;
+          const tw = ctx.measureText('CORE').width, x0 = x + (w - (lw + gap + tw)) / 2;
+          drawLogo(ctx, x0 + lw / 2, y + h / 2, lw, { part: 'full', color: ink, glow });
+          ctx.textAlign = 'left';
+          const cy = y + h / 2 + size * 0.05;
+          if (neon) { ctx.shadowColor = col; ctx.shadowBlur = 20; ctx.fillStyle = col; ctx.fillText('CORE', x0 + lw + gap, cy); ctx.shadowBlur = 6; ctx.fillStyle = '#ffffff'; ctx.globalAlpha = 0.85; ctx.fillText('CORE', x0 + lw + gap, cy); ctx.globalAlpha = 1; }
+          else { ctx.shadowBlur = 0; ctx.fillStyle = ink; ctx.fillText('CORE', x0 + lw + gap, cy); }
+          ctx.textAlign = 'center';
+        }
+      } else if (vertical) {
         const n = chars.length;
         const size = Math.min(w - pad * 3.4, (h - pad * 4) / n) * (latin ? 1.12 : 0.96);
         ctx.font = `${weight} ${size}px ${face}`;
@@ -453,7 +469,14 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
         for (let yy = y + 100; yy < y + 490; yy += 12) { ctx.beginPath(); ctx.moveTo(x + 30, yy); ctx.lineTo(x + 482, yy); ctx.stroke(); }
         ctx.font = `900 120px ${DISPLAY}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = pick(['rgba(255,61,110,0.55)', 'rgba(34,227,255,0.5)', 'rgba(182,255,60,0.5)']);
-        ctx.save(); ctx.translate(x + 256, y + 300); ctx.rotate(-0.12); ctx.fillText(pick(['SK8', 'MOVE', 'ORPHE', 'PLAY']), 0, 0); ctx.restore();
+        const word = pick(['SK8', 'MOVE', 'ORPHE', 'PLAY']);
+        if (word === 'ORPHE') drawLogo(ctx, x + 256, y + 300, 330, { part: 'full', color: ctx.fillStyle, rotate: -0.12 });
+        else { ctx.save(); ctx.translate(x + 256, y + 300); ctx.rotate(-0.12); ctx.fillText(word, 0, 0); ctx.restore(); }
+        // a tag in the corner: the ORPHE loop mark in white spray (outline first, like a quick throw-up)
+        if (i === 6) {
+          drawLogo(ctx, x + 388, y + 432, 132, { part: 'mark', color: 'rgba(244,240,230,0.2)', rotate: -0.08 });
+          drawLogo(ctx, x + 388, y + 432, 132, { part: 'mark', color: 'rgba(244,240,230,0.85)', rotate: -0.08, outline: 9 });
+        }
       } else {
         // glass front with a warm interior
         const warm = pick([[255, 190, 110], [255, 214, 150], [255, 150, 90], [200, 230, 255], [255, 120, 150]]);
@@ -522,6 +545,8 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
       ctx.fillStyle = '#e9e7df'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 200px ${DISPLAY}`;
       ctx.fillText('F I N I S H', w / 2, h / 2 + 12);
     });
+    // the ORPHE loop mark as a stencil (start box and the run-out after the finish)
+    cell('orphe', 704, 72, 320, 240, (w, h) => { drawLogo(ctx, w / 2, h / 2, w - 16, { part: 'mark', color: '#e9e7df' }); });
     // wear: knock little holes into everything
     ctx.globalCompositeOperation = 'destination-out';
     for (let k = 0; k < 5200; k++) { ctx.fillStyle = `rgba(0,0,0,${0.3 + rng() * 0.6})`; ctx.fillRect(rng() * S, rng() * S, 1 + rng() * 4, 1 + rng() * 3); }
@@ -608,6 +633,10 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
   paint('checker', 0, course.len, ROAD_HALF * 2, 1.4, [1.2, 1.2, 1.2], false);
   paint('finish', 0, course.len - 5.5, 7.2, 1.9, [1.1, 1.1, 1.1]);
   paint('skate', 0, 12, 4.6, 1.6, [0.7, 0.7, 0.7]);
+  // ORPHE's loop mark on the asphalt: in front of the start gate (stretched along the street like any road marking,
+  // so it reads from the rider's low camera), and where the run ends (the result camera circles it)
+  paint('orphe', 0, 5.4, 2.6, 3.0, [0.55, 0.55, 0.55]);
+  paint('orphe', 0, course.len + 9, 4.2, 3.7, [0.8, 0.8, 0.8]);
 
   // ---------------------------------------------------------------- stairs
   for (const st of course.stairs) {
@@ -882,12 +911,15 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
     }
   }
   function plyCanvas() {
-    const c = makeCanvas(256, 256), ctx = c.getContext('2d');
+    const c = makeCanvas(512, 512), ctx = c.getContext('2d');
+    ctx.scale(2, 2);
     ctx.fillStyle = '#8a6a44'; ctx.fillRect(0, 0, 256, 256);
     for (let k = 0; k < 160; k++) { ctx.strokeStyle = `rgba(${40 + rng() * 40 | 0},${25 + rng() * 25 | 0},10,${0.1 + rng() * 0.25})`; ctx.lineWidth = 1 + rng() * 2; ctx.beginPath(); const x = rng() * 256; ctx.moveTo(x, 0); ctx.bezierCurveTo(x + rng() * 20 - 10, 80, x + rng() * 20 - 10, 170, x + rng() * 16 - 8, 256); ctx.stroke(); }
     ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 3; ctx.strokeRect(0, 0, 128, 256); ctx.strokeRect(128, 0, 128, 256);
     ctx.strokeStyle = '#b6ff3c'; ctx.lineWidth = 16;
     for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(60, 230 - k * 62); ctx.lineTo(128, 180 - k * 62); ctx.lineTo(196, 230 - k * 62); ctx.stroke(); }
+    // ORPHE logo stencilled across the top of the ramp (the last thing the rider sees before take-off)
+    drawLogo(ctx, 128, 27, 150, { part: 'full', color: 'rgba(244,240,230,0.92)' });
     return c;
   }
   const plyMat = new THREE.MeshStandardMaterial({ map: tex(plyCanvas()), roughness: 0.65, emissiveMap: null });
@@ -1007,6 +1039,10 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
     const gr = ctx.createLinearGradient(160, 0, 860, 0); gr.addColorStop(0, colA); gr.addColorStop(1, colB);
     ctx.fillStyle = gr; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 104px ${DISPLAY}`;
     ctx.fillText(text, 512, 62);
+    // ORPHE at both ends of the truss, like the presenter of the contest: the full logo if there is room, else the loop mark
+    const room = (1024 - ctx.measureText(text).width) / 2;
+    if (room > 250) for (const cx of [room / 2 + 6, 1024 - room / 2 - 6]) drawLogo(ctx, cx, 56, Math.min(230, room - 70), { part: 'full', color: '#ffffff' });
+    else if (room > 70) for (const cx of [room / 2 - 2, 1024 - room / 2 + 2]) drawLogo(ctx, cx, 52, Math.min(92, room - 26), { part: 'mark', color: '#ffffff' });
     ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.font = `400 26px ${DISPLAY}`;
     if (sub) { ctx.textAlign = 'left'; ctx.fillText(sub, 18, 106); ctx.textAlign = 'right'; ctx.fillText(sub, 1006, 106); }
     ctx.fillStyle = gr; ctx.fillRect(0, 0, 1024, 6); ctx.fillRect(0, 122, 1024, 6);
@@ -1049,7 +1085,15 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
       ctx.fillStyle = gr; ctx.font = `400 ${lines.big.length > 8 ? 170 : 250}px ${DISPLAY}`;
       ctx.fillText(lines.big, 512, 250);
       ctx.fillStyle = '#ffffff'; ctx.font = `400 64px ${DISPLAY}`;
-      ctx.fillText(lines.top, 512, 70);
+      if (lines.top.startsWith('ORPHE ')) {
+        // the word ORPHE in the top line is the logo itself
+        const rest = lines.top.slice(6), lw = 250, gap = 22, tw = ctx.measureText(rest).width, x0 = 512 - (lw + gap + tw) / 2;
+        drawLogo(ctx, x0 + lw / 2, 66, lw, { part: 'full', color: '#ffffff' });
+        ctx.textAlign = 'left'; ctx.fillText(rest, x0 + lw + gap, 70); ctx.textAlign = 'center';
+      } else {
+        ctx.fillText(lines.top, 512, 70);
+        drawLogo(ctx, 902, 462, 170, { part: 'full', color: 'rgba(255,255,255,0.92)' });      // broadcast-style bug in the corner
+      }
       ctx.fillStyle = '#ffd34d'; ctx.fillText(lines.bottom, 512, 440);
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       for (let yy = 0; yy < 512; yy += 4) ctx.fillRect(0, yy, 1024, 1.4);

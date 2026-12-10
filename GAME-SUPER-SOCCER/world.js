@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GOAL, BOARD_Z, BOARD_H, FK_PANELS, mulberry32 } from './sim.js';
+import { drawLogo } from './brand.js';
 
 const PITCH_L = 105, PITCH_HW = 34;
 const SP = { cx: 0, cz: PITCH_L / 2, hx: 43, hz: 61.5, rc: 22 };   // スタンド最前列（角丸の長方形）
@@ -375,6 +376,8 @@ export function createWorld({ scene, renderer, quality = 'high' }) {
       },
       (x) => {
         ctx.fillStyle = '#060a18'; ctx.fillRect(x, 0, cell, H);
+        // ORPHE のロゴ（マーク＋文字、白の単色）。共通部品が読めなければ、元の文字の看板にする
+        if (drawLogo(ctx, { part: 'full', cx: x + cell / 2, cy: H / 2, h: 66, maxW: cell - 110, color: '#ffffff' })) return;
         ctx.fillStyle = '#ffffff'; ctx.font = `104px ${FONT}`;
         ctx.fillText('ORPHE', x + cell * 0.27, H / 2 + 6);
         ctx.fillStyle = '#22e3ff'; ctx.font = `60px ${FONT}`;

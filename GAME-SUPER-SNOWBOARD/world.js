@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PISTE_HALF, WALL, bank, noise2, fbm2, clamp, lerp, smoothstep } from './course.js';
+import { drawLogo, logoAspect, hasBrand, hasShoe } from './brand.js';
 
 export const SUN_DIR = new THREE.Vector3(-0.52, 0.40, -0.755).normalize(); // 太陽の方向（進行方向の左前・低め）
 const HAZE = new THREE.Color(0.60, 0.76, 0.93);
@@ -502,9 +503,12 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
       ctx.fillStyle = color; ctx.fillRect(0, 0, 256, 184);
       ctx.fillStyle = 'rgba(255,255,255,0.95)';
       // 通る向きを示す矢印（ゲートの内側を指す）
-      ctx.save(); ctx.translate(128, 92); ctx.scale(dir, 1);
+      // ORPHE のロゴが入るときは、矢印を少し上に寄せて下に余白を作る（実際の旗門のスポンサー表示と同じ位置）
+      const k = hasBrand ? 0.86 : 1;
+      ctx.save(); ctx.translate(128, hasBrand ? 78 : 92); ctx.scale(dir * k, k);
       ctx.beginPath(); ctx.moveTo(-58, -50); ctx.lineTo(-10, -50); ctx.lineTo(40, 0); ctx.lineTo(-10, 50); ctx.lineTo(-58, 50); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill();
       ctx.restore();
+      if (hasBrand) drawLogo(ctx, { part: 'full', color: '#ffffff', cx: 128, cy: 151, h: 22, alpha: 0.95 });
       ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, 0, 256, 10); ctx.fillRect(0, 174, 256, 10);
       return tex(c);
     }
@@ -586,6 +590,21 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
     }
     const chevTex = tex(chevC, { repeat: true });
     const flagGeo = new THREE.PlaneGeometry(0.75, 2.6, 4, 10).translate(0.42, 2.9, 0);
+    // 旗（のぼり）には ORPHE のロゴを縦に入れる。地の色はこれまでと同じ（XL だけピンク）
+    const flagTex = (bg) => {
+      const c = makeCanvas(128, 444), ctx = c.getContext('2d');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, 128, 444);
+      drawLogo(ctx, { part: 'full', color: '#ffffff', cx: 64, cy: 222, h: 50, rot: -Math.PI / 2 });
+      return tex(c);
+    };
+    const flagTexes = hasBrand ? { XL: flagTex('#ff3d6e'), other: flagTex('#22c8ff') } : null;
+    // BIG AIR の着地バーンに、青い染料で描いたループのマーク（大きな大会の着地に描かれるロゴのように）
+    let landingMarkTex = null;
+    if (hasBrand) {
+      const c = makeCanvas(512, 288), ctx = c.getContext('2d');
+      drawLogo(ctx, { part: 'mark', color: '#ffffff', cx: 256, cy: 144, h: 252 });
+      landingMarkTex = tex(c);
+    }
     const mastGeo = new THREE.CylinderGeometry(0.03, 0.04, 4.4, 6).translate(0, 2.2, 0);
     const mastMat = new THREE.MeshStandardMaterial({ color: 0xdfe6f2, roughness: 0.4, metalness: 0.5 });
     for (const k of course.kickers) {
@@ -605,13 +624,20 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
         const g = new THREE.Group();
         g.position.set(fx, course.height(fx, fs), -fs);
         g.add(new THREE.Mesh(mastGeo, mastMat));
-        const fm = new THREE.MeshStandardMaterial({ color: k.size === 'XL' ? 0xff3d6e : 0x22c8ff, roughness: 0.7, side: THREE.DoubleSide, emissive: k.size === 'XL' ? 0xff3d6e : 0x22c8ff, emissiveIntensity: 0.25 });
+        const ft = flagTexes ? flagTexes[k.size === 'XL' ? 'XL' : 'other'] : null;
+        const fm = ft
+          ? new THREE.MeshStandardMaterial({ map: ft, roughness: 0.7, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 0.25 })
+          : new THREE.MeshStandardMaterial({ color: k.size === 'XL' ? 0xff3d6e : 0x22c8ff, roughness: 0.7, side: THREE.DoubleSide, emissive: k.size === 'XL' ? 0xff3d6e : 0x22c8ff, emissiveIntensity: 0.25 });
         const flag = new THREE.Mesh(flagGeo.clone(), fm);
         flag.castShadow = true;
         g.add(flag);
         scene.add(g);
         flags.push(flag);
         bakeBoxShadow(fx, fs, 0.8, 4.2, 0.6);
+      }
+      if (k.size === 'XL' && landingMarkTex) {
+        const m0 = k.tableEnd + 19, m1 = m0 + 16;   // 着地バーンの下半分（空中から降りてくるときに正面に見える）
+        scene.add(new THREE.Mesh(drape(m0, m1, k.x, 11, { nx: 10, lift: 0.05 }), decalMat({ map: landingMarkTex, color: 0x1a66ff, opacity: 0.5 })));
       }
       kickerFx.push({ k, zone, zoneMat, flags, armed: 0 });
     }
@@ -637,12 +663,13 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
 
   // ---------------------------------------------------------------- 看板（コース脇）
   {
-    const texts = [['ORPHE CORE', '#0b1b3a', '#ffffff'], ['SUPER VIRTUAL SNOWBOARD', '#22c8ff', '#06202e'], ['MOVE TO PLAY', '#ff3d6e', '#ffffff'], ['BLUEBIRD RUN', '#ffd34d', '#1a1405'], ['ORPHE', '#ffffff', '#0b1b3a']];
+    // 5 枚に 2 枚は ORPHE のロゴ（紺地に白 / 白地に黒）。残りは大会名など。ロゴの板は文字を足さず、ロゴだけを静かに置く
+    const texts = [['ORPHE', '#0b1b3a', '#ffffff'], ['SUPER VIRTUAL SNOWBOARD', '#22c8ff', '#06202e'], ['MOVE TO PLAY', '#ff3d6e', '#ffffff'], ['BLUEBIRD RUN', '#ffd34d', '#1a1405'], ['ORPHE', '#ffffff', '#0a0a0a']];
     const mats = texts.map(([txt, bg, fg]) => {
       const c = makeCanvas(1024, 160), ctx = c.getContext('2d');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, 1024, 160);
-      ctx.fillStyle = fg; ctx.font = `120px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(txt, 512, 88, 960);
+      if (txt === 'ORPHE' && hasBrand) drawLogo(ctx, { part: 'full', color: fg, cx: 512, cy: 77, h: 78 });
+      else { ctx.fillStyle = fg; ctx.font = `120px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, 512, 88, 960); }
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, 150, 1024, 10);
       const t = tex(c);
       return new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.22, side: THREE.DoubleSide });
@@ -670,13 +697,44 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
   }
 
   // ---------------------------------------------------------------- スタートゲート / ゴール
-  function bannerTexture(text, bg0, bg1, fg, w = 1024, h = 192) {
+  /**
+   * アーチの横断幕。logo: 'end' = 文字の右に ORPHE のロゴ（スタート）、'both' = 文字の両側にロゴ（ゴール）。
+   * ロゴがゆがまないよう、キャンバスの縦横比を横断幕（幅 ÷ 1.7 m）に合わせる。
+   */
+  function bannerTexture(text, bg0, bg1, fg, { logo = '', aspect = 5.33 } = {}) {
+    if (!logo || !hasBrand) {
+      const w = 1024, h = 192;
+      const c = makeCanvas(w, h), ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      g.addColorStop(0, bg0); g.addColorStop(1, bg1);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = fg; ctx.font = `${Math.round(h * 0.78)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, w / 2, h * 0.55, w * 0.92);
+      return tex(c);
+    }
+    const h = 192, w = Math.min(4096, Math.round((h * aspect) / 64) * 64);
     const c = makeCanvas(w, h), ctx = c.getContext('2d');
     const g = ctx.createLinearGradient(0, 0, w, 0);
     g.addColorStop(0, bg0); g.addColorStop(1, bg1);
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = fg; ctx.font = `${Math.round(h * 0.78)}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, w / 2, h * 0.55, w * 0.92);
+    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const lh = h * 0.34, lw = lh * logoAspect('full');
+    if (logo === 'end') {
+      // [ 文字 ............ | ORPHE ]
+      const lx = w - h * 0.42 - lw / 2;
+      drawLogo(ctx, { part: 'full', color: fg, cx: lx, cy: h * 0.5, h: lh });
+      ctx.globalAlpha = 0.45; ctx.fillRect(lx - lw / 2 - h * 0.3, h * 0.26, 3, h * 0.48); ctx.globalAlpha = 1;
+      const tw = lx - lw / 2 - h * 0.6 - h * 0.3;
+      ctx.font = `${Math.round(h * 0.7)}px ${FONT}`;
+      ctx.fillText(text, h * 0.3 + tw / 2, h * 0.55, tw);
+    } else {
+      // [ ORPHE ...... 文字 ...... ORPHE ]  文字はこれまでどおり横に広げる
+      drawLogo(ctx, { part: 'full', color: fg, cx: h * 0.9 + lw / 2, cy: h * 0.5, h: lh });
+      drawLogo(ctx, { part: 'full', color: fg, cx: w - h * 0.9 - lw / 2, cy: h * 0.5, h: lh });
+      ctx.font = `${Math.round(h * 0.78)}px ${FONT}`;
+      const natural = ctx.measureText(text).width, stretch = Math.min(3, (w * 0.3) / natural);
+      ctx.save(); ctx.translate(w / 2, h * 0.55); ctx.scale(stretch, 1); ctx.fillText(text, 0, 0); ctx.restore();
+    }
     return tex(c);
   }
   function arch(s, width, height, text, colors) {
@@ -690,7 +748,7 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
     for (const sx of [-1, 1]) { const p = new THREE.Mesh(pillar, tubeMat); p.position.x = (sx * width) / 2; p.castShadow = true; g.add(p); }
     const beam = new THREE.Mesh(new THREE.CapsuleGeometry(0.6, width, 6, 14).rotateZ(Math.PI / 2), tubeMat);
     beam.position.y = height + 0.55; beam.castShadow = true; g.add(beam);
-    const t = bannerTexture(text, colors.bg0, colors.bg1, colors.fg);
+    const t = bannerTexture(text, colors.bg0, colors.bg1, colors.fg, { logo: colors.logo, aspect: (width - 1.6) / 1.7 });
     const banner = new THREE.Mesh(new THREE.PlaneGeometry(width - 1.6, 1.7),
       new THREE.MeshStandardMaterial({ map: t, roughness: 0.6, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.3 }));
     banner.position.set(0, height - 0.75, 0.05); g.add(banner);
@@ -701,8 +759,8 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
     bakeBoxShadow(x, s + shadowDir.y * height * shadowLen * 0.8, width, 1.4, 0.5);
     return g;
   }
-  arch(-3.5, 13, 4.6, 'SUPER VIRTUAL SNOWBOARD', { tube: 0x16233f, bg0: '#22c8ff', bg1: '#b6ff3c', fg: '#06202e' });
-  arch(course.finish, 30, 6.2, 'FINISH', { tube: 0xff3d6e, bg0: '#0b1b3a', bg1: '#16233f', fg: '#ffffff' });
+  arch(-3.5, 13, 4.6, 'SUPER VIRTUAL SNOWBOARD', { tube: 0x16233f, bg0: '#22c8ff', bg1: '#b6ff3c', fg: '#06202e', logo: 'end' });
+  arch(course.finish, 30, 6.2, 'FINISH', { tube: 0xff3d6e, bg0: '#0b1b3a', bg1: '#16233f', fg: '#ffffff', logo: 'both' });
   {
     // スタートライン / ゴールのチェッカー
     const chk = makeCanvas(256, 32), ctx = chk.getContext('2d');
@@ -711,6 +769,92 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
     scene.add(new THREE.Mesh(drape(course.finish - 0.9, course.finish + 0.9, course.cx(course.finish), 28, { ns: 3, nx: 16, lift: 0.05 }), decalMat({ map: ct, opacity: 0.92 })));
     scene.add(new THREE.Mesh(drape(1.2, 1.7, course.cx(1.5), 12, { ns: 2, nx: 8, lift: 0.05 }), decalMat({ color: 0xff3d6e, opacity: 0.9 })));
   }
+
+  // ---------------------------------------------------------------- タイトル画面の展示: ORPHE のシューズ
+  // スタート台のライダーの隣に、雪を固めた展示台。黒い背板の前で、白いシューズ（ORPHE_BRAND.shoeMesh）が回転台の上をゆっくり回る。
+  // 「雪山ではブーツ、ふだんは ORPHE のシューズ」— 現実の足もとを、バーチャルのゲレンデに置いておく。
+  // 滑走のじゃまにならないよう、タイトル画面のあいだだけ出す（main.js が setExhibit で出し入れする）。
+  // 置く場所はスタート台の上、ライダーのとなり。タイトルのカメラはスタンスで反対側に回るので、場所も 2 通り
+  //（レギュラー: 画面ではライダーの左 / グーフィー: ライダーの右。ふもと側は急に下がるので置かない）。どちらもカメラの方を向ける。
+  const EXHIBIT_POS = { 1: { x: 1.94, s: -0.35 }, [-1]: { x: -1.3, s: -0.45 } };
+  const TITLE_CAM = { x: 6.13, s: 3.77 };            // main.js のタイトルのカメラ（ライダーから見た平均の位置。x はスタンスで反転）
+  const exhibit = { group: null, turn: null, shadows: {}, k: 0, on: false, side: 1, wantSide: 1 };
+  if (hasShoe) {
+    const g = new THREE.Group();
+    const black = new THREE.MeshStandardMaterial({ color: 0x0c0d11, roughness: 0.5, metalness: 0.15 });
+    const snowMat = new THREE.MeshStandardMaterial({ color: 0xeef4ff, roughness: 0.95 });
+    const part = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+    const TOP = 0.74;                                                      // 台の上面の高さ
+    part(new THREE.BoxGeometry(1.02, TOP + 0.6, 0.74), snowMat, 0, (TOP - 0.6) / 2, 0);     // 雪のブロック（下 0.6 m は雪の中）
+    part(new THREE.BoxGeometry(0.94, 0.6, 0.045), black, 0, TOP + 0.3, -0.33);              // 背板（白いシューズの背景）
+    part(new THREE.BoxGeometry(0.99, 0.045, 0.12), snowMat, 0, TOP + 0.62, -0.33);          // 背板の上に積もった雪
+    const mound = part(new THREE.SphereGeometry(1, 18, 10), snowMat, 0, -0.02, 0.05);       // 足もとの雪
+    mound.scale.set(0.9, 0.16, 0.74); mound.castShadow = false;
+    // 雪のブロックの正面に、黒で ORPHE のロゴ（雪に描いたペイント）
+    {
+      const c = makeCanvas(1024, 256), ctx = c.getContext('2d');
+      drawLogo(ctx, { part: 'full', color: '#0a0a0a', cx: 512, cy: 128, h: 150 });
+      const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.19),
+        new THREE.MeshStandardMaterial({ map: tex(c), transparent: true, roughness: 0.9, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      logo.position.set(0, TOP - 0.33, 0.372);
+      g.add(logo);
+    }
+    // 回転台とシューズ（左足は +X 側。少し外に開いて並べる）
+    const turn = new THREE.Group();
+    turn.position.set(0, TOP, 0.04);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.024, 40), new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.35, metalness: 0.4 }));
+    disc.position.y = 0.012; disc.receiveShadow = true;
+    turn.add(disc);
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf3f4f6, roughness: 0.58, metalness: 0.02 });
+    for (const side of ['L', 'R']) {
+      const shoe = window.ORPHE_BRAND.shoeMesh(THREE, { side, material: shoeMat });
+      const sgn = side === 'L' ? 1 : -1;
+      shoe.scale.setScalar(0.46);
+      shoe.position.set(sgn * 0.108, 0.024, sgn * 0.015);
+      shoe.rotation.y = sgn * 0.12;
+      turn.add(shoe);
+    }
+    g.add(turn);
+    g.visible = false;
+    scene.add(g);
+    exhibit.group = g; exhibit.turn = turn;
+    exhibit.place = (side) => {
+      exhibit.side = side;
+      const P = EXHIBIT_POS[side], x = course.cx(0) + P.x, sPos = P.s;
+      let y = Infinity;
+      for (const [dx, ds] of [[-0.6, -0.6], [0.6, -0.6], [-0.6, 0.6], [0.6, 0.6], [0, 0]]) y = Math.min(y, course.height(x + dx, sPos + ds));
+      g.position.set(x, y + 0.04, -sPos);
+      g.rotation.y = Math.atan2(side * TITLE_CAM.x - P.x, -(TITLE_CAM.s - P.s));
+      for (const k of Object.keys(exhibit.shadows)) exhibit.shadows[k].visible = Number(k) === side;
+    };
+    if (LOW) {
+      // 低品質では影を落とさないので、足もとに丸い影を敷く
+      const c = makeCanvas(64, 64), ctx = c.getContext('2d'), gr = ctx.createRadialGradient(32, 32, 4, 32, 32, 31);
+      gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, 64, 64);
+      const bt = tex(c);
+      for (const side of [1, -1]) {
+        const x = course.cx(0) + EXHIBIT_POS[side].x + shadowDir.x * 0.55, sPos = EXHIBIT_POS[side].s + shadowDir.y * 0.55;
+        const m = new THREE.Mesh(drape(sPos - 1.5, sPos + 1.5, x, 3.0, { ns: 4, nx: 4, lift: 0.045 }), decalMat({ map: bt, color: 0x1a2a55, opacity: 0 }));
+        m.visible = false; scene.add(m);
+        exhibit.shadows[side] = m;
+      }
+    }
+    exhibit.place(1);
+  }
+  animated.push((t, dt) => {
+    const g = exhibit.group; if (!g) return;
+    // 置く側が変わるとき（スタンスの切り替え）は、いったん雪に沈めてから反対側に出す
+    const target = exhibit.on && exhibit.side === exhibit.wantSide ? 1 : 0;
+    exhibit.k += (target - exhibit.k) * Math.min(1, dt * (target ? 5 : 9));
+    if (target === 0 && exhibit.k < 0.02) { exhibit.k = 0; if (exhibit.side !== exhibit.wantSide) exhibit.place(exhibit.wantSide); }
+    g.visible = exhibit.k > 0.001;
+    if (!g.visible) { for (const k of Object.keys(exhibit.shadows)) exhibit.shadows[k].material.opacity = 0; return; }
+    const e = 1 - (1 - exhibit.k) * (1 - exhibit.k);
+    g.scale.set(0.85 + 0.15 * e, e, 0.85 + 0.15 * e);
+    exhibit.turn.rotation.y = t * 0.55;
+    const sh = exhibit.shadows[exhibit.side]; if (sh) sh.material.opacity = 0.34 * e;
+  });
 
   // ---------------------------------------------------------------- 観客（ゴール周り）とフェンス
   const crowd = { mesh: null, base: [], phase: [], excite: 0 };
@@ -790,6 +934,8 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
     SUN_DIR, sun, hemi, focusShadow, groundH,
     gateResult, resetGates, kickerArmed,
     cheer(v = 1) { crowd.excite = Math.max(crowd.excite, v); },
+    /** タイトル画面の展示（ORPHE のシューズ）を出す／しまう。side: +1 = コースの右（レギュラー）、-1 = 左（グーフィー）。 */
+    setExhibit(on, side = exhibit.wantSide) { exhibit.on = !!on; exhibit.wantSide = side < 0 ? -1 : 1; },
     update(t, dt, riderS, camPos) {
       if (camPos) sky.position.copy(camPos);       // 空はカメラについてくる
       skyMat.uniforms.uTime.value = t;

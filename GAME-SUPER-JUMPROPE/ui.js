@@ -18,6 +18,9 @@ function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
 const STAGE_COLORS = ['#22e3ff', '#b6ff3c', '#ff8a3c', '#ff5a9d', '#ff5a9d'];
+// ORPHE logo / loop mark from the shared part (assets/js/orphe-brand.js). Without it the plain text stays.
+const BRAND = typeof window !== 'undefined' ? window.ORPHE_BRAND : null;
+const LOOPS = BRAND ? BRAND.logoSVG({ part: 'mark', color: '#3b2500' }) : '';
 
 export function createUI(handlers = {}) {
   const stage = $('stage');
@@ -31,6 +34,9 @@ export function createUI(handlers = {}) {
     judge: $('judge'), banner: $('banner'), bannerMain: $('banner-main'), bannerSub: $('banner-sub'),
     countNum: $('countdown-number'), countCap: $('countdown-caption'), countTip: $('countdown-tip'),
   };
+
+  // every [data-orphe-logo] element gets the logo drawn in one colour (white unless data-color says otherwise)
+  if (BRAND) for (const e of document.querySelectorAll('[data-orphe-logo]')) e.innerHTML = BRAND.logoSVG({ part: e.dataset.orpheLogo || 'full', color: e.dataset.color || '#ffffff' });
 
   // ---------------------------------------------------------------- screens
   let screen = 'loading';
@@ -163,7 +169,8 @@ export function createUI(handlers = {}) {
       if (!n) {
         n = document.createElement('i');
         n._k = '';
-        if (b.type === 'double') n.innerHTML = '<b class="bi bi-chevron-double-up"></b><em>DOUBLE</em>';
+        // a double under = the rope goes round twice = the two loops of the ORPHE mark
+        if (b.type === 'double') n.innerHTML = `${LOOPS ? `<b class="loops">${LOOPS}</b>` : '<b class="bi bi-chevron-double-up"></b>'}<em>DOUBLE</em>`;
         else if (b.type === 'step') n.innerHTML = `<em>${b.i % 2 ? 'R' : 'L'}</em>`;
         el.laneNotes.appendChild(n);
         notes.set(k, n);

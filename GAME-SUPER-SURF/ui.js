@@ -21,7 +21,7 @@ export function createUI() {
     cue: $('cue'), cueText: $('cue-text'), cueSub: $('cue-sub'),
     banner: $('section-banner'), popups: $('popups'),
     startLayer: $('start-layer'), countLayer: $('countdown-layer'), countNum: $('countdown-number'),
-    countCap: $('countdown-caption'), countNote: $('countdown-note'),
+    countCap: $('countdown-caption'), countNote: $('countdown-note'), countLoop: $('count-loop'),
     judgeLayer: $('judge-layer'), judgeCard: $('judge-card'), judgeTag: $('judge-tag'), judgeScore: $('judge-score'),
     judgeWord: $('judge-word'), judgeList: $('judge-list'), judgeNext: $('judge-next'),
     finishLayer: $('finish-layer'), resultCard: $('result-card'), badge: $('result-badge'), finalTotal: $('final-total'),
@@ -135,6 +135,8 @@ export function createUI() {
       el.countNum.className = '';
       void el.countNum.offsetWidth;
       el.countNum.className = label === 'GO!' ? 'go' : 'tick';
+      // ORPHE のループのマークがスタートランプ（3 = 消灯 → 2 = 左の輪 → 1 = 両方 → GO = 光る）。CSS が data-n を見る
+      if (el.countLoop) el.countLoop.dataset.n = label === 'GO!' ? 'go' : label;
     },
     hideCountdown() { el.countLayer.style.display = 'none'; },
 

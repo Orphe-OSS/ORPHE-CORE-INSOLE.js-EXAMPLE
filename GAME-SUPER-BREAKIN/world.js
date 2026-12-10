@@ -11,6 +11,10 @@ export const THEMES = {
   gold: [0xffd34d, 0xfff1b0, 0xff9a2a],
 };
 const FONT = '"Bebas Neue", "Arial Narrow", Impact, sans-serif';
+// ORPHE のロゴ・ループのマーク（共通部品 ../assets/js/orphe-brand.js）。読み込めていなければ文字で代用する
+const BRAND = (typeof window !== 'undefined' && window.ORPHE_BRAND) || null;
+/** フロア中央のループのマークの大きさ [m]（横幅）。床のシェーダーの「光る範囲」と合わせる。 */
+const LOOP_W = 2.0;
 const css = (hex) => '#' + hex.toString(16).padStart(6, '0');
 const rnd = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
 const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -92,6 +96,18 @@ function neonTexture(text, color, w = 512, h = 160, size = 120) {
   g.shadowBlur = 0; g.lineWidth = 2.2; g.strokeStyle = '#ffffff'; g.globalAlpha = 0.95; g.strokeText(text, w / 2, h / 2 + 6);
   return tex(c);
 }
+/** ORPHE のロゴの電飾サイン（白く面で光る。加算合成の板に貼る）。DJ ブースの正面に使う。 */
+function logoSignTexture(w = 1024, h = 324) {
+  const c = mkCanvas(w, h), g = c.getContext('2d'), t = tex(c);
+  BRAND.logoCanvas({ part: 'full', color: '#ffffff', width: Math.round(w * 0.8), padding: 0 }).then((src) => {
+    const x = (w - src.width) / 2, y = (h - src.height) / 2;
+    g.shadowColor = '#ffffff';
+    for (const [blur, a] of [[44, 0.45], [16, 0.7]]) { g.shadowBlur = blur; g.globalAlpha = a; g.drawImage(src, x, y); }
+    g.shadowBlur = 0; g.globalAlpha = 1; g.drawImage(src, x, y);
+    t.needsUpdate = true;
+  });
+  return t;
+}
 /** ダンスフロアの円に描くペイント（円周の文字と中央のマーク）。 */
 function matTexture() {
   const S = 1024, c = mkCanvas(S, S), g = c.getContext('2d');
@@ -107,11 +123,20 @@ function matTexture() {
     const a = (i / txt.length) * Math.PI * 2;
     g.save(); g.rotate(a); g.translate(0, -R); g.fillText(txt[i], 0, 0); g.restore();
   }
-  // 中央: 足あとのようなマーク
-  g.strokeStyle = 'rgba(34,227,255,0.9)'; g.lineWidth = 7;
-  g.beginPath(); g.arc(0, 0, 0.62 * m, 0, Math.PI * 2); g.stroke();
-  g.fillStyle = 'rgba(34,227,255,0.9)'; g.font = `${0.62 * m}px ${FONT}`;
-  g.fillText('SVB', 0, 0.035 * m);
+  if (BRAND) {
+    // 中央: ORPHE のループのマーク（2 つの輪）を白いペイントで。ダンサーはこの輪の手前の縁に立つ
+    const k = (LOOP_W * m) / 352;
+    g.save(); g.translate(-176 * k, -96 * k); g.scale(k, k);
+    g.fillStyle = 'rgba(128,136,152,0.95)';           // 真上のスポットで白く飛ばないよう、ほかの線より暗い白で塗る
+    for (const p of BRAND.markPath2D()) g.fill(p);
+    g.restore();
+  } else {
+    // 中央: 足あとのようなマーク
+    g.strokeStyle = 'rgba(34,227,255,0.9)'; g.lineWidth = 7;
+    g.beginPath(); g.arc(0, 0, 0.62 * m, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = 'rgba(34,227,255,0.9)'; g.font = `${0.62 * m}px ${FONT}`;
+    g.fillText('SVB', 0, 0.035 * m);
+  }
   for (let i = 0; i < 24; i++) { g.save(); g.rotate(i / 24 * Math.PI * 2); g.fillStyle = i % 2 ? 'rgba(182,255,60,0.85)' : 'rgba(244,247,255,0.7)'; g.fillRect(-3, -1.98 * m, 6, 0.22 * m); g.restore(); }
   const t = tex(c); t.flipY = false; return t;
 }
@@ -145,6 +170,7 @@ const FloorShader = {
     uMat: { value: null }, uTime: { value: 0 }, uBeat: { value: 0 }, uHype: { value: 0 }, uReflect: { value: 1 },
     uColA: { value: new THREE.Color() }, uColB: { value: new THREE.Color() },
     uRipple: { value: [] }, uRippleCol: { value: [] }, uBlob: { value: [] }, uSpot: { value: new THREE.Vector4(0, 0, 2.4, 1) },
+    uLoop: { value: 0 },
   },
   vertexShader: /* glsl */`
     uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vWorld;
@@ -155,7 +181,7 @@ const FloorShader = {
     }`,
   fragmentShader: /* glsl */`
     uniform sampler2D tDiffuse; uniform sampler2D uMat;
-    uniform float uTime, uBeat, uHype, uReflect;
+    uniform float uTime, uBeat, uHype, uReflect, uLoop;
     uniform vec3 uColA, uColB;
     uniform vec4 uRipple[6]; uniform vec3 uRippleCol[6]; uniform vec4 uBlob[3]; uniform vec4 uSpot;
     varying vec4 vUv; varying vec3 vWorld;
@@ -187,6 +213,9 @@ const FloorShader = {
       vec3 lit = base * (0.5 + 7.0 * sp);
       lit += base * uColA * 2.6 * smoothstep(10.0, 2.0, length(p - vec2(-5.5, -3.0)));
       lit += base * uColB * 2.6 * smoothstep(10.0, 2.0, length(p - vec2(5.5, -3.0)));
+      // 中央のループのマーク（ORPHE）。面が広いので、スポットの真下でも白飛びしない明るさで頭打ちにする（uLoop = マークの半幅。0 なら何もしない）
+      float lm = dec.a * mat * step(0.001, uLoop) * (1.0 - smoothstep(uLoop, uLoop + 0.08, r));
+      lit = mix(lit, min(lit, vec3(0.4)), lm);
       vec3 col = lit + refl * gloss * fres * uReflect;
       for (int i = 0; i < 3; i++) {
         float d = length(p - uBlob[i].xy) / max(uBlob[i].z, 0.001);
@@ -197,6 +226,8 @@ const FloorShader = {
       float seg = step(0.5, fract(ang / 6.2831853 * 48.0 + uTime * 0.25));
       vec3 ringCol = mix(uColA, uColB, 0.5 + 0.5 * sin(ang * 2.0 + uTime));
       col += ringCol * ring * (0.9 + 3.0 * uBeat) * (0.5 + 0.5 * seg);
+      // マークはビートに合わせて白くほのかに光る
+      col += vec3(0.82, 0.9, 1.0) * lm * (0.015 + 0.1 * uBeat + 0.05 * uHype * uBeat);
       float pr = (1.0 - uBeat) * 3.1;
       col += ringCol * smoothstep(0.1, 0.0, abs(r - pr)) * uBeat * (0.35 + 0.5 * uHype) * mat;
       for (int i = 0; i < 6; i++) {
@@ -267,6 +298,7 @@ export function createWorld({ scene, quality }) {
   floor.rotation.x = -Math.PI / 2;
   const FU = floor.material.uniforms;
   FU.uMat.value = matTex; FU.uColA.value = colA; FU.uColB.value = colB;
+  FU.uLoop.value = BRAND ? LOOP_W / 2 + 0.02 : 0;
   FU.uRipple.value = Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, -1, 0));
   FU.uRippleCol.value = Array.from({ length: 6 }, () => new THREE.Color());
   FU.uBlob.value = Array.from({ length: 3 }, () => new THREE.Vector4(0, 0, 1, 0));
@@ -326,7 +358,12 @@ export function createWorld({ scene, quality }) {
   for (let i = 0; i < 3; i++) strips.push(addBox(8.6, 0.05, 0.02, stripMat, 0, 0.2 + i * 0.25, -7.39, stage));
   addBox(3.0, 0.1, 1.0, std(0x16171e, 0.5), 0, 1.86, -8.5, stage);
   addBox(2.9, 0.92, 0.06, std(0x0c0d12, 0.6), 0, 1.38, -8.02, stage);
-  const boothNeon = addNeon('DJ SOLE', 0xffd34d, 2.4, 0.76, 0, 1.38, -7.98, 0, 120);
+  if (BRAND) {
+    // DJ ブースの正面: ORPHE のロゴの電飾サイン（白の単色）
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.76), new THREE.MeshBasicMaterial({ map: logoSignTexture(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    sign.material.color.setScalar(1.5); sign.position.set(0, 1.4, -7.98); sign.name = 'orphe-logo-sign'; scene.add(sign);
+    neons.push({ m: sign, base: 1.5, flick: 4.2 });
+  } else addNeon('DJ SOLE', 0xffd34d, 2.4, 0.76, 0, 1.38, -7.98, 0, 120);
   const vinylTex = vinylTexture();
   const platters = [];
   for (const x of [-0.85, 0.85]) {
@@ -347,6 +384,9 @@ export function createWorld({ scene, quality }) {
   addBox(9.6, 4.23, 0.2, std(0x07080c, 0.6), 0, 5.05, -11.25);
   for (const x of [-4.9, 4.9]) addBox(0.16, 7.2, 0.16, steel, x, 3.6, -11.2);
   const screen = { mode: 'title', title: "BREAKIN'", sub: 'SUPER VIRTUAL', top: 'ORPHE CORE', pop: 0, t: 0, acc: 0 };
+  // LED ウォールの上段: 「ORPHE CORE」と出すところ（タイトル）は、文字ではなく ORPHE のロゴを映す
+  let scrLogo = null;
+  if (BRAND) BRAND.logoCanvas({ part: 'full', color: '#eef3ff', width: 512, padding: 0 }).then((c) => { scrLogo = c; });
 
   const cones = [];
   const coneMat = std(0x0d0e12, 0.35);
@@ -536,7 +576,8 @@ export function createWorld({ scene, quality }) {
     g.fillStyle = 'rgba(4,5,10,0.55)'; g.fillRect(0, 54, W, 172);
     g.fillStyle = a; g.fillRect(0, 54, W, 4); g.fillStyle = b; g.fillRect(0, 222, W, 4);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `34px ${FONT}`; g.fillStyle = '#c9d6f0'; g.fillText(s.top, W / 2, 30);
+    if (scrLogo && s.top === 'ORPHE CORE') { const lw = 176, lh = lw * scrLogo.height / scrLogo.width; g.drawImage(scrLogo, (W - lw) / 2, 28 - lh / 2, lw, lh); }
+    else { g.font = `34px ${FONT}`; g.fillStyle = '#c9d6f0'; g.fillText(s.top, W / 2, 30); }
     const sc = 1 + 0.35 * s.pop;
     g.save(); g.translate(W / 2, 132); g.scale(sc, sc);
     let size = 138; g.font = `${size}px ${FONT}`;

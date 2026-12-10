@@ -12,6 +12,7 @@ import {
 import { createFx } from './fx.js';
 import { createAudio } from './audio.js';
 import { createMotionExt } from './motion-ext.js';
+import { createShoeExhibit, logoURL } from './brand.js';
 
 const Q = new URLSearchParams(location.search);
 const DEMO = Q.get('demo') === '1';
@@ -22,6 +23,8 @@ const AUTO = navigator.webdriver === true;       // 自動操作のブラウザ�
 const DEBUG_PR = Number(Q.get('pr')) || (AUTO && LOW ? 0.75 : 0);   // 画面確認用: 描画解像度の倍率
 const DEBUG_SKIP = Number(Q.get('skip')) || 0;    // 画面確認用: 最初のターンを飛ばす
 const SM = window.SuperMotion;
+const Notes = window.PlaytestNotes || null;      // 改善メモ（共通部品。読み込めなくても遊べる）
+const notesOpen = () => !!(Notes && Notes.isOpen());
 const { clamp, lerp, smooth, BALL_R, GOAL } = S;
 const $ = (id) => document.getElementById(id);
 const stage = $('stage');
@@ -53,6 +56,7 @@ const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.08, 900);
 
 let world, fx, audio, ext;
 let me, cpuKeeper, cpuKicker, myKeeper, gloves;
+let exhibit = null;                               // タイトルの展示（ORPHE のシューズ）
 const wallFigs = [];
 const P = newPose(), PA = newPose(), PB = newPose();
 const kp = {};
@@ -119,7 +123,14 @@ function applyCamera(dt) {
 const el = {};
 for (const id of ['hud-tag', 'hud-round', 'hud-score', 'hud-gain', 'pips-you', 'pips-cpu', 'sb-you', 'sb-cpu', 'role', 'role-en', 'role-ja',
   'speed', 'speed-num', 'speed-label', 'banner', 'banner-main', 'banner-sub', 'save-guide', 'sg-l', 'sg-r', 'kick-panel', 'runup',
-  'power-fill', 'prompt', 'flash', 'fade', 'start-layer', 'countdown-layer', 'result-layer', 'countdown-number', 'countdown-caption']) el[id] = $(id);
+  'power-fill', 'prompt', 'flash', 'fade', 'start-layer', 'countdown-layer', 'result-layer', 'countdown-number', 'countdown-caption', 'count-loop']) el[id] = $(id);
+/** クラスを付け直してアニメーションをやり直す */
+function replayAnim(node, cls, off) {
+  if (!node) return;
+  node.classList.remove(cls); if (off) node.classList.remove(off);
+  void node.offsetWidth;
+  node.classList.add(cls);
+}
 const txt = (node, s) => { if (node.textContent !== s) node.textContent = s; };
 const html = (node, s) => { if (node._h !== s) { node._h = s; node.innerHTML = s; } };
 
@@ -130,6 +141,7 @@ function setScreen(name) {
   el['countdown-layer'].style.display = name === 'countdown' ? '' : 'none';
   el['result-layer'].style.display = name === 'result' ? '' : 'none';
   stage.classList.toggle('mode-fk', mode === 'fk');
+  if (exhibit) exhibit.group.visible = name === 'title';
 }
 function showRole(en, ja, save) {
   txt(el['role-en'], en); txt(el['role-ja'], ja);
@@ -310,6 +322,7 @@ function sensorInput(e) {
   return { power: e.power, aim: a, height: clamp(0.12 + (e.loft || 0) / 0.6, 0, 1), curve };
 }
 function onKick(e) {
+  if (notesOpen()) return;                       // 改善メモを書いているあいだは、足を動かしても反応しない
   lamp('kick', e.foot);
   if (e.source !== 'sensor') meterVirtual[e.foot] = Math.max(meterVirtual[e.foot], 0.25 + e.power * 0.75);
   const t = G.turn;
@@ -662,6 +675,12 @@ function endGame() {
   G.phase = 'result';
   setScreen('result');
   camCut = true;
+  // 改善メモ: 直近の結果を渡す（リザルトの下に「楽しかった？」の★が出る。デモでは出ない）
+  const summary = mode === 'pk'
+    ? `PK ${G.you}-${G.cpu} ${G.you > G.cpu ? '勝ち' : G.you === G.cpu ? '引き分け' : '負け'}`
+    : `FK ${G.you}/${total} 本`;
+  G.lastResult = { score: G.score, grade, summary };
+  if (Notes) { try { Notes.result(G.lastResult); } catch (e) { console.warn('[SOCCER] 改善メモに結果を渡せませんでした', e); } }
 }
 
 // ------------------------------------------------------------------------------------------
@@ -674,6 +693,7 @@ function lamp(kind, foot) {
   node._t = setTimeout(() => node.classList.remove('on'), 230);
 }
 function onStomp(e) {
+  if (notesOpen()) return;
   lamp('stomp', e.foot);
   const t = G.turn;
   if (G.screen === 'title' || G.screen === 'result') {
@@ -691,6 +711,7 @@ function onStomp(e) {
   if (G.phase === 'cpuRun' || G.phase === 'fly') playerDive(e.foot === 0 ? 1 : -1);
 }
 function onJump() {
+  if (notesOpen()) return;
   const t = G.turn;
   if (G.screen !== 'play' || !t || t.role !== 'save') return;
   if (G.phase === 'fly' || (G.phase === 'cpuRun' && T.cpuImpact - t.cpuT <= 0.2)) playerDive(0, true);
@@ -701,6 +722,7 @@ function bindInput() {
   SM.on('hop', (e) => { if (e.both) onJump(); });
   SM.on('toeUp', onJump);
   window.addEventListener('keydown', (e) => {
+    if (window.PlaytestNotes && PlaytestNotes.isOpen()) return;      // メモ欄に字を打ってもゲームは反応しない
     if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
     const k = e.code;
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k)) e.preventDefault();
@@ -725,6 +747,7 @@ function bindInput() {
     else if (k === 'ArrowUp') SM.emit('hop', { foot: 0, both: true, g: 3 });
   });
   window.addEventListener('keyup', (e) => {
+    if (window.PlaytestNotes && PlaytestNotes.isOpen()) return;
     const k = e.code;
     keys[k] = false;
     if ((k === 'Space' || k === 'KeyF') && charge.on) {
@@ -915,11 +938,20 @@ function updateKickHud() {
   el['power-fill'].style.width = (charge.v * 100).toFixed(1) + '%';
 }
 
+let shoeGlow = 0;
 function updateFigures(dt) {
   const t = G.turn;
   const time = G.time;
   const since = t.launched && t.replay ? G.simT - t.replay.simT0 : 0;      // 蹴ってからの時間（sim）
   const followU = (s) => clamp(KICK_IMPACT_U + (s / 0.5) * (1 - KICK_IMPACT_U), 0, 1);
+  // ORPHE のシューズのソール: 助走ゲージと溜めに合わせてうっすら光り、蹴った瞬間に強く光って消える（SUPER SHOT は金色）
+  let glow = 0, gold = false;
+  if (G.screen === 'play' && t.role === 'kick' && G.phase !== 'replay') {
+    if (!t.launched) { glow = (t.runup / 3) * 0.7 + charge.v * 0.45; gold = t.runup >= 3; }
+    else { glow = Math.max(0, 1 - since / 0.7) * (t.sup ? 1.6 : 0.9); gold = !!t.sup; }
+  }
+  shoeGlow += (glow - shoeGlow) * (1 - Math.exp(-12 * dt));
+  me.setShoeGlow(shoeGlow * 1.5, gold ? [1.0, 0.7, 0.2] : [0.13, 0.89, 1.0]);
   if (G.phase === 'result') {
     if (G.result.win) poseCelebrate(P, time); else if (mode === 'pk' && G.you < G.cpu) poseDejected(P, time); else poseFist(P, G.screenT % 3.5);
     me.place(1.9, 0, 11.6, faceDir(-0.2, 1));
@@ -1105,6 +1137,7 @@ function updateTitle(dt) {
   updatePractice(dt);
   if (!practice.on) fx.ball.sync(ball, 0);
   updateFigures(dt);
+  if (exhibit) exhibit.update(dt, time, SM.feet);
   const a = 0.85 * Math.sin(time * 0.11);
   camT.pos.set(3.5 + Math.sin(a) * 6.5, 2.6 + 0.7 * Math.sin(time * 0.07), 19 + Math.cos(a) * 2.5);
   camT.look.set(-4.2, 2.4, 0);
@@ -1126,10 +1159,12 @@ function updateCountdown(dt) {
     const n = el['countdown-number'];
     if (step < 3) {
       txt(n, String(3 - step)); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop');
+      replayAnim(el['count-loop'], 'pop', 'burst');      // ループのマークが数字のたびに締まる
       audio.beep(false);
       if (step === 2) SM.calibrate();           // 静止しているあいだに傾きと向きのゼロ点を取る
     } else if (step === 3) {
       txt(n, 'KICK OFF'); n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop');
+      replayAnim(el['count-loop'], 'burst', 'pop');      // KICK OFF で広がって消える
       txt(el['countdown-caption'], '');
       audio.beep(true);
     } else {
@@ -1186,7 +1221,13 @@ function frame(now) {
   const raw = (now - lastNow) / 1000;
   lastNow = now;
   dbgPerf.raw = raw; dbgPerf.n++;
-  if (G.paused) return;
+  // 改善メモを開いているあいだはゲームを止める（押しっぱなしのキーとパワーの溜めは捨てる）
+  const writing = notesOpen();
+  if (writing !== G.notes) {
+    G.notes = writing;
+    if (writing) { for (const k of Object.keys(keys)) keys[k] = false; charge.on = false; charge.v = 0; audio.setChant(false); }
+  }
+  if (G.paused || writing) return;
   const _t0 = performance.now();
   const dt = Math.min(Math.max(raw, 0), DEMO ? 0.25 : 0.1);
   G.time += dt; G.screenT += dt;
@@ -1233,6 +1274,18 @@ function frame(now) {
 }
 
 // ------------------------------------------------------------------------------------------
+// ORPHE のロゴ（タイトルの上・リザルトの下・リプレイの黒帯）と、カウントダウンのループのマーク
+const EXHIBIT = { x: 1.75, z: 11.5 };             // タイトルの展示の位置（ボールは x = 0, z = 11）
+function initBrandUi() {
+  for (const img of document.querySelectorAll('img[data-orphe-logo]')) {
+    const url = logoURL({ part: img.dataset.orpheLogo || 'full', color: '#ffffff' });
+    if (url) { img.src = url; img.hidden = false; }
+  }
+  const mark = logoURL({ part: 'mark', color: '#ffffff' });
+  if (mark && el['count-loop']) el['count-loop'].style.backgroundImage = `url("${mark}")`;
+}
+
+// ------------------------------------------------------------------------------------------
 // 起動
 async function init() {
   // 看板・ビジョン・背番号は canvas に文字を描くので、先にフォントを読み込む
@@ -1243,10 +1296,10 @@ async function init() {
   ext = createMotionExt(SM);
   fx.onFirework = () => audio.boom();
 
-  me = new Figure({ number: '10' });
+  me = new Figure({ number: '10', orpheShoes: true });           // 自分の選手は ORPHE のシューズを履く
   cpuKeeper = new Figure({ top: 0xff9a1f, trim: 0x15171c, shorts: 0x15171c, socks: 0xff9a1f, gloves: 0xf4f8ff, longSleeve: true, number: '1', numberColor: 0x15171c, skin: 0xc98f6a, hair: 0x0d0a08 });
   cpuKicker = new Figure({ top: 0xe3263a, trim: 0xffffff, shorts: 0xf4f6fa, socks: 0xe3263a, number: '9', skin: 0xb9805c, hair: 0x2a1a10, boots: 0xf2f2f2 });
-  myKeeper = new Figure({ top: 0xb6ff3c, trim: 0x0a1020, shorts: 0x0a1020, socks: 0xb6ff3c, gloves: 0xf4f8ff, longSleeve: true, number: '1', numberColor: 0x0a1020 });
+  myKeeper = new Figure({ top: 0xb6ff3c, trim: 0x0a1020, shorts: 0x0a1020, socks: 0xb6ff3c, gloves: 0xf4f8ff, longSleeve: true, number: '1', numberColor: 0x0a1020, orpheShoes: true });
   for (let i = 0; i < 5; i++) {
     const w = new Figure({ top: 0xe3263a, trim: 0xffffff, shorts: 0xf4f6fa, socks: 0xe3263a, number: String(i + 2), skin: [0xd9a47f, 0xb9805c, 0x8a5a3c, 0xe2b48f, 0xc98f6a][i], hair: [0x1c1410, 0x2a1a10, 0x0d0a08, 0x6b4a2a, 0x1c1410][i] });
     wallFigs.push(w); scene.add(w.group);
@@ -1255,10 +1308,16 @@ async function init() {
   for (const h of gloves.hands) h.hand.scale.setScalar(0.85);
   gloves.armThickness = 0.6;
   scene.add(me.group, cpuKeeper.group, cpuKicker.group, myKeeper.group, gloves.group);
+  // タイトルの展示: ボールの右に、ゆっくり回る ORPHE のシューズ（CORE をつなぐと実際の足の傾きどおりに動く）
+  exhibit = createShoeExhibit();
+  if (exhibit) { exhibit.group.position.set(EXHIBIT.x, 0, EXHIBIT.z); scene.add(exhibit.group); }
+  initBrandUi();
 
   applySettings();
   try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], messageElement: $('ble-support-message') }); } catch (e) { console.warn('[SOCCER] CoreToolkit の初期化に失敗（キーボードで遊べます）', e); }
   bindInput();
+  // 改善メモ（左上 = ホーム、右上 = CORE パネル、左下 = クレジットなので、右下に置く）
+  if (Notes) { try { Notes.init({ game: 'SOCCER', title: 'SUPER VIRTUAL SOCCER', corner: 'bottom-right' }); } catch (e) { console.warn('[SOCCER] 改善メモを初期化できませんでした', e); } }
   window.addEventListener('resize', resize);
   resize();
   G.ready = true;

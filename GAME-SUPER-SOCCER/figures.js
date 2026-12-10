@@ -7,9 +7,13 @@
 //     rotation.z は生の値（左の手足を外へ開くのは負、右は正）
 //     torsoX > 0 で上体が後ろへ反る
 import * as THREE from 'three';
+import { createShoe, createShoeMaterial, logoTexture, SHOE_ANKLE } from './brand.js';
 
 export const HIP_Y = 0.92;
 const THIGH = 0.45, SHIN = 0.43, UPPER = 0.29, FORE = 0.27;
+const SHOE_LEN = 0.3, SHOE_DROP = 0.082;      // ORPHE のシューズの長さ [m] と、足首の関節から靴底までの高さ
+// もとの人形は足首の関節が地面の高さにあり、スパイクは芝に埋まって見えない。シューズを履かせた人形は、靴底が芝に乗るように体ごと少し上げる
+const SHOE_LIFT = 0.086;
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -194,8 +198,10 @@ export class Figure {
   /**
    * top / shorts / socks / boots / hair / skin: 色。number: 背番号。gloves: キーパーグローブの色（なければ素手）。
    * trim: 袖と肩の差し色。
+   * orpheShoes: true で、スパイクの代わりに ORPHE のシューズ CG を履かせる（左右あり。足首の動きについていく）。
+   *   データが読み込めていないときは、ふつうのスパイクのまま。
    */
-  constructor({ skin = 0xd9a47f, top = 0x18c8f0, trim = 0x0a1a4a, shorts = 0x0a1a4a, socks = 0xf2f5fa, boots = 0x111318, hair = 0x1c1410, number = '', numberColor = 0xffffff, gloves = null, longSleeve = false } = {}) {
+  constructor({ skin = 0xd9a47f, top = 0x18c8f0, trim = 0x0a1a4a, shorts = 0x0a1a4a, socks = 0xf2f5fa, boots = 0x111318, hair = 0x1c1410, number = '', numberColor = 0xffffff, gloves = null, longSleeve = false, orpheShoes = false } = {}) {
     const mat = (color, roughness = 0.62) => new THREE.MeshStandardMaterial({ color, roughness });
     const mSkin = mat(skin, 0.55), mTop = mat(top, 0.72), mTrim = mat(trim, 0.72), mShorts = mat(shorts, 0.72), mSocks = mat(socks, 0.75), mBoots = mat(boots, 0.35), mHair = mat(hair, 0.9);
     const mGlove = gloves !== null ? mat(gloves, 0.5) : null;
@@ -231,6 +237,8 @@ export class Figure {
     add(this.head, ballGeo(0.109), mHair, 0, 0.14, 0.022, 0.96, 1.02, 1.0);
     this.shoulder = []; this.elbow = []; this.hand = [];
     this.hip = []; this.knee = []; this.ankle = [];
+    this.shoes = [];                     // ORPHE のシューズ（履いていなければ空）
+    this.shoeMaterial = orpheShoes ? createShoeMaterial() : null;
     for (let s = 0; s < 2; s++) {
       const sx = s === 0 ? -1 : 1;
       const sh = new THREE.Group();
@@ -267,15 +275,25 @@ export class Figure {
       const an = new THREE.Group();
       an.position.y = -SHIN;
       kn.add(an);
-      add(an, capGeo(0.04, 0.15), mBoots, 0, -0.035, -0.065).rotation.x = Math.PI / 2;
-      add(an, boxGeo(0.07, 0.015, 0.2), mTrim, 0, -0.072, -0.06);
+      // 足: ORPHE のシューズ（つま先を -z へ向け、足首の穴を足首の関節に合わせる）か、ふつうのスパイク
+      const shoe = orpheShoes ? createShoe(s === 0 ? 'L' : 'R', { length: SHOE_LEN, material: this.shoeMaterial }) : null;
+      if (shoe) {
+        shoe.rotation.y = Math.PI;
+        shoe.position.set(sx * SHOE_ANKLE.x * SHOE_LEN, -SHOE_DROP, SHOE_ANKLE.z * SHOE_LEN);
+        an.add(shoe);
+        this.shoes.push(shoe);
+      } else {
+        add(an, capGeo(0.04, 0.15), mBoots, 0, -0.035, -0.065).rotation.x = Math.PI / 2;
+        add(an, boxGeo(0.07, 0.015, 0.2), mTrim, 0, -0.072, -0.06);
+      }
       this.hip.push(hp); this.knee.push(kn); this.ankle.push(an);
     }
     this.pose = newPose();
     this.armLock = [false, false];
+    this.lift = this.shoes.length === 2 ? SHOE_LIFT : 0;
   }
   apply(P) {
-    this.hips.position.y = P.hipsY;
+    this.hips.position.y = P.hipsY + this.lift;
     this.hips.rotation.set(P.hipsRx, P.hipsRy, P.hipsRz);
     this.torso.rotation.set(P.torsoX, P.torsoY, P.torsoZ);
     this.head.rotation.set(P.headX, P.headY, 0);
@@ -297,6 +315,12 @@ export class Figure {
     this.elbow[s].rotation.x = bend;
   }
   releaseArms() { this.armLock[0] = this.armLock[1] = false; }
+  /** シューズのソールの光り方（0 = 消灯）。color は [r, g, b]（省略で前のまま）。ORPHE のシューズを履いていなければ何もしない。 */
+  setShoeGlow(k, color) {
+    if (!this.shoeMaterial) return;
+    this.shoeMaterial.userData.glowK.value = k;
+    if (color) this.shoeMaterial.userData.glow.setRGB(color[0], color[1], color[2]);
+  }
   setVisible(v) { this.group.visible = v; }
   place(x, y, z, yaw) { this.group.position.set(x, y, z); this.group.rotation.set(0, 0, 0); this.root.rotation.y = yaw; }
   /** 足先（足 s）のワールド座標。 */
@@ -369,6 +393,9 @@ export function createGloves({ color = 0xf4f8ff, accent = 0x18c8f0, sleeve = 0xb
   const mAccent = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.5 });
   const mCuff = new THREE.MeshStandardMaterial({ color: 0x0a1020, roughness: 0.6 });
   const mSleeve = new THREE.MeshStandardMaterial({ color: sleeve, roughness: 0.75 });
+  const markTex = logoTexture({ part: 'mark', color: '#0a0a0a', width: 256, padding: 0.04 });
+  const mMark = markTex ? new THREE.MeshStandardMaterial({ map: markTex, transparent: true, alphaTest: 0.35, roughness: 0.5 }) : null;
+  const markGeo = new THREE.PlaneGeometry(0.066, (0.066 * 192) / 352);
   const hands = [];
   for (let s = 0; s < 2; s++) {
     const sx = s === 0 ? -1 : 1;
@@ -380,6 +407,13 @@ export function createGloves({ color = 0xf4f8ff, accent = 0x18c8f0, sleeve = 0xb
     const back = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.012), mAccent);
     back.position.set(0, 0, -0.03);
     hand.add(back);
+    // 手の甲に ORPHE のループのマーク（一人称で自分の目に入る面）
+    if (mMark) {
+      const mark = new THREE.Mesh(markGeo, mMark);
+      mark.position.set(0, 0.004, -0.0368);
+      mark.rotation.y = Math.PI;
+      hand.add(mark);
+    }
     for (let f = 0; f < 4; f++) {
       const fg = new THREE.Mesh(capGeo(0.0155, 0.07), mGlove);
       fg.position.set((f - 1.5) * 0.031, 0.105 + (f === 1 || f === 2 ? 0.012 : 0), 0.006);

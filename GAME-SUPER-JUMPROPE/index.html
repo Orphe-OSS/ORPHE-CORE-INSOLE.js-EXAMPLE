@@ -7,21 +7,22 @@
   <title>SUPER VIRTUAL JUMP ROPE　なわとび</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261210a">
+  <link rel="stylesheet" href="style.css?v=20261210k">
   <!-- three.js とポストプロセスは import map で解決する。モジュールと CSS は同じ ?v= を付ける（古いキャッシュとの混在を防ぐ） -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./world.js": "./world.js?v=20261210a",
-        "./figure.js": "./figure.js?v=20261210a",
-        "./rope.js": "./rope.js?v=20261210a",
-        "./fx.js": "./fx.js?v=20261210a",
-        "./audio.js": "./audio.js?v=20261210a",
-        "./ui.js": "./ui.js?v=20261210a",
-        "./conductor.js": "./conductor.js?v=20261210a",
-        "./demo.js": "./demo.js?v=20261210a"
+        "./world.js": "./world.js?v=20261210k",
+        "./figure.js": "./figure.js?v=20261210k",
+        "./rope.js": "./rope.js?v=20261210k",
+        "./fx.js": "./fx.js?v=20261210k",
+        "./audio.js": "./audio.js?v=20261210k",
+        "./ui.js": "./ui.js?v=20261210k",
+        "./conductor.js": "./conductor.js?v=20261210k",
+        "./demo.js": "./demo.js?v=20261210k",
+        "./shoes.js": "./shoes.js?v=20261210k"
       }
     }
   </script>
@@ -30,9 +31,13 @@
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
   <script src="../assets/js/super-motion.js"></script>
+  <!-- ORPHE のロゴ・シューズ CG（共通部品）と、テストプレイの改善メモ -->
+  <script src="../assets/js/orphe-brand.js"></script>
+  <script src="../assets/models/orphe-shoe-data.js"></script>
+  <script src="../assets/js/playtest-notes.js"></script>
   <!-- このゲーム用の拡張: 離地（takeoff）と滞空つきの着地（land）を SuperMotion の生データから作る -->
-  <script src="motion-ext.js?v=20261210a"></script>
-  <script type="module" src="main.js?v=20261210a"></script>
+  <script src="motion-ext.js?v=20261210k"></script>
+  <script type="module" src="main.js?v=20261210k"></script>
 <script src="../assets/js/site-analytics.js"></script>
 </head>
 <body>
@@ -85,7 +90,7 @@
     <!-- ===== タイトル ===== -->
     <div class="screen" id="start-layer">
       <div class="title-block">
-        <div class="eyebrow"><span>ORPHE</span><span>VIRTUAL SPORTS</span></div>
+        <div class="eyebrow"><span class="brand-logo" data-orphe-logo="full" role="img" aria-label="ORPHE">ORPHE</span><span>VIRTUAL SPORTS</span></div>
         <h1 class="title">
           <span class="title-en">SUPER VIRTUAL <em>JUMP ROPE</em></span>
           <span class="title-ja">スーパーバーチャルなわとび <em>SUNSET ROOFTOP</em></span>
@@ -170,6 +175,7 @@
           <button type="button" class="hx-btn ghost" id="btn-switch"><i class="bi bi-people-fill"></i> <span id="btn-switch-label">TEAM（大縄）で遊ぶ</span></button>
           <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
         </div>
+        <div class="powered"><span>POWERED BY</span><span class="brand-logo" data-orphe-logo="full" role="img" aria-label="ORPHE">ORPHE</span><span>CORE</span></div>
       </div>
     </div>
 

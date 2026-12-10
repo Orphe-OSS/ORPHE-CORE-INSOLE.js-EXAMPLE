@@ -6,6 +6,7 @@
 // Local frame: the board's nose points to -z, the rider stands sideways and faces +x
 // (regular stance: left foot = front foot).
 import * as THREE from 'three';
+import { drawLogo, makeShoe, makeSoleMaterial } from './brand.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0), XA = V(1, 0, 0), ZA = V(0, 0, 1);
@@ -29,18 +30,24 @@ const POSES = {
 };
 const KEYS = ['ph', 'px', 'lean', 'side', 'twist', 'fy', 'look'];
 
+const SHOE_LEN = 0.32;       // the ORPHE shoe on the rider's feet (the shared model is 1.0 long)
+
+/** The graphic under the deck: the street's cyan-to-lime gradient with the ORPHE logo down the middle. */
 function deckTexture() {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 512;
+  const W = 256, H = 1024;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const gr = g.createLinearGradient(0, 0, 0, 512);
+  const gr = g.createLinearGradient(0, 0, 0, H);
   gr.addColorStop(0, '#22e3ff'); gr.addColorStop(0.5, '#3a6bff'); gr.addColorStop(1, '#b6ff3c');
-  g.fillStyle = gr; g.fillRect(0, 0, 128, 512);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
   g.fillStyle = 'rgba(4,6,15,0.9)';
-  for (let i = 0; i < 7; i++) { g.beginPath(); g.moveTo(0, 60 + i * 70); g.lineTo(128, 20 + i * 70); g.lineTo(128, 40 + i * 70); g.lineTo(0, 80 + i * 70); g.fill(); }
-  g.save(); g.translate(64, 256); g.rotate(-Math.PI / 2);
-  g.fillStyle = '#fff'; g.font = '400 84px "Bebas Neue", Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('ORPHE', 0, 6); g.restore();
+  for (let i = 0; i < 7; i++) { const y = i * 140; g.beginPath(); g.moveTo(0, 120 + y); g.lineTo(W, 40 + y); g.lineTo(W, 80 + y); g.lineTo(0, 160 + y); g.fill(); }
+  // a dark panel between the trucks so the logo reads at a glance when the board flips
+  g.fillStyle = 'rgba(4,6,15,0.94)'; g.fillRect(0, 232, W, 560);
+  g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(0, 232, W, 5); g.fillRect(0, 787, W, 5);
+  drawLogo(g, W / 2, H / 2, 470, { part: 'full', color: '#ffffff', rotate: -Math.PI / 2 });
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
   return t;
 }
 function gripTexture() {
@@ -62,11 +69,45 @@ function blobTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+/** The skateboard: deck (grip on top, graphic underneath), trucks, glowing wheels. Nose toward -z, deck top at y = DECK. */
+export function buildBoard({ low = false } = {}) {
+  const board = new THREE.Group();
+  const deckGeo = new THREE.BoxGeometry(0.205, 0.013, 0.8, 2, 1, 14);
+  {
+    const p = deckGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const z = p.getZ(i), x = p.getX(i);
+      const k = Math.max(0, Math.abs(z) - 0.27);
+      p.setY(i, p.getY(i) + k * k * 3.2 + x * x * 0.5);                 // kicked nose and tail, a little concave
+      if (Math.abs(z) > 0.34) p.setX(i, x * (1 - (Math.abs(z) - 0.34) * 5.5));   // rounded ends
+    }
+    deckGeo.computeVertexNormals();
+  }
+  const graphic = deckTexture();
+  const mWood = new THREE.MeshStandardMaterial({ color: 0xc9a36a, roughness: 0.6 });
+  const mGrip = new THREE.MeshStandardMaterial({ map: gripTexture(), roughness: 0.95 });
+  const mGraphic = new THREE.MeshStandardMaterial({ map: graphic, roughness: 0.4, emissive: 0xffffff, emissiveMap: graphic, emissiveIntensity: 0.55 });
+  const deck = new THREE.Mesh(deckGeo, [mWood, mWood, mGrip, mGraphic, mWood, mWood]);
+  deck.castShadow = !low;
+  deck.position.y = DECK - 0.0065;
+  board.add(deck);
+  const mTruck = new THREE.MeshStandardMaterial({ color: 0xb8bec8, metalness: 0.8, roughness: 0.3 });
+  const mWheel = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.3, 2.7) });
+  for (const z of [-0.24, 0.24]) {
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.03, 0.05), mTruck); t.position.set(0, DECK - 0.035, z); board.add(t);
+    for (const x of [-0.1, 0.1]) {
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.036, 14), mWheel);
+      w.rotation.z = Math.PI / 2; w.position.set(x, 0.03, z); board.add(w);
+    }
+  }
+  return { board, deck, graphic };
+}
+
 export function createSkater({ scene, low = false }) {
   const root = new THREE.Group();        // on the ground under the board: slope and banking
   const spinG = new THREE.Group();       // heading (spins, switch stance, boardslide)
   const body = new THREE.Group();        // everything of the rider; origin at the pelvis
-  const board = new THREE.Group();
+  const { board, graphic } = buildBoard({ low });
   root.add(spinG); spinG.add(body, board);
   scene.add(root);
 
@@ -101,47 +142,34 @@ export function createSkater({ scene, low = false }) {
 
   const legs = [0, 1].map(() => ({ thigh: limb(0.092, 0.072, mPants), shin: limb(0.07, 0.056, mPants), knee: ball(0.073, mPants) }));
   const arms = [0, 1].map(() => ({ upper: limb(0.062, 0.052, mHood), fore: limb(0.052, 0.045, mHood), elbow: ball(0.054, mHood), hand: ball(0.052, mSkin), sh: ball(0.075, mHood) }));
+  // The feet wear ORPHE shoes (the shared CG model). Regular stance: front foot (0) = left, back foot (1) = right;
+  // goofy mirrors the whole rider, which turns the left shoe into a right one by itself.
+  // The sole is a second material so it can light up, like the CORE on the instep, when that foot's sensor fires.
+  const soleMats = [0, 1].map(() => makeSoleMaterial());
   const shoes = [0, 1].map((i) => {
     const g = new THREE.Group();
-    const up = cast(new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.075, 0.1), mShoe)); up.position.set(0.045, 0.058, 0);
-    const toe = cast(new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), mShoe)); toe.scale.set(1.3, 0.72, 0.96); toe.position.set(0.16, 0.05, 0);
-    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.022, 0.108), mSole); sole.position.set(0.055, 0.011, 0);
+    const orphe = makeShoe(i === 0 ? 'L' : 'R', { upper: mShoe, sole: soleMats[i], cast: !low });
+    if (orphe) {
+      // model: toe +z, sole y = 0, centred. Here the toe points to +x and the ankle sits over the heel half.
+      orphe.scale.setScalar(SHOE_LEN); orphe.rotation.y = Math.PI / 2; orphe.position.set(0.065, 0, 0);
+      g.add(orphe);
+    } else {
+      // fallback (shared model not loaded): the plain boxy sneaker
+      const up = cast(new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.075, 0.1), mShoe)); up.position.set(0.045, 0.058, 0);
+      const toe = cast(new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), mShoe)); toe.scale.set(1.3, 0.72, 0.96); toe.position.set(0.16, 0.05, 0);
+      const sole = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.022, 0.108), mSole); sole.position.set(0.055, 0.011, 0);
+      g.add(up, toe, sole);
+    }
     const cuff = cast(new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.06, 0.06, 10), mPants)); cuff.position.set(-0.01, 0.11, 0);
     // the ORPHE CORE on the instep: lights up when that foot's sensor fires
-    const core = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.022, 0.05), coreMats[i]); core.position.set(0.09, 0.105, 0); core.rotation.z = -0.25;
-    g.add(up, toe, sole, cuff, core);
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.022, 0.05), coreMats[i]);
+    if (orphe) { core.position.set(0.1, 0.112, 0); core.rotation.z = -0.36; } else { core.position.set(0.09, 0.105, 0); core.rotation.z = -0.25; }
+    g.add(cuff, core);
     body.add(g);
     return g;
   });
 
-  // ---------------------------------------------------------------- the board
-  const deckGeo = new THREE.BoxGeometry(0.205, 0.013, 0.8, 2, 1, 14);
-  {
-    const p = deckGeo.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-      const z = p.getZ(i), x = p.getX(i);
-      const k = Math.max(0, Math.abs(z) - 0.27);
-      p.setY(i, p.getY(i) + k * k * 3.2 + x * x * 0.5);                 // kicked nose and tail, a little concave
-      if (Math.abs(z) > 0.34) p.setX(i, x * (1 - (Math.abs(z) - 0.34) * 5.5));   // rounded ends
-    }
-    deckGeo.computeVertexNormals();
-  }
-  const mWood = new THREE.MeshStandardMaterial({ color: 0xc9a36a, roughness: 0.6 });
-  const mGrip = new THREE.MeshStandardMaterial({ map: gripTexture(), roughness: 0.95 });
-  const mGraphic = new THREE.MeshStandardMaterial({ map: deckTexture(), roughness: 0.4, emissive: 0xffffff, emissiveMap: null, emissiveIntensity: 0 });
-  mGraphic.emissiveMap = mGraphic.map; mGraphic.emissiveIntensity = 0.55;
-  const deck = cast(new THREE.Mesh(deckGeo, [mWood, mWood, mGrip, mGraphic, mWood, mWood]));
-  deck.position.y = DECK - 0.0065;
-  board.add(deck);
-  const mTruck = new THREE.MeshStandardMaterial({ color: 0xb8bec8, metalness: 0.8, roughness: 0.3 });
-  const mWheel = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 2.3, 2.7) });
-  for (const z of [-0.24, 0.24]) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.03, 0.05), mTruck); t.position.set(0, DECK - 0.035, z); board.add(t);
-    for (const x of [-0.1, 0.1]) {
-      const w = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.036, 14), mWheel);
-      w.rotation.z = Math.PI / 2; w.position.set(x, 0.03, z); board.add(w);
-    }
-  }
+  // ---------------------------------------------------------------- the board (built by buildBoard above)
   const under = new THREE.PointLight(0x35d8ff, 5, 4.5, 1.8);
   under.position.set(0, 0.25, 0);
   spinG.add(under);
@@ -193,7 +221,11 @@ export function createSkater({ scene, low = false }) {
     const k = (r) => 1 - Math.exp(-dt * r);
     squash = Math.max(0, squash - dt * 3.2);
     popT += dt;
-    for (let i = 0; i < 2; i++) { flash[i] = Math.max(0, flash[i] - dt * 3.5); coreMats[i].color.setRGB(0.3 + flash[i] * 5, 1.6 + flash[i] * 5, 2.0 + flash[i] * 3); }
+    for (let i = 0; i < 2; i++) {
+      flash[i] = Math.max(0, flash[i] - dt * 3.5);
+      coreMats[i].color.setRGB(0.3 + flash[i] * 5, 1.6 + flash[i] * 5, 2.0 + flash[i] * 3);
+      soleMats[i].emissiveIntensity = 0.22 + flash[i] * 2.6;      // the sole lights up with the CORE
+    }
 
     // ---- which pose
     const bailing = v.mode === 'bail';
@@ -350,6 +382,11 @@ export function createSkater({ scene, low = false }) {
     pop() { popT = 0; squash = 0; },
     land(hard = 3) { squash = Math.min(1, 0.45 + hard * 0.09); },
     flashFoot(i, v = 1) { flash[i ? 1 : 0] = v; },
+    /** 1 = regular, -1 = goofy (the whole rider is mirrored). The deck graphic is flipped back so the logo never reads mirrored. */
+    setMirror(m) {
+      root.scale.x = m < 0 ? -1 : 1;
+      graphic.repeat.x = m < 0 ? -1 : 1; graphic.offset.x = m < 0 ? 1 : 0;
+    },
     /** World position of a point on the rider, for the camera and the effects. */
     chestWorld(out) { return out.copy(C).applyMatrix4(body.matrixWorld); },
   };

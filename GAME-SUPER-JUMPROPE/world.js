@@ -1,6 +1,8 @@
 // world.js — SUNSET ROOFTOP: a painted court on a city rooftop at magic hour.
 // Everything is built in code: sky shader, a skyline with procedural windows, the roof with its
 // parapet, fence, water tower, stair hut, speakers, string lights and an LED board.
+// ORPHE motifs (shared parts, global ORPHE_BRAND): a partner banner tied to the back fence, the loop mark
+// painted into the ring lettering of the jump circle, and the loop mark flashing on the floor (loopFlash).
 import * as THREE from 'three';
 
 export const SUN_DIR = new THREE.Vector3(-0.60, 0.115, -0.79).normalize();
@@ -16,6 +18,7 @@ function mulberry32(a) {
   };
 }
 function makeCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+const BRAND = () => (typeof window !== 'undefined' ? window.ORPHE_BRAND : null);
 
 const SKY_FRAG = /* glsl */`
   varying vec3 vDir;
@@ -205,10 +208,18 @@ export function createWorld({ scene, renderer, quality = 'high' }) {
     // ring text
     g.save(); g.translate(X(0), Z(0));
     g.fillStyle = '#f3f1ea'; g.font = `${S(0.3)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    // the two separators are the ORPHE loop mark (two loops, like the rope going round), painted like the letters
     const ringText = 'SUPER VIRTUAL JUMP ROPE  ★  SUNSET ROOFTOP  ★  ';
+    const loops = BRAND() ? BRAND().markPath2D() : null;
     for (let i = 0; i < ringText.length; i++) {
       const a = (i / ringText.length) * Math.PI * 2 - Math.PI / 2;
-      g.save(); g.rotate(a); g.translate(0, -S(1.14)); g.fillText(ringText[i], 0, 0); g.restore();
+      g.save(); g.rotate(a); g.translate(0, -S(1.14));
+      if (ringText[i] === '★' && loops) {
+        const k = S(0.25) / 192;
+        g.scale(k, k); g.translate(-176, -96);
+        for (const lp of loops) g.fill(lp);
+      } else g.fillText(ringText[i], 0, 0);
+      g.restore();
     }
     // foot marks
     g.fillStyle = 'rgba(255,255,255,0.9)';
@@ -266,6 +277,32 @@ export function createWorld({ scene, renderer, quality = 'high' }) {
     const postGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.0, 8);
     for (let x = -15; x <= 15; x += 2.5) add(postGeo, mMetal, Math.max(-14.8, Math.min(14.8, x)), 2.05, -FD / 2 + 0.2);
     for (let z = -8.5; z <= 10; z += 2.5) { add(postGeo, mMetal, -FW / 2 + 0.2, 2.05, z); add(postGeo, mMetal, FW / 2 - 0.2, 2.05, z); }
+  }
+
+  // ---------------------------------------------------------------- ORPHE banner on the back fence
+  // A black vinyl banner with the white logo, tied to the chain-link like a partner banner at any street court.
+  // It hangs left of the LED board, where the play camera looks past the speaker.
+  if (BRAND()) {
+    const bw = 3.3, bh = 0.74, cw = 1024, ch = Math.round(cw * bh / bw);
+    const bc = makeCanvas(cw, ch), g = bc.getContext('2d');
+    g.fillStyle = '#0b0b0e'; g.fillRect(0, 0, cw, ch);
+    g.strokeStyle = 'rgba(255,255,255,0.16)'; g.lineWidth = 3; g.strokeRect(12, 12, cw - 24, ch - 24);     // the hem
+    for (const [x, y] of [[26, 26], [cw - 26, 26], [26, ch - 26], [cw - 26, ch - 26], [cw / 2, 26], [cw / 2, ch - 26]]) {  // eyelets
+      g.fillStyle = '#b9bcc8'; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
+      g.fillStyle = '#050506'; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill();
+    }
+    const bt = tex(bc);
+    BRAND().logoCanvas({ part: 'full', color: '#f6f4ee', width: 640, padding: 0 }).then((logo) => {
+      g.drawImage(logo, (cw - logo.width) / 2, (ch - logo.height) / 2);
+      bt.needsUpdate = true;
+    });
+    // lit by the court lights like everything else; a little of its own light keeps the logo readable against the sunset
+    const bm = new THREE.MeshStandardMaterial({ map: bt, roughness: 0.82, envMapIntensity: ENV * 0.5, emissive: 0xffffff, emissiveMap: bt, emissiveIntensity: 0.22 });
+    const banner = add(new THREE.PlaneGeometry(bw, bh), bm, -6.2, 2.42, -FD / 2 + 0.24, { cast: false });
+    banner.rotation.x = -0.02;
+    // cable ties to the fence
+    const tie = new THREE.CylinderGeometry(0.008, 0.008, 0.09, 5);
+    for (const sx of [-1, 0, 1]) for (const sy of [-1, 1]) add(tie, mMetal, -6.2 + sx * (bw / 2 - 0.08), 2.42 + sy * (bh / 2 + 0.01), -FD / 2 + 0.23, { cast: false, receive: false });
   }
 
   // ---------------------------------------------------------------- roof furniture
@@ -543,11 +580,24 @@ export function createWorld({ scene, renderer, quality = 'high' }) {
   ringMesh.position.y = 0.012; ringMesh.renderOrder = 3;
   cue.add(ringMesh);
 
+  // the ORPHE loop mark drawn in light on the floor (two loops: shown when the rope goes round twice — a double under)
+  let loopMesh = null, loopT = 9;
+  if (BRAND()) {
+    const lt = BRAND().logoTexture(THREE, { part: 'mark', color: '#ffffff', width: 512, padding: 0.06 });
+    const lm = new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, color: 0x000000 });
+    loopMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 2.9 * 279 / 512).rotateX(-Math.PI / 2), lm);
+    loopMesh.position.y = 0.016; loopMesh.renderOrder = 3; loopMesh.visible = false;
+    loopMesh.userData.color = new THREE.Color(1, 0.8, 0.3);
+    cue.add(loopMesh);
+  }
+
   // ---------------------------------------------------------------- API
   let t = 0, pulse = 0;
   const tmpC = new THREE.Color();
   return {
     group, sun, spot, floor, ring: ringMesh, ringUniforms: ringMat.uniforms, drawSign,
+    /** Flash the ORPHE loop mark on the floor around the feet. color: THREE.Color (HDR is fine). */
+    loopFlash(color) { if (!loopMesh) return; loopT = 0; if (color) loopMesh.userData.color.copy(color); loopMesh.visible = true; },
     /** kick the speakers / LEDs (call on each beat). */
     beat(strength = 1) { pulse = Math.max(pulse, strength); },
     setAccent(color) { for (const w of woofers) w.m.userData.target = color; this._accent = color; },
@@ -567,6 +617,16 @@ export function createWorld({ scene, renderer, quality = 'high' }) {
       for (const m of ledMats) m.color.copy(m.userData.base).multiplyScalar(0.7 + 0.9 * k);
       beacon.material.color.setRGB(5 * (0.25 + 0.75 * Math.max(0, Math.sin(t * 2.4))), 0.3, 0.2);
       bulbGlow.intensity = 16 * (0.92 + 0.08 * Math.sin(t * 7.1)) + 5 * k;
+      if (loopMesh && loopMesh.visible) {
+        loopT += dt;
+        const u = loopT / 0.75;
+        if (u >= 1) loopMesh.visible = false;
+        else {
+          const e = 1 - Math.pow(1 - u, 3);
+          loopMesh.scale.setScalar(0.62 + 0.5 * e);
+          loopMesh.material.color.copy(loopMesh.userData.color).multiplyScalar(1.5 * (1 - u) * (1 - u));
+        }
+      }
     },
   };
 }

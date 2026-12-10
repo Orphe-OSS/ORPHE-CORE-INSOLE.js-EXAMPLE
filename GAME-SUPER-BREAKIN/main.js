@@ -13,6 +13,8 @@ import { createFx } from './fx.js';
 import { AudioEngine, BEAT } from './audio.js';
 
 const SM = window.SuperMotion;
+const BRAND = window.ORPHE_BRAND || null;          // ORPHE のロゴ・シューズ（共通部品）
+const NOTES = window.PlaytestNotes || null;        // 改善メモ（共通部品）
 const QS = new URLSearchParams(location.search);
 const DEMO = QS.get('demo') === '1', FAST = QS.get('fast') === '1', LOW = QS.get('quality') === 'low';
 const BEAT_MS = BEAT * 1000;
@@ -65,7 +67,7 @@ const TOP_SEQ = [0, 0, 1, 1, 3, 3, 2, 4];
 const AXIS_Y = new V3(0, 1, 0);
 class Performer {
   constructor(look, home, yaw, scale = 1) {
-    this.d = new D.Dancer(look, { shadow: !LOW });
+    this.d = new D.Dancer(look, { shadow: !LOW, orpheShoe: true });   // 踊り手の足は ORPHE のシューズ
     this.d.root.scale.setScalar(scale);
     this.d.root.position.copy(home); this.yaw = yaw;
     this.mode = 'idle'; this.t = 0; this.walk = null;
@@ -171,6 +173,16 @@ boot().catch((e) => console.error('[BREAKIN] boot failed', e));
 async function boot() {
   const stage = $('stage');
   if (LOW) document.body.classList.add('q-low');
+  // ORPHE のロゴ（タイトルの上・リザルトの下）とループのマーク（カウントダウンの輪）を共通部品から入れる
+  if (BRAND) {
+    const logo = BRAND.logoDataURL({ part: 'full', color: '#ffffff' });
+    document.querySelectorAll('img.brand-logo').forEach((el) => { el.src = logo; });
+    const loop = $('count-loop'); if (loop) loop.style.backgroundImage = `url("${BRAND.logoDataURL({ part: 'mark', color: '#ffffff' })}")`;
+    stage.classList.add('has-brand');
+  }
+  // 改善メモ: ボタンは左下。プレイ中の早見表とタイトルの著作権表示は、style.css で少し上へ逃がしてある
+  if (NOTES) NOTES.init({ game: 'BREAKIN', title: "SUPER VIRTUAL BREAKIN'" });
+  const notesOpen = () => !!(NOTES && NOTES.isOpen());
   // LED ウォールや床の文字は canvas に描くので、先にフォントを読んでおく
   try { await Promise.race([document.fonts.load('120px "Bebas Neue"'), new Promise((r) => setTimeout(r, 2500))]); } catch { /* ignore */ }
 
@@ -276,7 +288,7 @@ async function boot() {
     move: $('move'), moveMain: $('move-main'), moveSub: $('move-sub'), combo: $('combo'), comboNum: $('combo-num'),
     banner: $('banner'), bannerMain: $('banner-main'), bannerSub: $('banner-sub'), hypeFill: $('hype-fill'), hypeMult: $('hype-mult'),
     lane: $('beat-lane'), pads: [$('pad-l'), $('pad-r')], segs: [...document.querySelectorAll('#setbar .seg')], lgs: [...document.querySelectorAll('#legend .lg')],
-    votes: [0, 1, 2].map((i) => $('vote-' + i)), countLayer: $('countdown-layer'), countNum: $('countdown-number'), countCap: $('countdown-caption'),
+    votes: [0, 1, 2].map((i) => $('vote-' + i)), countLayer: $('countdown-layer'), countNum: $('countdown-number'), countCap: $('countdown-caption'), countLoop: $('count-loop'),
   };
   const laneCtx = ui.lane.getContext('2d');
   const disp = { you: 0, rival: 0, shownYou: -1, shownRival: -1, combo: -1, hype: -1, moveOff: 0, phase: null, legend: '', padOff: [0, 0] };
@@ -480,7 +492,7 @@ async function boot() {
 
   // ---------------------------------------------------------------- 入力（センサー・キーボード・デモ → SuperMotion のイベント）
   const evTime = (e) => (e.source === 'sensor' ? e.t - cfg.latencyMs : e.t);
-  const canAct = () => G.state === 'title' || scoring(you);
+  const canAct = () => !G.paused && (G.state === 'title' || scoring(you));   // 改善メモを開いている間（一時停止中）は動かさない
   const lamps = { stomp: [$('lamp-stomp-0'), $('lamp-stomp-1')], spin: $('lamp-spin'), hop: $('lamp-hop') };
   const lampOn = (el) => { if (!el) return; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 160); };
   let titleHop = 0;
@@ -489,12 +501,13 @@ async function boot() {
     SM.on('spin', (e) => { lampOn(lamps.spin); if (canAct()) actSpin(you, evTime(e)); });
     SM.on('hop', (e) => {
       lampOn(lamps.hop);
-      if ((G.state === 'title' || G.state === 'result') && e.source === 'sensor') { const n = performance.now(); if (n - titleHop < 2500) { titleHop = 0; startBattle(); return; } titleHop = n; }
+      if (!G.paused && (G.state === 'title' || G.state === 'result') && e.source === 'sensor') { const n = performance.now(); if (n - titleHop < 2500) { titleHop = 0; startBattle(); return; } titleHop = n; }
       if (canAct()) actHop(you, evTime(e));
     });
   }
   let spinHeld = false, lastSpinKey = 0;
   window.addEventListener('keydown', (e) => {
+    if (window.PlaytestNotes && PlaytestNotes.isOpen()) return;      // 改善メモに字を打っている間は、ゲームのキー操作を受けない
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     const c = e.code;
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(c)) e.preventDefault();
@@ -509,7 +522,10 @@ async function boot() {
     else if (c === 'KeyS' || c === 'ArrowDown') { spinHeld = true; lastSpinKey = performance.now(); SM.emit('spin', { foot: 0, dps: 500 }); }
     else if (c === 'Space' || c === 'ArrowUp') SM.emit('hop', { foot: 0, both: true, g: 3.4 });
   });
-  window.addEventListener('keyup', (e) => { if (e.code === 'KeyS' || e.code === 'ArrowDown') spinHeld = false; });
+  window.addEventListener('keyup', (e) => {
+    if (window.PlaytestNotes && PlaytestNotes.isOpen()) return;
+    if (e.code === 'KeyS' || e.code === 'ArrowDown') spinHeld = false;
+  });
   window.addEventListener('blur', () => { spinHeld = false; });
 
   // ---------------------------------------------------------------- 進行: タイトル → イントロ → バトル → ジャッジ → リザルト
@@ -548,6 +564,7 @@ async function boot() {
     setScreen('intro'); stage.dataset.turn = ''; stage.classList.remove('cinema');
     $('start-layer').style.display = 'none'; $('result-layer').style.display = 'none';
     ui.countLayer.style.display = ''; ui.countCap.textContent = 'そのまま静止 / STAND STILL'; ui.countNum.textContent = ''; ui.countNum.classList.remove('pop');
+    if (ui.countLoop) ui.countLoop.classList.remove('pop', 'go');
     ui.banner.classList.remove('show', 'stay'); ui.move.classList.remove('on'); ui.combo.classList.remove('on');
     ui.votes.forEach((v) => { v.className = 'vote'; v.querySelector('.vote-who').textContent = '?'; });
     ui.roundTag.textContent = `ROUND 1 / ${G.tl.rounds}`; ui.turnTag.textContent = 'READY';
@@ -563,11 +580,13 @@ async function boot() {
     const n = Math.ceil(-b);
     if (n !== G.lastCount && n <= 3 && n >= 1) {
       G.lastCount = n; ui.countNum.textContent = String(n); kickAnim(ui.countNum, 'pop'); audio.count(n);
+      if (ui.countLoop) kickAnim(ui.countLoop, 'pop');
       ui.countCap.textContent = 'ビートを聴け / FEEL THE BEAT';
     }
     if (b >= 0) {
       G.state = 'play'; setScreen('play');
       ui.countNum.textContent = 'GO!'; kickAnim(ui.countNum, 'pop'); ui.countCap.textContent = '';
+      if (ui.countLoop) { ui.countLoop.classList.remove('pop'); kickAnim(ui.countLoop, 'go'); }
       audio.count(0); audio.airhorn(1); fx.flash(0.35, COL.you);
       setTimeout(() => { if (G.state === 'play') ui.countLayer.style.display = 'none'; }, 600);
       beginSeg(0);
@@ -745,6 +764,8 @@ async function boot() {
     $('result-layer').style.display = '';
     world.setScreen({ top: 'RESULT', title: `GRADE ${grade}`, sub: fmt(S.score) + ' PTS' });
     window.__bkResult = { win: J.win, cy: J.cy, cr: J.cr, grade, score: S.score, rival: rival.stats.score };
+    // 改善メモ: 直近の結果を渡す（メモに自動で付く。デモ以外では「楽しかった？」の★も出る）
+    if (NOTES) NOTES.result({ score: S.score, grade, summary: `ジャッジ ${J.nY}-${3 - J.nY} ${J.win ? '勝ち' : '負け'}（技 ${J.cy[0]}・種類 ${J.cy[1]}・魅せ ${J.cy[2]}）` });
   }
 
   // ---------------------------------------------------------------- カメラ
@@ -794,6 +815,22 @@ async function boot() {
   catch (e) { console.warn('[BREAKIN] CoreToolkit の初期化に失敗（キーボードで遊べます）', e); }
   const dockEls = [0, 1].map((i) => ({ row: $('dock-row-' + i), state: $('dock-state-' + i), bar: document.querySelector(`#meter-${i} .m-bar`), th: document.querySelector(`#meter-${i} .m-th`), peak: 0 }));
   let dockAcc = 0;
+  // リアル ↔ バーチャル: CORE をつないでいるあいだ、立っているとき（待機・グルーヴ・トップロック）は
+  // 実際の足の傾きで画面の ORPHE シューズのつま先／かかとが上がる。技の最中は振り付けを優先して 0 に戻す。
+  const shoeTilt = [0, 0];
+  function updateShoeLink(dt) {
+    const dn = you.perf.d;
+    if (!SM || !dn || !dn.setShoeTilt) return;
+    const now = performance.now(), standing = you.perf.mode === 'idle' || you.perf.mode === 'groove' || you.perf.mode === 'top';
+    for (let i = 0; i < 2; i++) {
+      const f = SM.feet[i], live = f.connected && now - f.lastDataAt < 1500;
+      const aim = live && standing ? clamp(f.euler.pitch, -0.5, 0.3) : 0;
+      if (aim === 0 && shoeTilt[i] === 0) continue;
+      shoeTilt[i] += (aim - shoeTilt[i]) * Math.min(1, dt * 12);
+      if (Math.abs(shoeTilt[i]) < 1e-3 && aim === 0) shoeTilt[i] = 0;
+      dn.setShoeTilt(i, shoeTilt[i]);
+    }
+  }
   function updateDock(dt) {
     if (!SM) return;
     const now = performance.now();
@@ -828,9 +865,30 @@ async function boot() {
   // ---------------------------------------------------------------- 毎フレーム
   const focus = new V3(), proj = new V3();
   let last = performance.now(), hypeAcc = 0, demoAt = DEMO ? last + (FAST ? 1200 : 2600) : 0;
+  /** 改善メモを開いている間はゲームを止める。閉じたら、止まっていた時間だけ曲とゲームの時計を後ろへずらして続きから。 */
+  let pausedAt = 0;
+  function setPaused(on, now) {
+    if (on === !!G.paused) return;
+    G.paused = on;
+    if (on) {
+      pausedAt = now; spinHeld = false;
+      audio.setSpin(0);
+      if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend().catch(() => {});
+    } else {
+      const d = now - pausedAt;
+      G.t0 += d; audio.t0 += d; audio.offset = null; audio.lastUpdate = now;
+      for (const A of [you, rival]) { A.lastStompT += d; A.lastActMs += d; A.perf.fzAt += d; if (A.landing) A.landing.t += d; }
+      if (demoAt) demoAt += d;
+      if (titleHop) titleHop += d;
+      lastSpinKey = now; last = now;
+      if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
+    }
+  }
   function frame() {
     requestAnimationFrame(frame);
     const now = performance.now();
+    setPaused(notesOpen(), now);
+    if (G.paused) return;                       // 画面は最後のフレームのまま（メモのパネルが上に出ている）
     const raw = (now - last) / 1000; last = now;
     const dt = Math.min(0.1, raw), dtA = Math.min(0.8, raw);    // 踊りは描画が遅くても実時間で進める
     G.time += dt; G.fps = (G.fps || 30) * 0.9 + (1 / Math.max(raw, 1e-3)) * 0.1;
@@ -917,11 +975,12 @@ async function boot() {
     for (let i = 0; i < 2; i++) if (disp.padOff[i] && G.time > disp.padOff[i]) { disp.padOff[i] = 0; ui.pads[i].classList.remove('hit'); }
     if (disp.moveOff && G.time > disp.moveOff) { disp.moveOff = 0; ui.move.classList.remove('on'); }
     updateDock(dt);
+    updateShoeLink(dt);
 
     fx.render();
   }
 
   toTitle();
-  window.__bk = { G, you, rival, cfg, RULE, audio, world, fx, categories: () => [categories(you.stats, G.K), categories(rival.stats, G.K)] };
+  window.__bk = { G, you, rival, cfg, RULE, audio, world, fx, scene, camera, categories: () => [categories(you.stats, G.K), categories(rival.stats, G.K)] };
   requestAnimationFrame(frame);
 }

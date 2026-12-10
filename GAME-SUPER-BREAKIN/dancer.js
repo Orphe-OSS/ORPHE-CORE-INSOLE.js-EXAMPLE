@@ -396,6 +396,45 @@ const ball = (r) => geo(`b${r}`, () => new THREE.SphereGeometry(r, 16, 12));
 const box = (w, h, d) => geo(`x${w}:${h}:${d}`, () => new THREE.BoxGeometry(w, h, d));
 const cyl = (rt, rb, h) => geo(`y${rt}:${rb}:${h}`, () => new THREE.CylinderGeometry(rt, rb, h, 14));
 
+// ---------------------------------------------------------------- ORPHE のシューズ
+// 踊り手の足には、共通部品（../assets/js/orphe-brand.js）の ORPHE のシューズ CG を履かせる。
+// 元のメッシュは部品ごとに離れた殻（アッパー・ひも・ミッドソール・アウトソール）でできているので、
+// つながり方と高さで 3 つに分け、アウトソール（靴底）だけを光る素材にする。
+// フットワークやフリーズで靴底が見えたときに、ダンサーの色で光る。
+const BRAND = (typeof window !== 'undefined' && window.ORPHE_BRAND && window.ORPHE_SHOE_DATA) ? window.ORPHE_BRAND : null;
+export const SHOE = { LEN: 0.36, ANKLE_Z: 0.26 };     // 靴の長さ [m] / 足首の位置（かかと寄り。靴の中心から長さの何割うしろか）
+const shoeCache = {};
+function orpheShoeParts(side) {
+  if (shoeCache[side]) return shoeCache[side];
+  const src = BRAND.shoeGeometry(THREE, side);          // 共有キャッシュの形。書き換えない
+  const pos = src.getAttribute('position'), idx = src.getIndex().array, n = pos.count;
+  const par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+  const find = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+  for (let i = 0; i < idx.length; i += 3) { const a = find(idx[i]); par[find(idx[i + 1])] = a; par[find(idx[i + 2])] = a; }
+  // 殻ごとの高さの範囲と前後の範囲
+  const box = new Map();
+  for (let i = 0; i < n; i++) {
+    const r = find(i), y = pos.getY(i), z = pos.getZ(i), x = pos.getX(i);
+    let b = box.get(r); if (!b) { b = { y0: 9, y1: -9, z0: 9, z1: -9, x0: 9, x1: -9 }; box.set(r, b); }
+    b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z); b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x);
+  }
+  const kind = (b) => {
+    if (b.y1 >= 0.17) return 0;                                       // アッパー・ひも・履き口
+    if (b.y1 < 0.085) return 2;                                       // アウトソール（接地面）
+    if (b.x1 - b.x0 < 0.1 && b.z1 - b.z0 < 0.4 && b.y0 > 0.03) return 2;   // 土踏まず横の小さなパーツ（センサーの位置の目印）
+    return 1;                                                         // ミッドソール
+  };
+  const out = [[], [], []];
+  for (let i = 0; i < idx.length; i += 3) out[kind(box.get(find(idx[i])))].push(idx[i], idx[i + 1], idx[i + 2]);
+  const mk = (arr) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', pos); g.setAttribute('normal', src.getAttribute('normal'));
+    g.setIndex(arr); g.boundingSphere = src.boundingSphere || (src.computeBoundingSphere(), src.boundingSphere);
+    return g;
+  };
+  return (shoeCache[side] = { upper: mk(out[0]), mid: mk(out[1]), sole: mk(out[2]) });
+}
+
 export const LOOKS = {
   player: { skin: 0xdba27c, top: 0xd6dae4, pants: 0x14161e, shoe: 0xe4e7ee, glow: 0x22e3ff, stripe: 0xb6ff3c, hat: 'cap', hatColor: 0x22e3ff, hair: 0x1a1412 },
   rival: { skin: 0x8c5b3d, top: 0x1b1c24, pants: 0xb5152f, shoe: 0x121318, glow: 0xff7a2a, stripe: 0xffffff, hat: 'beanie', hatColor: 0xff3d6e, hair: 0x0c0a09 },
@@ -406,7 +445,7 @@ export const LOOKS = {
 };
 
 export class Dancer {
-  constructor(look = LOOKS.player, { glow = 2.6, shadow = true } = {}) {
+  constructor(look = LOOKS.player, { glow = 2.6, shadow = true, orpheShoe = false } = {}) {
     const L = look;
     const std = (color, roughness = 0.78) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 });
     const lit = (color, k = glow) => { const m = new THREE.MeshBasicMaterial({ color }); m.color.multiplyScalar(k); return m; };
@@ -447,7 +486,8 @@ export class Dancer {
         add(this.head, cyl(0.05, 0.05, 0.04), mHat, -0.12, D.HEAD, 0).rotation.z = Math.PI / 2;
       }
     }
-    this.arm = []; this.leg = []; this.foot = []; this.hand = [];
+    this.arm = []; this.leg = []; this.foot = []; this.hand = []; this.shoe = [];
+    const mMid = std(L.mid ?? 0xf1f3f7, 0.6), mSock = std(L.sock ?? L.pants, 0.9);
     for (let i = 0; i < 2; i++) {
       const side = i === 0 ? 1 : -1;
       const upper = grp(this.chest, side * D.SHOULDER_X, D.SHOULDER_Y, 0);
@@ -468,11 +508,26 @@ export class Dancer {
       add(lower, capsule(0.08, D.SHIN + 0.02), mPants, 0, 0.04, 0);
       const stripe = add(lower, box(0.012, D.SHIN * 0.8, 0.03), mStripe, side * 0.079, -D.SHIN * 0.45, 0); stripe.castShadow = false;
       const foot = grp(lower, 0, -D.SHIN, 0);
-      add(foot, cyl(0.062, 0.066, 0.07), mShoe, 0, -0.005, 0);
-      add(foot, box(0.105, 0.062, 0.2), mShoe, 0, -0.037, 0.055);
-      add(foot, ball(0.056), mShoe, 0, -0.04, 0.155, 0.94, 0.62, 1.1);
-      const sole = add(foot, box(0.118, 0.03, 0.3), mGlow, 0, -0.07, 0.05); sole.castShadow = false;
-      this.leg.push({ upper, lower }); this.foot.push(foot);
+      let shoe = null;
+      if (orpheShoe && BRAND) {
+        try {
+          // ORPHE のシューズ。左半身が +X なので i = 0 が左足。靴底を床（足首から SOLE 下）に合わせる
+          const parts = orpheShoeParts(i === 0 ? 'L' : 'R');
+          shoe = grp(foot, 0, -D.SOLE, SHOE.ANKLE_Z * SHOE.LEN);
+          shoe.scale.setScalar(SHOE.LEN); shoe.name = 'orphe-shoe-' + (i === 0 ? 'L' : 'R');
+          add(shoe, parts.upper, mShoe);
+          add(shoe, parts.mid, mMid);
+          add(shoe, parts.sole, mGlow).castShadow = false;
+          add(foot, cyl(0.04, 0.043, 0.11), mSock, 0, -0.012, -0.004);        // 履き口から見える靴下
+        } catch (e) { console.warn('[BREAKIN] ORPHE シューズを作れませんでした（箱の靴で代用）', e); if (shoe) foot.remove(shoe); shoe = null; }
+      }
+      if (!shoe) {
+        add(foot, cyl(0.062, 0.066, 0.07), mShoe, 0, -0.005, 0);
+        add(foot, box(0.105, 0.062, 0.2), mShoe, 0, -0.037, 0.055);
+        add(foot, ball(0.056), mShoe, 0, -0.04, 0.155, 0.94, 0.62, 1.1);
+        const sole = add(foot, box(0.118, 0.03, 0.3), mGlow, 0, -0.07, 0.05); sole.castShadow = false;
+      }
+      this.leg.push({ upper, lower }); this.foot.push(foot); this.shoe.push(shoe);
     }
     this.pose = makePose(); poseStand(this.pose); resolvePose(this.pose);
     this.snap = makePose(); copyPose(this.snap, this.pose);
@@ -536,11 +591,21 @@ export class Dancer {
     this.bodyYaw = bodyYaw;
   }
   /** 手先（0,1）・つま先（2,3）のワールド座標を tips に入れる。 */
+  // 実際の足の傾きを、画面のシューズだけに重ねる（脚の IK には触らない）。
+  // pitch は SuperMotion と同じ向き: マイナス = つま先が上がる（かかとを支点）/ プラス = かかとが上がる（つま先を支点。靴は曲がらないので床に潜らない側で回す）
+  setShoeTilt(i, pitch) {
+    const s = this.shoe[i]; if (!s) return;
+    const a = Math.max(-0.5, Math.min(0.3, pitch || 0)), L = SHOE.LEN;
+    const pz = a < 0 ? -0.42 * L : 0.46 * L;
+    s.rotation.x = a;
+    s.position.set(0, -DIM.SOLE + pz * Math.sin(a), SHOE.ANKLE_Z * L + pz * (1 - Math.cos(a)));
+  }
+
   updateTips() {
     this.root.updateMatrixWorld(true);
     for (let i = 0; i < 2; i++) {
       this.hand[i].localToWorld(this.tips[i].set(0, -0.06, 0));
-      this.foot[i].localToWorld(this.tips[2 + i].set(0, -0.05, 0.12));
+      this.foot[i].localToWorld(this.tips[2 + i].set(0, -0.05, this.shoe[i] ? 0.2 : 0.12));
     }
     return this.tips;
   }

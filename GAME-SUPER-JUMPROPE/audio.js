@@ -71,10 +71,13 @@ export class AudioEngine {
     try { localStorage.setItem('jumprope.muted', m ? '1' : '0'); } catch { /* storage unavailable */ }
     if (this.ctx) this.out.gain.setTargetAtTime(m ? 0 : this.volume, this.ctx.currentTime, 0.03);
   }
-  /** Game time (performance.now() / 1000) -> the AudioContext time at which to schedule so it is heard then. */
+  /**
+   * Game time -> the AudioContext time at which to schedule so it is heard then.
+   * The game clock is performance.now() / 1000 minus the time spent paused (main.js sets clockOffset to that).
+   */
   at(tGame) {
     const c = this.ctx;
-    return Math.max(c.currentTime + 0.002, c.currentTime + (tGame - performance.now() / 1000) - this.outLatency);
+    return Math.max(c.currentTime + 0.002, c.currentTime + (tGame + (this.clockOffset || 0) - performance.now() / 1000) - this.outLatency);
   }
   get now() { return this.ctx ? this.ctx.currentTime : 0; }
 

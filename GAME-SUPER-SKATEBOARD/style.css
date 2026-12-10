@@ -479,10 +479,46 @@ kbd {
 #loading.error .loading-note { color: var(--hot); }
 #demo-badge { position: absolute; left: 50%; bottom: 0.9em; transform: translateX(-50%); padding: 0.2em 1.2em 0.15em; font-family: var(--display); letter-spacing: 0.2em; font-size: 0.95em; color: #04121a; background: var(--gold); border-radius: 2em; opacity: 0.9; z-index: 5; }
 
+/* ================================================================== ORPHE らしさ（ロゴ・ループのマーク）と改善メモ */
+/* ロゴは白の単色で静かに置く。形は共通部品（assets/js/orphe-brand.js）から main.js が差し込む */
+.brand-logo { display: inline-flex; align-items: center; font-weight: 400; }
+.brand-logo img { display: block; width: auto; height: 0.92em; }
+.eyebrow .brand-logo img { height: 0.9em; filter: drop-shadow(0 0 0.5em rgba(34, 227, 255, 0.35)); }
+/* リザルトの下: POWERED BY [ORPHE] CORE */
+.powered { display: flex; align-items: center; justify-content: flex-end; gap: 0.7em; margin-top: 0.9em; padding-top: 0.75em; border-top: 1px solid var(--line); font-family: var(--display); font-size: 0.95em; letter-spacing: 0.3em; color: var(--mute); }
+.powered .brand-logo img { height: 1.05em; }
+.powered span:last-child { color: var(--ink); margin-left: -0.1em; }
+.loading-mark img { display: block; height: 2.1em; width: auto; opacity: 0.92; }
+/* カウントダウンの輪: ループのマーク。数字が変わるたびに 2 つの輪が左右から寄って噛み合う */
+.count-number { position: relative; z-index: 0; }
+.count-loop { position: absolute; left: 50%; top: 50%; width: 1.54em; height: 0.84em; margin: -0.42em 0 0 -0.77em; z-index: -1; opacity: 0; pointer-events: none; }
+.count-loop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.count-loop path { fill: rgba(255, 255, 255, 0.07); stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.5px; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 6px rgba(34, 227, 255, 0.7)); }
+.count-loop.tick { animation: loopShow 0.8s ease-out both; }
+.count-loop.tick .loop-l { animation: loopL 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.count-loop.tick .loop-r { animation: loopR 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.count-loop.go { animation: loopGo 0.7s ease-out both; }
+.count-loop.go path { stroke: var(--lime); fill: rgba(182, 255, 60, 0.14); filter: drop-shadow(0 0 8px rgba(182, 255, 60, 0.8)); }
+@keyframes loopShow { 0% { opacity: 0; } 18% { opacity: 0.95; } 70% { opacity: 0.7; } 100% { opacity: 0.32; } }
+@keyframes loopL { 0% { transform: translateX(-34px); } 32%, 100% { transform: none; } }
+@keyframes loopR { 0% { transform: translateX(34px); } 32%, 100% { transform: none; } }
+@keyframes loopGo { 0% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.55); } }
+/* タイトルの展示（シューズとデッキ。3D は showcase.js が描く）の下の説明。位置は showcase.js が接続パネルに合わせる */
+.showcase-cap { position: absolute; text-align: center; font-size: 0.74em; line-height: 1.5; color: rgba(205, 216, 240, 0.86); opacity: 0; transition: opacity 0.6s ease; pointer-events: none; text-shadow: 0 0.1em 0.6em rgba(0, 0, 20, 0.9); }
+.showcase-cap.on { opacity: 1; }
+.showcase-cap b { display: block; font-family: var(--display); font-weight: 400; font-size: 1.45em; letter-spacing: 0.3em; margin-right: -0.3em; color: var(--ink); }
+.showcase-cap b i { font-style: normal; color: var(--cyan); }
+.showcase-cap kbd { min-width: 1.5em; padding: 0 0.3em; font-size: 0.85em; }
+/* 改善メモのボタン（共通部品。左下）: COMBO とクレジットを少し逃がして重ならないようにする */
+.hud-combo { bottom: max(3.9em, 50px); }
+#start-layer .credit { left: max(6.2vw, 132px); }
+/* メモ欄を開いている間はポーズ */
+#stage.paused::after { content: "PAUSE — 改善メモを書いています"; position: absolute; left: 50%; top: 1.2em; transform: translateX(-50%); padding: 0.35em 1.4em; font-family: var(--jp); font-weight: 800; letter-spacing: 0.08em; font-size: 0.9em; color: #04121a; background: #fff; border-radius: 2em; z-index: 30; }
+
 @media (max-width: 900px) {
   #start-layer { justify-content: flex-start; padding: 4.4em 5vw 0; }
   .title-en { font-size: 3.8em; }
-  .lead-en, .howto, .records, .credit { display: none; }
+  .lead-en, .howto, .records, .credit, .showcase-cap { display: none; }
   .cta-row { flex-wrap: wrap; }
   .dock { top: auto; bottom: 1em; right: 1em; left: 1em; width: auto; }
   .dock .dock-hint, .dock .dock-check { display: none; }

@@ -6,6 +6,7 @@
 //   arm.sx     upper arm swings forward    arm.sz     upper arm lifts sideways
 //   arm.ry     upper arm turns outwards    arm.elbow  forearm folds up
 import * as THREE from 'three';
+import { makeShoe } from './shoes.js';
 
 export const HIP_Y = 0.92;
 const THIGH = 0.43, SHIN = 0.42, FOOT_H = 0.07, UPPER = 0.28, FORE = 0.25;
@@ -22,7 +23,7 @@ const boxGeo = (w, h, d) => cached(`x${w}:${h}:${d}`, () => new THREE.BoxGeometr
 export function newPose() {
   return {
     y: 0, hipsY: HIP_Y, lean: 0, twist: 0, tilt: 0, headX: 0, headY: 0, yaw: 0,
-    legs: [{ hip: 0, splay: 0, knee: 0, ankle: 0 }, { hip: 0, splay: 0, knee: 0, ankle: 0 }],
+    legs: [{ hip: 0, splay: 0, knee: 0, ankle: 0, roll: 0 }, { hip: 0, splay: 0, knee: 0, ankle: 0, roll: 0 }],
     arms: [{ sx: 0, sz: 0.08, ry: 0, elbow: 0.15 }, { sx: 0, sz: 0.08, ry: 0, elbow: 0.15 }],
     pony: 0,
   };
@@ -30,7 +31,7 @@ export function newPose() {
 export function lerpPose(out, a, b, t) {
   for (const k of ['y', 'hipsY', 'lean', 'twist', 'tilt', 'headX', 'headY', 'yaw', 'pony']) out[k] = lerp(a[k], b[k], t);
   for (let s = 0; s < 2; s++) {
-    for (const k of ['hip', 'splay', 'knee', 'ankle']) out.legs[s][k] = lerp(a.legs[s][k], b.legs[s][k], t);
+    for (const k of ['hip', 'splay', 'knee', 'ankle', 'roll']) out.legs[s][k] = lerp(a.legs[s][k], b.legs[s][k], t);
     for (const k of ['sx', 'sz', 'ry', 'elbow']) out.arms[s][k] = lerp(a.arms[s][k], b.arms[s][k], t);
   }
   return out;
@@ -41,6 +42,22 @@ export function copyPose(out, a) { return lerpPose(out, a, a, 0); }
 function crouchLegs(P, k, splay = 0.03) {
   for (let s = 0; s < 2; s++) { const L = P.legs[s]; L.hip = k / 2; L.knee = k; L.ankle = -k / 2; L.splay = splay; }
   P.hipsY = THIGH * Math.cos(k / 2) + SHIN * Math.cos(k / 2) + FOOT_H;
+}
+
+/**
+ * Tilt a planted foot the way the real foot tilts (real <-> virtual: the ORPHE CORE on the instep).
+ * pitch: + heel up (toes down), - toes up [rad]; roll: the sole tips sideways [rad].
+ * The knee bends a little more so the low edge of the sole stays on the floor instead of sinking into it.
+ * Call after a standing pose (crouchLegs) has set the leg.
+ */
+export function poseFootTilt(P, s, pitch, roll = 0) {
+  if (Math.abs(pitch) < 0.004 && Math.abs(roll) < 0.004) return P;
+  const L = P.legs[s];
+  const rise = (pitch > 0 ? 0.17 : 0.07) * Math.sin(Math.abs(pitch)) + 0.045 * Math.sin(Math.abs(roll));
+  const c = Math.cos(L.knee / 2) - rise / (THIGH + SHIN);
+  const k = 2 * Math.acos(Math.min(1, Math.max(0.6, c)));
+  L.hip = k / 2; L.knee = k; L.ankle = -k / 2 + pitch; L.roll = roll;
+  return P;
 }
 
 // ---------------------------------------------------------------- poses
@@ -169,7 +186,7 @@ export const LOOKS = [
   { skin: 0xb98562, top: 0xff8a3c, bottom: 0x10131a, shoes: 0xb6ff3c, hair: 0x100c0a, style: 'short' },
   { skin: 0xe2b08c, top: 0x4d7cff, bottom: 0xf2f2ee, shoes: 0x141821, hair: 0x3a2416, style: 'bun' },
 ];
-export const PLAYER_LOOK = { skin: 0xe9bd9b, top: 0xb6ff3c, bottom: 0x10141f, shoes: 0xfafafa, hair: 0x18120e, style: 'short', accent: 0x22e3ff, band: 0xb6ff3c, handles: true };
+export const PLAYER_LOOK = { skin: 0xe9bd9b, top: 0xb6ff3c, bottom: 0x10141f, shoes: 0xd6d7da, hair: 0x18120e, style: 'short', accent: 0x22e3ff, band: 0xb6ff3c, handles: true, hero: true };
 
 export class Figure {
   constructor(look = {}) {
@@ -179,6 +196,8 @@ export class Figure {
     const mSkin = std(L.skin, 0.58), mTop = std(L.top, 0.72), mBottom = std(L.bottom, 0.7), mShoes = std(L.shoes, 0.42), mHair = std(L.hair, 0.85);
     const mSock = std(0xf4f4f0, 0.8), mSole = std(0x191b22, 0.6), mEye = std(0x0b0b10, 0.25);
     this.coreMat = new THREE.MeshStandardMaterial({ color: 0x06090c, roughness: 0.3, emissive: L.accent, emissiveIntensity: L.handles ? 2.2 : 0.9 });
+    this.soleGlow = { value: new THREE.Color(0, 0, 0) };   // light along the soles of this figure's shoes (shoes.js)
+    this.shoes = [];
     const add = (parent, geo, material, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => {
       const m = new THREE.Mesh(geo, material);
       m.position.set(x, y, z); m.scale.set(sx, sy, sz);
@@ -279,9 +298,14 @@ export class Figure {
       const ankle = new THREE.Group();
       ankle.position.y = -SHIN;
       knee.add(ankle);
-      const shoe = add(ankle, cached('shoe', () => new THREE.CapsuleGeometry(0.046, 0.15, 5, 12).rotateX(Math.PI / 2)), mShoes, 0, -0.022, 0.055, 1, 0.82, 1);
-      shoe.castShadow = true;
-      add(ankle, boxGeo(0.088, 0.02, 0.25), mSole, 0, -0.058, 0.055);
+      // the ORPHE shoe (shoes.js). The figure faces +z, so the foot at x < 0 is its own right foot.
+      const orphe = makeShoe(side < 0 ? 'R' : 'L', { upper: L.shoes, glow: this.soleGlow, hero: !!L.hero, footH: FOOT_H });
+      if (orphe) { ankle.add(orphe); this.shoes.push(orphe); } else {
+        // the shared shoe model did not load: a plain shoe
+        const shoe = add(ankle, cached('shoe', () => new THREE.CapsuleGeometry(0.046, 0.15, 5, 12).rotateX(Math.PI / 2)), mShoes, 0, -0.022, 0.055, 1, 0.82, 1);
+        shoe.castShadow = true;
+        add(ankle, boxGeo(0.088, 0.02, 0.25), mSole, 0, -0.058, 0.055);
+      }
       // the ORPHE CORE on the instep
       const core = add(ankle, boxGeo(0.05, 0.016, 0.062), this.coreMat, 0, 0.022, 0.085);
       core.rotation.x = 0.28;
@@ -306,6 +330,7 @@ export class Figure {
       L.hip.rotation.set(-l.hip, 0, L.side * l.splay);
       L.knee.rotation.x = l.knee;
       L.ankle.rotation.x = l.ankle;
+      L.ankle.rotation.z = l.roll || 0;
       const A = this.arms[s], a = P.arms[s];
       A.shoulder.rotation.set(-a.sx, A.side * a.ry, A.side * a.sz, 'ZYX');
       A.elbow.rotation.x = -a.elbow;
@@ -315,6 +340,11 @@ export class Figure {
   handWorld(side, out) { return this.hands[side].getWorldPosition(out); }
   footWorld(side, out) { return this.feet[side].getWorldPosition(out); }
   setCoreGlow(v) { this.coreMat.emissiveIntensity = v; }
+  /** Light along the soles: color (any brightness, only its hue is used) × k. */
+  setSoleGlow(color, k = 1) {
+    const mx = Math.max(color.r, color.g, color.b, 1e-4);
+    this.soleGlow.value.setRGB(color.r / mx * k, color.g / mx * k, color.b / mx * k);
+  }
 }
 
 export { lerp, smooth, clamp01 };

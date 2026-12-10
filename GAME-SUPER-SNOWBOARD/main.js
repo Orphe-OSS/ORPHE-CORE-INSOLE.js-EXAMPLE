@@ -16,8 +16,11 @@ import { createRider } from './rider.js';
 import { createFx } from './fx.js';
 import { AudioEngine } from './audio.js';
 import { createMotionExt } from './motion-ext.js';
+import { createShoeWidget, mountDomLogos } from './brand.js';
 
 const SM = window.SuperMotion;
+const Notes = window.PlaytestNotes || null;          // 改善メモ（../assets/js/playtest-notes.js）
+const notesOpen = () => !!(Notes && Notes.isOpen());
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const DEMO = query.get('demo') === '1';
@@ -50,6 +53,8 @@ const sim = createSim(course, onSimEvent);
 const st = sim.st;
 const ext = createMotionExt(SM);
 let ai = null, aiOut = null;
+// 「あなたの足」: 実際の足の傾きどおりに動く ORPHE のシューズ（接続パネルと HUD に同じものを映す）
+const shoeWidget = createShoeWidget({ lowQuality: LOW });
 
 const game = {
   screen: 'loading', t: 0, screenT: 0,
@@ -139,6 +144,9 @@ function applyStance() {
   // 画面の右に曲がる側の名前を右に出す
   setText(el.edgeL, game.stance === 'regular' ? 'HEEL' : 'TOE');
   setText(el.edgeR, game.stance === 'regular' ? 'TOE' : 'HEEL');
+  setText($('dock-name-l'), game.stance === 'regular' ? 'HEEL' : 'TOE');
+  setText($('dock-name-r'), game.stance === 'regular' ? 'TOE' : 'HEEL');
+  world.setExhibit(game.screen === 'title' || game.screen === 'loading', toeSign());
   store.set('snowboard.stance', game.stance);
 }
 
@@ -150,6 +158,8 @@ function setScreen(name) {
   $('countdown-layer').style.display = name === 'countdown' ? '' : 'none';
   $('finish-layer').style.display = name === 'finish' ? '' : 'none';
   if (name !== 'finish') { stage.classList.remove('settled'); $('result-card').classList.remove('show'); $('finish-banner').classList.remove('show'); }
+  world.setExhibit(name === 'title', toeSign());          // ORPHE のシューズの展示はタイトルのあいだだけ
+  if (shoeWidget) shoeWidget.redraw();
 }
 function showBest() {
   const best = store.get(FAST ? 'snowboard.best.fast' : 'snowboard.best', null);
@@ -170,7 +180,8 @@ function startCountdown() {
   game.countT = 0; game.countN = -1; game.calibrated = false; game.goT = 0;
   game.finishT = 0; game.summary = null; game.resultShown = false; game.runs++;
   cam.x = st.x;
-  $('countdown-caption').textContent = 'READY';
+  $('countdown-caption').textContent = 'READY'; $('countdown-note').style.visibility = '';
+  { const loop = $('count-loop-wrap'); if (loop) loop.className = 'count-loop'; }
   setScreen('countdown');
 }
 const COUNT_STEP = FAST ? 0.45 : 0.85;
@@ -182,9 +193,11 @@ function countdownStep(h) {
   if (n !== game.countN) {
     game.countN = n;
     const num = $('countdown-number');
-    if (n < 3) { num.textContent = String(3 - n); num.className = ''; void num.offsetWidth; num.className = 'tick'; audio.beep(false); }
+    const loop = $('count-loop-wrap');
+    if (n < 3) { num.textContent = String(3 - n); num.className = ''; void num.offsetWidth; num.className = 'tick'; audio.beep(false); if (loop) { loop.className = 'count-loop'; void loop.offsetWidth; loop.className = 'count-loop tick'; } }
     else {
       num.textContent = 'GO'; num.className = ''; void num.offsetWidth; num.className = 'go';
+      if (loop) { loop.className = 'count-loop'; void loop.offsetWidth; loop.className = 'count-loop go'; }
       $('countdown-caption').textContent = 'DROP IN'; $('countdown-note').style.visibility = 'hidden';
       audio.beep(true);
       sim.start();
@@ -200,9 +213,10 @@ function confirmAction(fromSensor = false) {
 
 // ---------------------------------------------------------------- 入力（センサー / キーボード / デモを SuperMotion に集める）
 const keys = new Set();
-const input = { steer: 0, tuck: 0, forward: 0 };
+const input = { steer: 0, tuck: 0, forward: 0, side: 0, virtual: true, hopT: -1e9 };
 const dz = (v, d) => (Math.abs(v) <= d ? 0 : (v - Math.sign(v) * d) / (1 - d));
 window.addEventListener('keydown', (e) => {
+  if (notesOpen()) return;                           // 改善メモを書いている間は、ゲームはキーに反応しない
   const k = e.code;
   if (e.target && e.target.tagName === 'INPUT') return;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(k)) e.preventDefault();
@@ -217,18 +231,20 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'KeyD') SM.emit('spin', { dir: 1, key: true });
   else if (k === 'Enter') confirmAction(false);
 });
-window.addEventListener('keyup', (e) => keys.delete(e.code));
+window.addEventListener('keyup', (e) => { if (notesOpen()) return; keys.delete(e.code); });
 window.addEventListener('blur', () => keys.clear());
 
 SM.on('hop', (e) => {
   // 離地（motion-ext）で拾ったジャンプの、着地の衝撃（共通層の hop）は捨てる
   if (e.source === 'sensor' && !e.ext && ext.recentlyAirborne(e.t)) return;
-  lamp('check-hop');
+  if (notesOpen()) return;
+  lamp('check-hop'); input.hopT = performance.now();
   if (game.screen === 'race') sim.hop();
   else if (!e.auto) confirmAction(e.source === 'sensor');
 });
 SM.on('spin', (e) => {
   if (e.source === 'sensor' && !e.ext) return;      // センサーのひねりは motion-ext（角度の積分）で拾う
+  if (notesOpen()) return;
   lamp('check-spin');
   if (game.screen === 'race') sim.spin(e.dir ?? Math.sign(e.dps || 1));
 });
@@ -244,7 +260,7 @@ function readInput() {
   if (virt) SM.setVirtual({ active: true, lean: { forward: virt.steer * ts, side: -virt.tuck * ts } });
   else SM.setVirtual({ active: false });
   const L = SM.lean();
-  input.forward = L.forward;
+  input.forward = L.forward; input.side = L.side; input.virtual = !!virt;
   input.steer = clamp(dz(L.forward, virt ? 0 : 0.06) * (virt ? 1 : edgeGain), -1, 1) * ts;
   input.tuck = clamp(dz(-L.side * ts, virt ? 0 : 0.3) * (virt ? 1 : 1.4), -1, 1);
   if (Math.abs(L.forward) > 0.3) lamp('check-edge');
@@ -397,6 +413,14 @@ function showResult() {
   game.rank = rank; game.rankShown = false;
   $('final-score').textContent = '0';
   $('result-card').classList.add('show'); stage.classList.add('settled');
+  // 改善メモに「直近の結果」として残す（デモのときは★の問いは出ない）
+  if (Notes) {
+    const bestTrick = tricks[0] ? `・ベスト ${trickName(tricks[0])}` : '';
+    Notes.result({
+      score: s.finalScore, grade: rank,
+      summary: `${FAST ? '短縮コース ' : ''}${s.time.toFixed(1)} 秒・ゲート ${s.gates}/${s.gatesTotal}・トリック ${s.tricks.length} 本${bestTrick}・転倒 ${s.crashes} 回`,
+    });
+  }
 }
 function resultStep(dt) {
   game.resultT += dt;
@@ -420,10 +444,10 @@ function updateCamera(dt) {
   if (game.screen === 'title' || game.screen === 'loading') {
     // スタート台の斜め前から見上げる。ライダーは画面の右
     // ライダーの胸の側（レギュラーは右、グーフィーは左）に回る
-    const a = (1.02 + Math.sin(game.t * 0.13) * 0.22) * toeSign(), R = 7.2;
+    const a = (1.02 + Math.sin(game.t * 0.13) * 0.17) * toeSign(), R = 7.2;
     tp.set(st.x + Math.sin(a) * R, 0, -(st.s + Math.cos(a) * R));
     tp.y = Math.max(course.height(tp.x, -tp.z) + 0.7, st.y + 1.0 + Math.sin(game.t * 0.21) * 0.15);
-    tl.set(st.x, st.y + 1.85, -st.s);                    // 少し上を見て、ライダーを接続パネルの下に収める
+    tl.set(st.x, st.y + 2.05, -st.s);                    // 少し上を見て、ライダーを接続パネルの下に収める
     fwd.subVectors(tl, tp).normalize(); right.crossVectors(fwd, UP).normalize();
     tl.addScaledVector(right, -2.3);
     fov = 44; rate = 2.5;
@@ -576,7 +600,35 @@ function updateDock(dt) {
     $(`dock-row-${i}`).classList.toggle('live', live && ext.activity(i) > 0.25);
     setText($(`dock-state-${i}`), live ? '接続中 LIVE' : '未接続');
   }
-  $('dock-edge-dot').style.left = `${(50 + clamp(input.forward, -1, 1) * 46).toFixed(1)}%`;
+  $('dock-edge-dot').style.left = `${(50 + clamp(input.forward, -1, 1) * toeSign() * 46).toFixed(1)}%`;
+}
+/**
+ * 「あなたの足」のシューズに渡す角度。センサーがつながっていれば実際の足の角度（SuperMotion.feet[i].euler）、
+ * キーボードとデモでは lean() に入れた仮想の値から同じ角度を作る（つま先側 = かかとが上がる）。
+ */
+const feetPose = { pitch: [0, 0], roll: [0, 0], yaw: [0, 0], goofy: false, hop: false };
+const DEG = Math.PI / 180;
+let lastHopSeen = -1e9;
+function updateShoeWidget(dt) {
+  if (!shoeWidget) return;
+  const now = performance.now();
+  const live = SM.feet.map((f) => f.connected && now - f.lastDataAt < 1500);
+  if (!input.virtual && (live[0] || live[1])) {
+    for (let i = 0; i < 2; i++) {
+      const f = SM.feet[live[i] ? i : 1 - i].euler;      // 片足だけのときは、もう片方も同じ角度で見せる
+      feetPose.pitch[i] = f.pitch; feetPose.roll[i] = f.roll; feetPose.yaw[i] = f.yaw * ext.th.yawSign;
+    }
+  } else {
+    // lean().forward = 両足の pitch の平均 ÷ 25°、side =（左 − 右）÷ 30°
+    const base = input.forward * 25 * DEG, diff = input.side * 15 * DEG;
+    const twist = st.air && Math.abs(st.rotT - st.rot) > 1 ? Math.sign(st.rotT - st.rot) * 28 * DEG : 0;     // A / D で回っている間はひねる
+    feetPose.pitch[0] = base + diff; feetPose.pitch[1] = base - diff;
+    feetPose.roll[0] = feetPose.roll[1] = 0;
+    feetPose.yaw[0] = feetPose.yaw[1] = -twist;
+  }
+  feetPose.goofy = game.stance === 'goofy';
+  feetPose.hop = input.hopT !== lastHopSeen; lastHopSeen = input.hopT;
+  shoeWidget.update(dt, feetPose);
 }
 function toggleMute() {
   audio.init(); audio.setMuted(!audio.muted);
@@ -602,6 +654,11 @@ function bindUi() {
   try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], titles: ['01', '02'], messageElement: $('ble-support-message') }); }
   catch (err) { console.warn('[snowboard] CoreToolkit を初期化できませんでした。キーボードで遊べます。', err); }
   if (DEMO) $('demo-badge').hidden = false;
+  // ORPHE らしさ: ロゴ（タイトル上・リザルト下・読み込み中）とカウントダウンの輪、足の傾きどおりに動くシューズ
+  mountDomLogos();
+  if (shoeWidget) { shoeWidget.attach($('dock-shoes')); shoeWidget.attach($('hud-shoes')); stage.classList.add('has-shoes'); }
+  // 改善メモ: 左下は GATES / FLOW、右上は接続パネルなので、右下に置く（速度計は style.css で少し上げてある）
+  if (Notes) Notes.init({ game: 'SNOWBOARD', title: 'SUPER VIRTUAL SNOWBOARD', corner: 'bottom-right' });
 }
 
 // ---------------------------------------------------------------- 1 フレーム
@@ -621,7 +678,14 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min((now - last) / 1000, DEMO ? 0.8 : 0.1); last = now;
-  if (dt <= 0 || game.paused) return;
+  // 改善メモを開いている間はゲームを止める（時間・入力・音）。閉じたら続きから
+  const noting = notesOpen();
+  if (noting !== game.noting) {
+    game.noting = noting; keys.clear();
+    stage.classList.toggle('noting', noting);
+    if (audio.ctx) { try { if (noting) audio.ctx.suspend(); else audio.ctx.resume(); } catch { /* 音が止められなくても続ける */ } }
+  }
+  if (dt <= 0 || game.paused || noting) return;
   trackPerformance(dt);
   ext.update();
   // ルールは細かく刻んで進める（描画が遅くても、踏み切りやゲートの判定がずれない）
@@ -645,6 +709,7 @@ function frame(now) {
   fx.update(dt);
   updateHud(dt);
   updateDock(dt);
+  updateShoeWidget(dt);
   audio.update({
     speed: racing || game.screen === 'finish' ? st.v : 0, edge: st.air ? 0 : st.edge, air: !!st.air && racing,
     mode: racing || game.screen === 'countdown' ? 'run' : game.screen === 'finish' ? 'result' : game.screen === 'title' ? 'title' : 'off', dt,
@@ -673,7 +738,7 @@ try { boot(); } catch (err) {
 //   await __snow.until((st, game) => st.air && st.air.t > 0.6)  … 条件を満たしたフレームで止める / __snow.resume() で再開
 const dbg = { until: null, resolve: null };
 window.__snow = {
-  sim, st, game, course, TUNE, SM, ext, cam,
+  sim, st, game, course, TUNE, SM, ext, cam, world, keys, input, shoeWidget, scene,
   until(fn) { return new Promise((res) => { dbg.until = fn; dbg.resolve = res; }); },
   resume() { game.paused = false; last = performance.now(); return game.screen; },
 };

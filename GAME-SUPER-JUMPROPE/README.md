@@ -21,6 +21,9 @@ ORPHE CORE を両足の甲に着けて、その場で実際に跳ぶ「なわと
 - Shows a jump rope session as a browser game: a rooftop court at sunset, a glowing rope, clapping friends,
   an LED board, and a fully synthesised soundtrack that follows the rope.
 - Two modes: **SOLO**（リズムなわとび）and **TEAM**（大縄・みんなでジャンプ）.
+- ORPHE らしさ: 全員の足は ORPHE シューズの CG（靴底が縄の色で光る。CORE をつなぐと、立っているときの靴が実際の足の傾きに追従）。
+  金網の横断幕・足元の円・二重跳びの合図に ORPHE のロゴとループのマーク。カウントインでは足元に寄る。
+- 改善メモ: 左下の「改善メモ」ボタンで、遊びながら気づいたことを残せる（開いている間はゲームが止まる）。詳しくは `../assets/PLAYTEST.md`。
 
 ## 遊び方
 

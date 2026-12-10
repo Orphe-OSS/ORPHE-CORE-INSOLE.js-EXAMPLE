@@ -17,8 +17,11 @@ import { createSkater } from './skater.js';
 import { createFx } from './fx.js';
 import { AudioEngine } from './audio.js';
 import { createMotionExt } from './motion-ext.js';
+import { createShowcase } from './showcase.js';
 
 const SM = window.SuperMotion;
+const Notes = window.PlaytestNotes || null;                     // 改善メモ（共通部品）。なくてもゲームは動く
+const memoOpen = () => !!(Notes && Notes.isOpen());             // メモ欄を開いている間はゲームを止め、入力も受けない
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const DEMO = query.get('demo') === '1';
@@ -33,7 +36,7 @@ const store = {
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
 const stage = $('stage'), canvas = $('game-canvas');
-let renderer, scene, camera, course, world, skater, fx, sim, st, ext, demo = null;
+let renderer, scene, camera, course, world, skater, fx, sim, st, ext, demo = null, showcase = null;
 const audio = new AudioEngine();
 
 const game = {
@@ -45,7 +48,7 @@ const game = {
   shownScore: 0, yawBase: 0, crouchT: 0, lastMult: 1,
   slowT: 0, slowK: 1, shake: 0, fovKick: 0, camGy: 0, camSide: 0,
   keyL: false, keyR: false, keyLeanT: -1e9, steer: 0, rawLean: 0, leanTick: 0, acc: 0, demoLean: 0,
-  sparkAcc: 0, airShown: '', cueKind: '',
+  sparkAcc: 0, airShown: '', cueKind: '', paused: false,
 };
 const mirror = () => (game.stance === 'regular' ? 1 : -1);     // レギュラーは右（+x）を向いて立つ。グーフィーは左右を反転
 const backFoot = () => (game.stance === 'regular' ? 1 : 0);    // 後ろ足の CORE（レギュラー = 右足 = CORE 02）
@@ -152,12 +155,30 @@ function applyStance() {
   // つま先側に踏むと曲がる向き（レギュラー = 右）を、メーターの右に出す
   setText($('dock-meter-l'), game.stance === 'regular' ? 'HEEL' : 'TOE');
   setText($('dock-meter-r'), game.stance === 'regular' ? 'TOE' : 'HEEL');
-  if (skater) skater.root.scale.x = mirror();
+  if (skater) skater.setMirror(mirror());
 }
 function showBest() {
   const best = store.get(FAST ? 'skate.best.fast' : 'skate.best', null);
   setText($('best-score'), best ? fmt(best.score) : '—');
   setText($('best-rank'), best ? best.rank : '—');
+}
+
+// ---------------------------------------------------------------- ORPHE のロゴ（DOM）
+/** data-orphe-logo を持つ要素にロゴを差し込む。カウントダウンの輪はループのマークを 2 本のパスのまま入れる（左右の輪を別々に動かす）。 */
+function mountLogos() {
+  const B = window.ORPHE_BRAND;
+  if (!B) return;                                   // 共通部品がなければ文字の「ORPHE」のまま
+  for (const n of document.querySelectorAll('[data-orphe-logo]')) {
+    const img = B.logoElement({ part: n.dataset.orpheLogo || 'full', color: '#ffffff' });
+    n.textContent = ''; n.appendChild(img);
+  }
+  const loop = $('count-loop');
+  if (loop) {
+    loop.innerHTML = B.logoSVG({ part: 'mark', color: '#ffffff' });
+    const paths = loop.querySelectorAll('path');
+    if (paths[0]) paths[0].setAttribute('class', 'loop-l');
+    if (paths[1]) paths[1].setAttribute('class', 'loop-r');
+  }
 }
 
 // ---------------------------------------------------------------- 画面の切り替え
@@ -207,10 +228,12 @@ function updateCountdown(dt) {
     if (n <= 2) {
       num.textContent = String(3 - n); num.className = '';
       restartAnim(num, 'tick'); audio.count(false);
+      $('count-loop').classList.remove('go'); restartAnim($('count-loop'), 'tick');     // ループのマークが左右から噛み合う
       if (n === 2 && !game.calibrated) { game.calibrated = true; SM.calibrate(); }   // 静止している「1」でゼロ点を取る
     } else {
       num.textContent = 'GO'; num.className = '';
       restartAnim(num, 'go'); audio.count(true);
+      $('count-loop').classList.remove('tick'); restartAnim($('count-loop'), 'go');
       setText($('countdown-caption'), 'DROP IN');
       sim.start();
       skater.push(1); audio.push();
@@ -222,11 +245,13 @@ function updateCountdown(dt) {
 
 // ---------------------------------------------------------------- 入力 → ルール
 function intentPush(e) {
+  if (memoOpen()) return;
   lamp('check-push');
   if (skater) skater.flashFoot(modelFoot(e.foot ?? backFoot()));
   if (game.screen === 'race') sim.push(modelFoot(e.foot ?? backFoot()));
 }
 function intentOllie(e) {
+  if (memoOpen()) return;
   lamp('check-ollie');
   if (skater) { skater.flashFoot(0); skater.flashFoot(1); }
   if (game.screen === 'title') { if (e.source === 'sensor' || !DEMO) startRun(); return; }
@@ -234,13 +259,16 @@ function intentOllie(e) {
   if (game.screen === 'race') sim.ollie({ source: e.source, power: e.power || 1 });
 }
 function intentSpin(e) {
+  if (memoOpen()) return;
   lamp('check-spin');
   if (game.screen === 'race') sim.spin(e.dir * mirror());
 }
 function intentTwist(e) {
+  if (memoOpen()) return;
   if (game.screen === 'race') sim.twist(e.deg * mirror());
 }
 function intentFlip(e) {
+  if (memoOpen()) return;
   lamp('check-flip');
   if (skater) skater.flashFoot(modelFoot(e.foot));
   if (game.screen === 'race') sim.flip(modelFoot(e.foot));
@@ -256,6 +284,7 @@ const KEY = {
   KeyW: () => SM.emit('kick', { foot: backFoot(), power: 0.8, aim: 0 }),
 };
 function onKeyDown(e) {
+  if (window.PlaytestNotes && PlaytestNotes.isOpen()) return;     // 改善メモに字を打っている間はゲームを動かさない
   if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
   audio.unlock();
   if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
@@ -278,6 +307,7 @@ function onKeyDown(e) {
   }
 }
 function onKeyUp(e) {
+  if (window.PlaytestNotes && PlaytestNotes.isOpen()) { game.keyL = game.keyR = false; return; }
   if (e.code === 'ArrowLeft') game.keyL = false;
   if (e.code === 'ArrowRight') game.keyR = false;
   if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') game.keyLeanT = performance.now();
@@ -436,6 +466,14 @@ function showResult() {
   $('result-badge').classList.toggle('show', !!r.isBest);
   $('result-card').classList.add('show');
   setTimeout(() => restartAnim(rank, 'show'), 900);
+  // 改善メモ: 直近の結果を渡す（メモに自動で付く。デモ以外では「楽しかった？」の★が画面下に出る）
+  if (Notes) {
+    const best = rows[0] ? `・ベスト ${rows[0].name}` : '';
+    Notes.result({
+      score: r.score, grade: r.rank,
+      summary: `${r.timeUp ? 'タイムアップ' : '完走'} ${r.time.toFixed(1)}秒・最大コンボ×${r.bestMult}・転倒${r.bails}回${best}${FAST ? '（短いコース）' : ''}`,
+    });
+  }
 }
 function updateFinish(dt) {
   game.finishT += dt;
@@ -643,6 +681,13 @@ function updateVisuals(dt, rawDt) {
   audio.setRoll(st.v / TUNE.maxSpeed, st.mode === 'ground' && st.phase !== 'idle' && st.v > 0.3);
 
   updateCamera(dt, rawDt);
+  if (showcase) {
+    const now = performance.now();
+    showcase.update(rawDt, {
+      on: game.screen === 'title', lean: game.rawLean, feet: SM.feet,
+      live: DEMO ? [false, false] : SM.feet.map((f) => f.connected && now - f.lastDataAt < 1500),
+    });
+  }
   world.update(dt, st.s, st.x, st.y, camera);
   fx.update(rawDt, game.screen === 'race' ? clamp((st.v - 5) / (TUNE.maxSpeed - 5), 0, 1) : 0);
 }
@@ -653,6 +698,14 @@ let last = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const rawDt = Math.min(0.25, Math.max(0.001, (now - last) / 1000)); last = now;
+  // 改善メモを開いている間はポーズ: 時計もルールも進めず、止まった絵だけ描き続ける
+  const paused = memoOpen();
+  if (paused !== game.paused) {
+    game.paused = paused;
+    stage.classList.toggle('paused', paused);
+    if (paused) { game.keyL = game.keyR = false; audio.setGrind(false); audio.setRoll(0, false); }
+  }
+  if (paused) { ext.update(); fx.render(); return; }
   game.t += rawDt; game.screenT += rawDt;
   trackPerformance(rawDt);
   ext.update();
@@ -687,6 +740,7 @@ function frame(now) {
 // ---------------------------------------------------------------- 起動
 async function boot() {
   grabElements();
+  mountLogos();
   // 看板やデッキの文字は canvas に描くので、先にフォントを読んでおく
   try { await Promise.race([document.fonts.load('400 64px "Bebas Neue"'), new Promise((r) => setTimeout(r, 2500))]); } catch { /* fall back */ }
 
@@ -700,11 +754,18 @@ async function boot() {
   course = buildCourse({ short: FAST });
   world = createWorld({ scene, renderer, course, quality: LOW ? 'low' : 'high' });
   skater = createSkater({ scene, low: LOW });
+  scene.add(camera);                                           // タイトルの展示（シューズとデッキ）をカメラの子として描くため
+  try { showcase = createShowcase({ camera, low: LOW }); } catch (err) { console.warn('[skate] タイトルの展示を作れませんでした', err); showcase = null; }
   fx = createFx({ renderer, scene, camera, quality: LOW ? 'low' : 'high' });
   sim = createSim(course, onSimEvent);
   st = sim.st;
   ext = createMotionExt(SM, { backFoot });
   ext.on('push', intentPush); ext.on('ollie', intentOllie); ext.on('spin', intentSpin); ext.on('twist', intentTwist); ext.on('flip', intentFlip);
+  // タイトルの展示: 実際の足踏み・ジャンプ（キーボードなら ↑）で、その足のシューズが跳ねて光る
+  if (showcase) {
+    SM.on('stomp', (e) => { if (game.screen === 'title' && !memoOpen()) showcase.kick(e.foot); });
+    SM.on('hop', (e) => { if (game.screen === 'title' && !memoOpen()) showcase.kick(e.both ? undefined : e.foot); });
+  }
   if (DEMO) {
     demo = createDemo(sim, course, {
       lean: (v) => { game.demoLean = v; },
@@ -717,6 +778,8 @@ async function boot() {
   }
 
   buildHud(); applyStance(); showBest();
+  // 改善メモ（左下のボタン）。HUD の COMBO と重ならない位置は style.css の .ptn-btn で調整している
+  if (Notes) Notes.init({ game: 'SKATEBOARD', title: 'SUPER VIRTUAL SKATEBOARD' });
   window.addEventListener('resize', resize);
   resize();
 
@@ -748,7 +811,7 @@ async function boot() {
   try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], titles: ['01', '02'], messageElement: $('ble-support-message') }); }
   catch (err) { console.warn('[skate] CoreToolkit を初期化できませんでした。キーボードで遊べます。', err); }
 
-  window.skate = { game, sim, st, course, SM, ext };
+  window.skate = { game, sim, st, course, SM, ext, skater, showcase, camera };
   resetRun();
   setScreen('title');
   if (DEMO) audio.unlock();

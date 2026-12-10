@@ -5,9 +5,13 @@
 // One path for every kind of input: sensors, keyboard and the demo all arrive as SuperMotion events
 //   takeoff { t, flight? }   land / hop { t, flight? }   stomp { t, foot }
 // with t in ms on the performance.now() clock. Sensor events are moved back by the latency setting.
+//
+// ORPHE motifs and the 改善メモ (playtest notes) come from the shared parts (globals ORPHE_BRAND, PlaytestNotes):
+// the figures wear the ORPHE shoe (shoes.js), the player's shoes tilt with the real feet, the count-in opens on
+// a close look at them, and the game clock stops while the notes panel is open.
 import * as THREE from 'three';
 import { createWorld } from './world.js';
-import { Figure, PLAYER_LOOK, LOOKS, newPose, copyPose, poseStand, poseRopeArms, poseHop, poseJog, poseClap, poseCheer, poseVictory, poseStumble, poseTurner } from './figure.js';
+import { Figure, PLAYER_LOOK, LOOKS, newPose, copyPose, poseStand, poseRopeArms, poseHop, poseJog, poseClap, poseCheer, poseVictory, poseStumble, poseTurner, poseFootTilt } from './figure.js';
 import { Rope } from './rope.js';
 import { createFx } from './fx.js';
 import { AudioEngine } from './audio.js';
@@ -18,7 +22,15 @@ import { createDemo } from './demo.js';
 const Q = new URLSearchParams(location.search);
 const DEMO = Q.get('demo') === '1', FAST = Q.get('fast') === '1', LOW = Q.get('quality') === 'low', SIM = Q.get('sim') === '1';
 const SM = window.SuperMotion, JX = window.JumpExt;
-const clock = () => performance.now() / 1000;
+const PN = window.PlaytestNotes || null;          // 改善メモ (assets/js/playtest-notes.js)
+// The game clock [s]. It stops while the notes panel is open (pause) and carries on from the same moment.
+// SuperMotion events carry performance.now() times: gameT() brings them onto the game clock, realMs() goes back.
+let pauseAcc = 0, pausedAt = null;
+const clock = () => (pausedAt ?? performance.now() / 1000) - pauseAcc;
+const gameT = (ms) => ms / 1000 - pauseAcc;
+const realMs = (t) => (t + pauseAcc) * 1000;
+const paused = () => pausedAt != null;
+const notesOpen = () => !!(PN && PN.isOpen());
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const store = {
@@ -71,6 +83,7 @@ const S = {
   screen: 'loading', mode: Q.get('mode') === 'team' ? 'team' : 'solo',
   chart: null, cond: null, musicK: 0, passSound: new Set(), announced: new Set(), lastT: 0, prev: 0,
   result: null, finishT: 0, resultShown: false, fireworks: 0, nextFw: 0, titleSince: 0, lastFlight: 0, signKey: '',
+  countT0: -10, shoeCamEnd: -10, shoeBackDone: true, noteResults: 0, hold: false,
   fps: 60, frames: 0,
 };
 const playing = () => !!S.cond && (S.screen === 'countdown' || S.screen === 'play');
@@ -79,21 +92,67 @@ const air = { on: false, start: 0, flight: 0.26, known: true, landed: false, lan
 let landK = 0, stumbleAt = -10, jogE = 0, jogPhi = 0, jogPer = 0.36, lastStompAt = 0, lastTakeoffVis = -10, lastLandVis = -10, predictHop = false;
 let shake = 0, zoomKick = 0, coreGlow = 0;
 const camPos = new THREE.Vector3(5, 3, 8), camTgt = new THREE.Vector3(0, 1, 0), goalPos = new THREE.Vector3(), goalTgt = new THREE.Vector3();
+const camFrom = new THREE.Vector3(), tgtFrom = new THREE.Vector3();      // where the count-in shoe close-up starts from
+const SHOE_CAM = new THREE.Vector3(0.8, 0.27, 1.16), SHOE_TGT = new THREE.Vector3(0.02, 0.3, 0), SHOE_BACK = 0.9;
 let camFov = 40, camSnap = true;
 const practice = { on: false, t0: 0, p0: 0, t1: 0, lastMid: 0, raw: 0 };
 const REST_ROPE = () => ({ state: 'ready', since: 1, phase: CFG.restPhase, omega: 0 });
+
+// ---------------------------------------------------------------- pause (the 改善メモ panel is open)
+function setPaused(on) {
+  if (on === paused()) return;
+  if (on) { pausedAt = performance.now() / 1000; return; }
+  pauseAcc += performance.now() / 1000 - pausedAt; pausedAt = null;
+  audio.clockOffset = pauseAcc;
+  // sounds lined up just before the stop have already played: line the coming ones up again
+  const now = clock(), c = S.cond;
+  if (!c) return;
+  while (S.musicK > 0 && c.beats[S.musicK - 1].t > now + 0.02) S.musicK--;
+  for (const p of c.passes) if (p.t > now + 0.02) S.passSound.delete(p.k * 2 + p.sub);
+}
+
+// checked every frame, and by a timer too, so the clock stops at once even when frames are slow
+const syncPause = () => setPaused(notesOpen() || S.hold);
+
+// ---------------------------------------------------------------- real <-> virtual: the shoes follow the real feet
+// With ORPHE CORE on, the player's shoes tilt the way the real feet tilt (heel up, toes up, rolling the sole)
+// whenever the figure is standing. A slow average of the angle is taken as "flat", so this works before the
+// count-in has zeroed the sensors and does not depend on how the CORE sits on the instep.
+// Without sensors (keyboard / demo) the heels bounce once on every count instead.
+const ROLL_SIGN = 1;       // which way euler.roll tips the shoe on screen — to be checked on the real device
+const footTilt = [{ p: 0, r: 0, bp: 0, br: 0, live: false }, { p: 0, r: 0, bp: 0, br: 0, live: false }];
+const wrapPi = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+let tapAt = -10;
+function updateFootTilt(now, dt) {
+  const ms = performance.now();
+  const tap = 0.26 * Math.sin(Math.PI * clamp((now - tapAt) / 0.3, 0, 1));
+  for (let s = 0; s < 2; s++) {
+    const T = footTilt[s], f = SM.feet[s], live = f.connected && ms - f.lastDataAt < 1500;
+    let p = tap, r = 0;
+    if (live) {
+      if (!T.live) { T.bp = f.euler.pitch; T.br = f.euler.roll; }
+      const kb = 1 - Math.exp(-dt / 2.5);
+      T.bp += wrapPi(f.euler.pitch - T.bp) * kb; T.br += wrapPi(f.euler.roll - T.br) * kb;
+      p = clamp(wrapPi(f.euler.pitch - T.bp), -0.35, 0.5);
+      r = clamp(wrapPi(f.euler.roll - T.br) * ROLL_SIGN, -0.3, 0.3);
+    }
+    T.live = live;
+    const k = Math.min(1, dt * 26);
+    T.p += (p - T.p) * k; T.r += (r - T.r) * k;
+  }
+}
 
 // ---------------------------------------------------------------- virtual moves (keyboard / demo)
 const vq = [];   // { t [s], name, payload } waiting for their time
 function pushVirtual(t, name, payload) { vq.push({ t, name, payload }); vq.sort((a, b) => a.t - b.t); }
 function flushVirtual(now) {
-  while (vq.length && vq[0].t <= now) { const m = vq.shift(); SM.emit(m.name, { ...m.payload, t: m.t * 1000 }); }
+  while (vq.length && vq[0].t <= now) { const m = vq.shift(); SM.emit(m.name, { ...m.payload, t: realMs(m.t) }); }
 }
 function keyJump(flight) {
   const now = clock();
   if (air.on && !air.landed) return;                       // already in the air
   if (vq.some((m) => m.name === 'hop')) return;
-  SM.emit('takeoff', { t: now * 1000, flight });
+  SM.emit('takeoff', { t: realMs(now), flight });
   pushVirtual(now + flight, 'hop', { flight, both: true, foot: -1 });
 }
 function keyStep(foot) { SM.emit('stomp', { t: performance.now(), foot, g: 3 }); }
@@ -136,14 +195,16 @@ function landVisual(strength, now) {
 function wireInput() {
   const lat = (e) => (e.source === 'sensor' ? cfg.latencyMs / 1000 : 0);
   SM.on('takeoff', (e) => {
-    const now = clock(), t = e.t / 1000 - lat(e);
+    if (paused() || notesOpen()) return;                                  // the notes panel is open: the game is stopped
+    const now = clock(), t = gameT(e.t) - lat(e);
     if (playing()) S.cond.takeoff(t);
     practice.lastTo = t;
     startAir(t, e.flight ?? null, now);
     ui.flash('air');
   });
   const onLand = (e) => {
-    const now = clock(), t = e.t / 1000 - lat(e);
+    if (paused() || notesOpen()) return;
+    const now = clock(), t = gameT(e.t) - lat(e);
     let flight = e.flight ?? null;
     const hadAir = air.on && !air.landed;
     if (playing()) { const j = S.cond.land(t, flight); if (flight == null && j && !j.synth && j.flight != null) flight = j.flight; }
@@ -156,7 +217,8 @@ function wireInput() {
   SM.on('land', onLand);                                   // sensor landings (motion-ext.js)
   SM.on('hop', (e) => { if (e.source !== 'sensor') onLand(e); });   // keyboard / demo landings
   SM.on('stomp', (e) => {
-    const now = clock(), t = e.t / 1000 - lat(e), foot = e.foot === 1 ? 1 : 0;
+    if (paused() || notesOpen()) return;
+    const now = clock(), t = gameT(e.t) - lat(e), foot = e.foot === 1 ? 1 : 0;
     if (playing()) S.cond.impact(t, foot);
     ui.flash('step');
     // a foot strike only reads as a running step when the player is not in the middle of a jump
@@ -236,6 +298,8 @@ function startGame() {
   S.chart = buildChart(S.mode, { fast: FAST });
   S.cond = new Conductor(S.chart, { latency: cfg.latencyMs / 1000, doubleMinFlight: cfg.doubleMin });
   S.cond.start(now + 1.0);
+  S.countT0 = now; S.shoeCamEnd = S.cond.beats[1].t;        // close on the shoes until the second count
+  camFrom.copy(camPos); tgtFrom.copy(camTgt); S.shoeBackDone = false;
   S.screen = 'countdown'; S.musicK = 0; S.passSound = new Set(); S.announced = new Set(); S.lastT = now; S.result = null; S.resultShown = false;
   S.fireworks = 0; S.lastFlight = 0;
   vq.length = 0; demo.reset(); if (JX) JX.reset();
@@ -298,6 +362,14 @@ function showResult() {
     store.set(REC_KEY, records);
   }
   ui.showResult(r, { newBest: newBest && !DEMO, top: top.map((t) => ({ ...t, me: t === entry })), comment: comment(r) });
+  // 改善メモ: the result goes with every note written from here on, and the "楽しかった？" stars come up (not in the demo)
+  if (PN) {
+    const summary = r.mode === 'team'
+      ? `TEAM大縄 ${r.count}/${r.total}回 最大連続${r.maxCombo} ミス${r.miss}`
+      : `SOLO ${r.count}/${r.total}回 コンボ${r.maxCombo} 二重跳び${r.doubleOk}/${r.doubleTotal} かけ足${r.stepOk}/${r.stepTotal} ミス${r.miss}`;
+    PN.result({ score: r.score, grade: r.grade, summary });
+    S.noteResults++;
+  }
 }
 
 // ---------------------------------------------------------------- conductor events
@@ -309,6 +381,7 @@ function onEvent(ev, now) {
       if (ev.kind === 'count') {
         ui.countdown(['3', '2', '1', 'GO!'][ev.i] ?? '', ev.i === 3, ev.i === 3 ? '縄が来たら跳ぶ！ JUMP' : 'READY');
         if (ev.i === 1 || ev.i === 2) SM.calibrate();            // standing still: zero the tilt
+        tapAt = now;                                             // no sensors: the heels bounce on the count
         world.beat(0.6);
       } else if (ev.kind === 'free') {
         if (ev.i === 0) { ui.banner('SPEED STEP', 'つぎは かけ足とび — その場で走る！', 'speed', 1500); if (audioOn()) audio.announce('speed'); }
@@ -316,6 +389,7 @@ function onEvent(ev, now) {
       } else if (ev.kind === 'lost') {
         const next = c.beats[ev.k + 1];
         if (next && !next.lost) ui.banner('せーの！', 'READY — JUMP', 'ready', 800); else ui.judge('READY', 'info');
+        tapAt = now;
         world.beat(0.5);
       }
       break;
@@ -354,6 +428,7 @@ function onEvent(ev, now) {
         if (dbl) {
           fx.uniforms.uGold.value = 1; zoomKick = 1;
           fx.burstAt(0, 1.1, 0, colTmp.setRGB(1.0, 0.8, 0.3), 46, 4.2, 0.07);
+          world.loopFlash(colTmp);                               // the rope went round twice: the ORPHE loop mark on the floor
         } else if (ev.res === 'perfect' && !step) fx.burstAt(0, 0.25, 0, colTmp.copy(rope.color).multiplyScalar(0.3), 10, 2.2, 0.045);
       }
       sign();
@@ -426,7 +501,10 @@ function updatePlayer(now, dt, rs, team) {
   else if (su >= 0 && su < 1) poseStumble(P, su);
   else if (air.on || landK > 0.03) poseHop(P, a.h, a.v, landK, a.tuck);
   else if (jogE > 0.06) poseJog(P, jogPhi, Math.min(1, jogE * 1.6), 0);
-  else poseStand(P, now);
+  else {
+    poseStand(P, now);
+    for (let s = 0; s < 2; s++) poseFootTilt(P, s, footTilt[s].p, footTilt[s].r);   // standing: the shoes follow the real feet
+  }
   const spinning = rs.state === 'spin' || rs.state === 'swing';
   if (!(victory && now - S.finishT > 0.35) && !(su >= 0 && su < 1)) {
     if (!team) poseRopeArms(P, rs.phase, spinning ? 1 : 0);
@@ -435,6 +513,7 @@ function updatePlayer(now, dt, rs, team) {
   player.apply();
   coreGlow *= Math.exp(-dt * 6);
   player.setCoreGlow(2.2 + 5 * coreGlow);
+  player.setSoleGlow((team ? longRope : rope).color, 0.26 + 1.5 * coreGlow);        // the soles light up with the rope, and flash on landing
   return a;
 }
 function updateFriends(now, dt, rs, team, pass, period) {
@@ -483,8 +562,14 @@ function updateRopes(now, dt, rs, team, c) {
   }
 }
 function updateCamera(now, dt, team) {
-  let fov = 40;
-  if (S.screen === 'title') {
+  let fov = 40, rate = 2.6, direct = false;
+  if (S.screen === 'countdown' && now < S.shoeCamEnd) {
+    // the count-in opens low and close on the ORPHE shoes, then pulls back to the play view before "GO".
+    // The move in is timed by the clock, not by frames, so it arrives even when the first frames are slow.
+    const u = clamp((now - S.countT0) / 0.6, 0, 1), e = u * u * (3 - 2 * u);
+    camPos.lerpVectors(camFrom, SHOE_CAM, e); camTgt.lerpVectors(tgtFrom, SHOE_TGT, e);
+    fov = 38; direct = true;
+  } else if (S.screen === 'title') {
     const a = 0.62 + 0.22 * Math.sin((now - S.titleSince) * 0.13);
     const r = team ? 10.5 : 6.6;
     goalPos.set(Math.sin(a) * r, team ? 2.6 : 2.0, Math.cos(a) * r);
@@ -507,9 +592,16 @@ function updateCamera(now, dt, team) {
     goalTgt.set(0, speed ? 0.95 : 1.04, 0);
     fov = speed ? 43 : 40;
   }
-  const k = camSnap ? 1 : 1 - Math.exp(-dt * 2.6);
+  if ((S.screen === 'countdown' || S.screen === 'play') && now >= S.shoeCamEnd && !S.shoeBackDone) {
+    // ... and back out to the play view, also by the clock (the last step lands on the play view even at a few fps)
+    const u = Math.min(1, (now - S.shoeCamEnd) / SHOE_BACK), e = u * u * (3 - 2 * u);
+    camPos.lerpVectors(SHOE_CAM, goalPos, e); camTgt.lerpVectors(SHOE_TGT, goalTgt, e);
+    direct = true;
+    if (u >= 1) S.shoeBackDone = true;
+  }
+  const k = camSnap ? 1 : 1 - Math.exp(-dt * rate);
   camSnap = false;
-  camPos.lerp(goalPos, k); camTgt.lerp(goalTgt, k);
+  if (!direct) { camPos.lerp(goalPos, k); camTgt.lerp(goalTgt, k); }
   zoomKick *= Math.exp(-dt * 4);
   shake *= Math.exp(-dt * 9);
   camFov += (fov - 3.2 * zoomKick - camFov) * Math.min(1, dt * 8);
@@ -575,6 +667,9 @@ function updateDock(now) {
 // ---------------------------------------------------------------- frame
 function frame() {
   requestAnimationFrame(frame);
+  // 改善メモ panel open: the game clock stands still (rope, music, judgement, demo), the picture stays as it was
+  syncPause();
+  if (paused()) { fx.render(); return; }
   const now = clock();
   const dt = Math.min(0.1, Math.max(0.001, now - S.prev));
   S.prev = now;
@@ -585,7 +680,7 @@ function frame() {
   // 1. the demo decides its moves; virtual moves whose time has come go out through SuperMotion
   if (DEMO && playing()) {
     for (const m of demo.plan(c, now)) {
-      if (sim) { if (m.kind === 'jump') sim.jump(m.to * 1000, m.flight); else sim.step(m.t * 1000, m.foot); } else if (m.kind === 'jump') {
+      if (sim) { if (m.kind === 'jump') sim.jump(realMs(m.to), m.flight); else sim.step(realMs(m.t), m.foot); } else if (m.kind === 'jump') {
         pushVirtual(m.to, 'takeoff', { flight: m.flight });
         pushVirtual(m.to + m.flight, 'hop', { flight: m.flight, both: true, foot: -1 });
       } else pushVirtual(m.t, 'stomp', { foot: m.foot, g: 3 });
@@ -623,6 +718,7 @@ function frame() {
     const f = c.flightEma;
     if (pass.next.t - now <= f / 2) { predictHop = false; startAir(now, f, now); air.known = true; }
   }
+  updateFootTilt(now, dt);
   const a = updatePlayer(now, dt, rs, team);
   updateFriends(now, dt, rs, team, pass, period);
   updateRopes(now, dt, rs, team, c);
@@ -664,6 +760,7 @@ function frame() {
 function wireKeys() {
   const GAME = new Set(['Space', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyF', 'KeyJ', 'Enter']);
   window.addEventListener('keydown', (e) => {
+    if (window.PlaytestNotes && PlaytestNotes.isOpen()) return;   // typing a note: the game does not react
     const tag = e.target && e.target.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -710,6 +807,8 @@ async function boot() {
     onMute: () => { audio.init(); audio.setMuted(!audio.muted); ui.setMuted(audio.muted); },
   });
   ui.setMuted(audio.muted);
+  // 改善メモ: the button sits bottom-left (the HUD leaves that corner free, see style.css)
+  if (PN) { PN.init({ game: 'JUMPROPE', title: 'SUPER VIRTUAL JUMP ROPE' }); setInterval(syncPause, 40); }
   try { await Promise.race([document.fonts.load('100px "Bebas Neue"'), new Promise((r) => setTimeout(r, 1800))]); } catch { /* go on without the display font */ }
 
   world = createWorld({ scene, renderer, quality: LOW ? 'low' : 'high' });
@@ -757,8 +856,12 @@ async function boot() {
       score: S.cond?.score ?? 0, combo: S.cond?.combo ?? 0, count: S.cond?.count ?? 0, stage: S.cond?.stageIndex ?? -1,
       stats: S.cond ? { ...S.cond.stats, flights: undefined } : null, bias: S.cond?.bias ?? 0,
       result: S.result, jx: JX ? { ...JX.stats } : null, audio: audio.ready ? audio.ctx.state : 'off',
+      paused: paused(), pauseAcc, noteResults: S.noteResults, shoes: player.shoes.length + friends.reduce((n, f) => n + f.fig.shoes.length, 0),
+      now: clock(), countT0: S.countT0, cam: camPos.toArray().map((v) => +v.toFixed(2)),
+      nextPass: S.cond ? (passAround(S.cond, clock()).next || {}).t ?? null : null,   // game time of the next rope pass
     }),
     start: startGame, title: toTitle, setMode,
+    hold: (on) => { S.hold = !!on; },                            // freeze the game clock (for screenshots)
   };
 }
 boot().catch((err) => {

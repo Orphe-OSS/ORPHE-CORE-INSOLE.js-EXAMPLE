@@ -99,6 +99,10 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
 .title-block > *:nth-child(8) { animation-delay: 0.5s; }
 .eyebrow { display: flex; align-items: center; gap: 0.9em; font-family: var(--display); font-size: 1.35em; letter-spacing: 0.34em; color: var(--cyan); }
 .eyebrow span { padding-left: 0.9em; border-left: 2px solid var(--cyan); }
+/* ORPHE のロゴ（発行元のように小さく。白の単色） */
+.brand-logo { display: block; height: 1em; width: auto; user-select: none; -webkit-user-drag: none; }
+.brand-logo[hidden] { display: none; }
+.eyebrow .brand-logo { height: 0.82em; opacity: 0.95; }
 .title { margin: 0.5em 0 0.4em; text-align: left; font-size: 1em; font-weight: 400; }
 .title-en {
   display: block; font-family: var(--display); font-size: 6.6em; line-height: 0.9; letter-spacing: 0.01em;
@@ -305,14 +309,28 @@ kbd {
 .replay-tag { position: absolute; top: 12.5vh; left: 2.2em; display: flex; align-items: center; gap: 0.5em; font-family: var(--display); font-size: 2em; letter-spacing: 0.2em; opacity: 0; transition: opacity 0.3s; }
 .replay-tag i { width: 0.5em; height: 0.5em; border-radius: 50%; background: var(--hot); animation: blink 0.8s steps(2) infinite; }
 #stage.cinema .replay-tag { opacity: 1; }
+/* リプレイ中、下の黒帯の左に小さく ORPHE のロゴ（中継の透かしのように） */
+.replay-bug { position: absolute; left: 2.2em; bottom: 0; height: 9.5vh; display: flex; align-items: center; opacity: 0; transition: opacity 0.3s; }
+.replay-bug .brand-logo { height: 1.35em; opacity: 0.85; }
+#stage.cinema .replay-bug { opacity: 1; transition-delay: 0.3s; }
 #stage.cinema .hud-score, #stage.cinema .hud-event, #stage.cinema .scoreboard { opacity: 0; }
 @keyframes blink { 50% { opacity: 0.2; } }
 
 /* ------------------------------------------------------------------ countdown */
 #countdown-layer { display: grid; place-items: center; pointer-events: none; }
 .count-wrap { text-align: center; }
-.count-caption { font-family: var(--display); font-size: 2em; letter-spacing: 0.3em; color: var(--cyan); text-shadow: 0 0.1em 0.6em rgba(0, 0, 0, 0.8); }
-.count-number { font-family: var(--display); font-size: 20em; line-height: 0.9; text-shadow: 0 0 0.3em rgba(34, 227, 255, 0.6), 0 0.05em 0.3em rgba(0, 0, 0, 0.7); }
+.count-caption { min-height: 1.5em; margin-bottom: 1.3em; font-family: var(--display); font-size: 2em; letter-spacing: 0.3em; color: var(--cyan); text-shadow: 0 0.1em 0.6em rgba(0, 0, 0, 0.8); }
+.count-number { position: relative; font-family: var(--display); font-size: 20em; line-height: 0.9; text-shadow: 0 0 0.3em rgba(34, 227, 255, 0.6), 0 0.05em 0.3em rgba(0, 0, 0, 0.7); }
+/* カウントダウンのリング = ORPHE のループのマーク（2 つの輪）。数字のたびに締まり、KICK OFF で広がって消える */
+.count-loop {
+  position: absolute; left: 50%; top: 43.5%; width: 2em; aspect-ratio: 352 / 192; transform: translate(-50%, -50%);
+  background: center / contain no-repeat; opacity: 0; pointer-events: none;
+  filter: drop-shadow(0 0 0.05em rgba(34, 227, 255, 0.55));
+}
+.count-loop.pop { animation: loopPop 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.count-loop.burst { animation: loopBurst 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes loopPop { 0% { transform: translate(-50%, -50%) scale(1.22); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1); opacity: 0.34; } 100% { transform: translate(-50%, -50%) scale(0.97); opacity: 0.16; } }
+@keyframes loopBurst { 0% { transform: translate(-50%, -50%) scale(1); opacity: 0.34; } 100% { transform: translate(-50%, -50%) scale(2.1); opacity: 0; } }
 .count-number span { display: inline-block; }
 .count-number span.pop { animation: countPop 0.9s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
 @keyframes countPop { 0% { transform: scale(2); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(0.82); opacity: 0.2; } }
@@ -348,6 +366,14 @@ kbd {
 .result-list .rl-p { font-family: var(--display); font-size: 1.25em; color: var(--lime); }
 .result-actions { display: flex; align-items: center; gap: 0.9em; margin-top: 1.2em; }
 .result-actions .hx-btn.primary .hx-main { font-size: 2.1em; }
+/* リザルトの下: POWERED BY ORPHE CORE（ロゴは白の単色） */
+.powered {
+  position: absolute; left: 6.2vw; bottom: 1.4em; display: flex; align-items: center; gap: 0.75em;
+  font-family: var(--display); font-size: 1.05em; letter-spacing: 0.3em; color: rgba(214, 224, 244, 0.72);
+  animation: fadeIn 1.2s ease 0.5s both; pointer-events: none;
+}
+.powered .brand-logo { height: 1.02em; opacity: 0.95; margin-top: -0.12em; }
+.powered span:last-child { color: var(--ink); letter-spacing: 0.26em; }
 
 @media (max-aspect-ratio: 4/3) {
   .dock { transform: scale(0.8); transform-origin: top right; }

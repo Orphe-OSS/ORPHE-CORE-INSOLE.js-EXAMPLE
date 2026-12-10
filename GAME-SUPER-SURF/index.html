@@ -7,20 +7,21 @@
   <title>SUPER VIRTUAL SURF　サンセット・ヒート</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261210b">
+  <link rel="stylesheet" href="style.css?v=20261210c">
   <!-- three.js とポストプロセスは import map で解決する。モジュールには同じ ?v= を付け、古いコピーと混ざらないようにする -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./wavemath.js": "./wavemath.js?v=20261210b",
-        "./wave.js": "./wave.js?v=20261210b",
-        "./world.js": "./world.js?v=20261210b",
-        "./surfer.js": "./surfer.js?v=20261210b",
-        "./fx.js": "./fx.js?v=20261210b",
-        "./audio.js": "./audio.js?v=20261210b",
-        "./ui.js": "./ui.js?v=20261210b"
+        "./wavemath.js": "./wavemath.js?v=20261210c",
+        "./wave.js": "./wave.js?v=20261210c",
+        "./world.js": "./world.js?v=20261210c",
+        "./surfer.js": "./surfer.js?v=20261210c",
+        "./fx.js": "./fx.js?v=20261210c",
+        "./audio.js": "./audio.js?v=20261210c",
+        "./ui.js": "./ui.js?v=20261210c",
+        "./brand.js": "./brand.js?v=20261210c"
       }
     }
   </script>
@@ -29,8 +30,12 @@
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
   <script src="../assets/js/super-motion.js"></script>
-  <script src="motion-ext.js?v=20261210b"></script>
-  <script type="module" src="main.js?v=20261210b"></script>
+  <!-- ORPHE のロゴ・ループのマーク・シューズ CG（共通部品）と、改善メモ -->
+  <script src="../assets/js/orphe-brand.js"></script>
+  <script src="../assets/models/orphe-shoe-data.js"></script>
+  <script src="../assets/js/playtest-notes.js"></script>
+  <script src="motion-ext.js?v=20261210c"></script>
+  <script type="module" src="main.js?v=20261210c"></script>
   <script src="../assets/js/site-analytics.js"></script>
 </head>
 <body>
@@ -112,7 +117,7 @@
     <!-- ===== タイトル ===== -->
     <div class="screen" id="start-layer">
       <div class="title-block">
-        <div class="eyebrow"><span class="brand">ORPHE</span><span>VIRTUAL SPORTS</span></div>
+        <div class="eyebrow"><span class="brand" data-orphe-logo="full">ORPHE</span><span>VIRTUAL SPORTS</span></div>
         <h1 class="title">
           <span class="title-en">SUPER VIRTUAL SURF</span>
           <span class="title-ja">スーパーバーチャルサーフ <em>SUNSET HEAT</em></span>
@@ -143,6 +148,16 @@
           </div>
         </div>
       </div>
+      <!-- 浜辺に脱いだ ORPHE のシューズ。足の傾き・足踏み（センサー／キーボード）どおりに動く -->
+      <aside class="shoe-stage" id="shoe-stage" aria-hidden="true">
+        <canvas id="shoe-canvas"></canvas>
+        <div class="shoe-cap">
+          <div class="shoe-text">
+            <b>REAL <i data-orphe-logo="mark" aria-hidden="true"></i> VIRTUAL</b>
+            <span>シューズは浜辺に、足の動きは波の上へ。<br>足を傾ける・足踏みすると、このシューズも動きます。</span>
+          </div>
+        </div>
+      </aside>
       <footer class="credit">
         © ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.
         <a href="https://orphe.io/" target="_blank" rel="noopener">https://orphe.io/</a>
@@ -155,6 +170,8 @@
         <div class="count-caption" id="countdown-caption">HEAT START</div>
         <div class="count-number"><span id="countdown-number">3</span></div>
         <div class="count-note" id="countdown-note">そのまま立って静止（傾きのゼロ点を合わせます）</div>
+        <!-- ORPHE のループのマーク（2 つの輪）をスタートランプにする: 3 = 消灯、2 = 左の輪、1 = 両方、GO = 光る -->
+        <div class="count-loop" id="count-loop" data-n="3" data-orphe-logo="mark" aria-hidden="true"></div>
       </div>
     </div>
 
@@ -197,6 +214,10 @@
         <div class="result-actions">
           <button type="button" class="hx-btn primary" id="retry"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
           <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
+          <div class="powered" aria-label="Powered by ORPHE CORE">
+            <span>POWERED BY ORPHE CORE</span>
+            <span class="powered-logo" data-orphe-logo="full"></span>
+          </div>
         </div>
       </div>
     </div>

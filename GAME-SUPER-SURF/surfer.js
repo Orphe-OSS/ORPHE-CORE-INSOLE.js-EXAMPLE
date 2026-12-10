@@ -5,6 +5,7 @@
 // 姿勢は「骨盤の位置と向き・足首と手の目標位置」で表し、脚と腕は 2 関節の IK で解く。
 // こうしておくと、しゃがむ・傾く・パドルする・板をつかむ、を目標位置の補間だけで作れる。
 import * as THREE from 'three';
+import { stickerTexture } from './brand.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const THIGH = 0.45, SHIN = 0.45, UPPER = 0.3, FORE = 0.27, TORSO = 0.5, SH_W = 0.19, HIP_W = 0.1;
@@ -16,6 +17,35 @@ function boardHalfWidth(s) {   // s: 0 = テール, 1 = ノーズ
   return 0.25 * Math.pow(Math.max(0, Math.sin(Math.PI * Math.pow(t, 0.86))), 0.6) * (s < 0.04 ? 0.6 + 10 * s : 1);
 }
 function boardRocker(s) { const k = 2 * s - 1; return 0.075 * k * k * (k > 0 ? 1.7 : 0.7); }
+function boardThick(s) { return 0.032 * (0.45 + 0.55 * Math.sin(Math.PI * Math.min(1, s * 1.05 + 0.02))); }
+
+/**
+ * ボードの面（top = デッキ / そうでなければボトム）に沿わせた帯。ロゴのステッカーを貼る。
+ * x0 → x1 がテクスチャの左 → 右。デッキは岸側（+z）から見て、ボトムは下から見て、字が正しく読める向き。
+ */
+function boardSticker(tex, x0, x1, halfW, top) {
+  const N = 10, pos = [], uv = [], idx = [], sgn = top ? 1 : -1;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, x = lerp(x0, x1, t), s = x / BOARD_L + 0.5;
+    const y = boardRocker(s) + sgn * (boardThick(s) + 0.003);
+    pos.push(x, y, -halfW, x, y, halfW);
+    uv.push(t, top ? 1 : 0, t, top ? 0 : 1);
+  }
+  for (let i = 0; i < N; i++) {
+    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+    if (top) idx.push(a, b, c, b, d, c); else idx.push(a, c, b, b, c, d);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    map: tex, transparent: true, roughness: 0.35, metalness: 0.05, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  }));
+  mesh.renderOrder = 1;
+  return mesh;
+}
 
 function makeBoard() {
   const g = new THREE.Group();
@@ -71,6 +101,12 @@ function makeBoard() {
     f.position.set(fx, boardRocker((fx / BOARD_L) + 0.5) - 0.025, fz); f.rotation.x = cant;
     g.add(f);
   }
+  // ORPHE のステッカー（サーファーのボードにスポンサーのロゴが貼ってあるのと同じ）。共通部品が無ければ貼らない
+  //   デッキ: ノーズに、紺の台紙に白のロゴ / ボトム: 中央に大きく白のロゴ（エアーやワイプアウトで板が返ると見える）
+  const deckTex = stickerTexture({ part: 'full', color: '#ffffff', bg: '#0c1626', width: 512, height: 128, padding: 0.17, radius: 0.9 });
+  if (deckTex) g.add(boardSticker(deckTex, 0.4, 0.86, 0.0575, true));
+  const bottomTex = stickerTexture({ part: 'full', color: '#ffffff', width: 1024, height: 176, padding: 0 });
+  if (bottomTex) g.add(boardSticker(bottomTex, -0.42, 0.6, 0.0876, false));
   return g;
 }
 
@@ -251,6 +287,16 @@ export class Surfer {
     };
     this.m.hips.scale.set(0.15, 0.115, 0.11);
     this.m.chest.scale.set(0.19, 0.17, 0.115);
+    // 大会ジャージの背中に、ORPHE のループのマーク（胸の球の背中側に沿わせた小さな面。-Z が背中）
+    const markTex = stickerTexture({ part: 'mark', color: '#0b1424', width: 256, height: 150, padding: 0.1 });
+    if (markTex) {
+      const patch = new THREE.Mesh(
+        new THREE.SphereGeometry(1.02, 10, 8, Math.PI * 1.5 - 0.6, 1.2, Math.PI / 2 - 0.52, 0.8),
+        new THREE.MeshStandardMaterial({ map: markTex, transparent: true, roughness: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
+      );
+      patch.renderOrder = 1;
+      this.m.chest.add(patch);
+    }
     this.pelvisObj = new THREE.Object3D(); this.chestObj = new THREE.Object3D();
     this.strokeL = 1; this.strokeR = 1;
     this.solve();

@@ -20,6 +20,7 @@ ORPHE CORE を両足の甲に着けて、**実際に足を振るとシュート�
 - Uses the swing of your foot (ORPHE CORE gyro) as the shot: swing speed becomes ball speed, foot direction becomes the aim.
 - PK shootout (you kick, then you save as the goalkeeper in first person) and a free kick challenge with a jumping wall and corner targets.
 - Everything is generated in code: stadium, crowd, players, ball, goal net physics and all sounds (no image or audio files).
+- ORPHE touches: your player wears ORPHE shoes (shared 3D model), the real ORPHE logo runs on the stadium LED boards, and a pair of shoes is on display next to the ball on the title screen.
 
 ## 遊び方
 
@@ -73,6 +74,12 @@ ORPHE CORE を両足の甲に着けて、**実際に足を振るとシュート�
 
 くわしい換算としきい値は [SPEC.md](SPEC.md) にあります。
 
+## ORPHE らしさと改善メモ
+
+- 自分の選手（キッカーとキーパー）は ORPHE のシューズを履いています。タイトルではボールの横にシューズを展示していて、CORE をつなぐと実際の足の傾きどおりに動きます。
+- ORPHE のロゴは、タイトルの見出しの上、スタジアムの LED 看板、リザルトの「POWERED BY ORPHE CORE」に出ます。ロゴとシューズは共通部品（`../assets/js/orphe-brand.js`、`../assets/models/orphe-shoe-data.js`）のものです。
+- 右下の「改善メモ」ボタンで、遊びながら気づいたことを書き残せます（共通部品 `../assets/js/playtest-notes.js`）。メモを開いているあいだゲームは止まり、キーを打ってもゲームは反応しません。
+
 ## センサーの確認と調整（右上の ORPHE CORE パネル）
 
 - 左右それぞれの接続状態、振りの速さメーター（キックと判定するしきい値の印つき）、`STOMP` / `KICK` のランプ、直近のキックの値（ピーク角速度・power・aim・roll）が出ます。
@@ -111,6 +118,7 @@ ORPHE CORE を両足の甲に着けて、**実際に足を振るとシュート�
 | `fx.js` | ボールの描画、軌跡、火花・紙吹雪・花火、ポストエフェクト |
 | `audio.js` | 音（すべて Web Audio で合成） |
 | `motion-ext.js` | 共通入力層にまだない値（キック中の足首のひねり、振り始め直前の向き）を補う |
+| `brand.js` | ORPHE のロゴとシューズ CG（共通部品 `ORPHE_BRAND`）をこのゲームで使うための包み。シューズの材質、タイトルの展示 |
 | `SPEC.md` | 仕様書（センサー対応表、採点、実機で調整が必要な点） |
 
 入力はすべて共通入力層 `../assets/js/super-motion.js`（`SuperMotion`）を通します。SDK は ORPHE-CORE-INSOLE.js v0.5.0 を CDN から読み込みます。

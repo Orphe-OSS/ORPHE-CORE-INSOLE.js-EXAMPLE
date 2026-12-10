@@ -469,5 +469,51 @@ kbd {
   #finish-layer { padding-left: 0; place-items: start center; padding-top: 3.6em; }
   .hud-progress { top: 6.4em; width: 70%; }
   .hud-edge { width: 56%; bottom: 7em; }
+  .hud-shoes { bottom: 9em; }
 }
 @media (prefers-reduced-motion: reduce) { .hx-btn.primary::after { animation: none; } }
+
+/* ------------------------------------------------------------------ ORPHE らしさ（ロゴ・ループのマーク・シューズ CG）
+   ロゴは白の単色で静かに置く。素材は ../assets/js/orphe-brand.js、置き方は brand.js と SPEC.md「ORPHE らしさ」。 */
+.eyebrow-logo { height: 0.92em; width: auto; display: block; opacity: 0.97; filter: drop-shadow(0 0.1em 0.5em rgba(0, 12, 40, 0.6)); }
+.eyebrow-logo[hidden] { display: none; }
+.eyebrow-logo:not([hidden]) + .eyebrow-fallback { display: none; }
+.loading-logo { height: 1.7em; width: auto; opacity: 0.92; margin-bottom: 0.4em; }
+.loading-logo[hidden] { display: none; }
+
+/* リザルトの下: POWERED BY ORPHE CORE ＋ ロゴ */
+.result-powered { display: flex; align-items: center; justify-content: space-between; gap: 1em; margin-top: 0.95em; padding-top: 0.7em; border-top: 1px solid var(--line); font-family: var(--display); letter-spacing: 0.32em; font-size: 0.92em; color: var(--mute); }
+.result-powered img { height: 1.2em; width: auto; opacity: 0.95; }
+.result-powered img[hidden] { display: none; }
+
+/* カウントダウン: 数字を囲む 2 つの輪（ORPHE のループのマーク）。刻みごとに締まり、GO で左右に分かれる */
+.count-number { position: relative; display: grid; place-items: center; }
+.has-orphe-brand .count-number { font-size: 14.5em; height: 1.36em; margin: 0.03em 0 0.06em; }
+.count-loop { position: absolute; left: 50%; top: 46%; width: 2.42em; aspect-ratio: 364 / 204; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
+.count-loop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.count-loop path { fill: rgba(6, 16, 38, 0.3); stroke: rgba(255, 255, 255, 0.92); stroke-width: 2px; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 0.05em rgba(34, 227, 255, 0.55)); }
+.count-loop.tick { animation: loopTick 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.count-loop.go { animation: loopGo 0.8s ease-out both; }
+.count-loop.go .loop-a { animation: loopSplitA 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.count-loop.go .loop-b { animation: loopSplitB 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.count-loop.go path { fill: rgba(182, 255, 60, 0.22); stroke: var(--lime); }
+@keyframes loopTick { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.16); } 20% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.985); } }
+@keyframes loopGo { 0% { opacity: 1; } 60% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes loopSplitA { 0% { transform: none; } 100% { transform: translateX(-70px); } }
+@keyframes loopSplitB { 0% { transform: none; } 100% { transform: translateX(70px); } }
+
+/* あなたの足: 実際の足の傾きどおりに動く ORPHE のシューズ（HUD のエッジメーターの上と、接続パネル） */
+.hud-shoes { position: absolute; left: 50%; bottom: 4.2em; width: 8.1em; height: 5.4em; transform: translateX(-50%); display: none; opacity: 0.97; filter: drop-shadow(0 0.12em 0.3em rgba(0, 12, 40, 0.6)); }
+#stage.has-shoes .hud-shoes { display: block; }
+#stage:not([data-screen="race"]):not([data-screen="countdown"]) .hud-shoes { visibility: hidden; }
+.dock-feet { display: flex; align-items: center; gap: 0.9em; margin-top: 0.55em; }
+.dock-shoes { flex: none; width: 7.5em; height: 5em; background: rgba(255, 255, 255, 0.05); border-radius: 0.6em; display: none; }
+#stage.has-shoes .dock-shoes { display: block; }
+.dock-feet-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.55em; }
+.dock-feet-cap { display: none; font-family: var(--display); letter-spacing: 0.22em; font-size: 0.95em; line-height: 1.2; color: var(--ink); }
+#stage.has-shoes .dock-feet-cap { display: block; }
+.dock-feet-cap small { display: block; margin-top: 0.15em; font-family: var(--jp); font-size: 0.7em; letter-spacing: 0.02em; color: var(--mute); }
+.dock-feet .dock-meter { margin-top: 0; }
+
+/* 改善メモのボタン（右下）と重ならないよう、速度計を少し上げる */
+.hud-speed { bottom: 3.5em; }

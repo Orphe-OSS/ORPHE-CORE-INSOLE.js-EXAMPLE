@@ -16,6 +16,7 @@ import { Surfer, newPose, poseRide, poseTube, poseAir, poseClaim, posePaddle, po
 import { createFx } from './fx.js';
 import { AudioEngine } from './audio.js';
 import { createUI } from './ui.js';
+import { mountLogos, createBuoy, createShoeStage } from './brand.js';
 
 const Q = new URLSearchParams(location.search);
 const LOW = Q.get('quality') === 'low';
@@ -25,6 +26,9 @@ const TS = FAST ? 0.45 : 1;                 // デモの早回し: 各区間の�
 const PR_LOCK = parseFloat(Q.get('pr')) || 0;
 
 const SM = window.SuperMotion;
+// 改善メモ（共通部品 ../assets/js/playtest-notes.js）。メモ欄を開いている間はゲームを止め、入力も読まない
+const NOTES = window.PlaytestNotes || null;
+const memoOpen = () => !!(NOTES && NOTES.isOpen());
 const EXT = window.SurfMotionExt || { shape: (v) => v, toeFull: 1, heelFull: 1, deadzone: 0 };
 const ui = createUI();
 const audio = new AudioEngine();
@@ -74,6 +78,11 @@ scene.add(surfer.root);
 surfer.root.matrixAutoUpdate = false;
 const fx = createFx({ renderer, scene, camera, low: LOW });
 fx.setSun(SUN_DIR);
+// ORPHE のモチーフ（brand.js）: ラインナップのマーカーブイと、タイトルの「浜辺に脱いだシューズ」。共通部品が無ければ null
+const buoy = createBuoy();
+if (buoy) { buoy.group.visible = false; scene.add(buoy.group); }
+const shoeStage = createShoeStage({ canvas: document.getElementById('shoe-canvas'), low: LOW });
+if (!shoeStage) { const n = document.getElementById('shoe-stage'); if (n) n.style.display = 'none'; }
 
 let pixelRatio = PR_LOCK || (LOW ? 0.75 : Math.min(window.devicePixelRatio || 1, 2));
 function resize() {
@@ -321,6 +330,12 @@ function enterFinish() {
     board: board.map((x) => ({ total: x.total, me: x === me })),
   });
   G.finalTotal = total; G.finalRank = rank;
+  if (NOTES) {
+    NOTES.result({
+      score: total.toFixed(2), grade: rank,
+      summary: `ヒート ${total.toFixed(2)} / 20（波 ${scores.map((v) => v.toFixed(2)).join('・')}）チューブ ${G.results.reduce((a, r) => a + r.tubeTime, 0).toFixed(1)} 秒・エアー ${G.results.reduce((a, r) => a + r.airs, 0)} 回`,
+    });
+  }
   ui.setBest(Math.max(prev, isBest && !DEMO ? total : 0));
   world.screen.draw('HEAT TOTAL', `RANK ${rank}`, total.toFixed(2));
   setCalmSea(4, 1); S.tube = 9;
@@ -335,7 +350,9 @@ let kbdLeanUntil = 0;
 function wireInput() {
   if (!SM) return;
   SM.on('stomp', (e) => {
+    if (memoOpen()) return;
     ui.flashCheck(e.foot === 0 ? 'l' : 'r');
+    if (G.phase === 'title' && shoeStage) shoeStage.kick(e.foot);     // 浜辺のシューズも同じ足で跳ねる
     if (G.phase === 'lineup') {
       const alt = paddle.last !== e.foot;
       paddle.power = Math.min(1, paddle.power + TUNE.paddleGain * (alt ? 1 : 0.33));
@@ -347,7 +364,9 @@ function wireInput() {
     }
   });
   SM.on('hop', (e) => {
+    if (memoOpen()) return;
     ui.flashCheck('hop');
+    if (G.phase === 'title' && shoeStage) { shoeStage.kick(0); shoeStage.kick(1); }
     if (G.phase === 'title' || G.phase === 'finish') {
       // タイトルとリザルトでは、両足ジャンプでも始められる（キーボードから離れて立っているため）
       if (e.source === 'sensor' && e.both && SM.feet[0].connected && SM.feet[1].connected && (G.phase === 'title' || G.pt > 3)) startHeat();
@@ -365,6 +384,7 @@ function wireInput() {
     if (G.phase === 'judge' && G.pt > 1.6) G.pt = 99;
   });
   window.addEventListener('keydown', (e) => {
+    if (window.PlaytestNotes && PlaytestNotes.isOpen()) return;      // メモ欄に字を打っている間はゲームを動かさない
     if (e.repeat) { if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); return; }
     switch (e.code) {
       case 'ArrowLeft': case 'KeyA': SM.emit('stomp', { foot: 0, g: 3 }); break;
@@ -386,6 +406,7 @@ function wireInput() {
     e.preventDefault();
   });
   window.addEventListener('keyup', (e) => {
+    if (window.PlaytestNotes && PlaytestNotes.isOpen()) return;
     if (e.code === 'ArrowUp' || e.code === 'KeyW') keys.up = false;
     if (e.code === 'ArrowDown' || e.code === 'KeyS') keys.down = false;
   });
@@ -860,6 +881,48 @@ function placeSurfer() {
   surfer.root.updateMatrixWorld(true);
 }
 
+// ---------------------------------------------------------------- ORPHE のモチーフ（マーカーブイ・浜辺のシューズ）
+/** 水面の高さ（x, z）。手前の平らな海とフェイスの上だけを見る。波の頂上より沖なら null。 */
+function waterAt(x, z) {
+  const zc = facePoint(x, 0, S, FP2).z;
+  if (z >= zc) return facePoint(x, -(z - zc) / WP.FLAT_LEN, S, FP2).y;
+  if (z < facePoint(x, 1, S, FP2).z) return null;
+  let lo = 0, hi = 1;                                  // z は u とともに減る（肩の断面では 1 対 1）
+  for (let i = 0; i < 12; i++) { const m = (lo + hi) / 2; if (facePoint(x, m, S, FP2).z > z) lo = m; else hi = m; }
+  return facePoint(x, (lo + hi) / 2, S, FP2).y;
+}
+/**
+ * テイクオフゾーンのマーカーブイ。カウントダウンとパドルの間はサーファーの少し先（肩側）に浮かぶ。
+ * 波に乗ったあとは海に残り、波の枠が進むぶんだけ後ろへ流れて見えなくなる。
+ */
+const BUOY = { ox: 3.1, oz: 0.4, x: 0, z: 0, live: false };
+function updateBuoy(dt) {
+  if (!buoy) return;
+  const sp = surfer.root.position;
+  if (G.phase === 'countdown' || G.phase === 'lineup') {
+    BUOY.x = sp.x + BUOY.ox; BUOY.z = sp.z + BUOY.oz; BUOY.live = true;
+    buoy.face(-4.4 - BUOY.ox, 6.2 - BUOY.oz);          // ロゴをパドル中のカメラの方へ（少しだけ振る）
+    buoy.group.rotation.y += Math.sin(G.t * 0.35) * 0.22;
+  } else if (BUOY.live && (G.phase === 'popup' || G.phase === 'ride')) {
+    BUOY.x -= G.frameV * dt; BUOY.z += 1.6 * dt;
+    if (BUOY.x < sp.x - 26) BUOY.live = false;
+  } else BUOY.live = false;
+  const y = BUOY.live ? waterAt(BUOY.x, BUOY.z) : null;
+  buoy.group.visible = y != null;
+  if (y == null) return;
+  buoy.group.position.set(BUOY.x, y, BUOY.z);
+  buoy.update(G.t);
+}
+/**
+ * 浜辺のシューズに映す、足のピッチ [rad]（+ = かかとが上がる）。
+ * CORE がつながっている足はその足の実際の傾き、つながっていなければキーボード／デモの傾き（R.L）から。
+ */
+function footPitch(i) {
+  const f = SM && SM.feet[i];
+  if (f && f.connected) return clamp(f.euler.pitch, -0.5, 0.6);
+  return R.L >= 0 ? R.L * 0.32 : R.L * 0.22;
+}
+
 // ---------------------------------------------------------------- カメラ
 const cam = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 58, init: false };
 const dPos = new THREE.Vector3(), dLook = new THREE.Vector3();
@@ -921,6 +984,9 @@ function updateCamera(dt) {
   if (G.shake > 0) camera.position.add(_p.set(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(0.07 * G.shake));
   camera.lookAt(cam.look);
   if (Math.abs(camera.fov - cam.fov) > 0.05) { camera.fov = cam.fov; camera.updateProjectionMatrix(); }
+  // 画面確認用: __surf.closeup = { dx, dy, dz } でサーファーのすぐそばから撮る（ステッカーの向きの確認など）
+  const cu = window.__surf && window.__surf.closeup;
+  if (cu) { camera.position.set(sp.x + cu.dx, sp.y + cu.dy, sp.z + cu.dz); camera.lookAt(sp.x + (cu.lx || 0), sp.y + (cu.ly || 0.2), sp.z + (cu.lz || 0)); }
 }
 
 // ---------------------------------------------------------------- HUD と接続パネル（1 フレームに 1 回）
@@ -957,6 +1023,9 @@ function frame(now) {
   requestAnimationFrame(frame);
   let real = (now - lastNow) / 1000; lastNow = now;
   real = Math.min(Math.max(real, 0), DEMO ? 1.0 : 0.1);
+  // 改善メモを開いている間はポーズ: 時間を進めず（波・サーファー・デモも止まる）、押しっぱなしのキーも離したことにする
+  const paused = memoOpen();
+  if (paused) { real = 0; keys.up = keys.down = false; G.shake = 0; }
   feedKeyboardLean(now);
 
   // 暗転しての場面切り替え
@@ -975,6 +1044,7 @@ function frame(now) {
 
   placeSurfer();
   wave.update(S);
+  updateBuoy(total);
   updateCamera(real);
   world.update(total, G.t, camera, G.travel || 0); G.travel = 0;
   waterU.uTime.value = G.t;
@@ -989,12 +1059,13 @@ function frame(now) {
   fx.state.rays += (raysTo - fx.state.rays) * (1 - Math.exp(-3 * real));
   const xe = R.x - S.breakX;
   audio.update({
-    speed: G.phase === 'ride' ? sstep(4, 13, R.v) : 0,
+    speed: G.phase === 'ride' && !paused ? sstep(4, 13, R.v) : 0,
     roar: clamp(sstep(-60, -5, S.breakX) * (0.35 + 0.65 * sstep(30, 2, xe)) * S.grow, 0, 1),
     tube: fx.state.tube, under: fx.state.under, air: R.mode === 'air' ? 1 : 0,
   });
   updateHud(now);
   fx.render(SUN_DIR);
+  if (shoeStage && G.phase === 'title' && !paused) shoeStage.update(real, footPitch(0), footPitch(1));
 
   // 重いときは解像度を下げる（高画質のみ。?pr= で固定できる）
   if (!LOW && !PR_LOCK && !DEMO) {
@@ -1008,6 +1079,8 @@ function frame(now) {
 
 // ---------------------------------------------------------------- 起動
 function boot() {
+  mountLogos();                                                     // タイトル・カウントダウン・リザルトの ORPHE ロゴ
+  if (NOTES) NOTES.init({ game: 'SURF', title: 'SUPER VIRTUAL SURF' });   // 改善メモ（左下のボタン）
   wireInput();
   if (SM) SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], messageElement: '#ble-support-message' });
   document.getElementById('start-btn').addEventListener('click', () => startHeat());
@@ -1028,7 +1101,7 @@ function boot() {
 
 // 画面確認用（shot.mjs の eval から読む・飛ぶ）
 window.__surf = {
-  G, R, S, TUNE, WAVES,
+  G, R, S, TUNE, WAVES, BUOY,
   state: () => ({ phase: G.phase, mode: R.mode, wave: G.wave, pt: +G.pt.toFixed(2), raw: +W.raw.toFixed(2), score: +scoreOf(W.raw).toFixed(2), results: G.results.map((r) => r.score), x: +R.x.toFixed(1), u: +R.u.toFixed(2), v: +R.v.toFixed(1), flow: +G.flow.toFixed(2), total: G.finalTotal, rank: G.finalRank }),
   /** ライディングの時間を進める（'barrel' = チューブの直前、'final' = 最後の区間） */
   skip(to) {

@@ -4,6 +4,7 @@
 // レギュラー（左足が前）は体の座標がそのまま板の座標、グーフィー（右足が前）は体ごと 180° 回す。
 // 脚と腕は 2 関節の IK で、腰・肩の位置と足・手の目標から毎フレーム求める（板をどう傾けても脚がつながる）。
 import * as THREE from 'three';
+import { drawLogo, hasBrand } from './brand.js';
 
 const THIGH = 0.43, SHIN = 0.42, UPPER = 0.28, FORE = 0.26;
 const STANCE = 0.27;       // 板の中心から各ビンディングまで
@@ -12,6 +13,10 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const V = () => new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0), DOWN = new THREE.Vector3(0, -1, 0);
 
+/**
+ * 板の柄。デッキ（上）: ビンディングのあいだに ORPHE の文字、ノーズとテールにループのマーク。
+ * ソール（下）: SUPER VIRTUAL の文字の両側にループのマーク（空中で板の裏が見えたときに読める）。
+ */
 function boardTexture(top) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 1024;
   const ctx = c.getContext('2d');
@@ -19,19 +24,30 @@ function boardTexture(top) {
     const g = ctx.createLinearGradient(0, 0, 0, 1024);
     g.addColorStop(0, '#22e3ff'); g.addColorStop(0.55, '#7af07a'); g.addColorStop(1, '#b6ff3c');
     ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 1024);
-    ctx.fillStyle = 'rgba(6,20,40,0.9)';
-    ctx.save(); ctx.translate(128, 512); ctx.rotate(-Math.PI / 2);
-    ctx.font = '150px "Bebas Neue", "Arial Narrow", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('ORPHE', 0, 8);
-    ctx.restore();
+    const ink = 'rgba(6,20,40,0.92)';
+    if (hasBrand) {
+      drawLogo(ctx, { part: 'word', color: ink, cx: 128, cy: 512, h: 88, rot: -Math.PI / 2 });
+      drawLogo(ctx, { part: 'mark', color: ink, cx: 128, cy: 84, h: 78 });
+      drawLogo(ctx, { part: 'mark', color: ink, cx: 128, cy: 940, h: 78 });
+    } else {
+      ctx.fillStyle = ink;
+      ctx.save(); ctx.translate(128, 512); ctx.rotate(-Math.PI / 2);
+      ctx.font = '150px "Bebas Neue", "Arial Narrow", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('ORPHE', 0, 8);
+      ctx.restore();
+    }
     ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(0, 150, 256, 10); ctx.fillRect(0, 864, 256, 10);
   } else {
     ctx.fillStyle = '#0b1220'; ctx.fillRect(0, 0, 256, 1024);
     ctx.fillStyle = '#ff3d6e';
     ctx.save(); ctx.translate(128, 512); ctx.rotate(Math.PI / 2);
     ctx.font = '170px "Bebas Neue", "Arial Narrow", Impact, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('SUPER VIRTUAL', 0, 10, 900);
+    ctx.fillText('SUPER VIRTUAL', 0, 10, hasBrand ? 540 : 900);
     ctx.restore();
+    if (hasBrand) {
+      drawLogo(ctx, { part: 'mark', color: '#ffffff', cx: 128, cy: 150, h: 104, alpha: 0.95 });
+      drawLogo(ctx, { part: 'mark', color: '#ffffff', cx: 128, cy: 874, h: 104, alpha: 0.95 });
+    }
     ctx.fillStyle = '#22e3ff'; ctx.fillRect(0, 0, 256, 60); ctx.fillStyle = '#b6ff3c'; ctx.fillRect(0, 964, 256, 60);
   }
   const t = new THREE.CanvasTexture(c);

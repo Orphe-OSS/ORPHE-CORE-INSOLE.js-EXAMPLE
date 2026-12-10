@@ -20,6 +20,8 @@ ORPHE CORE を両足の甲に着け、後ろ足の足踏みでプッシュして
 - Uses a back-foot stomp from ORPHE CORE as a push, a two-foot hop as an ollie, a twist of the feet in the air as a 180 / 360 spin, a quick swing of one foot as a flip, and the toe-side / heel-side tilt of both feet as steering and grind balance.
 - Shows a blue-hour street run as a browser game: a 550 m shopping street with barriers, rails, ledges, stair sets and launch ramps, a combo multiplier, grind sparks, a cheering crowd and a synthesised soundtrack.
 - Runs entirely on the keyboard too, and has an auto-play demo (`?demo=1`).
+- The rider wears ORPHE shoes (shared 3D model) and the ORPHE logo / loop mark appear on the deck, signs, ramps and road paint; the title shows the shoes and deck, and the shoes follow your real feet once CORE is connected.
+- A 改善メモ (playtest notes) button at the bottom left pauses the game and saves a note together with the input method and the last result (shared `assets/js/playtest-notes.js`; see `assets/PLAYTEST.md`).
 
 ## 遊び方
 
@@ -99,6 +101,7 @@ ORPHE CORE を両足の甲に着け、後ろ足の足踏みでプッシュして
 | `demo.js` | 自動プレイ（ルールの状態だけを見て、人と同じ入力を出す） |
 | `motion-ext.js` | SuperMotion のイベント・生データ → スケートボードの 5 つの操作（しきい値は `th`） |
 | `world.js` / `skater.js` / `fx.js` | 街並みと障害物、スケーターと板、ポストプロセスと粒子 |
+| `brand.js` / `showcase.js` | ORPHE のロゴ・シューズを使うための道具、タイトルの展示（シューズとデッキ） |
 | `audio.js` | Web Audio の合成音とビート（音源ファイルなし） |
 | `SPEC.md` | 仕様（センサーの対応表、得点、実機で調整が必要な点） |
 
