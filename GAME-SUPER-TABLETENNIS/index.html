@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex">
+  <title>SUPER VIRTUAL TABLE TENNIS　スーパーバーチャル卓球</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <!-- three.js とポストプロセスは import map で読む。モジュールには同じ ?v= を付ける（古いキャッシュとの混在を防ぐ）。 -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+        "./sim.js": "./sim.js?v=20261210a",
+        "./world.js": "./world.js?v=20261210a",
+        "./players.js": "./players.js?v=20261210a",
+        "./fx.js": "./fx.js?v=20261210a",
+        "./audio.js": "./audio.js?v=20261210a",
+        "./motion-ext.js": "./motion-ext.js?v=20261210a"
+      }
+    }
+  </script>
+  <!-- ORPHE CORE / INSOLE SDK（統合 SDK v0.5.0）と、SUPER VIRTUAL シリーズ共通の入力層 -->
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="../assets/js/super-motion.js"></script>
+  <!-- ORPHE のロゴ・シューズ CG（共通部品）と、改善メモ（試遊しながら直す点を残す） -->
+  <script src="../assets/js/orphe-brand.js"></script>
+  <script src="../assets/models/orphe-shoe-data.js"></script>
+  <script src="../assets/js/playtest-notes.js"></script>
+  <script type="module" src="main.js?v=20261210b"></script>
+  <script src="../assets/js/site-analytics.js"></script>
+</head>
+<body>
+  <div id="stage" data-screen="title">
+    <canvas id="game-canvas"></canvas>
+    <div id="flash"></div>
+    <div id="fade"></div>
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+
+    <!-- ===== プレイ中の HUD ===== -->
+    <div id="hud" class="hud" aria-hidden="true">
+      <div class="hud-event">
+        <span class="hud-tag">TABLE TENNIS</span>
+        <span class="hud-lane" id="hud-rule">FIRST TO 5 · NORMAL</span>
+      </div>
+
+      <div class="scoreboard" id="scoreboard">
+        <div class="sb-team you"><span class="sb-name">YOU</span><i class="sb-serve" id="serve-you"></i></div>
+        <div class="sb-num"><b id="sb-you">0</b><i>-</i><b id="sb-cpu">0</b></div>
+        <div class="sb-team cpu"><i class="sb-serve" id="serve-cpu"></i><span class="sb-name" id="cpu-name">CPU</span></div>
+        <div class="sb-state" id="sb-state"></div>
+      </div>
+
+      <div class="rally" id="rally"><span class="hud-label">RALLY</span><b id="rally-num">0</b></div>
+
+      <div class="chance" id="chance"><b>CHANCE!</b><span>強く振ってスマッシュ</span></div>
+
+      <div class="judge" id="judge"><b id="judge-main">PERFECT</b><span id="judge-sub"></span></div>
+
+      <div class="speed" id="speed">
+        <div class="speed-num"><b id="speed-num">0</b><span>km/h</span></div>
+        <em id="speed-label"></em>
+      </div>
+
+      <div class="banner" id="banner"><span id="banner-main">POINT!</span><small id="banner-sub"></small></div>
+
+      <div class="swing-panel" id="swing-panel">
+        <div class="keys" id="keys">
+          <span class="key-chip" id="chip-l"><kbd>←</kbd>左</span>
+          <span class="key-chip" id="chip-up"><kbd>↑</kbd>ドライブ</span>
+          <span class="key-chip" id="chip-down"><kbd>↓</kbd>カット</span>
+          <span class="key-chip" id="chip-r">右<kbd>→</kbd></span>
+        </div>
+        <div class="power" id="power"><div class="power-fill" id="power-fill"></div><span>POWER</span></div>
+        <div class="prompt" id="prompt"></div>
+      </div>
+
+      <div class="hud-bug" aria-hidden="true"><img class="brand-logo" data-orphe-logo="full" alt="" hidden></div>
+    </div>
+
+    <!-- ===== タイトル ===== -->
+    <div class="screen" id="start-layer">
+      <div class="title-block">
+        <div class="eyebrow"><img class="brand-logo" data-orphe-logo="full" alt="ORPHE" hidden><span>VIRTUAL SPORTS</span></div>
+        <h1 class="title">
+          <span class="title-en">SUPER VIRTUAL<br>TABLE TENNIS</span>
+          <span class="title-ja">スーパーバーチャル卓球</span>
+        </h1>
+        <p class="lead">センサーを握って振る。その瞬間、画面のラケットがボールをとらえる。<br>タイミングで当て、振りの速さと向きで打ち分けろ。</p>
+        <p class="lead-en">Hold the sensor and swing. Timing makes contact — speed and direction shape the shot.</p>
+        <div class="opt-row">
+          <div class="opt-group" id="diff-row" role="radiogroup" aria-label="難易度 / Difficulty">
+            <span class="opt-label">LEVEL</span>
+            <button type="button" class="opt-btn" data-diff="easy" role="radio"><b>EASY</b><small>やさしい</small></button>
+            <button type="button" class="opt-btn on" data-diff="normal" role="radio"><b>NORMAL</b><small>ふつう</small></button>
+            <button type="button" class="opt-btn" data-diff="hard" role="radio"><b>HARD</b><small>つよい</small></button>
+          </div>
+          <div class="opt-group" id="len-row" role="radiogroup" aria-label="試合の長さ / Match length">
+            <span class="opt-label">MATCH</span>
+            <button type="button" class="opt-btn on" data-target="5" role="radio"><b>5</b><small>点先取</small></button>
+            <button type="button" class="opt-btn" data-target="11" role="radio"><b>11</b><small>点先取</small></button>
+          </div>
+        </div>
+        <div class="cta-row">
+          <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">試合開始</span></button>
+          <span class="cta-hint"><i class="bi bi-lightning-charge-fill"></i> センサー接続中は <b>強く 3 回振る</b> とスタート。この画面で振ると<b>試し振り</b></span>
+        </div>
+        <div class="records">
+          <span>自己ベスト BEST <b id="best-score">-----</b></span>
+          <span>最長ラリー <b id="best-rally">--</b></span>
+          <span>最速 TOP SPEED <b id="best-speed">---</b><small> km/h</small></span>
+        </div>
+        <div class="howto">
+          <div class="howto-col">
+            <span class="howto-head">ORPHE CORE（ラケットの手に握る）</span>
+            <span><i class="bi bi-bullseye"></i> 輪が閉じる瞬間に振る → 打つ（速さ＝球の強さ）</span>
+            <span><i class="bi bi-arrow-up-right"></i> 下から上へ＝ドライブ／上から下へ＝カット</span>
+            <span><i class="bi bi-arrow-left-right"></i> 振り抜く向き＝コース　<i class="bi bi-fire"></i> 高い球を強く＝スマッシュ</span>
+          </div>
+          <div class="howto-col">
+            <span class="howto-head">KEYBOARD</span>
+            <span><kbd>SPACE</kbd> 長押し→離す でスイング（<kbd>F</kbd> すぐ振る）</span>
+            <span><kbd>←</kbd><kbd>→</kbd> コース　<kbd>↑</kbd> ドライブ　<kbd>↓</kbd> カット</span>
+            <span><kbd>SHIFT</kbd> 踏み込み（強打）　<kbd>P</kbd> ポーズ</span>
+          </div>
+        </div>
+      </div>
+      <footer class="credit">
+        © 2026 ORPHE Inc. All rights reserved. ORPHE CORE is a registered trademark of ORPHE Inc.
+        <a href="https://orphe.io/" target="_blank" rel="noopener">https://orphe.io/</a>
+      </footer>
+    </div>
+
+    <!-- ===== カウントダウン ===== -->
+    <div class="screen" id="countdown-layer" style="display:none;">
+      <div class="count-wrap">
+        <div class="count-caption" id="countdown-caption">ラケットを構えて静止 / HOLD STILL</div>
+        <div class="count-number"><i class="count-loop" id="count-loop" aria-hidden="true"></i><span id="countdown-number">3</span></div>
+      </div>
+    </div>
+
+    <!-- ===== ポーズ ===== -->
+    <div class="screen" id="pause-layer" style="display:none;">
+      <div class="pause-card"><b>PAUSE</b><span>一時停止中 — <kbd>P</kbd> で再開 / <kbd>ESC</kbd> でタイトルへ</span></div>
+    </div>
+
+    <!-- ===== リザルト ===== -->
+    <div class="screen" id="result-layer" style="display:none;">
+      <div class="result-card" id="result-card">
+        <div class="result-head">
+          <span class="result-tag" id="result-tag">GAME SET · FIRST TO 5 · NORMAL</span>
+          <span class="result-badge" id="result-badge">NEW BEST</span>
+        </div>
+        <div class="result-main">
+          <div class="result-left">
+            <div class="result-verdict" id="result-verdict">YOU WIN</div>
+            <div class="result-line" id="result-line">5 - 3</div>
+            <div class="result-score"><span class="hud-label">TOTAL SCORE</span><b id="result-score">0</b></div>
+          </div>
+          <div class="result-grade"><span class="hud-label">GRADE</span><b id="result-grade">A</b></div>
+        </div>
+        <div class="result-stats" id="result-stats"></div>
+        <div class="result-list" id="result-list"></div>
+        <div class="result-actions">
+          <button type="button" class="hx-btn primary" id="retry-btn"><span class="hx-main">REMATCH</span><span class="hx-sub">もう一度</span></button>
+          <button type="button" class="hx-btn ghost" id="title-btn"><i class="bi bi-house-fill"></i> タイトルへ</button>
+        </div>
+      </div>
+      <div class="powered" aria-label="Powered by ORPHE CORE"><span>POWERED BY</span><img class="brand-logo" data-orphe-logo="full" alt="ORPHE" hidden><span>CORE</span></div>
+    </div>
+
+    <!-- ===== 右上のボタン ===== -->
+    <div id="topbar">
+      <button type="button" class="icon-btn" id="btn-sound" title="サウンド / Sound"><i class="bi bi-volume-up-fill"></i></button>
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="全画面 / Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+    </div>
+
+    <!-- ===== ORPHE CORE 接続パネル（CoreToolkit の UI が入る） ===== -->
+    <aside id="core-dock" class="dock">
+      <div class="dock-head">
+        <span class="dock-title">ORPHE CORE</span><span class="dock-sub">接続 / CONNECT</span>
+      </div>
+      <div class="dock-row" id="dock-row-0">
+        <span class="foot-chip"><b>1</b><span>ラケットの手</span></span>
+        <div id="toolkit_placeholder1" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-0">未接続</span>
+      </div>
+      <div class="swing-meter" id="meter-0"><div class="sm-bar"></div><i class="sm-th"></i><span>SWING</span></div>
+      <div class="dock-row" id="dock-row-1">
+        <span class="foot-chip"><b>2</b><span>足 / 反対の手<small>（任意）</small></span></span>
+        <div id="toolkit_placeholder2" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-1">未接続</span>
+      </div>
+      <div id="ble-support-message" class="dock-note" style="display:none;">
+        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
+      </div>
+      <div class="dock-check">
+        <span class="check-item" id="lamp-swing">SWING</span>
+        <span class="check-item drive" id="lamp-drive">DRIVE</span>
+        <span class="check-item cut" id="lamp-cut">CUT</span>
+        <span class="check-item step" id="lamp-step">STEP</span>
+      </div>
+      <div class="dock-last" id="dock-last">直近のスイング: —</div>
+      <details class="dock-tune" id="dock-tune">
+        <summary><i class="bi bi-sliders"></i> 感度・向きの調整 / Tuning</summary>
+        <label class="tune-row"><span>振りの始まり <b id="v-swingDps">260</b> dps</span><input type="range" id="s-swingDps" min="120" max="700" step="10"></label>
+        <label class="tune-row"><span>全力の振り <b id="v-maxDps">1300</b> dps</span><input type="range" id="s-maxDps" min="600" max="2400" step="20"></label>
+        <label class="tune-row"><span>遅れの補正 <b id="v-latencyMs">45</b> ms</span><input type="range" id="s-latencyMs" min="0" max="160" step="5"></label>
+        <label class="tune-row"><span>コースの決め方</span>
+          <select id="s-aimMode"><option value="swing">振り抜く向き（左へ／右へ）</option><option value="timing">タイミング（早い＝引っぱる）</option><option value="auto">おまかせ（空いている側）</option></select>
+        </label>
+        <label class="tune-check"><input type="checkbox" id="c-flipAim"> 左右のコースを反転</label>
+        <label class="tune-check"><input type="checkbox" id="c-flipLift"> ドライブとカットを反転</label>
+        <label class="tune-check"><input type="checkbox" id="c-guide"> タイミングの輪を表示</label>
+      </details>
+      <p class="dock-hint">スイッチを ON にして CORE を選択（01 = ラケットを持つ手に握る）。キーボードだけでも遊べます。</p>
+    </aside>
+  </div>
+  <script src="../assets/js/home-button.js"></script>
+</body>
+</html>
