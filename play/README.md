@@ -8,7 +8,7 @@
 |---|---|
 | 作成者 | kikyu |
 | 対応 FW | 未記入 |
-| 前提にしている仕様 | このページはセンサーに直接接続しません。各 example の接続方式を使います。共有 API は `window.OrpheSite`、CORE の接続共有は既存 `HUB/` を使います。SDK は追加で読み込みません。 |
+| 前提にしている仕様 | このページはセンサーに直接接続しません。各 example の接続方式を使います。共有 API は `window.OrpheSite`、CORE の接続共有は既存 `HUB/` を使います。SDK v0.6.0 の standalone サイトモジュールを読み込みます。 |
 
 ### 動作確認済み FW
 
@@ -57,7 +57,7 @@
 - 言語は URL の `lang`、保存値、ja の順。ギャラリーと Play で同じ保存キーを使います。
 - `shared.js` の `track()` は Site Kit 呼び出しの例外を吸収する薄いラッパーです。新しい分析基盤は実装していません。イベントはコース ID、stop ID、固定の選択値、件数の bucket のみ。検索文字列、名前、センサー情報は送りません。
 - イベント: `play-course-select` / `play-stop-open` / `play-next` / `kiosk-on` / `gallery-filter` / `gallery-search` / `gallery-open`。言語変更・進捗リセット・接続共有・自動戻りも固定値だけで計測します。
-- この worktree には `assets/js/site-kit.js` がまだありません。既存の `site-analytics.js` は維持しています。Kit 不在でもページは動きます。Kit 担当による loader の統合と本番送信確認は別途必要です。
+- サイト機能は SDK v0.6.0 の standalone 配信へ統合済みです。履歴と報告画面は `OrpheSite` を使います。公式ホスト以外では既定で無効です。
 
 ## 検証
 

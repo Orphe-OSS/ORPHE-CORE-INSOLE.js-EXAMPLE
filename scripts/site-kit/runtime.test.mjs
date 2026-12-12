@@ -1,27 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
-const code = readFileSync(new URL('../../assets/js/site-kit.js', import.meta.url), 'utf8');
-function browser({ host = 'localhost', stored = {}, disabled = false, bluetooth, gpc = false, queue, page = 'GAME-PINGPONG', attrs = {} } = {}) {
+import { sdkSource as code } from './sdk-source.mjs';
+function browser({ host = 'localhost', stored = {}, disabled = false, bluetooth, gpc = false, queue, page = 'GAME-PINGPONG', attrs = {}, enabled = true } = {}) {
   const calls = [], listeners = {}, storage = new Map(Object.entries(stored));
-  const tag = { src: `https://${host}/assets/js/site-kit.js`, getAttribute: key => ({ 'data-page': page, ...attrs })[key] || null };
-  const doc = { currentScript: tag, querySelector: () => null, scripts: [], body: null, readyState: 'loading', documentElement: { lang: 'ja', getAttribute: () => null }, addEventListener: (event, fn) => { listeners['doc:' + event] = fn; } };
-  const w = { location: { href: `https://${host}/GAME-PINGPONG/index.html?sitekit-debug=1&email=private#secret` }, document: doc, URL, Promise, navigator: { bluetooth, globalPrivacyControl: gpc, userAgent: 'test' },
-    localStorage: { getItem: key => { if (disabled) throw Error('disabled'); return storage.get(key) ?? null; }, setItem: (key, value) => { if (disabled) throw Error('full'); storage.set(key, value); } },
-    console: { info() {} }, fetch: (...args) => { calls.push(args); return Promise.resolve({ ok: true }); }, addEventListener: (event, fn) => { listeners[event] = fn; }, OrpheSite: queue ? { q: queue } : undefined };
+  const tag = { src: `https://${host}/dist/browser/orphe-core-insole-site.min.js`, getAttribute: key => ({ 'data-page': page, ...attrs })[key] || null };
+  const doc = { currentScript: tag, querySelector: () => null, removeEventListener() {}, scripts: [], body: null, readyState: 'loading', documentElement: { lang: 'ja', getAttribute: () => null }, addEventListener: (event, fn) => { listeners['doc:' + event] = fn; } };
+  const w = { location: { href: `https://${host}/ORPHE-CORE-INSOLE.js-EXAMPLE/GAME-PINGPONG/index.html?sitekit-debug=1&email=private#secret` }, document: doc, URL, Promise, navigator: { bluetooth, globalPrivacyControl: gpc, userAgent: 'test' },
+    localStorage: { getItem: key => { if (disabled) throw Error('disabled'); return storage.get(key) ?? null; }, setItem: (key, value) => { if (disabled) throw Error('full'); storage.set(key, value); }, removeItem: key => storage.delete(key) },
+    console: { info() {} }, removeEventListener() {}, fetch: (...args) => { calls.push(args); return Promise.resolve({ ok: true }); }, addEventListener: (event, fn) => { listeners[event] = fn; }, OrpheSite: { q: [...(enabled && host !== 'orphe-oss.github.io' ? [['configure', { enabled: true, analytics: false }]] : []), ...(queue || [])] } };
   w.window = w; w.parent = w;
   vm.createContext(w); vm.runInContext(code, w);
   return { w, api: w.OrpheSite, calls, storage, listeners, again: () => vm.runInContext(code, w) };
 }
 test('localhost is entirely silent, debug records expected paths, no second initialization', () => {
   const b = browser(); b.api.result({ outcome: 'finish', metrics: { score: 12 } }); b.api.track('tutorial-step', { email: 'never-transmitted' });
-  assert.equal(b.calls.length, 0); assert.deepEqual(Array.from(b.api.debug.hits, h => h.path), ['/examples/game-pingpong', 'ble/game-pingpong/unsupported', 'result/game-pingpong/finish', 'result/game-pingpong/score/10-lt-20', 'ev/game-pingpong/tutorial-step']);
-  const previous = b.api; b.again(); assert.equal(b.w.OrpheSite, previous); assert.equal(b.api.debug.hits.length, 5);
+  assert.equal(b.calls.length, 0); assert.deepEqual(Array.from(b.api.debug.hits, h => h.path), ['/examples/game-pingpong', 'result/game-pingpong/finish', 'result/game-pingpong/score/10-lt-20', 'ev/game-pingpong/tutorial-step']);
+  const previous = b.api; b.again(); assert.equal(b.w.OrpheSite, previous); assert.equal(b.api.debug.hits.length, 4);
   assert.ok(!JSON.stringify(b.api.debug.hits).includes('private'));
 });
 test('only the official host sends; transport strips sensitive URL and omits credentials', () => {
-  const b = browser({ host: 'orphe-oss.github.io' }); assert.equal(b.calls.length, 2);
+  const b = browser({ host: 'orphe-oss.github.io' }); assert.equal(b.calls.length, 1);
   for (const [url, opts] of b.calls) { const u = new URL(url); assert.equal(u.origin, 'https://kikyu.goatcounter.com'); assert.equal(u.searchParams.get('ns'), 'true'); assert.equal(opts.credentials, 'omit'); assert.equal(opts.referrerPolicy, 'no-referrer'); assert.ok(!url.includes('private')); }
   assert.equal(browser({ host: 'orphe-oss.github.io.attacker.test' }).calls.length, 0);
 });
@@ -40,17 +39,51 @@ test('quota/disabled/malformed storage cannot break public methods', () => {
     assert.doesNotThrow(() => b.api.result({ get metrics() { throw Error('bad'); } }));
   }
 });
-test('Bluetooth wrapper preserves exact promise, args, receiver, successful value and rejection identity', async () => {
-  for (const failure of [null, { name: 'NotFoundError' }, { name: 'NetworkError' }, { name: 'private-name' }]) {
-    const sentinel = { name: 'private-device', id: 'secret' }, args = { filters: [] };
-    let receiver, received;
-    const promise = failure ? Promise.reject(failure) : Promise.resolve(sentinel);
-    const bluetooth = { requestDevice(input) { receiver = this; received = input; return promise; } };
-    const b = browser({ bluetooth }); const returned = bluetooth.requestDevice(args);
-    assert.equal(returned, promise); assert.equal(receiver, bluetooth); assert.equal(received, args);
-    if (failure) await assert.rejects(returned, e => e === failure); else assert.equal(await returned, sentinel);
-    const expected = failure ? failure.name === 'NotFoundError' ? 'cancel' : 'fail/' + (failure.name === 'NetworkError' ? 'networkerror' : 'error') : 'ok';
-    assert.ok(b.api.debug.hits.some(h => h.path === `ble/game-pingpong/${expected}`)); assert.ok(!JSON.stringify(b.api.debug.hits).includes('secret'));
+test('standalone never intercepts Bluetooth or counts its promises', async () => {
+  const promise = Promise.resolve({name:'private'}), original = () => promise;
+  const b = browser({ bluetooth: { requestDevice: original } });
+  assert.equal(b.w.navigator.bluetooth.requestDevice, original);
+  assert.equal(b.w.navigator.bluetooth.requestDevice(), promise);
+  await promise;
+  assert.ok(!b.api.debug.hits.some(h => h.path.startsWith('ble/')));
+});
+test('custom hosts are inert by default, including storage and UI', () => {
+  const b = browser({ enabled: false });
+  assert.equal(b.api.version, '0.6.0'); assert.equal(b.api.enabled, false);
+  b.api.result({metrics:{score:3}}); assert.equal(b.api.history().length, 0);
+  assert.equal(b.storage.size, 0); assert.equal(b.calls.length, 0);
+  assert.equal(Object.keys(b.listeners).length, 0);
+});
+test('unknown events and game IDs aggregate to fixed vocabulary but keep local results', () => {
+  // 'export-csv' and 'reactionMs' are names this site uses: the SDK lists them, so they are counted by name.
+  const b = browser(); b.api.track('export-csv'); b.api.track('made-up-event'); b.api.result({game:'sprint',metrics:{score:3,reactionMs:100,madeUpKey:7}});
+  assert.ok(b.api.debug.hits.some(h => h.path === 'ev/game-pingpong/export-csv'));
+  assert.ok(b.api.debug.hits.some(h => h.path === 'ev/game-pingpong/custom'));
+  assert.ok(b.api.debug.hits.some(h => h.path === 'result/other/finish'));
+  assert.ok(b.api.debug.hits.some(h => /^result\/other\/reactionms\//.test(h.path)));
+  assert.ok(!b.api.debug.hits.some(h => /madeupkey/.test(h.path)));
+  assert.equal(b.api.history('sprint')[0].metrics.reactionMs, 100);
+  assert.equal(b.api.history('sprint')[0].metrics.madeUpKey, 7);
+});
+test('write APIs return void; callers read records through history, and explicit tag language is honored', () => {
+  const b = browser({ attrs: { 'data-lang': 'en' } });
+  assert.equal(b.api.lang, 'en');
+  assert.equal(b.api.track('start'), undefined);
+  assert.equal(b.api.result({metrics:{score:7}}), undefined);
+  assert.equal(b.api.push('result', {metrics:{score:8}}), undefined);
+  assert.equal(b.api.history().length, 2);
+  assert.equal(b.api.history()[0].metrics.score, 8);
+});
+test('persisted results are read newest first even if their old array is unsorted', () => {
+  const rows = [1, 3, 2].map(at => ({game:'game-pingpong',outcome:'finish',at,metrics:{score:at}}));
+  const b = browser({ stored: { 'orphe.site.results.v1': JSON.stringify(rows) } });
+  assert.deepEqual(Array.from(b.api.history(), r => r.at), [3, 2, 1]);
+});
+test('legacy skipgc and queued opt-out block the first view; explicit opt-in clears skipgc', () => {
+  for (const options of [{stored:{skipgc:'t'}}, {queue:[['optOut',true]]}]) {
+    const b = browser({host:'orphe-oss.github.io',...options});
+    assert.equal(b.calls.length, 0); assert.equal(b.api.debug.hits[0].optedOut, true);
+    assert.equal(b.api.optOut(false), false); assert.equal(b.storage.has('skipgc'), false);
   }
 });
 test('readonly or unusual Bluetooth implementations give up without affecting the page', () => {

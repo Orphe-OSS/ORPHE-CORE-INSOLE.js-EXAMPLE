@@ -85,7 +85,7 @@ export function assetSnippet(descriptor, options, file) {
   return `import * as THREE from 'three';\nimport asset from ${JSON.stringify(url)};\n\nconst instance = asset.create(THREE, ${safeJSON(options)});\nscene.add(instance.object);\n// In your render loop: instance.update?.(dt, elapsedSeconds);\n// At teardown: scene.remove(instance.object); instance.dispose();`;
 }
 export function sceneHTML(items, { sensor = false, lang = 'ja', time = 'night', playing = true, view = null } = {}) {
-  const sdk = sensor ? '\n<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>' : '';
+  const sdk = sensor ? '\n<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole.js"></script>' : '';
   const imports = items.map((item, i) => {
     const url = item.file.startsWith('fixtures/') ? new URL(`../../ASSET-KIT/${item.file}`, publicKitURL).href : new URL(item.file, publicKitURL).href;
     return `import asset${i} from ${JSON.stringify(url)};`;
@@ -137,7 +137,7 @@ function applySensorInput() {
 <title>ORPHE · Virtual sport starter</title>
 <style>html,body{margin:0;background:#04060f;color:#f4f7ff;font:16px system-ui}#stage{height:85vh;min-height:320px}button{min-height:44px;padding:10px 18px;margin:6px;background:#22e3ff;color:#04060f;border:0}button:focus-visible{outline:3px solid #b6ff3c}#status{padding:8px 16px}canvas{display:block}canvas:focus-visible{outline:3px solid #22e3ff;outline-offset:-3px}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>${sdk}
-<script src="${new URL('../js/site-analytics.js', publicKitURL).href}"></script>
+<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole-site.min.js" data-page="asset-kit" defer></script>
 <div id="stage"></div>
 <button id="play">再生 / Play</button>${sensor ? '\n<button id="connect0">ORPHE CORE 1 接続 / Connect</button>\n<button id="connect1">ORPHE CORE 2 接続 / Connect</button>' : ''}
 <p id="status" role="status">localhost または HTTPS で開いてください。 / Serve on localhost or HTTPS.</p>

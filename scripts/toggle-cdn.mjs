@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const CDN = 'https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/';
+const CDN = 'https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/';
 const LOCAL = '../vendor/';
 const mode = process.argv[2];
 if (mode !== 'local' && mode !== 'cdn') {
@@ -21,11 +21,11 @@ if (mode !== 'local' && mode !== 'cdn') {
   process.exit(1);
 }
 const [from, to] = mode === 'local' ? [CDN, LOCAL] : [LOCAL, CDN];
-const re = new RegExp(`(["'])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(orphe-core-insole(?:-toolkit)?(?:\\.min)?\\.js)`, 'g');
+const re = new RegExp(`(["'])${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(orphe-core-insole(?:-toolkit|-site)?(?:\\.min)?\\.js)`, 'g');
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
-    if (['.git', '.tmp', 'node_modules', 'vendor', 'scripts'].includes(name)) continue;
+    if (name.startsWith('.') || ['node_modules', 'vendor', 'scripts'].includes(name)) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
     else if (name.endsWith('.html')) out.push(p);
@@ -37,9 +37,9 @@ let count = 0;
 for (const file of walk(ROOT)) {
   // ルート直下の HTML（ギャラリー）は vendor/ を ./vendor/ で参照する
   const depth = relative(ROOT, file).split('/').length - 1;
-  const local = depth === 0 ? './vendor/' : LOCAL;
+  const local = depth === 0 ? './vendor/' : '../'.repeat(depth) + 'vendor/';
   const src = readFileSync(file, 'utf8');
-  const fromRe = mode === 'local' ? re : new RegExp(`(["'])${local.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(orphe-core-insole(?:-toolkit)?(?:\\.min)?\\.js)`, 'g');
+  const fromRe = mode === 'local' ? re : new RegExp(`(["'])${local.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(orphe-core-insole(?:-toolkit|-site)?(?:\\.min)?\\.js)`, 'g');
   const dst = src.replace(fromRe, (_, q, name) => { count++; return `${q}${mode === 'local' ? local : CDN}${name}`; });
   if (dst !== src) writeFileSync(file, dst);
 }

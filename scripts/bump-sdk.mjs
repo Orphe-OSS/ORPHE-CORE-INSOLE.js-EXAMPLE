@@ -47,7 +47,7 @@ const cdnTo = `ORPHE-CORE-INSOLE.js@${next}/`;
 
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
-    if (['.git', '.tmp', 'node_modules', 'vendor', 'scripts', '_merge-src'].includes(name)) continue;
+    if (name.startsWith('.') || ['node_modules', 'vendor', 'scripts', '_merge-src'].includes(name)) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, out);
     else if (/\.(html|js)$/.test(name)) out.push(p);
@@ -59,6 +59,7 @@ function walk(dir, out = []) {
 const targets = [
   ...walk(ROOT).map((file) => [file, [[cdnRe, cdnTo]]]),
   [TOGGLE_CDN, [[cdnRe, cdnTo]]],
+  [join(ROOT, 'scripts/guard/sanctioned.json'), [[cdnRe, cdnTo]]],
   [CHECK_LINKS, [[new RegExp(`'${escape(current)}'`, 'g'), `'${next}'`]]],
   // README は CDN URL と、本文中の `v<版>` / `@v<版>` の表記
   [README, [[cdnRe, cdnTo], [new RegExp(`(\`@?)${escape(current)}\``, 'g'), `$1${next}\``]]],

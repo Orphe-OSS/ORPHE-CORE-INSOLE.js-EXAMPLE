@@ -33,12 +33,13 @@ Node ≥22、追加依存なし。list省略は29例全部。**対象リポジ�
 |---|---|
 | Shell script | `src="../assets/js/example-shell.js"`、必須の `defer`、任意の `data-*` のみ。本体は空です |
 | Shell CSS | `rel="stylesheet" href="../assets/css/example-shell.css"` の2属性のみです |
-| Site kit | `src="../assets/js/site-kit.js"`、必須の `defer`、任意の `data-*` のみ。本体は空です |
+| SDK site | `https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole-site.min.js`、必須の `defer`、任意の `data-*` のみ。本体は空です |
+| 報告ボタン表示補助 | `src="../assets/js/site-feedback.js"`、必須の `defer`。SDK の公開 API を呼ぶ表示処理だけです |
 | 例ごとの追加CSS | `rel="stylesheet" href="shell.css"` / `./shell.css` / `skins/extra.css` など。親ディレクトリ、絶対パス、URL、query/hashは許可しません |
 
 基盤scriptは通常scriptの照合前に除きます。基盤エントリJSの内容は基盤側のレビュー対象です。例が使う既存globalやDOM契約を変更しないという前提であり、タグだけで実装の安全性を証明するものではありません。基盤JSから新しくimportした別JSまで自動許可することはありません。基盤CSSの追加は比較対象から外し、**既存CSSの削除・属性・既存scriptとの相対順序は保持**します。ネットワークの読み込み検査は基盤ファイルにも行います。
 
-移行時だけ、正確に `<script src="../assets/js/site-analytics.js"></script>` だったタグを、上記のsite-kitタグに1対1で置換できます。非基盤script列内の位置を維持し、既存DOM・CSSをまたがないことを検査します。legacyタグの単なる削除・追加、別属性を持つlegacyタグの置換、移動は許可しません。
+旧版 fixture の検証では、正確に `<script src="../assets/js/site-analytics.js"></script>` だったタグを、上記のsite-kitタグに1対1で置換できます。非基盤script列内の位置を維持し、既存DOM・CSSをまたがないことを検査します。legacyタグの単なる削除・追加、別属性を持つlegacyタグの置換、移動は許可しません。
 
 似た別パス、`defer`なし、`async`や`type`などの追加属性、重複属性、inline本体を持つタグは対象外です。新しいinline scriptは、hookだけでも自動許可しません。
 
@@ -103,3 +104,7 @@ node <ex-guard>/scripts/guard/guard.mjs --base origin/develop LIGHT PRONATION GA
 残る指摘はPRONATIONのbase 17行目の `<div class="container">` が `<main class="container shell-page">` へ変わった件です。これは正しい検出です。既存のclass・対象idは保持され、例のJSが参照するのはidであるため、main landmarkへの意味付けとして受け入れ可能と判断します。ただし本ガードの要素種別保持ルールに対する自動例外にはしません。`TODO(owner)`: この正確な差分をレビュー付き例外にするか、pilot側で元のdivを保持してください。`allow.json`は変更していません。
 
 `feat/game-results` の58行・27ファイルは、hook構文と `origin/develop` からの純追加比較の両方でPASSです。3例の1440×900 / 390×844画面も確認しました。ページ全体の横はみ出しはありません。PRONATIONのp5 `millis` global名衝突警告（`PRONATION/utils.js` に同名関数）は範囲外の確認事項です。実機と同一入力replayはこのガード修正では実行していません。
+
+## SDK v0.6.0 の配信移行
+
+`sanctioned.json` の `sdkMigration` は、承認された v0.5.0 → v0.6.0 の SDK / toolkit URL と toolkit のサイト設定属性だけを同等と扱います。SDK の実行順、sync/defer/async/type、および example 本文は引き続き保護します。別版・別ホストは許可しません。新しい配信のタグがあるページでは旧ローカル kit/analytics を廃止できます。純粋なレポート集計は `scripts/` に残します。

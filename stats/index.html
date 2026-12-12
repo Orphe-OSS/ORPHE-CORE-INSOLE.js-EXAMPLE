@@ -7,7 +7,7 @@
   <title>このブラウザの記録 | ORPHE</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="site.css">
-  <script src="../assets/js/site-kit.js" data-page="stats" defer></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole-site.min.js" data-page="stats" defer></script><script src="../assets/js/site-feedback.js" defer></script>
   <script src="page.js" defer></script>
 </head>
 <body data-view="stats">
@@ -38,7 +38,7 @@
       <div><span class="ja">結果のあるゲーム</span><span class="en">Games with results</span><strong id="games">0</strong><span class="summary-note">GAMES</span></div>
     </div>
     <div id="empty" class="empty" hidden><h2><span class="ja">プレイの記録はこれからです。</span><span class="en">Your first result starts here.</span></h2><p><span class="ja">結果の保存に対応したゲームを遊ぶと、ここに表示されます。以前のゲームの記録は自動では取り込みません。</span><span class="en">Play a game that saves results with the site kit to see them here. Earlier game records are not imported automatically.</span></p><a class="button" href="../" data-door="play"><span class="ja">あそぶ</span><span class="en">Play</span></a></div>
-    <section><h2><span class="ja">ページと接続</span><span class="en">Pages & connections</span></h2><p class="note"><span class="ja">接続率は「デバイス選択が成功した回数 ÷ 選択を開いた回数」です。センサーデータの受信成功率ではありません。</span><span class="en">Connection rate means successful device selections / selection attempts. It does not measure successful sensor streaming.</span></p><div class="table-wrap" tabindex="0" aria-label="Page activity"><table id="page-table"></table></div></section>
+    <section><h2><span class="ja">ページと接続</span><span class="en">Pages & connections</span></h2><p class="note"><span class="ja">SDK v0.6.0 から、接続率は接続 UI が記録した成功回数 ÷ デバイス選択の試行回数です。旧版は選択の成功を記録していたため、過去の記録とは定義が異なります。独自の接続 UI は自動集計しません。</span><span class="en">Since SDK v0.6.0, this is toolkit connection successes / device selection attempts. Older records counted selection success, so definitions differ. Custom connection UIs are not automatically counted.</span></p><div class="table-wrap" tabindex="0" aria-label="Page activity"><table id="page-table"></table></div></section>
     <section><h2><span class="ja">ゲームごとの結果</span><span class="en">Results by game</span></h2><div class="table-wrap" tabindex="0" aria-label="Game results"><table id="game-table"></table></div></section>
     <section><h2><span class="ja">点数・時間などの分布</span><span class="en">Score & time distributions</span></h2><p class="note"><span class="ja">「10–&lt;20」は10以上20未満です。数字を区間に分けて表示します。</span><span class="en">“10–&lt;20” means at least 10 and less than 20. Numeric results are grouped into ranges.</span></p><div class="table-wrap" tabindex="0" aria-label="Result distributions"><table id="bucket-table"></table></div></section>
     <section><h2><span class="ja">最近のプレイ</span><span class="en">Recent plays</span></h2><div class="table-wrap" tabindex="0" aria-label="Recent plays"><table id="history-table"></table></div><p class="note"><span class="ja">結果は1ゲーム50件、合計500件まで保存します。計測の集計は最大500種類です。保存が無効なブラウザでは、このページを閉じると記録が失われます。別の端末やブラウザとは共有しません。</span><span class="en">Up to 50 results per game, 500 in total, and 500 activity counters are stored. If browser storage is unavailable, records are lost when the page closes. Other devices and browsers are separate.</span></p></section>
