@@ -1,0 +1,75 @@
+{
+  "url": "POSE/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "pose-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === 'complete' && document.querySelector('#switch_ble0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "({stride:stride.map(v=>({x:v.x,y:v.y,z:v.z})),pronation:pronation.map(v=>({x:v.x,y:v.y,z:v.z,angle:v.angle})),samples:chart_stride.map(c=>c.data.datasets[0].data.length),cameraResults:!!g_results})",
+      "at": [
+        2000,
+        6000
+      ]
+    },
+    {
+      "name": "camera-alerts",
+      "expr": "window.__replayAlerts.slice()",
+      "at": [
+        6000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "stride[0].y>0 && stride[1].y>0 && pronation[0].y!==pronation[1].y",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    6000
+  ],
+  "notes": [
+    "Partial: camera/MediaPipe not simulated. CORE Step Analysis diagnostics only; do not use as full-page gate. UI selectors #switch_ble0/#switch_ble1. Observes stride/pronation/chart_stride/g_results; no canvas hash or fabricated pose callback.",
+    "Following the harness-owner recipe, initSource records and dismisses window.alert to let denied-camera startup finish. Full alert text is probed and camera error logs are retained. No camera data, pose inference, SDK callback or scoring is replaced; native modal appearance is not captured."
+  ],
+  "status": "partial",
+  "reason": "CORE Step Analysis is diagnostic only; camera/MediaPipe input is not supported by the mock.",
+  "initSource": "window.__replayAlerts=[]; window.alert=message=>window.__replayAlerts.push(String(message));"
+}

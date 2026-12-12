@@ -10,7 +10,12 @@ try {
   const tag='self-check-'+Date.now(),out=join(ROOT,'.replay-out',tag),reports=[];
   const fingerprint=()=>createHash('sha256').update(execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT})).update(execFileSync('git',['diff','HEAD','--',...list,'assets'],{cwd:ROOT})).digest('hex');
   const before=fingerprint();
-  const inputs=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','--','scripts/replay'],{cwd:ROOT,encoding:'utf8'}).trim().split('\n').filter(Boolean).sort();
+  // Independent driver authors share this worktree. Notes and unrelated scenarios
+  // cannot alter this job; fingerprint only runtime code and the selected inputs.
+  const tracked=execFileSync('git',['ls-files','--cached','--others','--exclude-standard','--','scripts/replay'],{cwd:ROOT,encoding:'utf8'}).trim().split('\n').filter(Boolean);
+  const selected=[];
+  for(const name of list){const d=await readDriver(name);selected.push('scripts/replay/drivers/'+name+'.json');if(typeof d.scenario==='string')selected.push('scripts/replay/scenarios/'+d.scenario);}
+  const inputs=[...new Set([...tracked.filter(p=>/^scripts\/replay\/[^/]+\.(mjs|js)$/.test(p)),...selected])].sort();
   const harnessFingerprint=()=>{const h=createHash('sha256');for(const p of inputs)h.update(p).update(readFileSync(join(ROOT,p)));return h.digest('hex');};
   const harnessBefore=harnessFingerprint();
   for(const name of list){process.stderr.write(name+' twice…\n');const driver=await readDriver(name);

@@ -1,0 +1,47 @@
+{
+  "duration": 30000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "tilt",
+      "params": {
+        "axis": "roll",
+        "period": 2.6,
+        "amplitude": 0.35
+      }
+    },
+    {
+      "at": 5000,
+      "device": 0,
+      "motion": "shake",
+      "params": {
+        "axis": "z",
+        "hz": 4,
+        "distance": 0.15,
+        "angle": 0
+      }
+    },
+    {
+      "at": 10000,
+      "device": 0,
+      "motion": "tilt",
+      "params": {
+        "axis": "roll",
+        "period": 2.6,
+        "amplitude": 0.35
+      }
+    },
+    {
+      "at": 20000,
+      "device": 0,
+      "motion": "shake",
+      "params": {
+        "axis": "z",
+        "hz": 4,
+        "distance": 0.15,
+        "angle": 0
+      }
+    }
+  ]
+}

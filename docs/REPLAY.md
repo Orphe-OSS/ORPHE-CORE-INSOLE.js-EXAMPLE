@@ -34,7 +34,7 @@ REPLAY_SDK=/path/to/ORPHE-CORE-INSOLE.js node --test scripts/replay/tests/*.test
 
 ## 信頼できる範囲 / What the gate proves
 
-- `self-check` は同じページを新しいブラウザプロファイルで2回実行します。probe は許容差を使わず完全一致で比較します。書込みも順序とバイト列を比較します。自己比較に失敗したdriverを更新の合否判定に使わないでください。
+- `self-check` は同じページを新しいブラウザプロファイルで2回実行します。probe は許容差を使わず完全一致で比較します。書込みも順序と生のバイト列を比較します（self-check は時刻同期もマスクしません）。自己比較に失敗したdriverを更新の合否判定に使わないでください。
 - `compare --base` は指定したコミットの対象exampleと共有 `assets/` を `git archive` で `.replay-base/<full-commit>/` に展開します。今のharness・driver・シナリオを両方に使います。作業ツリーやブランチは切り替えません。
 - 比較対象は指定時刻のprobe、書込み、新規console errorです。比較は最初の差のパスと値を表示し、差・未定義probe・assert失敗・実行失敗で終了コード1になります。
 - スクリーンショットは目視比較用です。画像の全画素一致を自動合否にしていません。canvasしか観測できない場合は領域hashをprobeに指定できます。
@@ -224,7 +224,7 @@ The initial drivers all request **virtual** clock. The final full self-check pas
 
 1. `base-run` / `current-run`: first resolve resource errors, missing selectors or driving assertions; this is not a meaningful behavior comparison yet.
 2. `probe`: inspect `path`, `base`, `current` and the screenshot at that scenario time. Intentional UX/logic changes still produce a failure; review and update the driver only when the new behavior is intended.
-3. `writes`: inspect the ordered command bytes and scenario timestamps. Page-clock timing remains in raw JSON but is omitted from write comparison; DATE_TIME command bytes themselves are compared.
+3. `writes`: inspect the ordered command bytes and scenario timestamps. Page-clock timing remains in raw JSON but is omitted from write comparison. Base/current comparison masks only the seven current-time bytes on the DATE_TIME characteristic; self-check still compares those raw bytes exactly. Device, order, scenario time, characteristic and length remain compared.
 4. `new-console-errors`: compare error occurrence counts, not just unique messages. Full logs are retained.
 5. Side-by-side images: inspect desktop/mobile overflow, unreadable text, clipped controls and missing game state. A matching probe does not imply accessible UI.
 
@@ -276,3 +276,33 @@ REPLAY_BRIDGE=http://127.0.0.1:4300 node scripts/replay/compare.mjs --base HEAD 
 REPLAY_BRIDGE=http://127.0.0.1:4300 node scripts/replay/self-check.mjs LIGHT --clock real
 REPLAY_SDK=../ORPHE-CORE-INSOLE.js node --test scripts/replay/tests/*.test.mjs
 ```
+
+## Extended baseline controls
+
+- `node scripts/replay/run.mjs GAME-HURDLE-VS --motionless` preserves fixture settings and scenario duration, replaces all motion with `stand`, removes recorded frames and declared gait steps. Driving assertions failing is expected for this negative control; compare the saved semantic probes with the moving baseline. It is not a passing gameplay run.
+- Drivers can declare `status: "partial" | "blocked"` and `reason`. Their screenshots/probes remain available; `diagnosticOk` describes execution, but `ok` is false and compare/self-check return an `incomplete-driver` failure. Consequently `--all` is not green while registered incomplete drivers exist. This is an intentional coverage warning, not permission to omit failures or claim camera/heart-rate validation.
+- Dotted example names (including `p5.ORPHE.FSR_visualise_0327_submit`) are accepted; `..`, path separators, absolute and hidden paths are rejected.
+- For a canvas-only menu, `{ "canvasClick": { "selector": "canvas", "x": 0.5, "y": 0.85 } }` dispatches a DOM mousemove/down/up/click sequence at fractional canvas coordinates. It scales to the current canvas rectangle and scrolls into view. This gesture is synthetic (not a trusted native click), so use ordinary `click` for DOM buttons and media permission. It calls no page function and never uses geometry as a behavioral probe.
+
+### Blocking alerts in diagnostic runs
+
+The remote bridge has no documented native-dialog step. Use the existing `initSource` hook when a page's `alert()` blocks completion (BOXING result, or POSE's denied-camera startup). This is opt-in per driver, changes modal blocking only, and must be disclosed in its notes:
+
+```json
+{
+  "initSource": "window.__replayAlerts=[]; window.alert=message=>window.__replayAlerts.push(String(message));",
+  "probes": [{ "name": "alerts", "expr": "window.__replayAlerts.slice()" }]
+}
+```
+
+Preserve all console errors. Do not suppress camera/network failures or claim an alert-free screenshot tests the native modal appearance. POSE remains partial without actual camera/inference coverage. No page game functions, sensor callbacks, confirm/prompt answers or camera frames are replaced by this hook.
+
+## Presentation-loading and DATE_TIME regression guard
+
+`src/protocol/datetime.ts` in the reference SDK defines DATE_TIME as a separate characteristic UUID `f53eeeb1-b2e8-492a-9673-10e0f1c29026`, with **7 bytes**: `[year - 2000, month, day, hour, minute, second, 10ms subsecond]`. `src/device/time-sync.ts` writes PC current time plus half the estimated RTT. The leading `24` in `[24,1,1,9,0,0,79]` is the year 2024, **not command opcode 24**. `src/protocol/commands.ts` separately lists DEVICE_INFORMATION opcodes 1, 2, 3, 4 and 13; none of them is masked.
+
+`compare.mjs` replaces the **seven payload fields only** on recorded `characteristic: "time"` (or that exact UUID) with a current-time marker. Device, scenario timestamp, write order/count, characteristic and payload length still matter. Malformed lengths and all other command bytes remain strict. Full raw packets remain in `result.json`. `self-check.mjs` remains stricter: exact raw DATE_TIME bytes as well as exact probes. This mask is not evidence of wall-clock synchronization accuracy.
+
+Playback already starts explicitly at the runner's `__replay.play()` step **after driver setup**, never on page load. The runner now also awaits `__replay.settle()` before setup: full document load and 100 ms of native fetch/body quiet. This uses native waits and keeps virtual time at zero, so additional deferred presentation scripts/fetches do not consume game time. `__replay.state.startedAt` records the actual page-clock start; fixed setup advances therefore give the same start instant. Driver-specific `until` steps still advance virtual time and need their existing semantic readiness conditions; the harness does not rewind the game or erase meaningful state.
+
+Regression fixture: `scripts/replay/tests/fixtures/readiness-{base,extra}.html` share the same real-SDK sensor game; the extra version loads two deferred scripts and fetches catalog/guide data. `REPLAY_BRIDGE=http://127.0.0.1:4300 node --test scripts/replay/tests/readiness.test.mjs` verifies identical semantic probes, a playback start at 1000 virtual ms, and identical ordered writes (including raw DATE_TIME in this fixture). Artifacts are `.replay-out/readiness-fixture/results.json` and `.shots/replay/readiness-fixture/`. The ordinary comparison tests separately verify the reported 79-vs-73 subsecond difference is masked, while exact self-check, LED changes, wrong destination, changed ordering/timing and wrong lengths still fail.

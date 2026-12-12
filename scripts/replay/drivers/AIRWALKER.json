@@ -1,0 +1,54 @@
+{
+  "url": "AIRWALKER/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "airwalker-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === 'complete' && document.querySelector('#switch_ble0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "({steps,active:is_active,accCount:acc_count,activity:document.querySelector('#p_activity').textContent,summary:['td_steps','td_calories','td_distance','td_time'].map(id=>document.getElementById(id).textContent),recent:acc_distances.slice(-4)})",
+      "at": [
+        2000,
+        5000,
+        8000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "steps > 3 && acc_count > 500",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    8000
+  ],
+  "notes": [
+    "UI selector: #switch_ble0. Probe IDs: #p_activity, #td_steps, #td_calories, #td_distance, #td_time. Reads global steps/is_active/acc_count/acc_distances; no canvas hash."
+  ],
+  "status": "ok"
+}

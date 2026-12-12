@@ -1,0 +1,63 @@
+{
+  "url": "CORE_TIME_SYNC/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "core_time_sync-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === 'complete' && typeof core !== 'undefined'",
+      "timeout": 60000
+    },
+    {
+      "click": "button[onclick=\"activateNotify();\"]"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "button[onclick=\"getCoreTime();\"]"
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "button[onclick=\"doAdjustCoreTime();\"]"
+    },
+    {
+      "advance": 200
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "({acc:document.querySelector('#acc').textContent,timestamp:document.querySelector('#timestamp').textContent,sync:document.querySelector('#result').textContent,timeWrites:__replay.writes.filter(w=>w.characteristic==='time').map(w=>w.bytes)})",
+      "at": [
+        1000,
+        4000,
+        6000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "document.querySelector('#result').textContent.includes('Result:') && !document.querySelector('#acc').textContent.includes('x:0, y:0')",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    6000
+  ],
+  "notes": [
+    "UI selectors: button[onclick=\"activateNotify();\"], button[onclick=\"getCoreTime();\"], button[onclick=\"doAdjustCoreTime();\"]. Probe IDs #acc, #timestamp, #result. Time-sync writes are motion-independent; acceleration probe must change in the stand control. Virtual clock epoch is a fixture, not a physical device clock claim."
+  ],
+  "status": "ok"
+}

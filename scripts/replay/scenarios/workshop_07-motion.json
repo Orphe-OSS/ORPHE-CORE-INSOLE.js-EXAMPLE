@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "duration": 3200,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "shake",
+      "params": {
+        "axis": "x",
+        "hz": 3,
+        "distance": 0.035,
+        "angle": 0.2
+      }
+    }
+  ]
+}

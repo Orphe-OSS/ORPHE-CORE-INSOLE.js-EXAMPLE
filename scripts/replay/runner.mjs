@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { executeLocal } from './transport.mjs';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const safeName = name => { if (!/^[A-Za-z0-9_-]+$/.test(name)) throw new Error('Invalid driver name: ' + name); return name; };
+export const safeName = name => { if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(name) || name.includes('..')) throw new Error('Invalid driver name: ' + name); return name; };
 export async function names(args) {
   const selected = args.filter(x => !x.startsWith('--'));
   if (args.includes('--all')) return (await readdir(join(ROOT, 'scripts/replay/drivers'))).filter(f=>f.endsWith('.json')).map(f=>f.slice(0,-5)).sort();
@@ -22,6 +22,7 @@ export function parseArgs(args) {
   const options={},rest=[];
   for(let i=0;i<args.length;i++) {
     if(['--clock','--base','--out','--recording','--format'].includes(args[i])){const key=args[i].slice(2);if(!args[i+1]||args[i+1].startsWith('--'))throw new Error('Missing value for '+args[i]);options[key]=args[++i];}
+    else if(args[i]==='--motionless')options.motionless=true;
     else rest.push(args[i]);
   }
   if(options.clock&&!['real','virtual'].includes(options.clock))throw new Error('clock must be real or virtual');
@@ -30,6 +31,7 @@ export function parseArgs(args) {
 function actionSteps(action, clock) {
   if(action.advance!=null)return [{eval:`__replay.advance(${Number(action.advance)})`}];
   if(action.until)return [{eval:`__replay.until(${JSON.stringify(action.until)}, ${JSON.stringify({timeout:action.timeout||20000})})`}];
+  if(action.canvasClick)return [{eval:`__replay.canvasClick(${JSON.stringify(action.canvasClick)})`}];
   if(action.wait!=null&&clock==='virtual')return [{eval:`__replay.advance(${Number(action.wait)})`}];
   return [action];
 }
@@ -39,9 +41,11 @@ export async function buildJob(name,driver,options={}) {
   if(options.recording) {const {readRecording}=await import('./recordings.mjs');scenario=await readRecording(options.recording,{format:options.format||'auto'});}
   if(!scenario)throw new Error('Missing scenario');
   scenario={...scenario,devices:scenario.devices||driver.devices};
+  // Keep fixture/range/duration and faults identical; remove all motion and declared gait events.
+  if(options.motionless)scenario={...scenario,frames:undefined,steps:[],timeline:(scenario.devices||[{id:0},{id:1}]).map(d=>({at:0,device:d.id,motion:'stand'}))};
   const config={clock,seed:driver.seed??1,scenario,mediaClock:!!driver.mediaClock};
   const source=await readFile(join(ROOT,'scripts/replay/page-mock.js'),'utf8');
-  const steps=[...(driver.setup||[]).flatMap(a=>actionSteps(a,clock)),{eval:'__replay.play(); true'}];
+  const steps=[{eval:'__replay.settle()'},...(driver.setup||[]).flatMap(a=>actionSteps(a,clock)),{eval:'__replay.play(); true'}];
   scenario.duration=Math.ceil(scenario.duration/20)*20;
   const points=[...new Set([0,...driver.probes.flatMap(p=>p.at||[scenario.duration]),...(driver.screenshots||[]),...(driver.actions||[]).map(a=>a.at),scenario.duration])].sort((a,b)=>a-b);
   for(const at of points) {
@@ -77,7 +81,8 @@ export async function runDriver(name,options={}) {
   const unexpectedErrors=errors.filter(e=>!allowed.some(s=>e.includes(s)));
   const replay=result.results?.replay;
   const unsupported=(replay?.log||[]).filter(l=>l.event==='unsupported-write'||l.event==='callback-error');
-  const report={name,clock:options.clock||driver.clock||'real',ok:!!result.ok&&!assertionFailures.length&&!unexpectedErrors.length&&!unsupported.length,
+  const status=driver.status||'ok', diagnosticOk=!!result.ok&&!assertionFailures.length&&!unexpectedErrors.length&&!unsupported.length;
+  const report={name,status,statusReason:driver.reason||null,motionless:!!options.motionless,diagnosticOk,clock:options.clock||driver.clock||'real',ok:status==='ok'&&diagnosticOk,
     error:result.error,probes,assertionFailures,errors,unexpectedErrors,knownErrors:allowed,unsupported,recording:job.recording,
     writes:replay?.writes||[],replay:replay?.state,log:replay?.log||[],logs:result.logs||[],screenshots,
     driverHash:createHash('sha256').update(JSON.stringify(driver)).digest('hex'),jobHash:createHash('sha256').update(JSON.stringify(job).replaceAll(tag,'RUN')).digest('hex')};
