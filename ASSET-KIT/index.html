@@ -27,19 +27,33 @@
       <div><p class="eyebrow">VIRTUAL SPORTS / OPEN WORKBENCH</p><h1><span data-ja="次のスポーツを、" data-en="Your next sport">次のスポーツを、</span><span data-ja="ここから。" data-en="starts here.">ここから。</span></h1><p class="lead" data-ja="キャラクター、会場、小道具。選んで、組み合わせて、あなたのゲームへ。センサーなしで試せます。" data-en="Characters, venues and props. Pick, compose and bring them into your game. No sensor needed to explore.">キャラクター、会場、小道具。選んで、組み合わせて、あなたのゲームへ。センサーなしで試せます。</p></div>
       <div class="hero-meta"><strong id="asset-count">—</strong><span>PROCEDURAL ASSETS</span><small>METRES · Y UP · THREE.JS</small></div>
     </section>
+    <section class="hero-scene" aria-label="Virtual sports showcase">
+      <img src="thumbnail.jpg" width="1280" height="800" alt="ORPHEの陸上スタジアムと3人のアスリート / Three athletes on the stadium track">
+      <canvas id="hero-canvas" hidden aria-label="Live procedural stadium scene"></canvas>
+      <div class="hero-caption"><span>BUILT FROM THIS KIT / 01</span><button id="hero-pause" data-ja="動きを止める" data-en="Pause motion">動きを止める</button></div>
+    </section>
+    <section class="starter-section" aria-label="Start here">
+      <div class="section-heading"><div><p class="eyebrow">START HERE / PLAY → REMIX</p><h2 data-ja="まず、ひとつ動かしてみる。" data-en="Play it. Then make it yours.">まず、ひとつ動かしてみる。</h2></div><a class="primary-link" href="#catalogue" data-ja="素材を探す ↓" data-en="Explore assets ↓">素材を探す ↓</a></div>
+      <div class="starter-grid">
+        <a href="starters/sprint/" class="starter-tile"><img src="media/sprint.jpg" width="640" height="400" alt=""><span class="eyebrow">01 / SPRINT</span><h3 data-ja="足踏みで、60 m。" data-en="Stamp your way to 60 m.">足踏みで、60 m。</h3><p data-ja="走者・ライバル・応援をつなぐ、小さなレースです。" data-en="A small race connecting a runner, a rival and a crowd.">走者・ライバル・応援をつなぐ、小さなレースです。</p><span class="tile-link" data-ja="走ってみる ↗" data-en="Run the starter ↗">走ってみる ↗</span></a>
+        <a href="starters/gym-jump/" class="starter-tile"><img src="media/gym-jump.jpg" width="640" height="400" alt=""><span class="eyebrow">02 / GYM JUMP</span><h3 data-ja="合図に合わせて、跳ぶ。" data-en="Wait for the light. Jump.">合図に合わせて、跳ぶ。</h3><p data-ja="カウントダウンと横からのリプレイを試せます。" data-en="Try a countdown, a jump and a replay from the side.">カウントダウンと横からのリプレイを試せます。</p><span class="tile-link" data-ja="跳んでみる ↗" data-en="Try the jump ↗">跳んでみる ↗</span></a>
+        <a href="starters/future-step/" class="starter-tile"><img src="media/future-step.jpg" width="640" height="400" alt=""><span class="eyebrow">03 / FUTURE STEP</span><h3 data-ja="左右のリズムを、光に。" data-en="Turn your rhythm into light.">左右のリズムを、光に。</h3><p data-ja="足跡に合わせて踏むと、床に光が広がります。" data-en="Meet each footprint on the beat and send light across the floor.">足跡に合わせて踏むと、床に光が広がります。</p><span class="tile-link" data-ja="踏んでみる ↗" data-en="Find the beat ↗">踏んでみる ↗</span></a>
+      </div><p class="hint" data-ja="キーボード・画面のボタンで遊べます。ORPHE COREは任意です。" data-en="Play with the keyboard or on-screen buttons. ORPHE CORE is optional.">キーボード・画面のボタンで遊べます。ORPHE COREは任意です。</p>
+    </section>
     <div class="workspace-nav"><div role="group" aria-label="Workspace"><button id="asset-mode" class="active" aria-pressed="true" data-ja="01 素材を見る" data-en="01 Explore assets">01 素材を見る</button><button id="composer-mode" aria-pressed="false" data-ja="02 シーンをつくる" data-en="02 Compose a scene">02 シーンをつくる</button></div><a href="#docs" data-ja="使い方 ↗" data-en="Guide ↗">使い方 ↗</a></div>
     <p id="notice" class="notice" role="status" aria-live="polite" data-ja="素材を読み込んでいます…" data-en="Loading assets…">素材を読み込んでいます…</p>
     <section id="workbench" aria-label="Asset workbench">
       <div class="preview-column">
         <div class="preview-top"><div><span class="eyebrow" id="current-kind">ASSET PREVIEW</span><h2 id="current-name" tabindex="-1" data-ja="素材を選んでください" data-en="Choose an asset">素材を選んでください</h2></div><span id="health" class="badge pending">—</span></div>
         <div class="preview" id="preview"><div id="anchor-labels" aria-hidden="true"></div><p id="webgl-message" hidden></p><div class="preview-mark">ORPHE / VS KIT</div><output id="render-stats" aria-label="Render statistics">—</output></div>
-        <div class="camera-toolbar" role="group" aria-label="Camera views"><button data-view="default" data-ja="全体" data-en="Frame">全体</button><button data-view="front" data-ja="正面" data-en="Front">正面</button><button data-view="side" data-ja="側面" data-en="Side">側面</button><button data-view="top" data-ja="上面" data-en="Top">上面</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
+        <div class="camera-toolbar" role="group" aria-label="Camera views"><button data-view="default" data-ja="全体" data-en="Frame">全体</button><button data-view="front" data-ja="正面" data-en="Front">正面</button><button data-view="side" data-ja="側面" data-en="Side">側面</button><button data-view="top" data-ja="上面" data-en="Top">上面</button><button data-view="player" id="player-view" data-ja="プレイヤー視点" data-en="Player view">プレイヤー視点</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
         <p class="hint" data-ja="ドラッグで回転・ホイールで拡大。キーボードでは表示枠を選び、矢印キー / ＋ / − / Home を使えます。" data-en="Drag to orbit, scroll to zoom. Focus the canvas and use arrow keys / + / − / Home.">ドラッグで回転・ホイールで拡大。キーボードでは表示枠を選び、矢印キー / ＋ / − / Home を使えます。</p>
+        <div class="context-controls"><label class="check-label"><input type="checkbox" id="turntable" checked><span data-ja="ゆっくり回転" data-en="Turntable">ゆっくり回転</span></label><label><span data-ja="会場で見る" data-en="Show in venue">会場で見る</span><select id="context-venue"><option value="" data-ja="展示ステージ" data-en="Exhibition stage">展示ステージ</option></select></label></div>
         <div class="display-options">
           <label><input type="checkbox" id="show-anchors"><span data-ja="配置点・関節" data-en="Anchors">配置点・関節</span></label>
           <label><input type="checkbox" id="wireframe"><span data-ja="ワイヤー" data-en="Wireframe">ワイヤー</span></label>
           <label><input type="checkbox" id="show-bounds"><span data-ja="外形" data-en="Bounds">外形</span></label>
-          <label><input type="checkbox" id="show-grid" checked><span data-ja="グリッド" data-en="Grid">グリッド</span></label>
+          <label><input type="checkbox" id="show-grid"><span data-ja="グリッド" data-en="Grid">グリッド</span></label>
           <label><input type="checkbox" id="show-reference"><span data-ja="1.7 m 人形" data-en="1.7 m figure">1.7 m 人形</span></label>
           <label class="light-label"><span data-ja="照明" data-en="Lighting">照明</span><select id="lighting"><option value="studio" data-ja="スタジオ" data-en="Studio">スタジオ</option><option value="asset" data-ja="素材の照明のみ" data-en="Asset lights only">素材の照明のみ</option><option value="day" data-ja="昼" data-en="Day">昼</option><option value="sunset" data-ja="夕方" data-en="Sunset">夕方</option><option value="night" data-ja="夜" data-en="Night">夜</option></select></label>
         </div>
@@ -72,7 +86,7 @@
     </section>
     <section id="docs" class="docs" aria-labelledby="docs-heading">
       <p class="eyebrow">BUILD SOMETHING THAT MOVES</p><h2 id="docs-heading" data-ja="素材から、動くゲームへ。" data-en="From assets to a game in motion.">素材から、動くゲームへ。</h2>
-      <div class="doc-grid">
+      <div class="guide-gallery"><figure><img src="media/stadium.jpg" width="640" height="400" alt="陸上スタジアム / Athletics stadium"><figcaption data-ja="陸上スタジアム — トラックの目線から" data-en="Athletics stadium — at track level">陸上スタジアム — トラックの目線から</figcaption></figure><figure><img src="media/gymnasium.jpg" width="640" height="400" alt="体育館 / Gymnasium"><figcaption data-ja="体育館 — 木の床と競技ライン" data-en="Gymnasium — timber and court lines">体育館 — 木の床と競技ライン</figcaption></figure><figure><img src="media/future-arena.jpg" width="640" height="400" alt="未来のアリーナ / Future arena"><figcaption data-ja="未来のアリーナ — 光で応える床" data-en="Future arena — a floor that responds">未来のアリーナ — 光で応える床</figcaption></figure><figure><img src="media/lineup.jpg" width="960" height="400" alt="アスリートのウェアと体格のバリエーション / Athlete outfit and build variations"><figcaption data-ja="ひとつの関節構造、いくつものスタイル。" data-en="One joint structure. Many styles.">ひとつの関節構造、いくつものスタイル。</figcaption></figure></div><div class="doc-grid">
         <article><span class="doc-number">01 / IMPORT</span><h3 data-ja="必要な素材だけ読み込む" data-en="Import just what you need">必要な素材だけ読み込む</h3><p data-ja="素材はJavaScriptで形をつくります。素材の「コードを使う」から読み込み例をコピーできます。シーン作成では、そのまま保存できるHTMLを出力します。" data-en="Each module builds its geometry in JavaScript. Use “Use this code” for an import example, or export a complete HTML page from the composer.">素材はJavaScriptで形をつくります。素材の「コードを使う」から読み込み例をコピーできます。シーン作成では、そのまま保存できるHTMLを出力します。</p><pre><code>const instance = asset.create(THREE, options);
 scene.add(instance.object);
 instance.update?.(dt, elapsedSeconds);

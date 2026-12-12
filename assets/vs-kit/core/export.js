@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
-export const publicKitURL = 'https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/assets/vs-kit/';
+// Resolve from this module so exported pages run on staging and on GitHub Pages.
+export const publicKitURL = new URL('../', import.meta.url).href;
 const safeJSON = value => JSON.stringify(value, null, 2).replaceAll('<', '\\u003c').replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029');
 export function download(blob, filename) {
   const url = URL.createObjectURL(blob), link = document.createElement('a');
@@ -46,13 +47,27 @@ export async function toGLB(object) {
   }
   const clonedHierarchy = cloneSkeleton(object); clonedHierarchy.updateMatrixWorld(true);
   const root = copy(clonedHierarchy);
+  const materialCopies = new Map();
+  root.traverse(node => {
+    if (!node.material) return;
+    const converted = (Array.isArray(node.material) ? node.material : [node.material]).map(source => {
+      if (!source.isMeshLambertMaterial && !source.isPointsMaterial) return source;
+      if (materialCopies.has(source)) return materialCopies.get(source);
+      const parameters = {};
+      for (const key of ['color','map','emissive','emissiveMap','transparent','opacity','alphaTest','side','vertexColors','depthWrite']) if (source[key] !== undefined) parameters[key] = source[key];
+      const material = source.isPointsMaterial ? new THREE.MeshBasicMaterial(parameters) : new THREE.MeshStandardMaterial({ ...parameters, roughness: 1 });
+      temporaryMaterials.add(material); materialCopies.set(source, material); return material;
+    });
+    node.material = Array.isArray(node.material) ? converted : converted[0];
+  });
   try {
     const result = await new GLTFExporter().parseAsync(root, { binary: true, onlyVisible: true, maxTextureSize: 1024 });
     return new Blob([result], { type: 'model/gltf-binary' });
   } finally { for (const material of temporaryMaterials) material.dispose(); }
 }
 export async function snapshot(stage, { transparent = false } = {}) {
-  const background = stage.scene.background;
+  const background = stage.scene.background, exhibitionVisible = stage.exhibition?.visible;
+  if (transparent && stage.exhibition) stage.exhibition.visible = false;
   const hidden = [];
   stage.scene.traverse(node => {
     if (transparent && (node.name === 'env-sky' || (node.isMesh && node.material && (Array.isArray(node.material) ? node.material : [node.material]).some(m => m.side === THREE.BackSide)))) {
@@ -63,7 +78,7 @@ export async function snapshot(stage, { transparent = false } = {}) {
     if (transparent) stage.scene.background = null;
     stage.render();
     return await new Promise((resolve, reject) => stage.canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG snapshot failed')), 'image/png'));
-  } finally { stage.scene.background = background; for (const [node, visible] of hidden) node.visible = visible; stage.render(); }
+  } finally { stage.scene.background = background; if (stage.exhibition) stage.exhibition.visible = exhibitionVisible; for (const [node, visible] of hidden) node.visible = visible; stage.render(); }
 }
 export function assetSnippet(descriptor, options, file) {
   const url = file.startsWith('fixtures/') ? new URL(`../../ASSET-KIT/${file}`, publicKitURL).href : new URL(file, publicKitURL).href;
@@ -116,10 +131,13 @@ function applySensorInput() {
   return `<!doctype html>
 <html lang="${lang}">
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link rel="icon" href="${new URL('../../ASSET-KIT/icon.svg', publicKitURL).href}">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ORPHE · Virtual sport starter</title>
 <style>html,body{margin:0;background:#04060f;color:#f4f7ff;font:16px system-ui}#stage{height:85vh;min-height:320px}button{min-height:44px;padding:10px 18px;margin:6px;background:#22e3ff;color:#04060f;border:0}button:focus-visible{outline:3px solid #b6ff3c}#status{padding:8px 16px}canvas{display:block}canvas:focus-visible{outline:3px solid #22e3ff;outline-offset:-3px}</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>${sdk}
+<script src="${new URL('../js/site-analytics.js', publicKitURL).href}"></script>
 <div id="stage"></div>
 <button id="play">再生 / Play</button>${sensor ? '\n<button id="connect0">ORPHE CORE 1 接続 / Connect</button>\n<button id="connect1">ORPHE CORE 2 接続 / Connect</button>' : ''}
 <p id="status" role="status">localhost または HTTPS で開いてください。 / Serve on localhost or HTTPS.</p>
@@ -145,11 +163,11 @@ try {
   const venue = instances.find((_, i) => descriptors[i].kind === 'venue');
   if (venue && configs.some(config => config.id === 'env-sky' && config.role === 'sky')) venue.object.traverse(node => { if (node.name === 'env-sky') node.visible = false; });
   const combined = {
-    object, anchors: venue?.anchors || {}, bounds: venue?.bounds || { radius: 5, height: 3 },
+    object, anchors: venue?.anchors || {}, bounds: venue?.bounds || (instances.length === 1 ? instances[0].bounds : { radius: 5, height: 3 }),
     update(dt, t) { for (const instance of instances) instance.update?.(dt, t); ${sensor ? 'applySensorInput();' : ''} },
     dispose() { for (const instance of instances) instance.dispose(); },
   };
-  stage.set(combined); stage.setLight('${time}');
+  stage.set(combined); stage.setLight(venue ? 'asset' : '${time}');
   stage.camera.far = Math.max(stage.camera.far, ...instances.map(instance => (instance.bounds?.radius || 1) * 3));
   const view = ${safeJSON(view)};
   if (view) {

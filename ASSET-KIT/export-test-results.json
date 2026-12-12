@@ -1,0 +1,31 @@
+{
+  "ok": true,
+  "shots": [],
+  "logs": [],
+  "glb": [
+    {
+      "id": "character-athlete",
+      "bytes": 831244,
+      "meshes": 5,
+      "colors": 4,
+      "textures": 4,
+      "bones": 68
+    },
+    {
+      "id": "prop-scoreboard",
+      "bytes": 372052,
+      "meshes": 29,
+      "colors": 0,
+      "textures": 29,
+      "bones": 0
+    },
+    {
+      "id": "venue-future-arena",
+      "bytes": 2614504,
+      "meshes": 1691,
+      "colors": 692,
+      "textures": 189,
+      "bones": 0
+    }
+  ]
+}

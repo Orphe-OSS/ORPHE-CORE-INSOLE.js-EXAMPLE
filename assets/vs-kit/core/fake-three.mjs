@@ -28,7 +28,7 @@ class Quaternion extends Vector3 {
   constructor(x = 0, y = 0, z = 0, w = 1) { super(x, y, z); this.w = w; this.isQuaternion = true; }
   set(x, y, z, w = 1) { super.set(x, y, z); this.w = w; return this; }
   copy(q) { super.copy(q); this.w = q.w; return this; }
-  setFromEuler() { return this; } setFromUnitVectors() { return this; } invert() { return this; } multiplyQuaternions() { return this; } multiply() { return this; }
+  slerp() { return this; } setFromEuler() { return this; } setFromUnitVectors() { return this; } invert() { return this; } multiplyQuaternions() { return this; } multiply() { return this; }
 }
 class Matrix4 {
   constructor() { this.p = new Vector3(); this.elements = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; }
@@ -44,16 +44,21 @@ class Object3D {
   remove(child) { this.children = this.children.filter(c => c !== child); child.parent = null; return this; }
   clear() { for (const c of this.children) c.parent = null; this.children = []; }
   removeFromParent() { this.parent?.remove(this); }
+  getObjectByName(name) { if(this.name===name)return this;for(const child of this.children){const found=child.getObjectByName(name);if(found)return found;} }
   traverse(fn) { fn(this); for (const child of this.children) child.traverse(fn); }
   updateMatrix() { this.matrix.compose(this.position); }
   updateMatrixWorld() { this.updateMatrix(); this.matrixWorld.copy(this.matrix); if (this.parent) this.matrixWorld.p.add(this.parent.matrixWorld.p); for (const child of this.children) child.updateMatrixWorld(); }
   updateWorldMatrix() { this.updateMatrixWorld(); }
+  getWorldScale(target) { return target.copy(this.scale); }
   getWorldPosition(target) { return target.copy(this.matrixWorld.p); } getWorldQuaternion(target) { return target.copy(this.quaternion); }
   worldToLocal(v) { return v.sub(this.matrixWorld.p); } localToWorld(v) { return v.add(this.matrixWorld.p); } lookAt() {} dispose() { this.disposed = true; }
 }
 class Attribute {
   constructor(array, itemSize = 1) { this.array = Array.from(array); this.itemSize = itemSize; this.count = this.array.length / itemSize; }
   getX(i) { return this.array[i * this.itemSize] || 0; } getY(i) { return this.array[i * this.itemSize + 1] || 0; } getZ(i) { return this.array[i * this.itemSize + 2] || 0; }
+  setX(i,x) { this.array[i*this.itemSize]=x; return this; }
+  setY(i,y) { this.array[i*this.itemSize+1]=y; return this; }
+  setZ(i,z) { this.array[i*this.itemSize+2]=z; return this; }
   setXY(i, x, y) { this.array[i * this.itemSize] = x; this.array[i * this.itemSize + 1] = y; return this; }
   setXYZ(i, x, y, z) { this.setXY(i, x, y); this.array[i * this.itemSize + 2] = z; return this; }
 }
@@ -61,7 +66,7 @@ class Geometry {
   constructor() { this.attributes = { position: new Attribute([0, 0, 0, 1, 0, 0, 0, 1, 0], 3), normal: new Attribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3), uv: new Attribute([0, 0, 1, 0, 0, 1], 2) }; this.groups = []; this.index = new Attribute([0, 1, 2]); }
   setAttribute(key, value) { this.attributes[key] = value; return this; } setIndex(value) { this.index = Array.isArray(value) ? new Attribute(value) : value; return this; }
   computeVertexNormals() { this.attributes.normal = new Attribute(new Array(this.attributes.position.count * 3).fill(0), 3); }
-  computeBoundingSphere() {} computeBoundingBox() {} translate() { return this; } rotateX() { return this; } rotateY() { return this; } rotateZ() { return this; } scale() { return this; } dispose() { this.disposed = true; }
+  computeBoundingSphere() {} computeBoundingBox() { const p=this.attributes.position;this.boundingBox={min:new Vector3(Infinity,Infinity,Infinity),max:new Vector3(-Infinity,-Infinity,-Infinity)};for(let i=0;i<p.count;i++)for(const [key,method] of [['x','getX'],['y','getY'],['z','getZ']]){this.boundingBox.min[key]=Math.min(this.boundingBox.min[key],p[method](i));this.boundingBox.max[key]=Math.max(this.boundingBox.max[key],p[method](i));} } translate() { return this; } rotateX() { return this; } rotateY() { return this; } rotateZ() { return this; } scale() { return this; } dispose() { this.disposed = true; }
 }
 class Color {
   constructor(value) { this.set(value); }
@@ -77,16 +82,17 @@ class SkinnedMesh extends Mesh { bind(skeleton) { this.skeleton = skeleton; } }
 class Points extends Mesh { constructor(...args) { super(...args); this.isMesh = false; this.isPoints = true; } }
 class LineSegments extends Points { constructor(...args) { super(...args); this.isPoints = false; this.isLine = true; } }
 class Light extends Object3D { constructor(color, intensity = 1) { super(); this.isLight = true; this.color = new Color(color); this.intensity = intensity; this.target = new Object3D(); this.shadow = { mapSize: { set() {} }, camera: {} }; } }
-class Texture { constructor(image) { this.isTexture = true; this.image = image; this.repeat = new Vector3(); } dispose() { this.disposed = true; } }
-class Shape { moveTo() { return this; } lineTo() { return this; } absarc() { return this; } closePath() { return this; } }
+class Texture { constructor(image) { this.isTexture = true; this.image = image; this.repeat = new Vector3(); this.offset=new Vector3(); this.center=new Vector3(); } dispose() { this.disposed = true; } }
+class Shape { quadraticCurveTo() { return this; } bezierCurveTo() { return this; } moveTo() { return this; } lineTo() { return this; } absarc() { return this; } closePath() { return this; } }
 class Skeleton { constructor(bones) { this.bones = bones; } update() {} dispose() { this.disposed = true; } }
-export const fakeTHREE = { Vector3, Euler, Quaternion, Matrix4, Matrix3: Matrix4, Object3D, Group: Object3D, Bone: Object3D, Skeleton, Mesh, InstancedMesh, SkinnedMesh, Points, LineSegments, Color, Shape,
-  BufferGeometry: Geometry, Float32BufferAttribute: Attribute, Uint16BufferAttribute: Attribute, CanvasTexture: Texture,
+export const fakeTHREE = { Vector2: Vector3, Vector3, CatmullRomCurve3: class { constructor(points){this.points=points;} }, Euler, Quaternion, Matrix4, Matrix3: Matrix4, Object3D, Group: Object3D, Bone: Object3D, Skeleton, Mesh, InstancedMesh, SkinnedMesh, Points, LineSegments, Color, Shape,
+  BufferGeometry: Geometry, Float32BufferAttribute: Attribute, Uint16BufferAttribute: Attribute, CanvasTexture: Texture, DataTexture: Texture,
   SRGBColorSpace: 'srgb', BackSide: 1, FrontSide: 0, DoubleSide: 2, RepeatWrapping: 1000 };
-for (const name of ['Box', 'Cone', 'Cylinder', 'Icosahedron', 'Octahedron', 'Plane', 'Sphere', 'Torus', 'Shape']) fakeTHREE[`${name}Geometry`] = Geometry;
+for (const name of ['Box', 'Cone', 'Cylinder', 'Icosahedron', 'Octahedron', 'Plane', 'Sphere', 'Torus', 'Shape', 'Extrude', 'Tube', 'Lathe', 'Circle', 'Ring']) fakeTHREE[`${name}Geometry`] = Geometry;
 for (const name of ['MeshBasic', 'MeshStandard', 'MeshLambert', 'LineBasic', 'Points']) fakeTHREE[`${name}Material`] = Material;
-for (const name of ['Directional', 'Hemisphere']) fakeTHREE[`${name}Light`] = Light;
+for (const name of ['Directional', 'Hemisphere', 'Spot', 'Point']) fakeTHREE[`${name}Light`] = Light;
+fakeTHREE.IcosahedronGeometry = class extends Geometry { constructor(){super();const f=(1+Math.sqrt(5))/2;const p=[-1,f,0,1,f,0,-1,-f,0,1,-f,0,0,-1,f,0,1,f,0,-1,-f,0,1,-f,f,0,-1,f,0,1,-f,0,-1,-f,0,1];this.attributes.position=new Attribute(p,3);} };
 export function installCanvasDouble() {
-  const context = new Proxy({}, { get: (target, key) => key in target ? target[key] : key.startsWith('create') ? () => ({ addColorStop() {} }) : () => {} });
+  const context = new Proxy({ createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4),width:w,height:h}) }, { get: (target, key) => key in target ? target[key] : key.startsWith('create') ? () => ({ addColorStop() {} }) : () => {} });
   globalThis.document = { createElement: () => ({ width: 512, height: 512, getContext: () => context }) };
 }

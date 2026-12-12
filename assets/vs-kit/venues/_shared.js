@@ -93,6 +93,7 @@ export function builder(T, name) {
   }
   function text(content, w, h, p, r = [0, 0, 0], config = {}, parent) {
     const draw = (ctx, cw, ch, value) => {
+      ctx.clearRect(0, 0, cw, ch);
       ctx.fillStyle = config.bg || '#0a0f1f'; ctx.fillRect(0, 0, cw, ch);
       ctx.fillStyle = config.color || '#f4f7ff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.font = `700 ${Math.floor(ch * 0.64)}px "Arial Narrow", "Hiragino Sans", sans-serif`;
@@ -100,7 +101,7 @@ export function builder(T, name) {
       if (config.rule !== false) { ctx.fillStyle = config.accent || '#22e3ff'; ctx.fillRect(cw * 0.04, ch * 0.89, cw * 0.92, ch * 0.025); }
     };
     const c = canvas(512, 128, (ctx, cw, ch) => draw(ctx, cw, ch, content));
-    const m = new T.MeshBasicMaterial({ map: c.texture, side: T.DoubleSide, toneMapped: false }); materials.add(m);
+    const m = new T.MeshBasicMaterial({ map: c.texture, side: T.DoubleSide, toneMapped: false, transparent: config.transparent === true, depthWrite: config.transparent !== true }); materials.add(m);
     const mesh = new T.Mesh(geom('plane', () => new T.PlaneGeometry(1, 1)), m);
     mesh.position.set(...p); mesh.rotation.set(...r); mesh.scale.set(w, h, 1); (parent || object).add(mesh);
     return { mesh, set(value) { draw(c.ctx, 512, 128, value); c.texture.needsUpdate = true; } };
@@ -140,11 +141,14 @@ export const camera = (T, position, lookAt = [0, 0, 0]) => ({ position: new T.Ve
 export function rig(b, time = 'night', type = 'stadium') {
   const T = b.T, g = b.group('light-rig');
   const day = ['day', 'morning'].includes(time), warm = ['sunset', 'evening'].includes(time);
-  const hemi = new T.HemisphereLight(day ? 0xd5efff : 0x879fdb, type === 'gymnasium' ? 0x956840 : 0x25304b, day ? 1.8 : 1.1);
-  const key = new T.DirectionalLight(warm ? 0xffbe7d : 0xfff2dc, day ? 2.6 : 2.3);
-  key.position.set(-20, 38, -24);
-  const fill = new T.DirectionalLight(0x89dfff, day ? 0.5 : 1.1); fill.position.set(26, 16, 15);
-  g.add(hemi, key, key.target, fill, fill.target); return g;
+  const indoor = type === 'gymnasium', future = type === 'future';
+  const hemi = new T.HemisphereLight(day ? 0xd6edff : indoor ? 0xa6b6ce : 0x8daee2, indoor ? 0xa36c3d : 0x28364c, day ? 1.35 : .85);
+  const key = new T.DirectionalLight(warm ? 0xffb36b : indoor ? 0xffe3b4 : 0xffebd7, day ? 2.6 : indoor ? 2.1 : 2.5);
+  key.name='key-light';
+  key.position.set(warm ? -34 : -20, warm ? 12 : 38, -24);
+  const fill = new T.DirectionalLight(future ? 0x70cfff : 0x9bd6ff, day ? .45 : .85); fill.position.set(26, 16, 15);
+  const rim = new T.DirectionalLight(indoor ? 0xffd19a : 0x7ce3ff, day ? .6 : 1.2); rim.position.set(-12,12,38);
+  g.add(hemi, key, key.target, fill, fill.target, rim, rim.target); return g;
 }
 export function arch(b, x, z, width, height, text = 'ORPHE', color = '#22e3ff') {
   const frame = b.mat('#17243b'), glow = b.mat(color, { basic: true });

@@ -1,0 +1,214 @@
+[
+  {
+    "ok": true,
+    "results": {
+      "390": {
+        "overflow": false,
+        "lang": "ja",
+        "contexts": [
+          {
+            "w": 349,
+            "h": 279
+          },
+          {
+            "w": 349,
+            "h": 340
+          },
+          {
+            "w": 349,
+            "h": 279
+          }
+        ],
+        "light": "asset"
+      },
+      "1024": {
+        "overflow": false,
+        "lang": "ja",
+        "contexts": [
+          {
+            "w": 940,
+            "h": 521
+          },
+          {
+            "w": 620,
+            "h": 500
+          },
+          {
+            "w": 940,
+            "h": 521
+          }
+        ],
+        "light": "asset"
+      },
+      "1440": {
+        "overflow": false,
+        "lang": "ja",
+        "contexts": [
+          {
+            "w": 1280,
+            "h": 544
+          },
+          {
+            "w": 1003,
+            "h": 500
+          },
+          {
+            "w": 1280,
+            "h": 544
+          }
+        ],
+        "light": "asset"
+      }
+    },
+    "shots": [
+      ".shots/viewer-home-ja-1440.png",
+      ".shots/viewer-workbench-ja-1440.png",
+      ".shots/viewer-home-ja-1024.png",
+      ".shots/viewer-workbench-ja-1024.png",
+      ".shots/viewer-home-ja-390.png",
+      ".shots/viewer-workbench-ja-390.png",
+      ".shots/viewer-grid-ja.png",
+      ".shots/viewer-docs-ja.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-assets/ASSET-KIT/thumbs/env-light-gymnasium.jpg",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-assets/ASSET-KIT/thumbs/env-light-stadium.jpg",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-assets/ASSET-KIT/thumbs/env-light-street.jpg",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-assets/ASSET-KIT/thumbs/env-light-training.jpg",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-assets/ASSET-KIT/thumbs/env-weather.jpg",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-assets/ASSET-KIT/thumbs/env-particles.jpg",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-assets/ASSET-KIT/thumbs/env-sky.jpg"
+    ]
+  },
+  {
+    "ok": true,
+    "results": {
+      "390": {
+        "overflow": false,
+        "lang": "en",
+        "contexts": [
+          {
+            "w": 349,
+            "h": 279
+          },
+          {
+            "w": 349,
+            "h": 340
+          },
+          {
+            "w": 349,
+            "h": 279
+          }
+        ],
+        "light": "asset"
+      },
+      "1024": {
+        "overflow": false,
+        "lang": "en",
+        "contexts": [
+          {
+            "w": 940,
+            "h": 521
+          },
+          {
+            "w": 620,
+            "h": 500
+          },
+          {
+            "w": 940,
+            "h": 521
+          }
+        ],
+        "light": "asset"
+      },
+      "1440": {
+        "overflow": false,
+        "lang": "en",
+        "contexts": [
+          {
+            "w": 1280,
+            "h": 544
+          },
+          {
+            "w": 1003,
+            "h": 500
+          },
+          {
+            "w": 1280,
+            "h": 544
+          }
+        ],
+        "light": "asset"
+      }
+    },
+    "shots": [
+      ".shots/viewer-home-en-1440.png",
+      ".shots/viewer-workbench-en-1440.png",
+      ".shots/viewer-home-en-1024.png",
+      ".shots/viewer-workbench-en-1024.png",
+      ".shots/viewer-home-en-390.png",
+      ".shots/viewer-workbench-en-390.png",
+      ".shots/viewer-grid-en.png",
+      ".shots/viewer-docs-en.png"
+    ],
+    "logs": []
+  },
+  {
+    "ok": true,
+    "results": {
+      "context": {
+        "light": "asset",
+        "venue": true
+      }
+    },
+    "shots": [
+      ".shots/viewer-character-in-venue.png",
+      ".shots/viewer-composer.png"
+    ],
+    "logs": []
+  },
+  {
+    "ok": true,
+    "results": {
+      "fits": true
+    },
+    "shots": [
+      ".shots/viewer-sprint-1024.png"
+    ],
+    "logs": []
+  },
+  {
+    "ok": true,
+    "results": {
+      "fits": true
+    },
+    "shots": [
+      ".shots/viewer-gym-jump-1024.png"
+    ],
+    "logs": []
+  },
+  {
+    "ok": true,
+    "results": {
+      "fits": true
+    },
+    "shots": [
+      ".shots/viewer-future-step-1024.png"
+    ],
+    "logs": []
+  },
+  {
+    "ok": true,
+    "results": {
+      "fallback": {
+        "fallback": true,
+        "glbDisabled": true,
+        "cards": 75
+      }
+    },
+    "shots": [
+      ".shots/viewer-no-webgl.png"
+    ],
+    "logs": []
+  }
+]

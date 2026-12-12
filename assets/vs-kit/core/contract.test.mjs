@@ -9,6 +9,12 @@ const entries = [...manifest.modules.map(entry => ({ ...entry, url: new URL(`../
   { file: 'fixtures/character.js', url: new URL('../../../ASSET-KIT/fixtures/character.js', import.meta.url) },
   { file: 'fixtures/venue.js', url: new URL('../../../ASSET-KIT/fixtures/venue.js', import.meta.url) }];
 assert.ok(validateDescriptor({}).length >= 5, 'Malformed descriptors must report multiple independent problems');
+// Only full rigs promise the joint/animation interface; crowd batches do not.
+const fixture = await import('../../../ASSET-KIT/fixtures/character.js');
+const full = fixture.default.create(fakeTHREE), noRig = { ...full, anchors: {}, animations: undefined, play: undefined };
+assert.ok(validate({ ...fixture.default, rig: 'full' }, noRig).some(p => p.startsWith('anchors.')));
+assert.equal(validate({ ...fixture.default, rig: 'none' }, noRig).length, 0);
+full.dispose();
 const report = [], seen = new Set();
 let failures = 0;
 for (const entry of entries) {

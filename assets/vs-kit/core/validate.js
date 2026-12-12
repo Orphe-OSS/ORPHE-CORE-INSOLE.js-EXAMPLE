@@ -21,6 +21,7 @@ export function validateDescriptor(d) {
   if (typeof d.id !== 'string' || !/^(character|venue|prop|env)-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(d.id) || !d.id.startsWith(`${d.kind}-`)) problems.push('id: invalid or wrong kind prefix');
   for (const field of ['name', 'summary']) if (!bilingual(d[field])) problems.push(`${field}: Japanese and English required`);
   if (!Array.isArray(d.tags) || d.tags.some(v => typeof v !== 'string')) problems.push('tags: string array required');
+  if (d.rig !== undefined && !['full', 'none'].includes(d.rig)) problems.push('rig: full or none required');
   if (typeof d.create !== 'function') problems.push('create: function required');
   if (!Array.isArray(d.options)) problems.push('options: array required');
   const keys = new Set();
@@ -57,7 +58,7 @@ export function validateInstance(d, instance) {
     if (!point(camera?.position) || !point(camera?.lookAt)) problems.push('anchors.cameraDefault: position + lookAt required');
     if (!point(instance.anchors?.sun)) problems.push('anchors.sun: direction required');
   }
-  if (d.kind === 'character') {
+  if (d.kind === 'character' && (d.rig ?? 'full') === 'full') {
     for (const joint of joints) if (!instance.anchors?.[joint]?.isObject3D) problems.push(`anchors.${joint}: Object3D required`);
     if (!Array.isArray(instance.animations) || !instance.animations.length || instance.animations.some(v => typeof v !== 'string')) problems.push('animations: nonempty string array required');
     if (typeof instance.play !== 'function') problems.push('play: function required');

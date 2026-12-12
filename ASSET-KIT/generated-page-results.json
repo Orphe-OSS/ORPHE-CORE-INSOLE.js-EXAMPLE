@@ -1,0 +1,28 @@
+[
+  {
+    "ok": true,
+    "results": {
+      "state": {
+        "canvas": true,
+        "status": "localhost \u307e\u305f\u306f HTTPS \u3067\u958b\u3044\u3066\u304f\u3060\u3055\u3044\u3002 / Serve on localhost or HTTPS."
+      }
+    },
+    "shots": [
+      ".shots/viewer-generated-athlete.png"
+    ],
+    "logs": []
+  },
+  {
+    "ok": true,
+    "results": {
+      "state": {
+        "canvas": true,
+        "status": "localhost \u307e\u305f\u306f HTTPS \u3067\u958b\u3044\u3066\u304f\u3060\u3055\u3044\u3002 / Serve on localhost or HTTPS."
+      }
+    },
+    "shots": [
+      ".shots/viewer-generated-venue.png"
+    ],
+    "logs": []
+  }
+]

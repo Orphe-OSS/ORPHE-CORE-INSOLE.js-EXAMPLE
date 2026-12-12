@@ -1,150 +1,134 @@
-# VIEWER 実装・検証レポート
+# VIEWER + SHOWCASE art-pass review
 
-担当範囲だけを変更しました。実アセット75件（キャラクター6、会場6、小道具50、環境13）と、閲覧機能の検証用素材2件を扱えます。コミット・push・PR作成は行っていません。
+変更は `ASSET-KIT/**`、`assets/vs-kit/core/**`、キットREADMEに限定しました。素材モジュールは各担当の更新を読み込み、最後に再走査・再撮影しています。commit / push / PRはしていません。
 
-## 変更ファイル
+## Changed files / 変更ファイル
 
-| ファイル | 内容 |
+| File | Change |
 |---|---|
-| `ASSET-KIT/index.html` | 日英の検索・一覧・詳細・合成・説明・コードダイアログ。既存analyticsタグ。 |
-| `ASSET-KIT/style.css` | 指定LPトークン、PC/モバイル、フォーカス、タップ領域、reduced motion。 |
-| `ASSET-KIT/viewer.js` | モジュール別の失敗分離、遅延サムネイル、設定、動き・状態、配置点、合成、深いリンク、guard付き解析呼び出し。 |
-| `ASSET-KIT/icon.svg` / `thumbnail.svg` | このセッションで描いたオリジナルSVG。 |
-| `ASSET-KIT/fixtures/character.js` / `venue.js` | 小さな検証用素材。`?fixtures=1`で使用。 |
-| `ASSET-KIT/catalog-entry.json` | 既存developer-tool形式の追加案。ルートcatalogは未変更。 |
-| `ASSET-KIT/README.md` | 作成情報、根拠、検証手順、TODO(owner)。FW欄は空欄。 |
-| `assets/vs-kit/index.js` | partsの防御的読み込み、manifestフォールバック、assets/get/create/byKind/version。 |
-| `assets/vs-kit/core/scan.mjs` / `manifest.json` | 実行せず静的走査するスキャナーと75件の生成済み一覧。 |
-| `assets/vs-kit/core/validate.js` | descriptor、instance、関節、bounds、stats、budgetsの検証と実geometry計数。 |
-| `assets/vs-kit/core/options.js` | 型変換・範囲制限・URL設定・選択値の日英ラベル。 |
-| `assets/vs-kit/core/state-options.js` | 実モジュールで確認したsetStateの操作欄。未知のstateには手動JSON入力。 |
-| `assets/vs-kit/core/stage.js` | 共通レンダラー、カメラ、照明、時間、デバッグ表示、WebGL fallback、破棄。 |
-| `assets/vs-kit/core/export.js` | skinとinstance位置を保つGLB、透過PNG、コード断片、完全HTML、確認済みSDK APIの接続プレースホルダー。 |
-| `assets/vs-kit/core/fake-three.mjs` / `contract.test.mjs` | 全モジュールをfake THREEで生成・検証・更新・破棄するNode構造テスト。 |
-| `assets/vs-kit/README.md` | 契約・読み込み・共通ステージ・書き出し・追加手順・ライセンス。 |
-| `ASSET-KIT/REVIEW.md` / `review-data.json` | このレビューと機械可読の実測結果。 |
+| `ASSET-KIT/index.html`, `style.css` | 日英の製品ページ、ヒーロー、3つのスターター、写真入りガイド、狭い画面の配置。 |
+| `ASSET-KIT/viewer.js` | 会場の照明を尊重する表示、展示台と会場合成、プレイヤー視点、保存済み＋再描画サムネイル、言語を保持するリンク。 |
+| `ASSET-KIT/showcase.js` | スタジアム・3人の走者・小道具のヒーロー。サムネイルrendererを共用し、2D canvasへ写します。 |
+| `ASSET-KIT/starters/common.js`, `starter.css` | SDK接続・入力・結果の共通処理、キーボード・タップ、非対応ブラウザの説明。 |
+| `ASSET-KIT/starters/{sprint,gym-jump,future-step}/{index.html,game.js}` | 60 mレース、合図でジャンプとリプレイ、24拍の左右ステップ。 |
+| `ASSET-KIT/thumbnail.jpg`, `catalog-entry.json` | 16:10の実描画画像とギャラリー追加案。ルートcatalogは未変更です。 |
+| `ASSET-KIT/media/*.jpg`, `thumbs/*.jpg` | 3会場、スターター、アスリートの並び、全75素材の保存済み画像。 |
+| `ASSET-KIT/README.md`, `assets/vs-kit/README.md` | 作成情報、コピーして新exampleにする手順、写真付き全素材一覧、契約と書き出しの説明。FWは未記入です。 |
+| `assets/vs-kit/core/stage.js` | 展示台・影・背景・照明、turntable、spawnから1.7 mの視点、カメラとリソースの管理。 |
+| `assets/vs-kit/core/export.js` | 現在のホストから解決する生成コード、会場の照明、GLB用の一時的な材質変換、透過PNG。 |
+| `assets/vs-kit/core/validate.js`, `contract.test.mjs`, `fake-three.mjs` | rig:noneを除外する関節検証、回帰テスト、更新された素材APIの構造テスト用ダブル。 |
+| `assets/vs-kit/core/scan.mjs` | default exportされた通常のヘルパーを素材と誤認しない走査。 |
+| `ASSET-KIT/check.mjs`, `capture-review.py`, `*-results.json`, `review-data.json`, `REVIEW.md` | 担当範囲の実パス検査・行数・画像サイズ、再撮影用ツール、検証結果と本レビュー。 |
 
-## 実装上の選択・制限
+## Verification / 検証
 
-- バッチ描画された椅子や観客は、r160のGLB互換性を優先して一時的に通常meshへ展開します。会場GLBは大きくなり得ます。元オブジェクトは変更しません。
-- GLBは現在の形状・姿勢のスナップショットです。JavaScriptで動くアニメーションはコード出力で保持します。
-- サムネイルは共有描画面1個から作り、詳細用と合わせてWebGL contextは最大2個です。保存先はこのタブのメモリです。
-- state schemaのない素材には、ソースで確認したアダプターと、名前＋JSONの汎用入力を用意しています。stateを推測して自動送信しません。
-- センサースターターは接続と加速度・角速度の受け口までです。装着軸・中立姿勢・ゲーム入力変換は明示したTODOです。
-- 正式site-kitはまだ統合されていないため、指定のsite-analyticsタグとguard付きasset-view / asset-export呼び出しを使っています。追加の計測・フィードバック機構はありません。
+- `node assets/vs-kit/core/scan.mjs`: 4 parts / 75 assets。public helperは素材一覧に入りません。
+- `node assets/vs-kit/core/contract.test.mjs`: 75実素材＋2 fixture、失敗0件。fake THREEは構造のみで、実際の形状やGPU速度の証明ではありません。
+- `window.__assetKit.inspectAll()`: 実r160で全素材を生成・更新・破棄し、実geometry・stats・texture予算を確認。75/75読込・検証OK、最終走査で観測した最大生成時間は38.2 msでした。結果は `review-data.json` / `final-framing-results.json`。
+- キーボード入力をdispatchして3ゲームを完走。結果イベントは各1回、数値のみ。スプリント60 m、ジャンプと横からの再生、24/24ステップを確認。`starter-test-results.json`。
+- 1440×900 / 1024×768 / 390×844、日英、ヒーロー・詳細・一覧・説明・会場内のキャラクター・合成を確認。390 pxで横はみ出しなし。`viewer-test-results.json`。
+- Bluetoothを無効化したスターターでも操作可能。WebGL無効時は説明・コード・静止画を表示。reduced motionでは自動再生とturntableを停止。
+- GLBをアスリート・scoreboard・future arenaで書き出してGLTFLoaderで再読込。頂点色とcanvas textureを確認。走行姿勢の再読込画像: `.shots/viewer-glb-roundtrip-final.png`。
+- 生成した2ページ（アスリート / 接続欄つき未来アリーナ）をURL置換なしでbridgeから実行。画像: `.shots/viewer-generated-{athlete,venue}.png`。
+- `node ASSET-KIT/check.mjs`: 担当HTMLの参照実在、各スターターHTML＋game.jsが200行未満、サムネイル200 KB以下を検査。各ページはHTML＋game.jsで77 / 83 / 89行。最終画像は1152×720、128,101 bytesです。
+- `node scripts/check-syntax.mjs` / `git diff --check`を実行。ルート `check-links.mjs` は12件の指摘を返します。ネストしたページの正常な `../../` 参照を「リポジトリ外」と判定します。特に指定どおりの `../../../assets/js/site-analytics.js` も誤検出します。担当外のcheckerは変更していません。
+- 最終一覧画像で体育館のカメラが壁に入る問題を発見し、狭い表示では位置を後退させず画角を調整するよう修正。全75サムネイルを再生成し、3会場の390 px表示を再撮影しました。`venue-framing-results.json`。画面外の詳細表示は描画を休止します。
+- 最後の全ページ確認は横はみ出しなし、カード75枚、WebGL context 2個、console logsは空でした。`final-framing-results.json`。
+- 制作中の画像未生成による404は、全画像を保存した後の再確認と区別しています。日本語の最終確認は `japanese-final-results.json`。
 
-## 検証
+## Limits and TODO(owner)
 
-- `node scripts/check-links.mjs`: OK。
-- `node scripts/check-syntax.mjs`: OK（生成HTMLを含む321 scripts）。生成HTMLは検証後に削除しました。
-- `git diff --check`: OK。
+- 実機・FW・装着軸・入力しきい値は未確認です。確認するFW、実機検証担当と日付を決め、検証後に記録してください。互換FWや実機確認結果を推測で埋めていません。
+- ライセンス・利用配布条件は未定です。公開先、ルートcatalog、共通site-kitのタグ正規化は統合担当の作業です。
+- GLBは姿勢と見た目のスナップショットです。JavaScriptの動作、加算合成の光の見え方、間欠的な粒子の再生はglTFへ完全には移りません。コード出力は元の動作を保持します。
+- ChromeのソフトウェアWebGLで検査しました。実GPUでの60fps、Android・iOS・Safari・Firefox・Bluefy実機、全オプション組合せは未確認です。
+- 半透明の効果・細いネット・ロープは静止画と実ゲーム内で見え方が変わります。下表に残る視認性の問題を記載しました。
+- `scripts/check-links.mjs` の階層判定は担当外です。相対パスを解決してからルート内かどうかを調べる修正が必要です。
 
-- `node assets/vs-kit/core/scan.mjs`: 4 parts / 75 modules / 不明IDなし。
-- `node assets/vs-kit/core/contract.test.mjs`: 実75＋fixture2を生成。観客の17関節アンカー不足で1 assetがfail。fake THREEは構造用で、実geometryや実機性能の証明ではありません。
-- 実three.js r160の`window.__assetKit.inspectAll()`: 75/75生成・更新・破棄可能。契約違反は観客の関節アンカーのみ。報告statsとgeometry計数の不一致、既定設定の予算超過、1024²超のtextureなし。
-- render bridge: 1440×900 / 390×844、日英、検索、種類、URLのopt.height=1.2、矢印キーのカメラ操作、動き・時刻、配置点、合成、コードダイアログを確認。横スクロールなし。通常動作のconsole error / exception / failed requestなし。
-- GLB: 実素材合成を再読込（661,300 bytes / 103 meshes）、アスリートを再読込（565,720 bytes / 1 skinned mesh / 17 bones）。fixture会場も6 meshesで再読込。
-- GLBの走行姿勢も4頂点で往復比較し、最大誤差は2.39e-8 m未満でした。再読込した姿勢の画像は`viewer-glb-roundtrip-pose.png`です。
-- PNG: 実際のBlobを読み、透過指定時の左上alpha=0を確認。
-- 失敗注入: 存在しないimportを1件追加しても残り2件が使え、create例外もカードに出て再生成できることを確認。意図した404以外の例外なし。
-- WebGLを無効化: PC/モバイルで説明とコードが使用可能、GLB/PNGは無効、健康表示は「未描画」。console errorなし。
-- 生成HTML: URLだけをbridgeへ置換して再実行。センサー接続非対応時の説明と2つの無効化ボタンを確認。実機接続はしていません。
-- reduced-motionのJS設定では初期再生がoff。CSSにもreduced-motion対応あり。
-- テレメトリーstubでasset IDだけが送られることを確認。入力文字はURLにもイベントにも含めず、利用者が求めたコード出力には保持します。
-- 実機、実GPU上の60fps、Safari/Firefox/Bluefyの実ブラウザ、全オプション組合せ、全モーション位相は未検証です。
+## Sources / 根拠
 
-## 根拠
+- 見た目: 指定SDK LPの `css/landing.css` と、HURDLE / PINGPONG / JUMP / START のソース・描画。ゲームコードや外部素材は複製していません。
+- SDK: `motion-basics/assets/motion-basics-CVcUN9jB.min.js` のoutroコード、`GAME-SUPER-START/index.html` のv0.5.0 URL。加速度の単位Gも同じoutroのコメントにあります。
+- 素材: 現在の各descriptor・options・anchors・state実装。人物・FW・製品仕様などの事実は追加していません。
 
-- 指定のSDK LP `css/landing.css`、既存SUPERゲームのソース・STARTのbridge画面をデザイン参照にしました。ゲームのコードや既存アートは複製していません。
-- SDKはルートREADME・GAME-SUPER-START/index.htmlのv0.5.0 URLと、motion-basicsのoutroにあるOrpheCoreInsole / coreProfile / on / beginを使用しました。
-- 各アセットの名称・説明・選択値・挙動は、並行作業の実モジュールから取得しています。
-- three.js APIは公式ドキュメントとContext7で確認し、r160の実行結果で検証しました。
+## Asset-by-asset visual review / 全75素材
 
-## TODO(owner)・担当外
+すべて既定オプション、固定時刻0.3秒を基準に撮影しました。比較画像は `.shots/viewer-contact-<id>.jpg`、種類別一覧は `.shots/viewer-overview-<kind>-<n>.jpg`。特定の静止姿勢のレビューで、全モーション・全オプションの保証ではありません。
 
-- ライセンスと作成者の確定。ページには「ライセンスは未定（リポジトリの方針に従います）」と記載。
-- 観客をcharacter契約に合わせて17関節アンカーを公開するか、バッチ専用資産として契約を明確化するかをCHARACTERS担当と決める。該当モジュールは変更していません。
-- 任意のセンサースターターを実機で確認する場合のFW・確認者・確認日。FWの互換性や実機確認結果は記入していません。
-- 公開・ルートcatalog追加・3つの入口リンク・site-kit統合は他担当の作業です。生成HTMLの正規URLは公開後に利用可能です。
-
-## 全75アセットの目視レビュー
-
-画像は作業ツリーの`.shots/`にあります。以下は初期設定を単体で表示し、時刻0.3秒で取得した画像です。その他の設定・動き全体を保証する表ではありません。
-
-| Asset ID | 読込 | 契約上の問題 | スクリーンショット名 | 見た目の所見 |
+| Asset ID | Loads | Validation | Screenshot | Remaining visual limits / 所見 |
 |---|---|---|---|---|
-| `character-athlete` | OK | なし | `review-character-athlete.png` | 初期表示で重大な問題なし |
-| `character-crowd-person` | OK | 17関節アンカーなし | `review-character-crowd-person.png` | 簡略形状は表示できますが、17個の関節アンカーがありません。 |
-| `character-mascot` | OK | なし | `review-character-mascot.png` | 初期表示で重大な問題なし |
-| `character-official` | OK | なし | `review-character-official.png` | 初期表示で重大な問題なし |
-| `character-rival-hologram` | OK | なし | `review-character-rival-hologram.png` | 初期表示で重大な問題なし |
-| `character-robot` | OK | なし | `review-character-robot.png` | 浮遊する頭・手足のドローン形状です。通常の人型シルエットとは異なります。 |
-| `venue-athletics-stadium` | OK | なし | `review-venue-athletics-stadium.png` | 初期表示で重大な問題なし |
-| `venue-boxing-hall` | OK | なし | `review-venue-boxing-hall.png` | 初期表示で重大な問題なし |
-| `venue-future-arena` | OK | なし | `review-venue-future-arena.png` | 初期表示で重大な問題なし |
-| `venue-gymnasium` | OK | なし | `review-venue-gymnasium.png` | 初期視点では屋根の梁が床線に重なります。コート中心の近景もあると使いやすくなります。 |
-| `venue-street-course` | OK | なし | `review-venue-street-course.png` | 初期の明るい地面と遠景のコントラストが低めです。 |
-| `venue-training-room` | OK | なし | `review-venue-training-room.png` | 初期表示で重大な問題なし |
-| `prop-agility-ladder` | OK | なし | `review-prop-agility-ladder.png` | 初期表示で重大な問題なし |
-| `prop-balance-board` | OK | なし | `review-prop-balance-board.png` | 初期表示で重大な問題なし |
-| `prop-banner` | OK | なし | `review-prop-banner.png` | 初期表示で重大な問題なし |
-| `prop-barrier-fence` | OK | なし | `review-prop-barrier-fence.png` | 初期表示で重大な問題なし |
-| `prop-basketball-hoop` | OK | なし | `review-prop-basketball-hoop.png` | 初期表示で重大な問題なし |
-| `prop-basketball` | OK | なし | `review-prop-basketball.png` | 初期表示で重大な問題なし |
-| `prop-bench` | OK | なし | `review-prop-bench.png` | 初期表示で重大な問題なし |
-| `prop-camera-crane` | OK | なし | `review-prop-camera-crane.png` | 初期表示で重大な問題なし |
-| `prop-camera-drone` | OK | なし | `review-prop-camera-drone.png` | 初期表示で重大な問題なし |
-| `prop-checkpoint-ring` | OK | なし | `review-prop-checkpoint-ring.png` | 初期表示で重大な問題なし |
-| `prop-confetti-cannon` | OK | なし | `review-prop-confetti-cannon.png` | 初期表示で重大な問題なし |
-| `prop-core` | OK | なし | `review-prop-core.png` | 初期表示で重大な問題なし |
-| `prop-countdown-lights` | OK | なし | `review-prop-countdown-lights.png` | 初期表示で重大な問題なし |
-| `prop-distance-board` | OK | なし | `review-prop-distance-board.png` | 初期表示で重大な問題なし |
-| `prop-dumbbells` | OK | なし | `review-prop-dumbbells.png` | 初期表示で重大な問題なし |
-| `prop-finish-tape` | OK | なし | `review-prop-finish-tape.png` | 初期表示で重大な問題なし |
-| `prop-flag` | OK | なし | `review-prop-flag.png` | 初期表示で重大な問題なし |
-| `prop-footprint-markers` | OK | なし | `review-prop-footprint-markers.png` | 初期表示で重大な問題なし |
-| `prop-high-jump` | OK | なし | `review-prop-high-jump.png` | 初期表示で重大な問題なし |
-| `prop-hurdle` | OK | なし | `review-prop-hurdle.png` | 初期表示で重大な問題なし |
-| `prop-insole` | OK | なし | `review-prop-insole.png` | 初期表示で重大な問題なし |
-| `prop-jump-rope` | OK | なし | `review-prop-jump-rope.png` | 細いロープが暗い背景に同化しやすく、遠景では見落とします。 |
-| `prop-lane-cones` | OK | なし | `review-prop-lane-cones.png` | 初期表示で重大な問題なし |
-| `prop-led-screen` | OK | なし | `review-prop-led-screen.png` | 初期表示で重大な問題なし |
-| `prop-medal` | OK | なし | `review-prop-medal.png` | 金属部分は光の方向によって暗くなります。ゲーム側の照明でも確認が必要です。 |
-| `prop-paddle` | OK | なし | `review-prop-paddle.png` | 初期表示で重大な問題なし |
-| `prop-podium` | OK | なし | `review-prop-podium.png` | 初期表示で重大な問題なし |
-| `prop-punch-pads` | OK | なし | `review-prop-punch-pads.png` | 初期表示で重大な問題なし |
-| `prop-punching-bag` | OK | なし | `review-prop-punching-bag.png` | 初期表示で重大な問題なし |
-| `prop-racket` | OK | なし | `review-prop-racket.png` | 初期表示で重大な問題なし |
-| `prop-relay-baton` | OK | なし | `review-prop-relay-baton.png` | 初期表示で重大な問題なし |
-| `prop-scoreboard` | OK | なし | `review-prop-scoreboard.png` | 初期表示で重大な問題なし |
-| `prop-shoe-core` | OK | なし | `review-prop-shoe-core.png` | 初期表示で重大な問題なし |
-| `prop-soccer-ball` | OK | なし | `review-prop-soccer-ball.png` | 初期表示で重大な問題なし |
-| `prop-soccer-goal` | OK | なし | `review-prop-soccer-goal.png` | 初期表示で重大な問題なし |
-| `prop-speaker-stack` | OK | なし | `review-prop-speaker-stack.png` | 初期表示で重大な問題なし |
-| `prop-speed-ball` | OK | なし | `review-prop-speed-ball.png` | 初期表示で重大な問題なし |
-| `prop-starting-blocks` | OK | なし | `review-prop-starting-blocks.png` | 初期表示で重大な問題なし |
-| `prop-table-tennis-ball` | OK | なし | `review-prop-table-tennis-ball.png` | 初期表示で重大な問題なし |
-| `prop-table-tennis-table` | OK | なし | `review-prop-table-tennis-table.png` | 初期表示で重大な問題なし |
-| `prop-takeoff-board` | OK | なし | `review-prop-takeoff-board.png` | 初期表示で重大な問題なし |
-| `prop-target-panels` | OK | なし | `review-prop-target-panels.png` | 初期表示で重大な問題なし |
-| `prop-tennis-ball` | OK | なし | `review-prop-tennis-ball.png` | 初期表示で重大な問題なし |
-| `prop-tennis-net` | OK | なし | `review-prop-tennis-net.png` | 初期表示で重大な問題なし |
-| `prop-timing-gate` | OK | なし | `review-prop-timing-gate.png` | 初期表示で重大な問題なし |
-| `prop-trophy` | OK | なし | `review-prop-trophy.png` | 金属部分は光の方向によって暗くなります。ゲーム側の照明でも確認が必要です。 |
-| `prop-volleyball-net` | OK | なし | `review-prop-volleyball-net.png` | 初期表示で重大な問題なし |
-| `prop-volleyball` | OK | なし | `review-prop-volleyball.png` | 初期表示で重大な問題なし |
-| `prop-water-bottle` | OK | なし | `review-prop-water-bottle.png` | 初期表示で重大な問題なし |
-| `prop-yoga-mat` | OK | なし | `review-prop-yoga-mat.png` | 初期表示で重大な問題なし |
-| `env-camera-flashes` | OK | なし | `review-env-camera-flashes.png` | 初期距離・時刻0.3秒の静止画では発光がほぼ見えません。時間変化と近景での確認が必要です。 |
-| `env-crowd` | OK | なし | `review-env-crowd.png` | 初期表示で重大な問題なし |
-| `env-ground-fog` | OK | なし | `review-env-ground-fog.png` | 淡い霧です。暗い床のある合成シーンで見え方を確認すると判断しやすいです。 |
-| `env-light-beams` | OK | なし | `review-env-light-beams.png` | 初期表示で重大な問題なし |
-| `env-light-boxing` | OK | なし | `review-env-light-boxing.png` | 照明比較用の白い見本を閲覧側で表示しています。見本はGLB対象外です。 |
-| `env-light-future` | OK | なし | `review-env-light-future.png` | 照明比較用の白い見本を閲覧側で表示しています。見本はGLB対象外です。 |
-| `env-light-gymnasium` | OK | なし | `review-env-light-gymnasium.png` | 照明比較用の白い見本を閲覧側で表示しています。見本はGLB対象外です。 |
-| `env-light-stadium` | OK | なし | `review-env-light-stadium.png` | 照明比較用の白い見本を閲覧側で表示しています。見本はGLB対象外です。 |
-| `env-light-street` | OK | なし | `review-env-light-street.png` | 照明比較用の白い見本を閲覧側で表示しています。見本はGLB対象外です。 |
-| `env-light-training` | OK | なし | `review-env-light-training.png` | 照明比較用の白い見本を閲覧側で表示しています。見本はGLB対象外です。 |
-| `env-particles` | OK | なし | `review-env-particles.png` | 初期距離では粒が小さく、静止画での視認性は低めです。 |
-| `env-sky` | OK | なし | `review-env-sky.png` | 球の外からではなく内部から表示するよう、閲覧側でカメラを調整しています。 |
-| `env-weather` | OK | なし | `review-env-weather.png` | 初期距離の静止画では雨粒がかなり薄く見えます。 |
+| `character-athlete` | OK | OK | `.shots/viewer-after-character-athlete.jpg` | 服と靴の厚みが読み取れます。近距離では肩・肘の接合が見え、写真風の人体ではありません。 |
+| `character-crowd-person` | OK | OK | `.shots/viewer-after-character-crowd-person.jpg` | 群衆用の箱型シルエットです。単体の主役には粗いですが、rig:noneとして契約に適合します。 |
+| `character-mascot` | OK | OK | `.shots/viewer-after-character-mascot.jpg` | 明るい輪郭と顔が読み取れます。細い腕は遠景では省略されて見えます。 |
+| `character-official` | OK | OK | `.shots/viewer-after-character-official.jpg` | 縞のユニフォームと名札が判別できます。小さな札の文字はカードサイズでは読めません。 |
+| `character-rival-hologram` | OK | OK | `.shots/viewer-after-character-rival-hologram.jpg` | 半透明の輪郭が読み取れます。明るい床では細線のコントラストが下がります。 |
+| `character-robot` | OK | OK | `.shots/viewer-after-character-robot.jpg` | 浮遊した胴体・手足の意図が明確です。人型の接地動作の代用には向きません。 |
+| `venue-athletics-stadium` | OK | OK | `.shots/viewer-after-venue-athletics-stadium.jpg` | 観客席・トラック・照明が一体で読み取れます。既定は競技場内の構図で、敷地全体を見るには上面表示が必要です。 |
+| `venue-boxing-hall` | OK | OK | `.shots/viewer-after-venue-boxing-hall.jpg` | リングは明るく、客席は暗い舞台です。客席側の機材は遠景で黒く沈みます。 |
+| `venue-future-arena` | OK | OK | `.shots/viewer-after-venue-future-arena.jpg` | リング・柱・床の光に奥行きがあります。点光の眩しさを強くする後処理は使っていません。 |
+| `venue-gymnasium` | OK | OK | `.shots/viewer-after-venue-gymnasium.jpg` | 木の床・窓・舞台が判別できます。斜め視点では屋根の梁が上側に入ります。 |
+| `venue-street-course` | OK | OK | `.shots/viewer-after-venue-street-course.jpg` | 進行方向とコース設備が読み取れます。遠景の地面と空の境界は単純です。 |
+| `venue-training-room` | OK | OK | `.shots/viewer-after-venue-training-room.jpg` | 室内の床目盛りと壁面が明確です。開いた壁側から見るため、独立した建物の外観ではありません。 |
+| `prop-agility-ladder` | OK | OK | `.shots/viewer-after-prop-agility-ladder.jpg` | 黄色い段が読み取れます。低い平面形状なので、正面の目線からはほぼ線になります。 |
+| `prop-balance-board` | OK | OK | `.shots/viewer-after-prop-balance-board.jpg` | 縁と足を置く面が分かれています。既定の静止画では傾きの動きは伝わりません。 |
+| `prop-banner` | OK | OK | `.shots/viewer-after-prop-banner.jpg` | 支柱と幕の面が明確です。短い文字向けで、長文はカードサイズでは読めません。 |
+| `prop-barrier-fence` | OK | OK | `.shots/viewer-after-prop-barrier-fence.jpg` | 柵と足元が読み取れます。遠景では細い縦棒が省略されます。 |
+| `prop-basketball-hoop` | OK | OK | `.shots/viewer-after-prop-basketball-hoop.jpg` | 背板・リング・ネットが判別できます。透明背板は背景色に左右されます。 |
+| `prop-basketball` | OK | OK | `.shots/viewer-after-prop-basketball.jpg` | オレンジの皮と黒い溝が明確です。極端な近接ではテクスチャ解像度が見えます。 |
+| `prop-bench` | OK | OK | `.shots/viewer-after-prop-bench.jpg` | 木の座面と金属の脚が読み取れます。目立つ破綻は見られません。 |
+| `prop-camera-crane` | OK | OK | `.shots/viewer-after-prop-camera-crane.jpg` | 支柱と長い腕の形が判別できます。小さなカメラ部分は遠景で細く見えます。 |
+| `prop-camera-drone` | OK | OK | `.shots/viewer-after-prop-camera-drone.jpg` | 4本の腕と着陸脚が明確です。プロペラは小さいので動作中の近景も必要です。 |
+| `prop-checkpoint-ring` | OK | OK | `.shots/viewer-after-prop-checkpoint-ring.jpg` | 太い縁と発光部分が読み取れます。正面から離れた角度では輪の開口が狭くなります。 |
+| `prop-confetti-cannon` | OK | OK | `.shots/viewer-after-prop-confetti-cannon.jpg` | 筒と台座が判別できます。静止画だけでは発射状態を示せません。 |
+| `prop-core` | OK | OK | `.shots/viewer-after-prop-core.jpg` | 丸みのある筐体と発光面が見えます。製品仕様や寸法を示す資料には使えません。 |
+| `prop-countdown-lights` | OK | OK | `.shots/viewer-after-prop-countdown-lights.jpg` | 3灯と表示板が明確です。ゲームでcountを更新する必要があります。 |
+| `prop-distance-board` | OK | OK | `.shots/viewer-after-prop-distance-board.jpg` | 数字の面と台座が読み取れます。小さいカードでは単位の文字が細くなります。 |
+| `prop-dumbbells` | OK | OK | `.shots/viewer-after-prop-dumbbells.jpg` | 重り・グリップの材質が分かれています。暗い地面では輪郭照明が必要です。 |
+| `prop-finish-tape` | OK | OK | `.shots/viewer-after-prop-finish-tape.jpg` | テープと2本の支柱が判別できます。遠景ではテープの文字は読めません。 |
+| `prop-flag` | OK | OK | `.shots/viewer-after-prop-flag.jpg` | 旗と支柱の形が明確です。小さい旗の文字は近景向けです。 |
+| `prop-footprint-markers` | OK | OK | `.shots/viewer-after-prop-footprint-markers.jpg` | 左右の色と足型が明確です。小さな平面素材なのでゲーム側でサイズ調整が必要です。 |
+| `prop-high-jump` | OK | OK | `.shots/viewer-after-prop-high-jump.jpg` | マット・バー・支柱が判別できます。全体表示ではバーの細さが目立ちます。 |
+| `prop-hurdle` | OK | OK | `.shots/viewer-after-prop-hurdle.jpg` | 厚い横木と重い台座が読み取れます。初期設定で目立つ交差はありません。 |
+| `prop-insole` | OK | OK | `.shots/viewer-after-prop-insole.jpg` | 中敷きの輪郭と複数の面が判別できます。実際のセンサー配置を説明する図ではありません。 |
+| `prop-jump-rope` | OK | OK | `.shots/viewer-after-prop-jump-rope.jpg` | 持ち手と輪になったロープが見えます。遠景でのロープのコントラストはまだ弱めです。 |
+| `prop-lane-cones` | OK | OK | `.shots/viewer-after-prop-lane-cones.jpg` | 円錐の列が明確です。離れると上面の小さなディテールは消えます。 |
+| `prop-led-screen` | OK | OK | `.shots/viewer-after-prop-led-screen.jpg` | 表示面とフレームが明確です。文字は正面から見る配置が適しています。 |
+| `prop-medal` | OK | OK | `.shots/viewer-after-prop-medal.jpg` | リボンと金属のメダルが分かれています。メダル表面は照明角度で暗くなります。 |
+| `prop-paddle` | OK | OK | `.shots/viewer-after-prop-paddle.jpg` | ラバー面・木の縁・持ち手が判別できます。裏面との比較は回転表示で確認できます。 |
+| `prop-podium` | OK | OK | `.shots/viewer-after-prop-podium.jpg` | 3段の高さと縁が明確です。小さな順位表示は近景向けです。 |
+| `prop-punch-pads` | OK | OK | `.shots/viewer-after-prop-punch-pads.jpg` | 厚みと丸い当て面が明確です。人物の手への装着はゲーム側で合わせます。 |
+| `prop-punching-bag` | OK | OK | `.shots/viewer-after-prop-punching-bag.jpg` | 吊り具・袋・枠が読み取れます。実物の柔らかい変形は表現しません。 |
+| `prop-racket` | OK | OK | `.shots/viewer-after-prop-racket.jpg` | フレーム・ガット・持ち手が判別できます。遠景ではガットが面に見えます。 |
+| `prop-relay-baton` | OK | OK | `.shots/viewer-after-prop-relay-baton.jpg` | 筒の厚みと帯が明確です。材質はスタイル化されています。 |
+| `prop-scoreboard` | OK | OK | `.shots/viewer-after-prop-scoreboard.jpg` | 数字と脚が読み取れます。GLBでは更新ロジックが残らず表示時点の文字になります。 |
+| `prop-shoe-core` | OK | OK | `.shots/viewer-after-prop-shoe-core.jpg` | 靴と上のデバイスを見分けられます。製品の装着説明を保証する図ではありません。 |
+| `prop-soccer-ball` | OK | OK | `.shots/viewer-after-prop-soccer-ball.jpg` | 黒白のパネルが明確です。縫い目はテクスチャ表現です。 |
+| `prop-soccer-goal` | OK | OK | `.shots/viewer-after-prop-soccer-goal.jpg` | 枠とネットを判別できます。細かい網は遠景で密な面に見えます。 |
+| `prop-speaker-stack` | OK | OK | `.shots/viewer-after-prop-speaker-stack.jpg` | 複数のスピーカーと外枠が読めます。暗い会場では輪郭照明が必要です。 |
+| `prop-speed-ball` | OK | OK | `.shots/viewer-after-prop-speed-ball.jpg` | 土台・腕・吊られたボールが明確です。ボール単体の大きさは小さめです。 |
+| `prop-starting-blocks` | OK | OK | `.shots/viewer-after-prop-starting-blocks.jpg` | 左右の踏み面とレールが判別できます。微細な溝は近景向けです。 |
+| `prop-table-tennis-ball` | OK | OK | `.shots/viewer-after-prop-table-tennis-ball.jpg` | 丸い輪郭とハイライトが明確です。単体ではスケールが分からないため1.7 m表示が役立ちます。 |
+| `prop-table-tennis-table` | OK | OK | `.shots/viewer-after-prop-table-tennis-table.jpg` | 天板・ネット・脚が明確です。全体表示で細い脚は暗くなります。 |
+| `prop-takeoff-board` | OK | OK | `.shots/viewer-after-prop-takeoff-board.jpg` | 白い板と差し色が見えます。床に近い平面素材です。 |
+| `prop-target-panels` | OK | OK | `.shots/viewer-after-prop-target-panels.jpg` | 複数の色付き目標と支柱が明確です。正面に近い角度が適しています。 |
+| `prop-tennis-ball` | OK | OK | `.shots/viewer-after-prop-tennis-ball.jpg` | 黄緑の表面と白い継ぎ目が明確です。毛羽は形状ではなく表面表現です。 |
+| `prop-tennis-net` | OK | OK | `.shots/viewer-after-prop-tennis-net.jpg` | たるみと上端が読み取れます。カードサイズでは網が細かく潰れます。 |
+| `prop-timing-gate` | OK | OK | `.shots/viewer-after-prop-timing-gate.jpg` | 支柱とタイミング線を判別できます。細い線の視認性は背景に依存します。 |
+| `prop-trophy` | OK | OK | `.shots/viewer-after-prop-trophy.jpg` | 金属のカップ・取っ手・台座が明確です。暗い環境では反射の手掛かりが弱くなります。 |
+| `prop-volleyball-net` | OK | OK | `.shots/viewer-after-prop-volleyball-net.jpg` | 高い支柱と上端が判別できます。ネットの細かさは近景で確認してください。 |
+| `prop-volleyball` | OK | OK | `.shots/viewer-after-prop-volleyball.jpg` | 色分けしたパネルが明確です。縫い目はテクスチャです。 |
+| `prop-water-bottle` | OK | OK | `.shots/viewer-after-prop-water-bottle.jpg` | キャップ・胴体・帯の材質差が読めます。目立つ破綻はありません。 |
+| `prop-yoga-mat` | OK | OK | `.shots/viewer-after-prop-yoga-mat.jpg` | 厚みと面の模様が読み取れます。低い角度では平面に近く見えます。 |
+| `env-camera-flashes` | OK | OK | `.shots/viewer-after-env-camera-flashes.jpg` | 間欠的な光なので、既定時刻の静止画では弱く見えます。客席と組み合わせた再生確認が必要です。 |
+| `env-crowd` | OK | OK | `.shots/viewer-after-env-crowd.jpg` | 色のある群衆として読み取れます。単体の顔は持ちません。 |
+| `env-ground-fog` | OK | OK | `.shots/viewer-after-env-ground-fog.jpg` | 床に薄い雲状の層が見えます。明るい床では薄さが増します。 |
+| `env-light-beams` | OK | OK | `.shots/viewer-after-env-light-beams.jpg` | 光源から床への薄い光が見えます。単体では接地対象が少なく、会場内の方が分かりやすくなります。 |
+| `env-light-boxing` | OK | OK | `.shots/viewer-after-env-light-boxing.jpg` | 照明を受ける球と1.7 mの見本を表示しています。素材自体には形状がなく、この見本はGLBに含めません。 |
+| `env-light-future` | OK | OK | `.shots/viewer-after-env-light-future.jpg` | 照明を受ける球と1.7 mの見本を表示しています。素材自体には形状がなく、この見本はGLBに含めません。 |
+| `env-light-gymnasium` | OK | OK | `.shots/viewer-after-env-light-gymnasium.jpg` | 照明を受ける球と1.7 mの見本を表示しています。素材自体には形状がなく、この見本はGLBに含めません。 |
+| `env-light-stadium` | OK | OK | `.shots/viewer-after-env-light-stadium.jpg` | 照明を受ける球と1.7 mの見本を表示しています。素材自体には形状がなく、この見本はGLBに含めません。 |
+| `env-light-street` | OK | OK | `.shots/viewer-after-env-light-street.jpg` | 照明を受ける球と1.7 mの見本を表示しています。素材自体には形状がなく、この見本はGLBに含めません。 |
+| `env-light-training` | OK | OK | `.shots/viewer-after-env-light-training.jpg` | 照明を受ける球と1.7 mの見本を表示しています。素材自体には形状がなく、この見本はGLBに含めません。 |
+| `env-particles` | OK | OK | `.shots/viewer-after-env-particles.jpg` | 粒子は見えますが、静止画だけでは移動方向が分かりません。 |
+| `env-sky` | OK | OK | `.shots/viewer-after-env-sky.jpg` | 内部から空のグラデーションと星を表示します。地形は含みません。 |
+| `env-weather` | OK | OK | `.shots/viewer-after-env-weather.jpg` | 雨粒は細く、静止画では薄く見えます。近景または雪の設定の方が判別しやすくなります。 |

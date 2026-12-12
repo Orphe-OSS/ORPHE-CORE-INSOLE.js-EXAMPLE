@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { createShowcase } from './showcase.js';
 import { createStage, vector } from '../assets/vs-kit/core/stage.js';
 import { validate, validateDescriptor, measure } from '../assets/vs-kit/core/validate.js';
 import { defaults, normalizeOptions, optionsFromURL, coerce, choiceLabel } from '../assets/vs-kit/core/options.js';
@@ -14,7 +15,7 @@ const kinds = { character: ['キャラクター', 'Characters'], venue: ['会場
 const records = [], settings = new Map(), savedStates = new Map(), savedAnimations = new Map(), thumbnails = new Map();
 let stage, thumbStage, thumbObserver, active = null, mode = 'asset', filter = '', currentOptions = {}, states = {};
 let composition = [], sceneInstances = [], venueInstance, scenePlaying = false, currentCode = '', codeFilename = 'asset.js';
-let labels = [], nextId = 1;
+let labels = [], nextId = 1, showcase, contextInstance;
 const projected = new THREE.Vector3();
 const groupRoot = new URL('../assets/vs-kit/', import.meta.url);
 const fixtureMode = params.get('fixtures') === '1';
@@ -25,10 +26,12 @@ function notice(message, error = false) { text('notice', message); $('notice').c
 function track(name, id) { try { window.OrpheSite && window.OrpheSite.track(name, { id }); } catch { /* Telemetry must never affect the tool. */ } }
 function translate() {
   document.documentElement.lang = lang;
+  for (const tile of document.querySelectorAll('.starter-tile')) { const url=new URL(tile.href);url.searchParams.set('lang',lang);tile.href=url.href; }
   for (const node of document.querySelectorAll('[data-ja][data-en]')) node.textContent = node.dataset[lang];
   text('language', lang === 'ja' ? 'EN' : '日本語'); $('language').setAttribute('aria-label', lang === 'ja' ? 'Switch to English' : '日本語に切り替え');
   for (const option of $('animation').options) option.textContent = choiceLabel(option.value, lang);
   $('search').placeholder = tr('名前 / タグ / ID', 'Name / tag / ID');
+  heroLabel();
   if (stage) stage.canvas.setAttribute('aria-label', tr('3D表示。矢印で回転、＋・−で拡大縮小、Homeで全体表示', '3D preview. Arrows rotate, + / − zoom, Home resets'));
 }
 function modulePath(file) { return file.startsWith('fixtures/') ? new URL(file, import.meta.url).href : new URL(file, groupRoot).href; }
@@ -204,7 +207,23 @@ function rebuildAsset({ keepAnimation = true } = {}) {
   const animation = $('animation').value, playing = stage.playing;
   try {
     const instance = createRecord(active, currentOptions); stage.set(instance); $('webgl-message').hidden = true;
-    stage.setLight($('lighting').value); frameEnvironment(stage, active);
+    const isVenue = active.descriptor.kind === 'venue';
+    $('lighting').value = isVenue ? 'asset' : 'studio'; $('lighting').disabled = isVenue;
+    stage.setLight($('lighting').value); stage.setTurntable($('turntable').checked && !isVenue);
+    $('player-view').disabled = !isVenue; $('context-venue').disabled = !['character','prop'].includes(active.descriptor.kind);
+    contextInstance = null;
+    if ($('context-venue').value && ['character','prop'].includes(active.descriptor.kind)) {
+      const record = records.find(r => r.id === $('context-venue').value);
+      contextInstance = record.descriptor.create(THREE, defaults(record.safeDescriptor));
+      const venue = contextInstance, spawn = vector(venue.anchors.spawn); instance.object.position.copy(spawn);
+      stage.scene.add(venue.object); stage.setPresentation('venue'); stage.setLight('asset'); stage.setTurntable(false);
+      const oldDispose = instance.dispose, oldUpdate = instance.update;
+      instance.dispose = () => { stage.scene.remove(venue.object); venue.dispose(); oldDispose(); };
+      instance.update = (dt,t) => { oldUpdate?.(dt,t); venue.update?.(dt,t); };
+      stage.camera.position.copy(spawn).add(new THREE.Vector3(3.6,2.2,5)); stage.controls.target.copy(spawn).add(new THREE.Vector3(0,1,0));
+      stage.camera.far = 1500; stage.camera.updateProjectionMatrix(); stage.controls.update(); stage.preserveView();
+    }
+    frameEnvironment(stage, active);
     for (const [name, value] of Object.entries(states)) instance.setState?.(name, value);
     animations(instance);
     if (keepAnimation && instance.animations?.includes(animation)) { $('animation').value = animation; instance.play?.(animation); }
@@ -214,7 +233,7 @@ function rebuildAsset({ keepAnimation = true } = {}) {
 }
 async function select(record, { initial = false } = {}) {
   selectionVersion++; const version = selectionVersion;
-  active = record; mode = 'asset'; states = { ...savedStates.get(record.id) }; $('show-grid').checked = record.descriptor?.kind !== 'venue'; setModeUI();
+  active = record; mode = 'asset'; states = { ...savedStates.get(record.id) }; $('show-grid').checked = false; $('context-venue').value = ''; setModeUI();
   currentOptions = initial ? optionsFromURL(record.safeDescriptor || { options: [] }, params) : { ...settings.get(record.id) };
   settings.set(record.id, currentOptions);
   text('current-kind', `${record.descriptor?.kind?.toUpperCase() || 'ASSET'} / ${record.id}`);
@@ -223,7 +242,7 @@ async function select(record, { initial = false } = {}) {
   if (record.importError) { stage?.clear(); $('option-controls').replaceChildren(); $('animation-controls').hidden = true; $('state-controls').hidden = true; setAnchors(null); notice(`${record.id}: ${record.error}`, true); renderHealth(); return; }
   optionControls();
   $('option-controls').parentElement.open = matchMedia('(min-width: 721px)').matches;
-  if (stage) { stage.setPlaying(false); rebuildAsset({ keepAnimation: false }); }
+  if (stage) { stage.setPlaying(!matchMedia('(prefers-reduced-motion: reduce)').matches); rebuildAsset({ keepAnimation: false }); }
   if (version !== selectionVersion) return;
   renderHealth(); updateURL(); highlightCards(); track('asset-view', record.id);
   if (!record.error) notice(/^env-light-(?!beams)/.test(record.id) ? tr('照明の比較用に白い形状を表示しています。この形状はGLBには含まれません。', 'White sample geometry helps compare lighting. These samples are not included in GLB exports.') : fixtureMode ? tr('セルフテスト用の素材を表示しています。実アセットの一覧はURLの fixtures=1 を外すと開けます。', 'Showing self-test fixtures. Remove fixtures=1 from the URL to browse real assets.') : tr('素材を選び、設定を変えて試せます。変更はこのタブの中だけに保存されます。', 'Explore options and take the code with you. Changes stay in this tab.'));
@@ -242,7 +261,8 @@ function refreshCard(record) {
     if (card.dataset.id !== record.id) continue;
     const badge = card.querySelector('.badge'); badge.textContent = healthLabel(record); badge.className = `badge${record.problems.length || record.error ? ' problem' : !record.stats ? ' pending' : ''}`;
     card.querySelector('.card-stats').textContent = cardStats(record);
-    if (thumbnails.has(record.id) && !card.querySelector('img')) {
+    if (thumbnails.has(record.id)) {
+      card.querySelector('img')?.remove();
       const img = el('img'); img.alt = ''; img.src = thumbnails.get(record.id); img.width = 384; img.height = 240;
       card.querySelector('.thumb-placeholder')?.remove(); card.querySelector('.card-image').prepend(img);
     }
@@ -253,12 +273,13 @@ function queueThumbnail(record) { if (thumbnails.has(record.id) || record.error 
 async function processThumbnails() {
   if (thumbBusy || !stage) return; thumbBusy = true;
   try {
-    if (!thumbStage) { const container = el('div', 'thumbnail-stage'); container.setAttribute('aria-hidden', 'true'); document.body.append(container); thumbStage = createStage({ container, animate: false, interactive: false, maxWidth: 384, maxHeight: 240 }); thumbStage.setDebug('grid', false); }
+    if (!thumbStage) { const container = el('div', 'thumbnail-stage'); container.setAttribute('aria-hidden', 'true'); document.body.append(container); thumbStage = createStage({ container, animate: false, interactive: false, maxWidth: 768, maxHeight: 640 }); thumbStage.setDebug('grid', false); }
     while (thumbQueue.length) {
       const record = thumbQueue.shift();
       try {
-        const instance = createRecord(record, defaults(record.safeDescriptor)); thumbStage.set(instance); thumbStage.setLight('studio');
+        const instance = createRecord(record, defaults(record.safeDescriptor)); thumbStage.resize(); thumbStage.set(instance); thumbStage.setLight(record.descriptor.kind === 'venue' ? 'asset' : 'studio');
         frameEnvironment(thumbStage, record);
+        if (record.descriptor.kind === 'character') thumbStage.zoom(record.id === 'character-official' ? .7 : .88);
         thumbStage.render(); thumbnails.set(record.id, thumbStage.canvas.toDataURL('image/png')); thumbStage.clear();
       } catch (error) { record.error = String(error.message); record.problems.push(`thumbnail: ${error.message}`); }
       refreshCard(record);
@@ -271,8 +292,11 @@ function frameEnvironment(target, record) {
   if (!target) return;
   const sample = /^env-light-(?!beams)/.test(record.id);
   target.setDebug('environment', sample);
-  if (sample) target.setLight('asset');
-  if (record.id === 'env-sky') { target.camera.position.set(0, .1, .1); target.controls.target.set(0, 35, -100); target.camera.far = 4000; target.camera.updateProjectionMatrix(); target.controls.update(); }
+  if (sample) {
+    target.setPresentation('environment'); target.setLight('asset');
+    target.camera.position.set(4.5,3.2,6); target.controls.target.set(0,.7,0); target.controls.update(); target.preserveView();
+  }
+  if (record.id === 'env-sky') { target.setPresentation('environment'); target.camera.position.set(0, .1, .1); target.controls.target.set(0, 35, -100); target.camera.far = 4000; target.camera.updateProjectionMatrix(); target.controls.update(); }
 }
 function renderFilters() {
   $('filters').replaceChildren();
@@ -294,6 +318,10 @@ function renderCards() {
     for (const record of group) {
       const card = el('button', 'asset-card'); card.dataset.id = record.id; card.setAttribute('aria-pressed', String(record.id === active?.id));
       const visual = el('span', 'card-image'); visual.append(el('span', 'thumb-placeholder', record.error ? 'LOAD ERROR' : '3D / PROCEDURAL'), el('span', 'badge pending', healthLabel(record)));
+      if (!fixtureMode && !record.error) {
+        const cached = el('img'); cached.alt=''; cached.width=768; cached.height=480; cached.loading='lazy'; cached.src=`thumbs/${record.id}.jpg`;
+        cached.onerror=()=>{ cached.remove(); }; visual.prepend(cached); visual.querySelector('.thumb-placeholder')?.remove();
+      }
       const body = el('span', 'card-body'); body.append(el('span', 'card-title', local(record.descriptor?.name) || record.id), el('span', 'card-summary', record.error || local(record.descriptor?.summary)), el('span', 'tags', (record.descriptor?.tags || []).join(' / ')), el('span', 'card-stats', cardStats(record)));
       card.append(visual, body); card.onclick = async () => { await select(record); $('workbench').scrollIntoView({ behavior: 'instant', block: 'start' }); $('current-name').focus({ preventScroll: true }); };
       grid.append(card); thumbObserver.observe(card);
@@ -352,7 +380,7 @@ function compose() {
     const bounds = venue?.bounds || { radius: 5, height: 3 };
     const combined = { object, bounds, anchors: venue?.anchors || {}, update(dt, t) { for (const entry of next) entry.instance.update?.(dt, t); }, dispose() { for (const entry of next) entry.instance.dispose?.(); } };
     stage.set(combined); stage.camera.far = Math.max(stage.camera.far, ...next.map(entry => (entry.instance.bounds?.radius || 1) * 3)); stage.camera.updateProjectionMatrix(); stage.setDebug('environment', false); sceneInstances = next; venueInstance = venue;
-    stage.setLight($('scene-time').value); stage.setPlaying(scenePlaying); setAnchors(combined); applyDebug(); syncPlay(); sceneAnchorChoices(); sceneItemControls(); renderHealth();
+    stage.setLight(venue ? 'asset' : $('scene-time').value); stage.setTurntable(false); $('player-view').disabled = !venue; $('lighting').disabled = !!venue; stage.setPlaying(scenePlaying); setAnchors(combined); applyDebug(); syncPlay(); sceneAnchorChoices(); sceneItemControls(); renderHealth();
     text('current-kind', 'SCENE COMPOSER / LIVE'); text('current-name', tr('あなただけのフィールド', 'Your own field'));
     notice(tr(`${composition.length} 個の素材を配置しています。コードで設定と配置を持ち出せます。`, `${composition.length} assets in the scene. Export code to keep every option and position.`));
   } catch (error) { for (const entry of next) entry.instance.dispose?.(); notice(`${tr('シーンを作れませんでした', 'Could not compose scene')}: ${error.message}`, true); }
@@ -386,18 +414,20 @@ function openComposer() {
 function exportItems() {
   if (mode === 'composer') return composition;
   if (!active || active.error) return [];
-  return [{ id: active.id, file: active.file, options: currentOptions, position: [0, 0, 0], rotation: 0, animation: $('animation').value, states }];
+  const item = { id: active.id, file: active.file, options: currentOptions, position: contextInstance ? vector(contextInstance.anchors.spawn).toArray() : [0, 0, 0], rotation: 0, animation: $('animation').value, states };
+  if (contextInstance) { const record=records.find(r=>r.id===$('context-venue').value);return [{...itemFor(record), role:'venue'},item]; }
+  return [item];
 }
 function currentView() {
   return stage ? { position: stage.camera.position.toArray(), target: stage.controls.target.toArray(), near: stage.camera.near, far: stage.camera.far, exposure: stage.renderer.toneMappingExposure, grid: $('show-grid').checked, reference: $('show-reference').checked } : null;
 }
 function openCode(sensor = false) {
   const items = exportItems(); if (!items.length) return notice(tr('素材を選んでください。', 'Choose an asset.'), true);
-  const complete = mode === 'composer' || sensor;
+  const complete = mode === 'composer' || sensor || !!contextInstance;
   currentCode = complete ? sceneHTML(items, { sensor, lang, time: stage?.lightPreset || 'studio', playing: stage?.playing, view: currentView() }) : assetSnippet(active.descriptor, currentOptions, active.file);
   codeFilename = complete ? sensor ? 'orphe-sport-starter.html' : 'orphe-scene.html' : `${active.id}.js`;
   $('code-output').value = currentCode;
-  text('code-note', complete ? tr('HTMLとして保存し、localhost またはHTTPSで開いてください。素材の公開URLは、このキットをサイトに反映した後に使えます。センサーの入力変換はスターター内のTODOで実装します。', 'Save as HTML and serve on localhost or HTTPS. Asset URLs work after this kit is published. Implement sensor mapping at the starter’s TODO.') : tr('three.js r160のimport mapを設定したページで使います。sceneと描画ループは呼び出し側で用意します。', 'Use in a page with the three.js r160 import map. Supply your own scene and render loop.'));
+  text('code-note', complete ? tr('HTMLとして保存し、localhost またはHTTPSで開いてください。素材は今開いているサイトのURLから読み込みます。センサーの入力変換はスターター内のTODOで実装します。', 'Save as HTML and serve on localhost or HTTPS. Assets load from the site you are viewing. Implement sensor mapping at the starter’s TODO.') : tr('three.js r160のimport mapを設定したページで使います。sceneと描画ループは呼び出し側で用意します。', 'Use in a page with the three.js r160 import map. Supply your own scene and render loop.'));
   text('copy-status', ''); $('code-dialog').showModal(); track('asset-export', mode === 'composer' ? 'scene' : active.id);
 }
 async function withExport(button, action) {
@@ -408,7 +438,13 @@ async function withExport(button, action) {
   finally { button.disabled = false; stage.setPlaying(wasPlaying); }
 }
 
-$('language').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; translate(); updateURL(); renderFilters(); renderCards(); if (mode === 'composer') { composerSelectors(); sceneItemControls(); text('current-name', tr('あなただけのフィールド', 'Your own field')); } else if (active) { text('current-name', local(active.descriptor?.name) || active.id); text('current-summary', local(active.descriptor?.summary)); optionControls(); updateStats(active); if (stage?.instance) stateControls(stage.instance); } renderHealth(); syncPlay(); notice(active?.error || tr('設定を変えて表示を確認し、コードを持ち出せます。', 'Adjust the options, inspect the scene and take the code with you.'), !!active?.error); };
+$('language').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; translate(); updateURL(); renderFilters(); renderCards(); if (mode === 'composer') { composerSelectors(); sceneItemControls(); text('current-name', tr('あなただけのフィールド', 'Your own field')); } else if (active) { text('current-name', local(active.descriptor?.name) || active.id); text('current-summary', local(active.descriptor?.summary)); optionControls(); updateStats(active); if (stage?.instance) stateControls(stage.instance); } fillSelect('context-venue', [['',tr('展示ステージ','Exhibition stage')], ...records.filter(r=>r.descriptor?.kind==='venue').map(r=>[r.id,local(r.descriptor.name)])], $('context-venue').value); renderHealth(); syncPlay(); notice(active?.error || tr('設定を変えて表示を確認し、コードを持ち出せます。', 'Adjust the options, inspect the scene and take the code with you.'), !!active?.error); };
+$('turntable').checked = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('turntable').onchange = () => stage?.setTurntable($('turntable').checked);
+$('context-venue').onchange = () => rebuildAsset();
+let heroPaused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function heroLabel() { text('hero-pause', heroPaused ? tr('動きを再生','Play motion') : tr('動きを止める','Pause motion')); }
+$('hero-pause').onclick = () => { heroPaused=!heroPaused; showcase?.setPaused(heroPaused); heroLabel(); }; heroLabel();
 $('search').addEventListener('input', renderCards);
 $('asset-mode').onclick = () => { if (active) void select(active); };
 $('composer-mode').onclick = openComposer;
@@ -456,15 +492,22 @@ try {
 }
 try {
   await loadRecords();
+  fillSelect('context-venue', [['',tr('展示ステージ','Exhibition stage')], ...records.filter(r=>r.descriptor?.kind==='venue').map(r=>[r.id,local(r.descriptor.name)])]);
   text('asset-count', String(records.length).padStart(2, '0')); renderFilters(); renderCards();
   const first = records.find(r => r.id === params.get('asset')) || records.find(r => r.descriptor?.kind === 'venue' && !r.error) || records[0];
   if (first) await select(first, { initial: true });
-  else { notice(tr('公開素材は準備中です。下部のセルフテストから閲覧機能を試せます。', 'Assets are being prepared. Try the viewer self-test at the bottom of this page.')); }
+  if (stage && !fixtureMode) {
+    queueThumbnail(first); while (thumbBusy) await new Promise(resolve=>setTimeout(resolve,40));
+    if (thumbStage) showcase = createShowcase($('hero-canvas'), thumbStage.renderer);
+  }
+  if (!first) { notice(tr('公開素材は準備中です。下部のセルフテストから閲覧機能を試せます。', 'Assets are being prepared. Try the viewer self-test at the bottom of this page.')); }
 } catch (error) { notice(`${tr('素材一覧を読み込めませんでした', 'Could not load catalogue')}: ${error.message}`, true); }
-window.addEventListener('pagehide', () => { thumbObserver?.disconnect(); stage?.dispose(); thumbStage?.dispose(); }, { once: true });
+window.addEventListener('pagehide', () => { thumbObserver?.disconnect(); showcase?.dispose(); stage?.dispose(); thumbStage?.dispose(); }, { once: true });
 // A small deterministic inspection surface for the bridge and regression checks.
 window.__assetKit = {
-  records, get stage() { return stage; }, get composition() { return composition; }, get active() { return active; },
+  records, get showcase() { return showcase; }, get thumbStage() { return thumbStage; }, get stage() { return stage; }, get composition() { return composition; }, get active() { return active; },
+  async thumbnailData(id) { const r=records.find(r=>r.id===id); queueThumbnail(r); while(thumbBusy && !thumbnails.has(id)) await new Promise(resolve=>setTimeout(resolve,30)); return thumbnails.get(id); },
+  thumbnail: id => { const r=records.find(r=>r.id===id); queueThumbnail(r); return thumbnails.get(id); },
   select: id => select(records.find(r => r.id === id)),
   code: sensor => sceneHTML(exportItems(), { sensor, lang, time: stage?.lightPreset || 'studio', playing: stage?.playing, view: currentView() }),
   async inspectAll() {

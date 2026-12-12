@@ -44,7 +44,7 @@ test('render modules do not fetch assets, import three.js or collect sensor data
 });
 test('r160 browser: real geometry budgets, all option variants, deterministic construction and complete disposal',{skip:!process.env.VS_KIT_BRIDGE},async()=>{
   const root=process.env.VS_KIT_ROOT||'ex-assets';
-  const response=await fetch(process.env.VS_KIT_BRIDGE+'/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({root,url:'assets/vs-kit/venues/tests/render.html',viewport:{w:1440,h:900},steps:[{waitFor:'window.checkResults',timeout:45000},{eval:'window.checkResults',as:'checks'},{shot:'venues-contract-validation.png',full:true,scale:0.4}],timeoutMs:60000})});
+  const response=await fetch(process.env.VS_KIT_BRIDGE+'/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({root,url:'assets/vs-kit/venues/tests/render.html',viewport:{w:1440,h:900},steps:[{waitFor:'window.checkResults',timeout:45000},{eval:'window.checkResults',as:'checks'},{shot:'hero-venues-contract-validation.png',full:true,scale:0.4}],timeoutMs:60000})});
   assert.equal(response.ok,true);const result=await response.json();assert.equal(result.ok,true,JSON.stringify(result));
   assert.deepEqual(result.logs,[]);assert.equal(result.results.checks.count,69);assert.deepEqual(result.results.checks.failures,[]);
 });

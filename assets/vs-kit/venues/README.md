@@ -94,11 +94,11 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 venue.setState('text', '00 : 00');
 venue.setState('hoopsFolded', false);
 renderer.render(scene, camera);
-// For an overview, use cameraDefault. No animation loop is required for this venue.
+// For an overview, use cameraDefault. Pause decorative dust updates for a still scene.
 // At teardown: venue.dispose(); renderer.dispose();
 ```
 
-`lines`: `all` / `basketball` / `volleyball` / `badminton` / `none`。`time`: `morning` / `evening` / `night`。`cutaway: true` は手前の壁を開きます。天井は内側から見える片面パネルです。 / Select court lines and lighting. The default cutaway opens the near wall; inward-facing roof panels preserve the player view while allowing an overview.
+`lines`: `all` / `basketball` / `volleyball` / `badminton` / `none`。`time`: `morning` / `evening` / `night`。`cutaway: true` は手前の壁を開きます。天井は内側から見える片面パネルです。 / Select court lines and lighting. The cutaway option opens the near wall; inward-facing roof panels preserve the player view while allowing an overview.
 
 | Anchor | 内容 / Meaning |
 |---|---|
@@ -235,7 +235,7 @@ renderer.setAnimationLoop(() => {
 
 ## 品質と制約 / Quality and limits
 
-- 反復物は `InstancedMesh` でまとめています。観客は最大5,000人、2描画、100,000三角形です。会場内では密度と上限を抑えています。 / Crowd capacity is 5,000, using two draws and 100,000 triangles; venues use smaller caps.
+- 反復物は `InstancedMesh` でまとめています。観客は最大5,000人、2描画、60,000三角形です。会場内では密度と上限を抑えています。 / Crowd capacity is 5,000, using two draws and 60,000 triangles; venues use smaller caps.
 - 処理落ちを避けるには、影やブルームを後から追加し、実際の端末で確認してください。この素材には衝突判定や競技のルールは含みません。 / Collision detection, scoring rules and post-processing are application responsibilities. Test optional shadows on the target device.
 - 動きを減らす設定では、ゲーム側で装飾素材の `update()` を止めてください。時計は必要に応じて別に進めます。 / Respect reduced motion by pausing decorative updates; advance essential clocks separately if needed.
 - 画面・バナーの文字は Canvas に描画します。DOMへのHTML挿入や外部送信はしません。 / Text stays in local canvas textures and is neither inserted as HTML nor sent anywhere.
@@ -253,3 +253,24 @@ node scripts/check-links.mjs
 最初のコマンドはメタデータ・オプション・乱数の検証です。ブリッジ付きでは、偽の THREE の代わりに実際の r160 を使い、全69素材、各選択肢、数値の上限、シード再現性、三角形数、描画回数、主要な状態変更、全ての生成資源の解放を検証します。ブリッジ名は `VS_KIT_ROOT` で変更できます。 / The offline suite covers the descriptor contract, sanitisation and PRNG. The bridge suite uses actual r160 geometry instead of a fake THREE, including option variants, limits, seeded fingerprints, counters, state transitions and disposal of every constructed geometry, material, texture and instance buffer. Set `VS_KIT_ROOT` for another worktree name.
 
 Chrome のソフトウェア描画での確認は、実機の60 fpsを保証するものではありません。r150+で利用できるAPIを選んでいますが、今回の動作検証対象はr160です。 / Headless software rendering does not establish 60 fps on hardware. APIs target r150+, but this session's executable validation uses r160.
+
+## 主役3会場のアート調整 / Hero venue art pass
+
+- 陸上スタジアムは全周の段床、屋根裏の光、観客の動き、遠景の街、看板、タイム表示、旗、撮影者列を備えます。`spawn` は4レーン目のスタート側です。 / The stadium has a continuous tiered bowl, lit canopy, animated spectators, city silhouettes, LED boards, timer, flags and a photographers' row. Spawn is at the lane-four start end. Track geometry is illustrative and is not a certified competition plan.
+- 体育館の初期視点は室内の角・高さ3.1 mです。朝と夕方の窓光、夜の天井灯、床の光沢、重い幕、時計、用具の収納で室内の大きさを表現します。初期値の `cutaway` は `false` です。 / The default camera is inside the room at 3.1 m. Window shafts, varnished planks, curtains, clock and stored equipment establish scale. The default cutaway is now off; the option remains available.
+- 未来アリーナは奥行きの異なる街、浮遊構造、走る光、反応する床と光の観客を備えます。既存の `monochrome` を保ち、同じ配色の `mono` も受け付けます。 / The future arena adds layered silhouettes, floating architecture, travelling energy, a reactive grid and light audience. `mono` aliases the existing `monochrome` palette. Ring, lane and court retain the same anchors and options.
+
+| Asset | State / 操作 |
+|---|---|
+| Stadium | `setState('screen', { title, lines })` — 大画面 / main screen; `text` remains supported |
+| Stadium | `setState('timer', seconds)` — ゴールの計時表示 / finish timing display; 0–5999.99 seconds |
+| Stadium | `setState('excitement', 0..1)`, `setState('wave', boolean)` — 観客 / crowd |
+| Future arena | `setState('screen', { title, lines })` — 3面の画面 / all three screens; `text` remains supported |
+| Future arena | `setState('excitement', 0..1)` — 光の観客 / light audience |
+| Future arena | `pulse`, `footstep` — 既存の状態を保持 / existing reactive states retained |
+
+`screen.title` は48文字、`screen.lines` は最大3行・各64文字です。Canvasの描き直しは状態変更時だけです。スタジアムのLED文字はテクスチャ座標を動かします。 / Text is bounded to 48 title characters and three 64-character lines; redraw occurs only on state changes. LED scroll moves a texture coordinate without allocating canvas frames.
+
+3会場には `cameraReverse` と `cameraPortrait` を追加しました。スタジアムの `cameraHero` は4レーン目の目線です。アスリートを置いて撮る場合は `cameraPlayer` を選手の後方へ少し下げてください。 / All three expose reverse and portrait cameras. Stadium `cameraHero` is the eye-level lane-four view. To show a character at spawn, move the player camera a few metres behind it.
+
+明るさは会場に付属する照明で調整しています。別のスタジオ照明を重ねると床や肌が明るくなりすぎるため、ビューアでは会場の照明を選びます。霧・光だまり・窓の反射は素材側の演出であり、物理的な体積散乱や実時間の鏡面反射ではありません。 / Use the asset light rig in the viewer. Extra studio lights can overexpose floors and skin. Haze, pools and window reflections are local artistic approximations; they do not alter the host scene's fog or background.

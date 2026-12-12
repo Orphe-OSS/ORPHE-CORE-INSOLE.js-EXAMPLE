@@ -15,6 +15,8 @@ async function walk(dir) {
     // Do not execute contributed code while scanning. Unknown IDs remain reviewable.
     if (!/export\s+(?:(?:const|let|var)\s+descriptor|default|\{[^}]*descriptor)/s.test(source)) continue;
     const id = source.match(/\bid\s*:\s*['"`]((?:character|venue|prop|env)-[a-z0-9-]+)['"`]/)?.[1] ?? source.match(/\bdefine\(\s*['"`]((?:character|venue|prop|env)-[a-z0-9-]+)['"`]/)?.[1] ?? null;
+    // Public helper functions may have a default export without being assets.
+    if (!id && !/export\s+(?:(?:const|let|var)\s+descriptor|\{[^}]*descriptor)/s.test(source)) continue;
     modules.push({ file, id });
   }
 }

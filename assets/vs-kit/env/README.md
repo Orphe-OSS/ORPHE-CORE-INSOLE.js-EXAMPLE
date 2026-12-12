@@ -6,7 +6,7 @@
 |---|---|
 | `sky.js` / `env-sky` | `style`: `day`, `golden-hour`, `dusk`, `night`, `aurora`, `city-glow`。`radius` と `seed`。 / Six sky palettes, seeded stars and aurora ribbons. |
 | `light-stadium.js`, `light-gymnasium.js`, `light-future.js`, `light-boxing.js`, `light-training.js`, `light-street.js` | 会場と共通の照明関数を使います。`time`, `intensity`。 / Same rig implementation as each venue. |
-| `crowd.js` / `env-crowd` | `count`（最大5,000 / max 5,000）, `theme`, `excitement`, `seed`。 / Instanced shirts and heads. |
+| `crowd.js` / `env-crowd` | `count`（最大5,000 / max 5,000）, `theme`, `excitement`, `seed`。 / Instanced cloth silhouettes and heads. |
 | `particles.js` / `env-particles` | `style`: `confetti`, `sparks`, `dust`, `impact`, `motes`。`count`, `spread`, `color`, `seed`。 |
 | `light-beams.js` / `env-light-beams` | `height`, `radius`, `targetX/Z`, `opacity`, `color`。 / Transparent beam volume and landing ring. |
 | `ground-fog.js` / `env-ground-fog` | `width`, `density`, `color`, `seed`。 / Drifting canvas-textured ground wisps. |
@@ -51,3 +51,26 @@ dust.update(deltaSeconds, elapsedSeconds);
 光の柱は半透明の形で表現しています。物理的な体積散乱ではありません。霧や空は `scene.fog` や `scene.background` を変更しません。 / Beams approximate a light volume with transparent geometry. Sky and fog do not modify scene-wide settings.
 
 空の内側にカメラを置き、カメラの far を空の半径より大きくしてください。光だけの素材は、キャラクターや床と一緒に確認します。`prefers-reduced-motion` が有効なら装飾の `update()` を呼ばず、フラッシュも強さ0にしてください。 / Keep the camera inside the dome and far beyond its radius. Preview light-only assets with a subject. For reduced motion, pause decorative updates and set flash intensity to zero.
+
+## アート調整 / Art pass
+
+空は地平線の淡い帯から天頂へ暗くなる色を持ち、昼・夕方には太陽のにじみが付きます。照明は主光・補助光・背面光と半球光を組み合わせ、足元と顔が暗くつぶれないようにしています。 / Skies include a horizon haze band and daytime sun halos. Rigs combine key, fill, rim and hemisphere lighting; their implementation is also used by venues.
+
+光の柱は縁をぼかした交差面と床の光だまりです。粒子は紙吹雪の面、柔らかい砂ぼこり、縦長の火花を使い分けます。霧は横長の柔らかい粒子なので、目の高さからも見えます。 / Feathered crossing sheets and a soft ground pool replace hard beam cones. Confetti uses tumbling facets; dust and sparks use soft canvas textures. Elliptical billboard wisps remain visible at eye level without intersecting sheets. These are inexpensive artistic approximations, not volumetric scattering or reflections.
+
+### 足元の影 / Contact shadow helper
+
+一覧の13素材に加え、任意の素材に付けられる影のヘルパーを公開しています。 / A reusable helper is exported alongside the existing 13 descriptors.
+
+```js
+import { createContactShadow } from './assets/vs-kit/env/index.js';
+const shadow = createContactShadow(THREE, { width: 1.3, depth: 0.9, opacity: 0.4 });
+scene.add(shadow.object);
+shadow.object.position.copy(character.object.position);
+// Update its position after moving the character. The helper owns its resources.
+shadow.setState('opacity', 0.25);
+// Remove and free the shadow separately from the character.
+shadow.dispose();
+```
+
+影は地面y=0向けです。段差のある床では呼び出し側で高さを合わせてください。 / Match the shadow's height to the local ground on stepped surfaces. No scene settings, renderer settings or global lights are changed by the helper.

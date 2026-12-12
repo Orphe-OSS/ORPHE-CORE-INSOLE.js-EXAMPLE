@@ -33,7 +33,12 @@ export function createStage({ container, animate = true, onFrame = () => {}, onE
   renderer.setPixelRatio(1);
   container.append(canvas);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#0a0f1f');
+  const backdropCanvas = document.createElement('canvas'); backdropCanvas.width = 16; backdropCanvas.height = 512;
+  const backdropContext = backdropCanvas.getContext('2d'), gradient = backdropContext.createLinearGradient(0, 0, 0, 512);
+  gradient.addColorStop(0, '#101b30'); gradient.addColorStop(.55, '#253d50'); gradient.addColorStop(1, '#0b1426');
+  backdropContext.fillStyle = gradient; backdropContext.fillRect(0, 0, 16, 512);
+  const backdrop = new THREE.CanvasTexture(backdropCanvas); backdrop.colorSpace = THREE.SRGBColorSpace;
+  scene.background = backdrop;
   const camera = new THREE.PerspectiveCamera(42, 1, 0.03, 2000);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = false;
@@ -44,7 +49,17 @@ export function createStage({ container, animate = true, onFrame = () => {}, onE
   const rim = new THREE.DirectionalLight(0x22e3ff, 1.1); rim.position.set(-5, 3, -6);
   const lightRig = new THREE.Group(); lightRig.add(fill, key, rim); scene.add(lightRig);
   const helpers = new THREE.Group(); scene.add(helpers);
-  const grid = new THREE.GridHelper(20, 20, 0x31566a, 0x233248); grid.position.y = -0.008; helpers.add(grid);
+  const exhibition = new THREE.Group(); scene.add(exhibition);
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, .04, 64), new THREE.MeshStandardMaterial({ color: '#283d51', roughness: .65, metalness: .25 })); disc.position.y = -.035;
+  const trim = new THREE.Mesh(new THREE.TorusGeometry(1, .008, 6, 80), new THREE.MeshBasicMaterial({ color: '#22e3ff' })); trim.rotation.x = Math.PI / 2; trim.position.y = -.018;
+  const shadowCanvas = document.createElement('canvas'); shadowCanvas.width = shadowCanvas.height = 128;
+  const shadowContext = shadowCanvas.getContext('2d'), shadowGradient = shadowContext.createRadialGradient(64,64,4,64,64,64);
+  shadowGradient.addColorStop(0,'rgba(2,6,18,.85)'); shadowGradient.addColorStop(.4,'rgba(2,6,18,.45)'); shadowGradient.addColorStop(1,'rgba(2,6,18,0)');
+  shadowContext.fillStyle = shadowGradient; shadowContext.fillRect(0,0,128,128);
+  const shadowTexture = new THREE.CanvasTexture(shadowCanvas);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2,2), new THREE.MeshBasicMaterial({ map: shadowTexture, transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = -.009;
+  exhibition.add(disc, trim, shadow);
+  const grid = new THREE.GridHelper(20, 20, 0x31566a, 0x233248); grid.position.y = -0.008; grid.visible = false; helpers.add(grid);
   const reference = new THREE.Group();
   const referenceMat = new THREE.MeshBasicMaterial({ color: 0xb6ff3c, wireframe: true });
   const torso = new THREE.Mesh(new THREE.BoxGeometry(.42, .65, .24), referenceMat); torso.position.y = 1.1;
@@ -58,33 +73,43 @@ export function createStage({ container, animate = true, onFrame = () => {}, onE
   const sampleBody = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.4, .35), sampleMat); sampleBody.position.set(.8, .7, 0);
   const sampleHead = new THREE.Mesh(new THREE.SphereGeometry(.15, 12, 8), sampleMat); sampleHead.position.set(.8, 1.55, 0);
   lightSample.add(sampleFloor, sampleSphere, sampleBody, sampleHead); lightSample.visible = false; helpers.add(lightSample);
-  let instance, boundsHelper, playing = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let lightPreset = 'studio';
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let instance, boundsHelper, playing = animate && !reducedMotion.matches, inView = true, ticking = false;
+  let lightPreset = 'studio', presentation = 'studio', turntable = false, currentView = 'default';
   let speed = 1, t = 0, previous = 0, raf = 0, alive = true, lastReport = 0, frames = 0;
   let width = 1, height = 1;
   const materialStates = new Map();
   let wire = false, faulted = false;
   function resize() {
     const rect = container.getBoundingClientRect();
+    const changed = Math.abs(width-rect.width)>1 || Math.abs(height-rect.height)>1;
     width = Math.max(1, rect.width); height = Math.max(1, rect.height);
     const scale = Math.min(1, maxWidth / width, maxHeight / height);
     renderer.setSize(Math.round(width * scale), Math.round(height * scale), false);
     canvas.style.width = '100%'; canvas.style.height = '100%';
     camera.aspect = width / height; camera.updateProjectionMatrix();
-    render();
+    if (instance && changed && currentView !== 'custom') frame(currentView); else render();
   }
   function frame(view = 'default') {
+    currentView = view;
+    const portrait = camera.aspect < 1 && instance?.anchors?.cameraPortrait;
+    const preset = portrait || instance?.anchors?.cameraDefault;
+    // Widen the lens instead of backing through a venue wall or roof.
+    camera.fov = view === 'default' && preset && !portrait && camera.aspect < 1.35
+      ? Math.min(68, 2 * Math.atan(Math.tan(21 * Math.PI / 180) * 1.35 / camera.aspect) * 180 / Math.PI) : 42;
     const radius = Math.max(.025, instance?.bounds?.radius || 3);
     const height = instance?.bounds?.height || 2;
     const target = vector(null, [0, height * .42, 0]);
     const angle = Math.min(camera.fov * Math.PI / 360, Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect));
     const distance = Math.max(radius, height * .6) / Math.sin(angle) * 1.12;
     const directions = { front: [0, .15, 1], side: [1, .2, .05], top: [0, 1, .001], default: instance?.object?.name?.startsWith('prop-') ? [-1, .62, -1.3] : [1, .62, 1.3] };
-    const preset = instance?.anchors?.cameraDefault;
-    if (view === 'default' && preset?.position && preset?.lookAt) {
+    if (view === 'player' && instance?.anchors?.spawn) {
+      const spawn = vector(instance.anchors.spawn); spawn.y += 1.7;
+      camera.position.copy(spawn);
+      controls.target.copy(instance.anchors.cameraPlayer?.lookAt ? vector(instance.anchors.cameraPlayer.lookAt) : spawn.clone().add(new THREE.Vector3(0, 0, 20)));
+    } else if (view === 'default' && preset?.position && preset?.lookAt) {
       controls.target.copy(vector(preset.lookAt));
       camera.position.copy(vector(preset.position));
-      if (camera.aspect < 1) camera.position.sub(controls.target).multiplyScalar(1 / camera.aspect).add(controls.target);
     } else {
       controls.target.copy(target);
       camera.position.copy(vector(directions[view] || directions.default).normalize().multiplyScalar(distance).add(target));
@@ -120,6 +145,13 @@ export function createStage({ container, animate = true, onFrame = () => {}, onE
     const r = Math.max(.025, instance.bounds?.radius || 3);
     grid.scale.setScalar(Math.max(.01, r * 2 / 20));
     reference.position.set(Math.min(r + .7, 8), 0, 0);
+    const groundRadius = Math.max(.12, Math.min(r * 1.25, instance.bounds?.height > r ? instance.bounds.height * .65 : r * 1.25));
+    disc.scale.set(groundRadius, 1, groundRadius); trim.scale.setScalar(groundRadius); shadow.scale.set(groundRadius * .85, groundRadius * .85, 1);
+    presentation = instance.anchors?.cameraDefault ? 'venue' : 'studio';
+    exhibition.visible = presentation === 'studio';
+    lightRig.visible = presentation === 'studio';
+    scene.background = presentation === 'studio' ? backdrop : new THREE.Color('#0a0f1f');
+    lightPreset = presentation === 'studio' ? 'studio' : 'asset';
     setWireframe(wire); frame();
   }
   function render() { if (alive) renderer.render(scene, camera); }
@@ -127,18 +159,22 @@ export function createStage({ container, animate = true, onFrame = () => {}, onE
     if (!alive) return;
     raf = requestAnimationFrame(tick);
     const dt = previous ? Math.min((now - previous) / 1000, .05) : 0; previous = now;
-    if (faulted) return;
+    if (faulted || !inView || document.hidden) return;
+    ticking = true;
     try {
+      if (turntable && presentation === 'studio' && !document.hidden && !reducedMotion.matches) rotate(dt * .10, 0);
       if (playing && !document.hidden) { t += dt * speed; instance?.update?.(dt * speed, t); }
       render(); frames++;
       if (now - lastReport > 400) { onFrame({ t, fps: frames * 1000 / (now - lastReport), triangles: renderer.info.render.triangles, drawCalls: renderer.info.render.calls }); lastReport = now; frames = 0; }
     } catch (error) { playing = false; faulted = true; onError(error); }
+    finally { ticking = false; }
   }
+  const orbitOffset = new THREE.Vector3(), orbitSpherical = new THREE.Spherical();
   function rotate(dx, dy) {
-    const offset = camera.position.clone().sub(controls.target);
-    const spherical = new THREE.Spherical().setFromVector3(offset);
+    const offset = orbitOffset.copy(camera.position).sub(controls.target);
+    const spherical = orbitSpherical.setFromVector3(offset);
     spherical.theta += dx; spherical.phi = Math.max(.02, Math.min(Math.PI - .02, spherical.phi + dy));
-    camera.position.copy(offset.setFromSpherical(spherical).add(controls.target)); controls.update(); render();
+    camera.position.copy(offset.setFromSpherical(spherical).add(controls.target)); controls.update(); if (!ticking) render();
   }
   function zoom(factor) { camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target); controls.update(); render(); }
   function keydown(e) {
@@ -150,23 +186,27 @@ export function createStage({ container, animate = true, onFrame = () => {}, onE
   }
   canvas.addEventListener('keydown', keydown);
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); playing = false; onError(new Error('WebGL context lost. Reload this page.')); });
-  controls.addEventListener('change', render);
+  controls.addEventListener('change', () => { if (!ticking) render(); });
+  const visibility = new IntersectionObserver(entries => { inView = entries[0].isIntersecting; }); visibility.observe(container);
   const observer = new ResizeObserver(resize); observer.observe(container); resize();
   if (animate) raf = requestAnimationFrame(tick);
   return {
-    scene, camera, renderer, controls, helpers, canvas,
+    scene, camera, renderer, controls, helpers, canvas, exhibition,
     get instance() { return instance; }, get lightPreset() { return lightPreset; }, get time() { return t; }, get playing() { return playing; },
     set, clear, frame, render, resize, rotate, zoom, setWireframe,
+    preserveView() { currentView = 'custom'; },
+    setTurntable(value) { turntable = !!value; },
+    setPresentation(value) { presentation = value; exhibition.visible = value === 'studio'; scene.background = value === 'studio' ? backdrop : new THREE.Color('#0a0f1f'); },
     setPlaying(value) { playing = !!value; previous = 0; },
     setSpeed(value) { speed = Math.max(.05, Math.min(4, Number(value) || 1)); },
     seek(value) { const next = Math.max(0, Number(value) || 0); instance?.update?.(Math.max(0, next - t), next); t = next; render(); },
     setLight(preset) {
       lightPreset = preset;
-      lightRig.visible = preset !== 'asset';
+      lightRig.visible = presentation !== 'venue' && preset !== 'asset';
       fill.intensity = preset === 'day' ? 2 : 1.5;
       key.color.set(preset === 'sunset' ? 0xffb184 : 0xf5fbff);
       key.intensity = preset === 'night' ? 1.5 : 2.5;
-      scene.background?.set(preset === 'day' ? '#bed7e4' : preset === 'sunset' ? '#312033' : '#0a0f1f'); render();
+      if (scene.background?.isColor) scene.background.set(preset === 'day' ? '#bed7e4' : preset === 'sunset' ? '#312033' : '#0a0f1f'); render();
     },
     setDebug(name, enabled) {
       if (name === 'environment') lightSample.visible = enabled;
@@ -178,6 +218,6 @@ export function createStage({ container, animate = true, onFrame = () => {}, onE
       }
       render();
     },
-    dispose() { alive = false; cancelAnimationFrame(raf); observer.disconnect(); controls.dispose(); canvas.removeEventListener('keydown', keydown); clear(); disposeTree(helpers); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); },
+    dispose() { alive = false; cancelAnimationFrame(raf); observer.disconnect(); visibility.disconnect(); controls.dispose(); canvas.removeEventListener('keydown', keydown); clear(); disposeTree(helpers); disposeTree(exhibition); backdrop.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); },
   };
 }
