@@ -70,13 +70,20 @@ const slots = [0, 1].map(id => buildDeviceSlot(document.getElementById(`slot${id
     coreNotification: 'STEP_ANALYSIS',
     coreToolkitOptions: { autoReconnect: false, useSharedBridge: false },
     insoleToolkitOptions: { streamingMode: 4, autoReconnect: false, useSharedBridge: false },
-    defaultKind: 'insole',
+    defaultKind: 'core',
 }));
 const devices = slots.map(slot => slot.device);
 const isConnected = [false, false];
 
 // Set the toolkit's connection mode before its switch change handler runs.
 slots.forEach(slot => {
+    slot.select.id = `device-kind-${slot.id}`;
+    const label = document.createElement('label');
+    label.htmlFor = slot.select.id;
+    label.textContent = new URLSearchParams(location.search).get('lang') === 'en'
+        ? `Device ${slot.id + 1}: CORE / INSOLE` : `デバイス ${slot.id + 1}：CORE / INSOLE を選びます`;
+    slot.select.before(label);
+    slot.select.removeAttribute('aria-label');
     const control = document.getElementById(`switch_ble${slot.id}`);
     control.setAttribute('aria-label', `接続 / Connect ${slot.kind === 'core' ? 'ORPHE CORE' : 'ORPHE INSOLE'} ${slot.id + 1}`);
     slot.toolkitHost.querySelector('label').htmlFor = control.id;
@@ -114,12 +121,10 @@ function setupCallbacks(deviceIndex) {
     const sideOf = () => deviceToSideMapping[deviceIndex];
     let measurementStarted = false;
 
-    device.onEvent('onConnect', () => {
-        updateConnectionStatus(deviceIndex, true);
-    });
-
     // Device information has been read when notifications start.
     device.onEvent('onStartNotify', () => {
+        // GATT service discovery alone does not mean the requested stream is ready.
+        updateConnectionStatus(deviceIndex, true);
         setupDeviceMapping(deviceIndex);
         // Multiple characteristics may start during one toolkit connection.
         if (!measurementStarted) {
@@ -128,7 +133,7 @@ function setupCallbacks(deviceIndex) {
         }
     });
     device.onEvent('onError', () => {
-        if (!device.isConnected()) updateConnectionStatus(deviceIndex, false);
+        if (!measurementStarted || !device.isConnected()) updateConnectionStatus(deviceIndex, false);
     });
 
     device.onEvent('onDisconnect', () => {

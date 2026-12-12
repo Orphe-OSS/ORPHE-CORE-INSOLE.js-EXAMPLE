@@ -282,7 +282,7 @@
   class Device extends EventTarget {
     constructor(fixture,index){
       super();this.fixture={id:index,kind:'core',model:'CR-3',...fixture};this.id='replay-'+this.fixture.id;
-      this.name=(this.fixture.kind==='insole'?'INS':this.fixture.model)+'-REPLAY-'+this.fixture.id;
+      this.name=this.fixture.name ?? (this.fixture.kind==='insole'?'INS':this.fixture.model)+'-REPLAY-'+this.fixture.id;
       this.info=new Array(20).fill(0);this.info[0]=2;this.info[1]=fixture.side==='right'?1:0;this.info[4]=100;this.info[8]=fixture.accIndex??3;this.info[9]=fixture.gyroIndex??3;
       this.mode=4;this.serial=0;this.steps=0;this.stepSeen=new Set();this.notifications=0;this.services=new Map([UUID.information,UUID.other].map(u=>[u,new Service(this,u)]));
       this.gatt={device:this,connected:false,connect:async()=>{fail('connect',this.fixture.id);this.gatt.connected=true;note('connect',{device:this.fixture.id});return this.gatt;},

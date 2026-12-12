@@ -7,6 +7,8 @@ window.createMotionToolkitConnection = function ({ onSample, onState, onIntent }
   const options = { autoReconnect: true, useSharedBridge: false };
 
   buildCoreToolkit(document.getElementById('toolkit_placeholder'), '', 0, 'SENSOR_VALUES', options);
+  // The lesson needs acceleration and gyro together; step-only notifications supply neither.
+  document.querySelector('#select_notify0 option[value="STEP_ANALYSIS"]').remove();
   // The generated modal needs a focus target for Bootstrap's focus trap and Escape.
   document.getElementById('settings_modal0').tabIndex = -1;
   for (const [id, label] of [
