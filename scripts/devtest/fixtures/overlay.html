@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>Devtest overlay · Synthetic UI fixture</title><link rel="stylesheet" href="../local.css">
+<script>
+window.__devtestConfig = { autosave: false, sitePreview: true };
+window.OrpheSite = { q: [['configure', { enabled: true, analytics: false }]] };
+const nativeFetch = window.fetch.bind(window);
+window.fetch = function (url, options) {
+  if (url === '/__devtest/save') {
+    window.proofSnapshot = JSON.parse(options.body);
+    return Promise.resolve(new Response(JSON.stringify({file: '/synthetic/view-ui-test.json'}), {headers:{'content-type':'application/json'}}));
+  }
+  return nativeFetch(url, options);
+};
+class SyntheticDevice {
+  constructor() {
+    this.id = 0; this.transport = { device: { name: 'CR-3-SYNTHETIC' } };
+    this.profile = { kind: 'insole' }; this.firmware = null; this.connectionState = 'connected'; this.handlers = {};
+  }
+  on(name, fn) { this.handlers[name] = fn; }
+  onEvent() {}
+  begin() { return Promise.resolve(); }
+}
+window.OrpheCoreInsoleJS = { OrpheCoreInsole: SyntheticDevice };
+</script>
+<script src="../bootstrap.js"></script><script src="../overlay.js"></script>
+<script src="../../../assets/js/site-kit.js" data-page="devtest-fixture" defer></script>
+</head><body><main><p class="eyebrow">SYNTHETIC / UI TEST ONLY</p><h1>記録パネルの表示テスト</h1><p>合成デバイスを表示しています。実機検証・保存先への書き込みは行いません。<br>Synthetic data only. No hardware validation or disk writes.</p><button id="stall" type="button">300msの処理を再現 / Simulate a long task</button><p class="muted">表示パネルと旧Site Kitのフィードバックを確認します。</p></main>
+<script>
+const syntheticDevice = new SyntheticDevice();
+syntheticDevice.begin();
+document.getElementById('stall').addEventListener('click', function () { const until = performance.now() + 300; while (performance.now() < until) {} });
+window.addEventListener('load', function () { OrpheSite.result({ outcome: 'finish', metrics: { score: 3 } }); });
+// Real Worker scheduling, with network I/O replaced by observable messages for this fixture only.
+window.runWorkerStallTest = async function () {
+  const source = await (await nativeFetch('../heartbeat.js')).text();
+  const objectURL = URL.createObjectURL(new Blob(['self.fetch=(url,req)=>{self.postMessage(JSON.parse(req.body));return Promise.resolve();};\n', source], {type:'text/javascript'}));
+  const worker = new Worker(objectURL), rows = [];
+  let first;
+  const ready = new Promise(resolve => { first = resolve; });
+  worker.onmessage = event => { rows.push(event.data); first(); };
+  worker.postMessage({identity:{session:'synthetic-worker-stall',page:'fixture',url:'/fixture/'},counters:{errors:1}});
+  await ready;
+  const started = Date.now();
+  while (Date.now() - started < 6200) {}
+  const ended = Date.now();
+  await new Promise(resolve => setTimeout(resolve, 200));
+  worker.terminate(); URL.revokeObjectURL(objectURL);
+  return {started,ended,beats:rows,beatDuringStall:rows.some(row=>row.at>started&&row.at<ended)};
+};
+</script></body></html>
