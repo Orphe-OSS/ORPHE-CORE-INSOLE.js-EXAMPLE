@@ -107,18 +107,14 @@
         "en": "Cancelled or no light change"
       },
       "text": {
-        "ja": "操作欄は接続完了前に有効になります。スイッチの状態だけでは成功を確認できません。「接続」を一度切り、つなぎ直してください。",
-        "en": "Controls become enabled before connection finishes. The switch alone does not confirm success. Turn Connect off, then try again."
+        "ja": "接続が完了してから光の操作欄が有効になります。取り消したときは、接続スイッチをもう一度入れます。光が変わらないときは、一度切ってつなぎ直してください。",
+        "en": "Light controls become available after connection completes. After cancelling, turn Connect on again. If the light does not change, disconnect and reconnect."
       }
     }
   ],
-  "connection": {
-    "kind": "optimistic-switch",
-    "selector": ".light-connect input"
-  },
   "sources": [
     "README.md: Issues",
-    "sketch.js: toggleConnect, sendLEDMessage, slider listeners",
+    "sketch.js: buildCoreToolkit, setLightControls, sendLEDMessage, slider listeners",
     "../catalog.json: light"
   ]
 }

@@ -24,7 +24,7 @@ ORPHE CORE 3.0 を手で動かしながら、「加速度とは？」「角速�
 ## 使い方
 
 1. Chrome または Edge で開きます（Web Bluetooth が必要です）。
-2. 「CORE をつなぐ」を押して CORE を選びます。実機がなければ「デモで見る」を押します。
+2. 上部の「CORE をつなぐ」の接続スイッチをオンにして CORE を選びます。実機がなければ「デモで見る」を押します。
 3. 左のレッスンを順に進めます。「やってみよう」のミッションは、実物を動かすとクリアになります。
 
 | 領域 | 内容 |
@@ -87,8 +87,9 @@ ORPHE CORE 3.0 のセンサ軸は、長辺が Y（▽ マークの指す向き�
 ほかの多くの example と違い、このフォルダは**ビルド済みのファイル**です（`index.html` と `assets/`）。
 
 - ソースは SDK のリポジトリ [ORPHE-CORE-INSOLE.js](https://github.com/Orphe-OSS/ORPHE-CORE-INSOLE.js) の `example/motion-basics/` にあります（ブランチ `feat/motion-basics-example`。`develop` にはまだ入っていません）。判定と信号処理のテストも同じリポジトリの `tests/motion-basics/` にあります。
-- 外部ライブラリは使っていません（3D ビューも波形も Canvas 2D、音は Web Audio で合成）。
-- SDK（v0.4.0）は jsDelivr から読み込まず、ビルドの中に入っています。そのため `scripts/bump-sdk.mjs` の対象になりません。SDK を上げるときやページを直したときは、ソース側で次を実行して `index.html` と `assets/` を置き換えます。
+- 3D ビューと波形は Canvas 2D、音は Web Audio で合成しています。接続には CDN の SDK / Toolkit v0.5.0、Toolkit の設定画面にはリポジトリ内の Bootstrap を使います。
+- 接続処理は `toolkit-connection.js` を通して Toolkit の CORE を使います。ビルド内には旧 SDK v0.4.0 のコードが残っていますが、接続には使いません。作成情報は元の実装時の記録として残しています。
+- 今回の移行は配布済みファイルの接続部分だけを変更しています。再ビルドする前に、ソース側へ同じ接続変更を反映してください。その後、ソース側で次を実行して `index.html` と `assets/` を置き換えます。
 
   ```bash
   # ORPHE-CORE-INSOLE.js のリポジトリで

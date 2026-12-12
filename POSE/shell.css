@@ -1,0 +1,17 @@
+/* Keep the existing Bootstrap container widths: setup() reads them for canvas size. */
+.pose-intro { padding: 28px 0 20px; }
+.shell-theme .pose-connections { display: block; width: 100%; margin: 0; padding: 16px 0; border-block: 1px solid var(--line); }
+.pose-connections > .container-fluid { display: block; padding-inline: 0; }
+.pose-connections .navbar-brand { color: var(--mute) !important; font: 14px/1.5 var(--mono); }
+.pose-slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; white-space: normal; }
+.pose-slot { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.pose-slot > label { display: block; font-size: 15px; }
+.pose-note { color: var(--soft); font-size: 14px; margin: 16px 0; }
+.pose-view { background: var(--bg-2); outline: 1px solid var(--line); overflow: hidden; }
+.pose-view .landmark-grid-container { color: var(--ink); }
+.pose-charts { margin-bottom: 24px; }
+.pose-charts p { padding-top: 12px; font: 13px/1.5 var(--mono); }
+@media (max-width: 700px) { .pose-slots { grid-template-columns: 1fr; } }
+
+/* The stack header already provides the single feedback entry point. */
+.shell-footer-links > button { display: none; }

@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "通信ターミナル",
+    "en": "ORPHE Terminal"
+  },
+  "summary": {
+    "ja": "受信したデータを16進数で確認し、CSVに保存します。",
+    "en": "Inspect received bytes in hexadecimal and save them as CSV."
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE または ORPHE INSOLE 1台です。",
+      "en": "One ORPHE CORE or ORPHE INSOLE."
+    }
+  ],
+  "steps": [
+    {
+      "text": {
+        "ja": "機種と通知・配信モードを選び、接続スイッチを入れます。",
+        "en": "Choose device type and notification/streaming mode, then turn on the connection switch."
+      }
+    },
+    {
+      "text": {
+        "ja": "Read で情報を読みます。Pause で通知の表示を止め、Download CSV で保存します。",
+        "en": "Read fetches information. Pause stops the displayed log; Download CSV saves it."
+      }
+    },
+    {
+      "text": {
+        "ja": "終了するときは接続スイッチを切ります。",
+        "en": "Turn the connection switch off when finished."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "Tab と Space で接続できます。Send 入力欄では Enter でも送信できます。",
+    "en": "Use Tab and Space to connect. Enter also sends from a Send input field."
+  },
+  "sources": [
+    "README.md",
+    "index.js"
+  ]
+}

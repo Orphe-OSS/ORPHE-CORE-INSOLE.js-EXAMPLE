@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "左右のパンチを、リズムに合わせます",
+    "en": "Punch left and right with the rhythm"
+  },
+  "summary": {
+    "ja": "左右の手のORPHE COREでパンチを検出します。左右の丸が判定ラインに来るタイミングで動かし、得点とコンボを伸ばします。",
+    "en": "ORPHE CORE detects movement from each hand. Punch when the left or right note reaches the hit line to build score and combos."
+  },
+  "placement": {
+    "ja": "01は左手、02は右手です",
+    "en": "01 left hand · 02 right hand"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台で左右を使います。1台でも開始できます。",
+      "en": "Use two ORPHE CORE sensors for both hands. One connected sensor also enables Start."
+    }
+  ],
+  "wear": {
+    "icon": "hand",
+    "title": {
+      "ja": "手に持って使います",
+      "en": "Hold one in each hand"
+    },
+    "text": {
+      "ja": "01を左手、02を右手として接続します。落とさないように保持し、周囲にぶつからない範囲で動かしてください。",
+      "en": "Connect 01 for the left hand and 02 for the right. Hold securely and leave enough space for your movements."
+    }
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01・02を接続します",
+        "en": "Connect 01 and 02"
+      },
+      "text": {
+        "ja": "それぞれのスイッチから別々のCOREを選びます。センサーデータ欄が左右の動きに反応することを確認します。",
+        "en": "Choose a different CORE with each switch. Check that the left and right sensor displays respond independently."
+      }
+    },
+    {
+      "title": {
+        "ja": "必要なら基準を測ります",
+        "en": "Optionally measure a baseline"
+      },
+      "text": {
+        "ja": "「最大速度測定」を押すと5秒間の加速度から基準値を設定します。省略時は初期値10を使います。",
+        "en": "“最大速度測定” measures acceleration for five seconds. If skipped, the initial baseline is 10."
+      }
+    },
+    {
+      "title": {
+        "ja": "ゲーム開始を押します",
+        "en": "Press Start"
+      },
+      "text": {
+        "ja": "左と右の丸に合わせて動かします。全ノーツの後に結果ダイアログが出ます。",
+        "en": "Press “ゲーム開始”. Move in time with the notes. A result dialog appears after all notes."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "一時停止・リセット",
+        "en": "Pause and reset"
+      },
+      "text": {
+        "ja": "「一時停止」は再度押すと再開します。「リセット」は得点を0に戻します。接続を終えるときはスイッチをオフにします。",
+        "en": "“一時停止” toggles pause/resume. “リセット” resets the score. Turn off each switch to disconnect."
+      }
+    },
+    {
+      "title": {
+        "ja": "設定を開きます",
+        "en": "Open settings"
+      },
+      "text": {
+        "ja": "難易度、ノーツ数、判定窓、動きを検出するしきい値を変更できます。",
+        "en": "Adjust difficulty, note count, timing window and the movement thresholds."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "得点と達成率",
+        "en": "Score and achievement"
+      },
+      "text": {
+        "ja": "画面の「パンチ力」はゲーム内の指標です。力の測定値ではありません。加速度の単位はm/s²、回転の速さは°/sです。",
+        "en": "“パンチ力” is a game indicator, not a measured force. Acceleration is in m/s² and rotation rate in °/s."
+      }
+    },
+    {
+      "title": {
+        "ja": "未接続のグラフ",
+        "en": "Charts without a sensor"
+      },
+      "text": {
+        "ja": "接続がないまま10秒たつと模擬データが動きます。これは実測ではなく、ゲーム開始には接続が必要です。",
+        "en": "After ten seconds without a connection, the charts show simulated data. This is not measurement; starting the game still requires a sensor."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "接続、開始、一時停止、リセットはTabキーで移動して操作できます。パンチを代わりに入力するキーはありません。",
+    "en": "Use Tab to reach connection, start, pause and reset controls. There is no keyboard replacement for sensor punches."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "左右を確認します",
+        "en": "Check the sides"
+      },
+      "text": {
+        "ja": "片方ずつ動かし、左右のグラフを見比べます。逆ならスイッチをオフにして、01は左・02は右で選び直します。",
+        "en": "Move one hand at a time and compare the charts. If reversed, switch off and reconnect 01 left / 02 right."
+      }
+    },
+    {
+      "title": {
+        "ja": "検出されません",
+        "en": "No punches detected"
+      },
+      "text": {
+        "ja": "センサーデータ欄を開き、加速度が変化するか確認します。動くのに判定されない場合は基準測定と設定を確認します。",
+        "en": "Open sensor data and check for changing acceleration. If it changes but does not score, check baseline and threshold settings."
+      }
+    }
+  ],
+  "audio": true,
+  "metricLabels": {
+    "score": {
+      "ja": "得点",
+      "en": "Score"
+    },
+    "maxCombo": {
+      "ja": "最大コンボ",
+      "en": "Max combo"
+    },
+    "successfulHits": {
+      "ja": "成功回数",
+      "en": "Successful hits"
+    }
+  },
+  "sources": [
+    "README.md: hand placement",
+    "js/game.js: connectDevice, processSensorData, startCalibration, startGame, endGame, generateDummyData",
+    "index.html: controls and settings"
+  ]
+}

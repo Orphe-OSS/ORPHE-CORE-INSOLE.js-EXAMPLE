@@ -53,6 +53,13 @@
       "at": [
         6000
       ]
+    },
+    {
+      "name": "canvas-dimensions",
+      "expr": "[...document.querySelectorAll('#canvas_placeholder canvas, .row canvas')].map(c=>({width:c.width,height:c.height}))",
+      "at": [
+        6000
+      ]
     }
   ],
   "assertions": [
@@ -67,7 +74,8 @@
   ],
   "notes": [
     "Partial: camera/MediaPipe not simulated. CORE Step Analysis diagnostics only; do not use as full-page gate. UI selectors #switch_ble0/#switch_ble1. Observes stride/pronation/chart_stride/g_results; no canvas hash or fabricated pose callback.",
-    "Following the harness-owner recipe, initSource records and dismisses window.alert to let denied-camera startup finish. Full alert text is probed and camera error logs are retained. No camera data, pose inference, SDK callback or scoring is replaced; native modal appearance is not captured."
+    "Following the harness-owner recipe, initSource records and dismisses window.alert to let denied-camera startup finish. Full alert text is probed and camera error logs are retained. No camera data, pose inference, SDK callback or scoring is replaced; native modal appearance is not captured.",
+    "Toolkit migration keeps the original switch IDs and scenario. Both versions receive identical setup. Canvas buffer dimensions are also compared. Status remains partial: no camera/MediaPipe claim or knownErrors suppression."
   ],
   "status": "partial",
   "reason": "CORE Step Analysis is diagnostic only; camera/MediaPipe input is not supported by the mock.",

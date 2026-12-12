@@ -1,16 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="utf-8" />
     <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ORPHE Rhythm Game</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <link rel="stylesheet" href="shell.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.1/p5.js"></script>
   <script src="../assets/js/site-kit.js" data-page="GAME-RHYTHM" defer></script>
+    <script src="../assets/js/example-shell.js" data-example="GAME-RHYTHM" data-layout="stack" defer></script>
   </head>
-  <body>
-    <h1>Hello, ORPHE!</h1>
-    <button onclick="ble.begin('SENSOR_VALUES');">connect</button>
+  <body class="shell-theme shell-compact">
+    <div class="shell-page rhythm-layout">
+      <section class="rhythm-intro">
+        <h1 class="legacy-heading">Hello, ORPHE!</h1>
+        <p class="shell-eyebrow">RHYTHM / 30 SECONDS</p>
+        <h1 data-shell-only="ja">傾けて、星を<br>リズムに合わせます。</h1>
+        <h1 data-shell-only="en" lang="en">Tilt into<br>the rhythm.</h1>
+        <p data-shell-only="ja">ORPHE CORE 1台で、星を左右に動かします。流れる丸と重ねて、30秒間で得点を伸ばします。</p>
+        <p data-shell-only="en" lang="en">Move the star with one ORPHE CORE. Meet the falling notes and build your score over 30 seconds.</p>
+        <button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to play</span></button>
+        <div class="shell-device-slot" data-shell-needs-bluetooth>
+          <label class="rhythm-label" for="switch_ble0"><span data-shell-only="ja">01 · ORPHE COREを接続します</span><span data-shell-only="en" lang="en">01 · Connect ORPHE CORE</span></label>
+          <div id="toolkit_placeholder"></div>
+        </div>
+        <div class="shell-notices" data-shell-notices></div>
+        <p data-shell-only="ja">接続後、画面内のSTARTを押します。傾きで自動判定します。終了後はRキーで再開します。</p>
+        <p data-shell-only="en" lang="en">Connect, then click or tap START in the game. Tilt to score automatically. Press R after finishing to restart.</p>
+        <p class="rhythm-footnote" data-shell-only="ja">実機が必要です。画面内の「接続中」は初期表示です。「足踏み」の案内が残っていますが、現在の判定には使いません。小さい画面ではゲーム枠を横にスクロールできます。</p>
+        <p class="rhythm-footnote" data-shell-only="en" lang="en">A sensor is required. The canvas initially says “connecting”. Its older instructions mention stepping, but scoring uses tilt. Scroll within the game frame on small screens.</p>
+      </section>
+      <main class="shell-canvas-frame" tabindex="0" aria-label="ゲーム画面。横にスクロールできます / Game; scroll sideways"></main>
+    </div>
     <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
     <script src="sketch.js"></script>
   <script src="../assets/js/home-button.js"></script>
 </body>

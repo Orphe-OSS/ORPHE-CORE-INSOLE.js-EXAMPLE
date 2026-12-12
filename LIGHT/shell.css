@@ -12,3 +12,14 @@
 @media (max-width: 640px) { .pilot-light .card-title { font-size: 30px; } .pilot-light .light-connect { flex-basis: 100%; } }
 
 .pilot-light .light-connect label { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+
+.pilot-light .light-connect { flex-wrap: wrap; align-items: center; gap: 12px; }
+.pilot-light .light-connect > div { min-width: 0; }
+.pilot-light .light-connect .form-switch { margin: 0; }
+.pilot-light .light-connect .form-check-input { flex-shrink: 0; }
+.pilot-light input:focus-visible + label { outline: 2px solid var(--lime); outline-offset: 3px; }
+
+.pilot-light .light-connect { padding-left: 0; }
+
+/* The stack header already provides the single feedback entry point. */
+.shell-footer-links > button { display: none; }

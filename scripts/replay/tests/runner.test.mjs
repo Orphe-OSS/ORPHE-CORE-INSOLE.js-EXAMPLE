@@ -1,7 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { safeName, parseArgs, buildJob } from '../runner.mjs';
+import { safeName, parseArgs, buildJob, resolveDriver } from '../runner.mjs';
 import { compareResults } from '../comparison.mjs';
+
+test('any top-level Base twin overrides only the base job, including falsy values',async()=>{
+  const driver={url:'LIGHT/index.html',urlBase:'VISUALIZE/index.html',clock:'virtual',seed:42,seedBase:0,
+    scenario:{duration:20},setup:[{click:'#switch_ble0'}],setupBase:[{click:'#old-connect'}],
+    probes:[{name:'value',expr:'newValue'}],probesBase:[{name:'value',expr:'oldValue'}],
+    assertions:[{expr:'newValue > 0'}],assertionsBase:[{expr:'oldValue > 0'}],
+    screenshots:[20],screenshotsBase:[],mediaClock:true,mediaClockBase:false,initSource:'newSource',initSourceBase:''};
+  const original=JSON.stringify(driver),base=resolveDriver(driver,{variant:'base'}),current=resolveDriver(driver);
+  assert.equal(base.seed,0);assert.equal(base.mediaClock,false);assert.equal(base.initSource,'');
+  assert.deepEqual(base.screenshots,[]);assert.equal(current.seed,42);assert.equal(current.url,driver.url);
+  assert.equal(base.clock,driver.clock);assert.ok(Object.keys(base).every(k=>!k.endsWith('Base')));
+  const job=await buildJob('LIGHT',driver,{variant:'base',tag:'test',mobile:false});
+  assert.equal(job.url,driver.urlBase);assert.ok(job.steps.some(s=>s.click==='#old-connect'));
+  assert.ok(job.steps.some(s=>s.eval?.includes('(oldValue)')));assert.ok(job.steps.some(s=>s.eval==='!!(oldValue > 0)'));
+  assert.ok(!job.steps.some(s=>s.shot));assert.equal(JSON.stringify(driver),original);
+  assert.deepEqual(resolveDriver(current,{variant:'base'}),current);
+  assert.throws(()=>resolveDriver(driver,{variant:'unknown'}));
+});
 
 test('dotted example names are supported without path traversal',()=>{
   assert.equal(safeName('p5.ORPHE.FSR_visualise_0327_submit'),'p5.ORPHE.FSR_visualise_0327_submit');

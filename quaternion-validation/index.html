@@ -7,6 +7,10 @@
   <meta name="robots" content="noindex">
   <title>Quaternion Validation — ORPHE INSOLE</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <link rel="stylesheet" href="toolkit.css">
+  <link rel="icon" href="data:,">
+  <script src="../assets/js/example-shell.js" data-example="quaternion-validation" data-layout="dock" defer></script>
   <script src="../assets/js/site-kit.js" data-page="quaternion-validation" defer></script>
 </head>
 
@@ -30,17 +34,22 @@
           <span class="step">01</span>
           <h2>左右を接続</h2>
         </div>
-        <button id="disconnectAll" class="button ghost" disabled>すべて切断</button>
+        <button type="button" class="button ghost" data-shell-guide><span data-shell-only="ja">接続ガイド</span><span data-shell-only="en" lang="en">Connection guide</span></button>
       </div>
-      <p class="hint">Chrome / Edge のlocalhostで開き、各ボタンから別々のINSOLEを選択してください。2台とも接続すると10秒のスモークチェックが自動で始まります。</p>
-      <div class="connect-grid">
+      <p class="hint" data-shell-only="ja">各スイッチから別々の INSOLE を選びます。2台とも接続すると10秒のスモークチェックが自動で始まります。終了後は各スイッチを切って切断します。</p>
+      <p class="hint" data-shell-only="en" lang="en">Use each switch to select a different INSOLE. A ten-second check starts after both connect. After testing, turn each switch off to disconnect.</p>
+      <div id="connection-environment" data-shell-notices></div>
+      <div class="connect-grid" id="toolkit_placeholder">
         <article class="device-connect" id="connectCard0">
           <div>
             <p class="device-kicker">DEVICE 0</p>
             <h3 id="connectTitle0">INSOLE 01</h3>
             <p id="connectDetail0" class="muted">未接続</p>
           </div>
-          <button id="connect0" class="button primary">BLE接続</button>
+          <div class="toolkit-slot">
+            <label for="switch_ble0"><span data-shell-only="ja">INSOLE 01 を接続します</span><span data-shell-only="en" lang="en">Connect INSOLE 01</span></label>
+            <div id="toolkit_slot0"></div>
+          </div>
         </article>
         <article class="device-connect" id="connectCard1">
           <div>
@@ -48,7 +57,10 @@
             <h3 id="connectTitle1">INSOLE 02</h3>
             <p id="connectDetail1" class="muted">未接続</p>
           </div>
-          <button id="connect1" class="button primary">BLE接続</button>
+          <div class="toolkit-slot">
+            <label for="switch_ble1"><span data-shell-only="ja">INSOLE 02 を接続します</span><span data-shell-only="en" lang="en">Connect INSOLE 02</span></label>
+            <div id="toolkit_slot1"></div>
+          </div>
         </article>
       </div>
     </section>
@@ -219,6 +231,8 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="../assets/js/bootstrap.bundle.min.js"></script>
   <script src="./metrics.js"></script>
   <script src="./app.js"></script>
 <script src="../assets/js/home-button.js"></script>

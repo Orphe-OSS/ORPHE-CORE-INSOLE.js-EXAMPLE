@@ -1,4 +1,4 @@
-/* global OrpheCoreInsoleJS, OrpheQuaternionValidationMetrics */
+/* global buildInsoleToolkit, getInsoleToolkitSession, insoles, OrpheQuaternionValidationMetrics */
 
 (function () {
   'use strict';
@@ -10,15 +10,24 @@
     radToDeg,
   } = OrpheQuaternionValidationMetrics;
 
-  const { OrpheCoreInsole, insoleProfile, createInsoleSimulator } = OrpheCoreInsoleJS;
-
   const params = new URLSearchParams(window.location.search);
   const simulatorMode = params.get('sim') === '1';
-  // ?sim=1 なら擬似 INSOLE（静止プリセット）、それ以外は実機。どちらも OrpheCoreInsole として扱える
-  const createDevice = id => simulatorMode
-    ? createInsoleSimulator(id, { preset: 'stand' }, { events: createDeviceEvents(id) })
-    : new OrpheCoreInsole({ profile: insoleProfile(), id, events: createDeviceEvents(id) });
-  const devices = [createDevice(0), createDevice(1)];
+  // Build first: simulator mode replaces the public slot before consumers bind to it.
+  [0, 1].forEach(deviceId => {
+    buildInsoleToolkit(document.getElementById(`toolkit_slot${deviceId}`), `INSOLE 0${deviceId + 1}`, deviceId, {
+      streamingMode: 4,
+      sensorDataMode: 'realtime',
+      outputs: { sensorValues: true, stepAnalysis: false },
+      autoReconnect: !simulatorMode,
+      forceDeviceSelection: true,
+      fifo: false,
+      gait: false,
+      simulator: simulatorMode ? { preset: 'stand' } : false,
+    });
+  });
+  const devices = insoles;
+  const completingConnection = [false, false];
+  if (!simulatorMode) document.getElementById('toolkit_placeholder').setAttribute('data-shell-needs-bluetooth', '');
   const connected = [false, false];
   const deviceInfo = [null, null];
   const pending = [{}, {}];
@@ -139,15 +148,18 @@
     }
   }
 
-  // ライフサイクルイベント（コンストラクタの events に渡す。devices 生成前に呼ばれるので関数宣言で巻き上げる）
+  // Observe public device events; the toolkit owns the connection lifecycle.
   function createDeviceEvents(deviceId) {
     return {
-      onConnect() {
-        connected[deviceId] = true;
-        updateConnectionCard(deviceId);
-      },
       onDisconnect() {
         connected[deviceId] = false;
+        // A deliberate switch-off replaces the old disconnect-all cleanup.
+        if (!$(`switch_ble${deviceId}`).checked) {
+          deviceInfo[deviceId] = null;
+          pending[deviceId] = {};
+          resetLiveState(deviceId, 4);
+          if (!connected.some(Boolean)) autoSmokeScheduled = false;
+        }
         updateConnectionCard(deviceId);
         updateControls();
         log(`DEVICE ${deviceId} が切断されました`, 'warn');
@@ -198,28 +210,18 @@
 
   devices.forEach(installCallbacks);
 
-  async function connectDevice(deviceId) {
-    if (activeRun || exclusiveBusy || connected[deviceId]) return;
-    const button = $(`connect${deviceId}`);
-    button.disabled = true;
-    button.textContent = simulatorMode ? '起動中…' : '選択中…';
+  devices.forEach((device, deviceId) => {
+    Object.entries(createDeviceEvents(deviceId)).forEach(([event, handler]) => device.onEvent(event, handler));
+    getInsoleToolkitSession(deviceId).addStateListener(session => {
+      updateConnectionCard(deviceId);
+      if (session.connected && !session.transitioning && !connected[deviceId]) void completeConnection(deviceId);
+    });
+  });
+
+  async function completeConnection(deviceId) {
+    if (completingConnection[deviceId]) return;
+    completingConnection[deviceId] = true;
     try {
-      // シミュレータのプリセットは createInsoleSimulator() の第 2 引数で指定済み
-      const options = simulatorMode
-        ? { streamingMode: 4 }
-        : { streamingMode: 4, autoReconnect: true, forceDeviceSelection: true };
-      await devices[deviceId].begin('SENSOR_VALUES', options);
-
-      if (!simulatorMode) {
-        const other = 1 - deviceId;
-        const currentBluetooth = devices[deviceId].transport.device;
-        const otherBluetooth = devices[other].transport.device;
-        if (connected[other] && currentBluetooth && otherBluetooth && currentBluetooth.id === otherBluetooth.id) {
-          devices[deviceId].reset();
-          throw new Error('同じINSOLEが2枠で選択されました。別のデバイスを選択してください。');
-        }
-      }
-
       deviceInfo[deviceId] = await devices[deviceId].commands.readDeviceInformation();
       connected[deviceId] = true;
       pending[deviceId] = {};
@@ -233,37 +235,24 @@
       log(`DEVICE ${deviceId} 接続失敗: ${error && error.message ? error.message : error}`, 'fail');
       updateConnectionCard(deviceId);
       updateControls();
+    } finally {
+      completingConnection[deviceId] = false;
     }
-  }
-
-  function disconnectAll() {
-    if (activeRun || exclusiveBusy) return;
-    devices.forEach((device, deviceId) => {
-      if (connected[deviceId]) device.reset();
-      connected[deviceId] = false;
-      deviceInfo[deviceId] = null;
-      pending[deviceId] = {};
-      resetLiveState(deviceId, 4);
-      updateConnectionCard(deviceId);
-    });
-    autoSmokeScheduled = false;
-    updateControls();
-    log('全デバイスを切断しました');
   }
 
   function updateConnectionCard(deviceId) {
     const card = $(`connectCard${deviceId}`);
-    const button = $(`connect${deviceId}`);
+    const button = $(`switch_ble${deviceId}`);
+    const session = getInsoleToolkitSession(deviceId);
+    const busy = Boolean(activeRun) || exclusiveBusy;
+    button.disabled = busy || session.transitioning;
+    $(`ui${deviceId}`).inert = busy;
     const detail = $(`connectDetail${deviceId}`);
     card.classList.toggle('connected', connected[deviceId]);
     if (connected[deviceId]) {
-      button.textContent = '接続済み';
-      button.disabled = true;
       const battery = deviceInfo[deviceId] && deviceInfo[deviceId].battery;
       detail.textContent = `${sideFor(deviceId)} / mode ${devices[deviceId].profile.streaming_mode || 4}${battery !== undefined ? ` / battery ${battery}` : ''}`;
     } else {
-      button.textContent = simulatorMode ? 'シミュレータ起動' : 'BLE接続';
-      button.disabled = Boolean(activeRun) || exclusiveBusy;
       detail.textContent = '未接続';
     }
   }
@@ -637,7 +626,6 @@
     const any = ids.length > 0;
     const running = Boolean(activeRun);
     const busy = running || exclusiveBusy;
-    $('disconnectAll').disabled = !any || busy;
     $('runSmoke').disabled = !any || busy;
     $('startStatic').disabled = !any || busy;
     $('startRotation').disabled = !any || busy;
@@ -795,9 +783,6 @@
   }
 
   function wireEvents() {
-    $('connect0').addEventListener('click', () => { void connectDevice(0); });
-    $('connect1').addEventListener('click', () => { void connectDevice(1); });
-    $('disconnectAll').addEventListener('click', disconnectAll);
     $('runSmoke').addEventListener('click', () => { void startSmoke(false); });
     $('startStatic').addEventListener('click', () => { void startStatic(); });
     $('startRotation').addEventListener('click', () => { void startRotation(); });
@@ -839,8 +824,8 @@
     log(simulatorMode ? 'シミュレータ検証モードで起動しました' : '実機検証ページを起動しました');
     if (simulatorMode) {
       setTimeout(() => {
-        void connectDevice(0);
-        void connectDevice(1);
+        $('switch_ble0').click();
+        $('switch_ble1').click();
       }, 200);
     }
   }

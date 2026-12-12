@@ -1,14 +1,15 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdir, writeFile, copyFile, rm } from 'node:fs/promises';
+import { mkdir, writeFile, copyFile, mkdtemp } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import { ROOT, names, parseArgs, readDriver, runDriver } from './runner.mjs';
 import { compareResults } from './comparison.mjs';
 
 export async function materialize(ref,list) {
   const commit=execFileSync('git',['rev-parse','--verify',ref+'^{commit}'],{cwd:ROOT,encoding:'utf8'}).trim();
-  const rel='.replay-base/'+commit,path=join(ROOT,rel);
-  await rm(path,{recursive:true,force:true});await mkdir(path,{recursive:true});
-  const candidates=[...new Set(['assets',...await Promise.all(list.map(async name=>(await readDriver(name)).url.split('/')[0]))])];
+  // Independent migration sessions must not delete each other's active snapshots.
+  await mkdir(join(ROOT,'.replay-base'),{recursive:true});
+  const path=await mkdtemp(join(ROOT,'.replay-base',commit+'-')),rel=relative(ROOT,path);
+  const candidates=[...new Set(['assets',...await Promise.all(list.map(async name=>(await readDriver(name,{variant:'base'})).url.split('/')[0]))])];
   const paths=candidates.filter(p=>{try{execFileSync('git',['cat-file','-e',commit+':'+p],{cwd:ROOT,stdio:'ignore'});return true;}catch{return false;}});
   const archive=spawn('git',['archive','--format=tar',commit,...paths],{cwd:ROOT,stdio:['ignore','pipe','pipe']});
   const tar=spawn('tar',['-xf','-','-C',path],{stdio:['pipe','ignore','pipe']});archive.stdout.pipe(tar.stdin);
@@ -35,7 +36,7 @@ if(process.argv[1]?.endsWith('/compare.mjs')) {
     const list=await names(rest),snapshot=await materialize(options.base,list);
     const tag='compare-'+Date.now(),out=join(ROOT,'.replay-out',tag),reports=[];
     for(const name of list){process.stderr.write(name+' base/current…\n');const driver=await readDriver(name);
-      const base=await runDriver(name,{...options,prefix:snapshot.prefix,tag:tag+'-base',out:join(out,name,'base')});
+      const base=await runDriver(name,{...options,variant:'base',prefix:snapshot.prefix,tag:tag+'-base',out:join(out,name,'base')});
       const current=await runDriver(name,{...options,tag:tag+'-current',out:join(out,name,'current')});
       reports.push({name,clock:current.clock,commit:snapshot.commit,...compareResults(base,current,driver),base,current});}
     await writeSummary(reports,out,'Replay comparison');console.log(JSON.stringify({out,results:reports.map(({name,equal,firstDifference})=>({name,equal,firstDifference}))},null,2));if(reports.some(r=>!r.equal))process.exitCode=1;

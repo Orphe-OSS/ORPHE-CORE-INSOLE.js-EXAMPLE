@@ -21,7 +21,7 @@
       "advance": 100
     },
     {
-      "click": "button[onclick=\"ble.begin('SENSOR_VALUES');\"]"
+      "click": "#switch_ble0"
     },
     {
       "advance": 1000
@@ -50,7 +50,8 @@
   ],
   "notes": [
     "Selectors: button[onclick=\"ble.begin('SENSOR_VALUES');\"], canvas; START hit area is canvas fraction (0.5, 0.85) from mousePressed().",
-    "Canvas START uses a DOM pointer gesture, not a game function call. Sensor roll alone scores; the acc listener is empty although help text mentions stepping."
+    "Canvas START uses a DOM pointer gesture, not a game function call. Sensor roll alone scores; the acc listener is empty although help text mentions stepping.",
+    "Connection-only setupBase selects the old button; current setup selects toolkit switch 01. Sensor scenario and probes are identical."
   ],
   "actions": [
     {
@@ -60,6 +61,21 @@
         "x": 0.5,
         "y": 0.85
       }
+    }
+  ],
+  "setupBase": [
+    {
+      "waitFor": "document.readyState === \"complete\" && typeof playerX!==\"undefined\" && !!document.querySelector(\"canvas\")",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "button[onclick=\"ble.begin('SENSOR_VALUES');\"]"
+    },
+    {
+      "advance": 1000
     }
   ]
 }

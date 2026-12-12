@@ -1,0 +1,24 @@
+.shell-theme .time-connect { display: block; }
+.time-connect label { display: block; }
+.time-connect .shell-note { margin: 12px 0; }
+.time-grid .shell-button:disabled { color: var(--mute); cursor: not-allowed; }
+.time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
+.time-grid > section { min-width: 0; }
+.time-grid h2 { font-size: 22px; margin: 8px 0 16px; }
+.time-grid p { color: var(--soft); }
+.time-grid .shell-button { margin: 8px 0 20px; }
+.time-readout { display: block; min-height: 68px; padding: 16px; background: var(--bg); border: 1px solid var(--line); font: 14px/1.8 var(--mono); overflow-wrap: anywhere; }
+.time-readout:empty::before { content: '未実行'; color: var(--mute); }
+#acc:empty::before { content: '未受信'; }
+body[data-shell-lang="en"] .time-readout:empty::before { content: 'Not run yet'; }
+body[data-shell-lang="en"] #acc:empty::before { content: 'Waiting for data'; }
+/* Use system glyphs for toolkit controls; this page has no icon-font dependency. */
+#toolkit_placeholder .bi { font-style: normal; }
+#toolkit_placeholder .bi-activity::before { content: '↝'; }
+#toolkit_placeholder .bi-battery::before { content: '▰'; }
+#toolkit_placeholder .bi-brightness-alt-high::before { content: '☀'; }
+#toolkit_placeholder .bi-gear::before { content: '⚙'; }
+@media (max-width: 700px) { .time-grid { grid-template-columns: 1fr; } }
+
+/* The stack header already provides the single feedback entry point. */
+.shell-footer-links > button { display: none; }

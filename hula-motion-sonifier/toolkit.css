@@ -1,0 +1,13 @@
+/* Keep the existing light interface; only fit the SDK connection control into its cards. */
+.hula-connection-row { display:flex; align-items:center; gap:10px; }
+.hula-sdk-slot .form-switch { display:flex; align-items:center; min-height:44px; }
+.hula-sdk-slot input[type="checkbox"][role="switch"] { position:static; opacity:1; pointer-events:auto; width:44px; height:44px; min-height:44px; padding:0; margin:0; accent-color:#237c48; cursor:pointer; }
+.hula-sdk-slot input:focus-visible { outline:3px solid #2f6fab; outline-offset:3px; }
+/* The existing state cards remain. Optional Bootstrap modal/icon tools need dependencies this page does not ship. */
+.hula-sdk-slot .form-check-label, .hula-sdk-slot [id^="ui"] { display:none; }
+/* InsoleToolkit appends its optional settings modals to body, outside the slot. */
+body > #settings_modal0, body > #settings_modal1 { display:none; }
+.hula-connection-row .toolkit-switch-row { min-height:44px; grid-template-columns:auto 1fr; }
+.shell-notices { margin-top:14px; padding:12px; border:1px solid #dbe4ea; border-radius:6px; color:#172026; background:#f3f7f9; }
+.shell-notices strong, .shell-notices small { color:#172026; }
+.shell-notices .shell-environment-copy { color:#42556b; }

@@ -40,5 +40,65 @@
     "file": "GAME-SHOOTING2/main.js",
     "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分は得点更新2箇所に!isGameOverを追加した条件と理由コメントだけ。衝突で結果確定後、同じフレームの生存点や撃破点を加算しない。既存シナリオで内部305/表示304の不一致を解消し、内部・表示・保存結果すべて304。プレイ中の配点・物理・入力・タイミングは保持。",
     "hash-of-diff": "716e596801da98863be8db897f228ac2388dcdf7fc52cbd5227a078866e55744"
+  },
+  {
+    "example": "CORE_TIME_SYNC",
+    "file": "CORE_TIME_SYNC/index.html",
+    "reason": "通知開始ボタンと直接生成・beginだけをCoreToolkitへ置換し、時刻操作を通知開始まで無効化。acc/timestamp/resultと加速度・時刻読取り・3回同期の本体は保持。v0.5.0 toolkit、既存custom.css/Bootstrap bundle、日英シェルの追加を確認。画面内スクロール修正後のリプレイで全表示値と3書込みが完全一致。",
+    "hash-of-diff": "bf0e84726c917d161d4fe54200227e468682c03f378dbf0012b24d35a18deced"
+  },
+  {
+    "example": "CORE_TIME_SYNC",
+    "file": "assets/js/bootstrap.bundle.min.js",
+    "reason": "CORE_TIME_SYNCのtoolkit設定モーダルから新規参照される既存Bootstrap bundle。origin/developとのファイル差分が空であることを確認。依存追加・共有ファイル変更なし。",
+    "hash-of-diff": "ef9cbd6e35807ae80b5e0f97db5e1d4a2927f6457a440cdea68fca59d0745e43"
+  },
+  {
+    "example": "LIGHT",
+    "file": "LIGHT/index.html",
+    "reason": "旧toggleConnectチェックボックス2個だけをtoolkit枠へ置換し、v0.5.0 toolkitと日英シェルを追加。btnradio0〜11、slider0/1、LED送信ハンドラ・値を保持。LEDパターン2の書込みを含むリプレイ一致を確認。",
+    "hash-of-diff": "043c72763cfd4c0053bee698d4184ed328d39c02ed8c79d72f5675d564f3f0e2"
+  },
+  {
+    "example": "LIGHT",
+    "file": "LIGHT/sketch.js",
+    "reason": "createCore/toggleConnectを公開coresと2個のSTEP_ANALYSIS toolkitへ置換。接続後の操作有効化・切断後の無効化を通知イベントへ移動。sendLEDMessageと明るさ変更処理は変更なし。共有ブリッジ・自動再接続を無効にし、既存LED書込みのリプレイ一致を確認。",
+    "hash-of-diff": "bf75ffa8eb1670c3f5513d7319c96708c6e9b8f4fdeee2744d1a116a0bac4b2d"
+  },
+  {
+    "example": "POSE",
+    "file": "POSE/index.html",
+    "reason": "2組の独自接続・状態・姿勢リセット・LED操作（12個の旧IDと24個のDOM契約）をtoolkit生成UIへ置換。カメラ/グラフID、既存依存、描画寸法を保持し、日英シェルとv0.5.0 toolkitだけを追加。センサー値・canvas寸法・書込みは一致。カメラ未模擬のためpartialであり全機能PASSとはしない。",
+    "hash-of-diff": "382a6d603f6f9249951da813295bc3ce9a2fdd22ac1128b324a2eeedd03c0450"
+  },
+  {
+    "example": "POSE",
+    "file": "POSE/sketch.js",
+    "reason": "createCore/toggleCoreModule/resetCoreModule/toggleBrightnessの接続UI処理だけをcoresと2個のSTEP_ANALYSIS toolkitへ置換。カメラ・draw・resize側とセンサー/チャート購読側は同一。共有ブリッジ無効、再接続はtoolkitに移管。センサーリプレイ一致、カメラはpartialのまま。",
+    "hash-of-diff": "5825e671979c15f3efcff4fb9939f1c7c8ebba5c6b275adfbb0367a9aaf48dd9"
+  },
+  {
+    "example": "GAME-BOXING",
+    "file": "GAME-BOXING/index.html",
+    "reason": "connectLeft/connectRightのボタンと参照だけを2個のtoolkit枠へ置換し、v0.5.0 toolkitと日英シェルを追加。動的セレクタのleft-lane/right-laneを含むnotesArea内部は変更なし。Start/Pause/Resetの移動と設定のdetails化はID・属性を保持。左右入力・スコアのリプレイ一致を確認。",
+    "hash-of-diff": "fa7dcdacdb6cb38a852a7b84769671310c1b78233651c9f47c05b4af9f75e8eb"
+  },
+  {
+    "example": "GAME-BOXING",
+    "file": "GAME-BOXING/js/game.js",
+    "reason": "独自connectDevice/disconnectDeviceをtoolkit初期化と公開イベント購読へ置換。左右別のCORE選択、SENSOR_VALUES、センサー購読、ゲーム入力・採点処理を保持。接続完了は通知開始で判定。既存終了処理のsite-kit結果フックは数値指標だけを送ることを確認し、リプレイ表示値と書込みが一致。",
+    "hash-of-diff": "ecc54216f617f6ab10d2f7ebda97abeab535d6096632043d663d06a26e89a2e1"
+  },
+  {
+    "example": "GAME-RHYTHM",
+    "file": "GAME-RHYTHM/index.html",
+    "reason": "ble.beginを呼ぶ旧ボタンだけをtoolkit枠に置換。v0.5.0 toolkitと日英シェルを追加し、既存p5・sketch・ゲーム描画領域を保持。固定サイズcanvasは枠内スクロール。入力・得点のリプレイ一致を確認。",
+    "hash-of-diff": "b8ae687dd6657fc7e1cd76c617829233879eec040e7a5da665358353b508d45f"
+  },
+  {
+    "example": "GAME-RHYTHM",
+    "file": "GAME-RHYTHM/sketch.js",
+    "reason": "独自生成をcores[0]とSENSOR_VALUES toolkitへ置換し、共有ブリッジ・自動再接続を無効化して乱数消費を保持。傾き入力・当たり判定・30秒終了処理は保持。終了時のsite-kitフックはscore/maxCombo/durationSの数値のみ。全リプレイ観測値と書込みの一致を確認。",
+    "hash-of-diff": "2a4d24a34e839cd39053ed2105a538355f5e5e3353b3e055c0f0e7489207aef8"
   }
 ]

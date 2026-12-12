@@ -1,37 +1,76 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="data:,">
+    <link href="../assets/css/custom.css" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <link rel="stylesheet" href="shell.css">
+    <script src="../assets/js/example-shell.js" data-example="CORE_TIME_SYNC" data-layout="stack" defer></script>
     <meta name="robots" content="noindex">
     <title>Core Time Sync — ORPHE CORE</title>
 <script src="../assets/js/site-kit.js" data-page="CORE-TIME-SYNC" defer></script>
 </head>
 
-<body>
-    <h1>Core Time Sync</h1>
-    <p>ORPHE COREのDateTimeを読み取り、PC時刻を基準に時刻補正を試すためのデバッグ用Exampleです。</p>
-    <button onclick="activateNotify();">通知を有効化</button> COREから加速度センサの値を取得します<br>
-    <p>結果:<br> <span id="acc"></span></p>
-    <hr>
-    <button onclick="getCoreTime();">時刻を取得する</button> COREモジュールからDateTimeを利用して時刻を取得します<br>
-    <p>
-        結果：<br><span id="timestamp"></span>
-    </p>
-    <hr>
-    <button onclick="doAdjustCoreTime();">時刻補正実行</button> COREから時刻を取得して，データを読み出して完了するまでの時間の半分だけCOREの時刻を進めます<br>
-    <p>結果:<br> <span id="result"></span></p>
+<body class="shell-theme">
+    <main class="shell-page">
+        <header class="shell-intro">
+            <div>
+                <p class="shell-eyebrow">CORE TIME SYNC · CLOCK UTILITY</p>
+                <h1><span data-shell-only="ja">CORE の時刻を確かめる</span><span data-shell-only="en" lang="en">Check your CORE's clock</span></h1>
+                <p data-shell-only="ja">加速度の受信を確かめ、時刻を読み取り、PC の時刻に合わせます。ORPHE CORE が1台必要です。</p>
+                <p data-shell-only="en" lang="en">Check acceleration reception, read the clock, and synchronize it to your computer. You need one ORPHE CORE.</p>
+            </div>
+            <button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">使い方を読む</span><span data-shell-only="en" lang="en">Read the guide</span></button>
+        </header>
+        <div class="shell-notices" data-shell-notices></div>
+        <section class="shell-device-slot time-connect" style="margin-top:24px">
+            <p class="shell-eyebrow">01 · CONNECT</p>
+            <label for="switch_ble0"><span data-shell-only="ja">CORE 01 を接続します</span><span data-shell-only="en" lang="en">Connect CORE 01</span></label>
+            <div id="toolkit_placeholder" data-shell-needs-bluetooth></div>
+            <p class="shell-note" data-shell-only="ja">少し傾けて数値が変われば、加速度を受信しています。空欄はゼロではなく未受信です。</p>
+            <p class="shell-note" data-shell-only="en" lang="en">Gently tilt the sensor. Changing values confirm acceleration reception; an empty field does not mean zero.</p>
+            <p>Acceleration · G <span id="acc" class="time-readout"></span></p>
+        </section>
+        <div class="time-grid">
+            <section class="shell-card">
+                <p class="shell-eyebrow">02 · READ</p>
+                <h2><span data-shell-only="ja">デバイスの時刻</span><span data-shell-only="en" lang="en">Device clock</span></h2>
+                <p data-shell-only="ja">接続後に押すと、DateTime の7バイトを表示します。</p>
+                <p data-shell-only="en" lang="en">After connecting, read the seven DateTime bytes from the device.</p>
+                <button class="shell-button" onclick="getCoreTime();"><span data-shell-only="ja">時刻を取得する</span><span data-shell-only="en" lang="en">Read device time</span></button>
+                <p><span id="timestamp" class="time-readout"></span></p>
+            </section>
+            <section class="shell-card">
+                <p class="shell-eyebrow">03 · SYNCHRONIZE</p>
+                <h2><span data-shell-only="ja">PC の時刻に合わせる</span><span data-shell-only="en" lang="en">Synchronize to your computer</span></h2>
+                <p data-shell-only="ja">3回の読取りの往復時間を測り、推定片道時間を加えてデバイスの時刻を書き換えます。</p>
+                <p data-shell-only="en" lang="en">Measure three read round trips, then write the computer time plus the estimated one-way delay.</p>
+                <button class="shell-button" onclick="doAdjustCoreTime();"><span data-shell-only="ja">時刻補正実行</span><span data-shell-only="en" lang="en">Synchronize clock</span></button>
+                <p><span id="result" class="time-readout"></span></p>
+                <p class="shell-note" data-shell-only="ja">往復時間は ms、PC・CR 設定時刻は epoch ms です。同期精度を保証する試験ではありません。</p>
+                <p class="shell-note" data-shell-only="en" lang="en">Round trips are in ms; PC / CR times are in epoch ms. This does not certify synchronization accuracy.</p>
+            </section>
+        </div>
+    </main>
     <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+    <script src="../assets/js/bootstrap.bundle.min.js"></script>
     <script>
-        const { OrpheCoreInsole, coreProfile } = OrpheCoreInsoleJS;
-        // ORPHE CORE Init（chooser の条件は名前が 'CR-' で始まるデバイス）
-        var core = new OrpheCoreInsole({
-            profile: coreProfile({ namePrefix: 'CR-' }),
-            id: 0,
-            events: {
-                onError(error) { console.error(error); },
-            },
-        });
+        buildCoreToolkit(document.getElementById('toolkit_placeholder'), 'CORE 01', 0, 'SENSOR_VALUES', { autoReconnect: false, useSharedBridge: false });
+        // Keep all measurements on the toolkit's public device object.
+        var core = cores[0];
+        // DateTime reads can start a scan; only the toolkit may initiate a connection.
+        function setTimeControlsAvailable(available) {
+            document.querySelectorAll('button[onclick="getCoreTime();"], button[onclick="doAdjustCoreTime();"]').forEach((button) => {
+                button.disabled = !available;
+            });
+        }
+        setTimeControlsAvailable(false);
+        core.onEvent('onStartNotify', () => setTimeControlsAvailable(true));
+        core.onEvent('onDisconnect', () => setTimeControlsAvailable(false));
         // converted_acc は実 G 値 (±range G) を返す。
         // 表示用なので正規化値より読みやすいこちらを使用。
         // 購読はページ読み込み時に 1 回だけ登録する（ボタンを押すたびに重複登録しないため）。
@@ -50,9 +89,6 @@
             }
             str_timestamp += "00";
             e.innerHTML += "<br>";
-        }
-        function activateNotify() {
-            core.begin("SENSOR_VALUES").catch(console.error);
         }
         async function doAdjustCoreTime() {
 
