@@ -113,6 +113,10 @@
       title: 'センサー値の可視化',
       value: 'SENSOR_VALUESをシンプルな画面で可視化します。'
     },
+    'zupt-gait': {
+      title: 'はじめての歩容解析（ZUPT）',
+      value: '靴につけたORPHE CORE 1台の加速度・角速度から、ストライド、歩く速さ、足の高さ、着地角度を求める全13ステップの入門です。積分だけではずれる理由と、足が止まるたびに速さを0に戻すZUPTを、自分の歩きを再生しながら確かめます。実機がなくてもデモの足や記録したCSVで試せます。実機での確認はこれからです。'
+    },
     'foot-angle': {
       title: 'Foot Angle Visualizer',
       value: 'Gait Analysisから得られる足角度を可視化します。'

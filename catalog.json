@@ -339,6 +339,54 @@
       "device": "core"
     },
     {
+      "id": "zupt-gait",
+      "title": "Gait Analysis 101 with ZUPT",
+      "path": "ZUPT-GAIT/",
+      "type": "web-app",
+      "status": "public",
+      "audience": [
+        "beginner",
+        "educator",
+        "research",
+        "sports-tech"
+      ],
+      "value": "A hands-on introduction in 13 steps: strap one ORPHE CORE to a shoe and turn its raw acceleration and angular velocity into stride length, walking speed, cadence, foot clearance and strike angle. See why plain integration drifts, how the zero-velocity update (ZUPT) fixes it each time the foot rests, and replay your own walk while changing the thresholds. Works without a device too: a virtual walker or a recorded sensor CSV. Japanese / English. Not yet verified on a real device.",
+      "topics": [
+        "gait-analysis",
+        "zupt",
+        "zero-velocity update",
+        "stride length",
+        "tutorial",
+        "imu",
+        "sonification"
+      ],
+      "data": [
+        "sensorValues",
+        "convertedAcc",
+        "convertedGyro"
+      ],
+      "devices": 1,
+      "validation": [
+        "static-page-check",
+        "thumbnail-exists",
+        "needs-device-verification"
+      ],
+      "category": "gait-analysis",
+      "difficulty": "beginner",
+      "featured": false,
+      "thumbnail": "_thumbnails/zupt-gait.png",
+      "sort_order": 55,
+      "links": {
+        "demo": "ZUPT-GAIT/index.html",
+        "source": "ZUPT-GAIT/"
+      },
+      "requires_device": false,
+      "device_count": 1,
+      "needs_real_device_validation": true,
+      "public_navigation": "listed",
+      "device": "core"
+    },
+    {
       "id": "foot-angle",
       "title": "Foot Angle",
       "path": "FOOT-ANGLE/",
