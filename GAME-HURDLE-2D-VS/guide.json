@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "2Dハードル 2人対戦",
+    "en": "2D Hurdle VS"
+  },
+  "summary": {
+    "ja": "足を動かして加速し、前後に傾けてジャンプします。現在、ハードル付近で進みにくくなる問題があります。",
+    "en": "Move your foot to accelerate and tilt it to jump. A known collision issue currently slows progress near hurdles."
+  },
+  "placement": {
+    "ja": "2人・1人1台",
+    "en": "Two players · one CORE each"
+  },
+  "audio": false,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台。1人につき1台を使います。",
+      "en": "Two ORPHE CORE devices, one per player."
+    },
+    {
+      "ja": "上下のコースを見渡せるパソコンの画面をおすすめします。",
+      "en": "A computer screen is recommended to see both lanes."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "1人ずつ足を動かします",
+      "en": "Move one foot at a time"
+    },
+    "text": {
+      "ja": "上のコースがプレイヤー1、下がプレイヤー2です。1人につき1台の CORE を使い、片方ずつ足を動かして対応を確認します。",
+      "en": "Player 1 uses the upper lane, Player 2 the lower lane. Use one CORE per player and move one foot at a time to check the mapping."
+    },
+    "icon": "shoe"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "1人ずつ接続します",
+        "en": "Connect each player"
+      },
+      "text": {
+        "ja": "プレイヤー1、2の順にスイッチを入れ、それぞれ別の CORE を選びます。接続状況を確認してください。",
+        "en": "Use the Player 1 and Player 2 switches to select a different CORE for each player. Check connection status."
+      }
+    },
+    {
+      "title": {
+        "ja": "動きを試します",
+        "en": "Try the controls"
+      },
+      "text": {
+        "ja": "「始める」を押すと、すぐに開始します。カウントダウンはありません。",
+        "en": "Press Start to begin immediately. There is no countdown."
+      }
+    },
+    {
+      "title": {
+        "ja": "足を動かして、傾けます",
+        "en": "Move and tilt your foot"
+      },
+      "text": {
+        "ja": "足の動きで加速し、前後の傾きでジャンプします。キーボードでも同じ操作を試せます。",
+        "en": "Movement accelerates the runner; forward/back tilt triggers a jump. You can also try the keyboard controls."
+      }
+    },
+    {
+      "title": {
+        "ja": "確認後はEscで戻ります",
+        "en": "Press Esc to reset"
+      },
+      "text": {
+        "ja": "ハードル付近で接触回数が増え続ける場合は、Escで準備画面に戻します。現在、完走を確認できていません。",
+        "en": "If hits repeatedly increase near a hurdle, press Esc to return to ready. A complete race has not been verified."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "足の動き → 加速",
+        "en": "Foot motion → accelerate"
+      },
+      "text": {
+        "ja": "加速度が基準を超えると加速します。スタミナが少なくなると加速できなくなります。",
+        "en": "Acceleration above the threshold accelerates the runner. Low stamina blocks acceleration."
+      },
+      "icon": "stamp"
+    },
+    {
+      "title": {
+        "ja": "前後の傾き → ジャンプ",
+        "en": "Forward/back tilt → jump"
+      },
+      "text": {
+        "ja": "CORE の前後の角度が判定に使われます。上と下のランナーがそれぞれ反応するか確認してください。",
+        "en": "CORE pitch is used to trigger jumps. Check that each device controls its own runner."
+      },
+      "icon": "tilt"
+    }
+  ],
+  "keyboard": {
+    "ja": "上：→で加速、↑でジャンプ。下：Dで加速、Wでジャンプ。Escで準備画面に戻ります。",
+    "en": "Upper lane: → accelerates, ↑ jumps. Lower lane: D accelerates, W jumps. Esc returns to ready."
+  },
+  "numbers": [
+    {
+      "title": {
+        "ja": "残り距離・接触・時間",
+        "en": "Distance, hits and time"
+      },
+      "text": {
+        "ja": "mは残り距離、Hitsは接触回数、Timeは経過秒数です。速度表示はcm/秒です。横のバーはスタミナです。",
+        "en": "m is remaining distance, Hits is collisions and Time is elapsed seconds. Speed is cm/s. The horizontal bar shows stamina."
+      }
+    },
+    {
+      "title": {
+        "ja": "結果画面について",
+        "en": "About the result"
+      },
+      "text": {
+        "ja": "実装上は両者が110mを走り切ると結果が出ます。現在の問題により、通常の操作でこの画面まで進めるかは未確認です。",
+        "en": "The result is designed to appear once both players complete 110m. Reaching it with normal controls is unverified because of the current issue."
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "ハードル付近で進みません",
+        "en": "Progress stalls near a hurdle"
+      },
+      "text": {
+        "ja": "現在の衝突判定では接触回数が増え続け、進みにくくなる問題があります。Escで戻れます。端末や装着だけが原因とは限りません。",
+        "en": "The current collision logic can repeatedly count hits and slow progress near a hurdle. Press Esc to reset. This may be a game issue, not your device or placement."
+      }
+    },
+    {
+      "title": {
+        "ja": "選択を取り消した・接続できません",
+        "en": "Cancelled or cannot connect"
+      },
+      "text": {
+        "ja": "接続スイッチからやり直します。対応ブラウザ、端末の Bluetooth、CORE の電源を確認してください。",
+        "en": "Try the connection switch again. Check your supported browser, Bluetooth and CORE power."
+      }
+    },
+    {
+      "title": {
+        "ja": "動かす人と画面が逆です",
+        "en": "Players are swapped"
+      },
+      "text": {
+        "ja": "プレイヤー1と2で選んだ CORE を確認します。片方ずつ足を動かし、対応するランナーを確認してください。",
+        "en": "Check the CORE selected for each player. Move one foot at a time and check the corresponding runner."
+      }
+    },
+    {
+      "title": {
+        "ja": "動かさなくても進みます",
+        "en": "It moves while standing still"
+      },
+      "text": {
+        "ja": "加速度の初期基準は0.3 Gです。重力を含む値で判定するため、静止中でも基準を超える場合があります。このページには調整用スライダーはありません。",
+        "en": "The default acceleration threshold is 0.3 G. The value includes gravity, so it can exceed the threshold while still. This page has no sensitivity sliders."
+      }
+    },
+    {
+      "title": {
+        "ja": "切断された・やり直したい",
+        "en": "Disconnected or want to reset"
+      },
+      "text": {
+        "ja": "Escで準備画面に戻し、接続を確認してから開始します。切断による自動停止はありません。ガイドを開いても一時停止しません。",
+        "en": "Press Esc to return to ready, check the connection, then start again. Disconnection and opening the guide do not pause the race."
+      }
+    }
+  ],
+  "metricLabels": {
+    "durationS": {
+      "ja": "勝者のタイム（秒）",
+      "en": "Winner time (s)"
+    },
+    "upperHits": {
+      "ja": "上の接触回数",
+      "en": "Upper hits"
+    },
+    "lowerHits": {
+      "ja": "下の接触回数",
+      "en": "Lower hits"
+    },
+    "winner": {
+      "ja": "勝者の番号",
+      "en": "Winning player"
+    }
+  },
+  "sources": [
+    "README.md: Required devices",
+    "index.html: Player.update, checkHurdleCollision, startGame, render, setupDataCallbacks, keyboard handlers",
+    "../scripts/replay/drivers/GAME-HURDLE-2D-VS.json: partial status and collision diagnosis",
+    "../catalog.json: game-hurdle-2d-vs",
+    "../gallery.js: game-hurdle-2d-vs Japanese title"
+  ]
+}
