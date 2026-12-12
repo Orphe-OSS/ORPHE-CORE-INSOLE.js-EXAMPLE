@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>ORPHE Ping Pong (2P)</title>
 
@@ -9,19 +10,27 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
     <link rel="stylesheet" href="styles.css">
 <script src="../assets/js/site-analytics.js"></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <script src="../assets/js/example-shell.js" data-example="GAME-PINGPONG" data-layout="stack" defer></script>
 </head>
-<body> <img id = "rogo"  src="rogo.png" widht="500px" height="25px">
+<body class="shell-theme pilot-pingpong">
+<main class="shell-page"><header class="shell-intro"><div><span class="shell-eyebrow">PING PONG / TWO PLAYERS</span><h1>傾けて、打ち返す。</h1><p>1人1台の ORPHE CORE で対戦します。先に3点を取ったら勝ちです。<span class="shell-english" lang="en">One CORE per player. Tilt to move your paddle. First to three points wins.</span></p></div><button type="button" class="shell-button shell-primary" data-shell-guide>あそびかた <span lang="en">/ How to</span> ↗</button></header><div class="shell-notices" data-shell-notices><p>接続する前に、あそびかたを確認してください。</p><p class="shell-environment-copy">Chrome / Edge · iOS: Bluefy</p></div>
+<div class="pingpong-connect"> <img id = "rogo"  src="rogo.png" widht="500px" height="25px">
 
-      <h1>ping pong game</h1>
+      <h1 class="pilot-legacy-title">ping pong game</h1>
       
-      <div id="toolkit_placeholder1" class="my-4"></div>
-      <div id="toolkit_placeholder2" class="my-4"></div>
+      <div id="toolkit_placeholder1" class="my-4"><label class="pilot-connect-label" for="switch_ble0">左プレイヤー / Left player</label></div>
+      <div id="toolkit_placeholder2" class="my-4"><label class="pilot-connect-label" for="switch_ble1">右プレイヤー / Right player</label></div>
       <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
         Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
       </div>
 
   
+</div><p class="shell-note">01 は左、02 は右。両方の角度データを受信すると、3秒後に始まります。<span class="shell-english" lang="en">01 is left, 02 is right. The game starts after a three-second countdown once both send angle data.</span></p>
+<section class="pingpong-stage" aria-label="ピンポンのゲーム画面 / Ping Pong game"><div class="pingpong-canvas-scroll" tabindex="0" role="region" aria-label="ゲーム画面。小さい画面では横にスクロール / Game view; scroll sideways on small screens">
   <div id="p5Canvas"  ></div> <!-- p5.jsのキャンバスがここに挿入されます -->
+</div></section>
 
 
   <p id="setumei">ORPHE COREを使った3点制のピンポンゲームです。</title> </p>
@@ -31,6 +40,7 @@
     <p id="setumei">左右2人に分かれてORPHE COREを接続します。ORPHE COREを回転させてプレイヤーを操作し、相手自陣にボールを入れましょう。</title> </p>
     <p id ="en"> Divide into two people on the left and right and connect the ORPHE CORE. Rotate the ORPHE CORE to control the player and send the ball into the opponent's own territory.</p> 
   
+  <details class="shell-details pingpong-settings"><summary>ゲーム設定 <span lang="en">/ Game settings</span></summary>
   <!-- ゲーム設定用のコントロールパネル -->
   <div id="config-panel" style="margin: 20px auto; padding: 20px; background-color: #353434; border-radius: 10px; max-width: 800px;">
     <h3 style="text-align: center; margin-bottom: 20px;">ゲーム設定 / Game Settings</h3>
@@ -80,6 +90,8 @@
     </div>
   </div>
   
+  </details>
+</main>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.1/p5.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/addons/p5.sound.min.js"></script>
 

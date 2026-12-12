@@ -56,3 +56,32 @@ margin-right: 100px;
   margin-top: -10px;
   margin-left: 30px;
 }
+
+/* Frame only: canvas dimensions, game code and input mappings stay unchanged. */
+.pilot-pingpong #rogo, .pilot-pingpong .pilot-legacy-title { display: none; }
+.pilot-pingpong p, .pilot-pingpong h1, .pilot-pingpong h2 { margin-left: 0; margin-right: 0; }
+.pilot-pingpong .pingpong-connect { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 24px; }
+.pilot-pingpong #toolkit_placeholder1, .pilot-pingpong #toolkit_placeholder2 { display: block; width: auto; margin: 0 !important; padding: 12px 20px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; }
+.pilot-pingpong #ble-support-message { grid-column: 1 / -1; margin: 0 !important; }
+.pilot-pingpong .pingpong-stage { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.pilot-pingpong .pingpong-canvas-scroll { overflow-x: auto; }
+.pilot-pingpong #p5Canvas { margin: 0; min-height: min(50vh, 450px); }
+.pilot-pingpong #p5Canvas canvas { display: block; max-width: 100%; height: auto !important; margin: auto; }
+.pilot-pingpong #setumei { font-size: 15px; margin-top: 20px; margin-bottom: 8px; }
+.pilot-pingpong #en { font: 13px/1.7 var(--body); color: var(--mute); margin: 0 0 16px; }
+.pilot-pingpong #config-panel { margin: 0 !important; padding: 8px 0 0 !important; background: transparent !important; max-width: none !important; }
+.pilot-pingpong #config-panel h3 { display: none; }
+.pilot-pingpong #config-panel h4 { font-size: 17px; }
+.pilot-pingpong .config-item { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr 48px; align-items: center; gap: 16px; }
+.pilot-pingpong .config-item label, .pilot-pingpong .config-item input { width: 100% !important; }
+.pilot-pingpong .config-item span { margin-left: 0 !important; font-family: var(--mono); }
+/* p5 owns this button's handler; keep it reachable without its absolute coordinates. */
+.pilot-pingpong > button { position: relative !important; left: auto !important; top: auto !important; min-height: 48px; margin: 20px max(16px, calc((100% - 1160px) / 2)) !important; border: 1px solid var(--cyan) !important; }
+@media (max-width: 640px) {
+ .pilot-pingpong .pingpong-connect { grid-template-columns: 1fr; gap: 12px; }
+ .pilot-pingpong .config-item { grid-template-columns: 1fr 44px; gap: 4px 12px; }
+ .pilot-pingpong .config-item label { grid-column: 1 / -1; }
+ .pilot-pingpong #p5Canvas canvas { max-width: none; }
+}
+
+.pilot-pingpong > button { position: fixed !important; bottom: max(20px, env(safe-area-inset-bottom)); left: 50% !important; transform: translateX(-50%); margin: 0 !important; z-index: 1030; }

@@ -1,0 +1,120 @@
+/* The shared chrome is namespaced. Full-page styling is explicitly opt-in. */
+.shell-bar, .shell-dialog, .shell-footer, .shell-notices, body.shell-theme {
+  --bg: #04060f; --bg-2: #0a0f1f; --ink: #f4f7ff; --soft: #c9d4ea; --mute: #9fb0d0;
+  --line: rgba(255,255,255,.14); --line-2: rgba(255,255,255,.3); --panel: rgba(255,255,255,.04);
+  --cyan: #22e3ff; --lime: #b6ff3c; --pink: #ff6b8f; --grad: linear-gradient(90deg, var(--cyan), var(--lime));
+  --display: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+  --body: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+:root { --shell-bar-height: 76px; }
+/* :has reserves space from first paint, before the deferred script or JSON loads. */
+html:has(script[data-example]:not([data-layout="overlay"])) body:not(.shell-in-hub) { padding-top: calc(var(--shell-bar-height) + env(safe-area-inset-top)); }
+body[data-shell-layout="overlay"], html:has(body.shell-in-hub) body { padding-top: 0; }
+.shell-bar, .shell-dialog, .shell-footer, .shell-notices { color: var(--ink); font: 15px/1.7 var(--body); text-align: left; box-sizing: border-box; }
+.shell-bar *, .shell-dialog *, .shell-footer *, .shell-notices * { box-sizing: border-box; }
+.shell-bar { position: fixed; z-index: 1040; inset: 0 0 auto; height: calc(var(--shell-bar-height) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(20px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 24px; background: rgba(4,6,15,.97); border-bottom: 1px solid var(--line); }
+.shell-bar[hidden], .shell-dialog [hidden] { display: none !important; }
+.shell-identity { flex: 1; min-width: 0; }
+.shell-identity strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; }
+.shell-chips { display: flex; flex-wrap: wrap; gap: 12px; font: 11px/1.6 var(--mono); color: var(--mute); }
+.shell-chips span + span { border-left: 1px solid var(--line-2); padding-left: 12px; }
+.shell-actions { display: flex; gap: 8px; }
+.shell-button, .shell-footer a { display: inline-flex; justify-content: center; align-items: center; gap: 10px; min-width: 44px; min-height: 44px; padding: 9px 14px; margin: 0; border: 1px solid var(--line-2); border-radius: 4px; color: var(--ink); background: transparent; font: 600 14px/1.5 var(--body); text-decoration: none; cursor: pointer; }
+.shell-button:hover, .shell-footer a:hover { background: var(--panel); color: var(--cyan); border-color: var(--cyan); }
+.shell-primary, .shell-button.shell-primary { background: var(--grad); border-color: transparent; color: var(--bg); }
+.shell-primary:hover, .shell-button.shell-primary:hover { color: var(--bg); filter: brightness(1.08); background: var(--grad); }
+.shell-back { border: 0; }
+.shell-bar :focus-visible, .shell-dialog :focus-visible, .shell-footer :focus-visible, .shell-theme :focus-visible { outline: 3px solid var(--cyan); outline-offset: 4px; }
+.shell-eyebrow { font: 600 13px/1.4 var(--display); letter-spacing: .14em; color: var(--cyan); text-transform: uppercase; }
+.shell-dialog { position: fixed; inset: 0 0 0 auto; width: min(620px, 100%); height: 100%; max-height: 100dvh; max-width: 100%; margin: 0; padding: 28px max(28px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) 28px; border: 0; border-left: 1px solid var(--line-2); background: var(--bg-2); overflow-y: auto; overscroll-behavior: contain; color-scheme: dark; }
+.shell-dialog::backdrop { background: rgba(0,0,0,.72); }
+.shell-dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 28px; }
+.shell-dialog h2 { text-wrap: balance; font: 800 clamp(28px, 4vw, 38px)/1.35 var(--body); margin: 0 0 16px; color: var(--ink); }
+.shell-dialog h3 { font: 700 18px/1.5 var(--body); margin: 0 0 16px; color: var(--ink); }
+.shell-dialog p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.85; }
+.shell-guide-lead { margin-bottom: 24px !important; }
+.shell-guide-section { border-top: 1px solid var(--line); padding-top: 26px; margin-top: 28px; }
+.shell-list, .shell-steps { padding: 0; margin: 0; list-style: none; display: grid; gap: 20px; }
+.shell-list li, .shell-steps li { display: flex; align-items: flex-start; gap: 16px; }
+.shell-list strong, .shell-steps strong { display: block; color: var(--ink); margin-bottom: 4px; }
+.shell-steps { counter-reset: steps; }
+.shell-steps li { counter-increment: steps; }
+.shell-steps li::before { content: counter(steps, decimal-leading-zero); color: var(--cyan); font: 28px/1.4 var(--display); flex: 0 0 32px; }
+.shell-picto { width: 38px; height: 38px; flex: 0 0 38px; stroke: var(--cyan); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.shell-environment { background: var(--panel); border-left: 2px solid var(--cyan); padding: 16px 20px; margin: 24px 0; }
+.shell-environment h3 { margin-bottom: 6px; }
+.shell-dialog > .shell-button { margin: 28px 10px 0 0; }
+.shell-footer { width: min(1160px, calc(100% - 40px)); margin: 56px auto 0; padding: 24px 0 max(28px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+.shell-footer-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 20px; }
+.shell-footer-links a, .shell-footer-links button { border: 0; padding: 0; }
+.shell-footer p { color: var(--mute); font-size: 12px; margin: 0 0 16px; }
+.shell-notices { min-height: 104px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.shell-notices p { margin: 0; }
+.shell-status { font-weight: 600; }
+.shell-status::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); margin-right: 10px; }
+.shell-environment-copy { font-size: 12px; color: var(--mute); padding-top: 5px; }
+.shell-chrome-hidden { visibility: hidden; }
+body.shell-mounted:not(.shell-in-hub) #orphe-home-button { display: none !important; }
+body.shell-in-hub .shell-bar, body.shell-in-hub .shell-footer { display: none !important; }
+body.shell-no-bluetooth [data-shell-needs-bluetooth] { display: none !important; }
+.shell-result-metrics { display: grid; grid-template-columns: 1fr auto; gap: 16px; margin: 24px 0; }
+.shell-result-metrics dd { font: 32px/1 var(--mono); margin: 0; color: var(--lime); }
+/* Bootstrap bridge: scoped so adoption need not change the canvas or unrelated pages. */
+body.shell-theme { --bs-body-bg: var(--bg); --bs-body-color: var(--ink); --bs-border-color: var(--line); --bs-primary: var(--cyan); --bs-secondary: var(--bg-2); --bs-link-color: var(--cyan); color-scheme: dark; background: var(--bg) !important; color: var(--ink); font: 16px/1.75 var(--body); margin: 0; }
+.shell-theme a { color: var(--cyan); }
+.shell-theme .bg-dark, .shell-theme .bg-secondary, .shell-theme .bg-base { background-color: var(--bg-2) !important; }
+.shell-theme .card, .shell-theme .modal-content, .shell-theme .dropdown-menu { color: var(--ink); background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; }
+.shell-theme .card-body { padding: 24px; }
+.shell-theme .card-header, .shell-theme .modal-header, .shell-theme .modal-footer { border-color: var(--line); }
+.shell-theme .text-muted { color: var(--mute) !important; }
+.shell-theme .modal .text-black, .shell-theme .modal .text-dark { color: var(--ink) !important; }
+.shell-theme .table { color: var(--soft); --bs-table-bg: transparent; --bs-table-color: var(--soft); --bs-table-hover-color: var(--ink); --bs-table-hover-bg: var(--panel); border-color: var(--line); }
+.shell-theme .table > :not(caption) > * > * { background-color: transparent; color: inherit; border-color: var(--line); padding: 10px 6px; }
+.shell-theme .form-control, .shell-theme .form-select { background-color: var(--bg-2); color: var(--ink); border-color: var(--line-2); min-height: 44px; }
+.shell-theme .btn { min-height: 44px; padding: 10px 14px; border-radius: 4px; font-family: var(--body); }
+.shell-theme .btn-check:checked + .btn { background: var(--cyan); border-color: var(--cyan); color: var(--bg); }
+.shell-theme .btn-check:focus-visible + .btn { outline: 3px solid var(--cyan); outline-offset: 4px; }
+.shell-theme .btn-check:disabled + .btn { opacity: .6; }
+.shell-theme input[type="range"] { min-height: 44px; accent-color: var(--cyan); max-width: 100%; }
+.shell-theme input[type="checkbox"][role="switch"] { width: 48px; height: 28px; margin: 8px 10px 8px 0; cursor: pointer; flex-shrink: 0; }
+.shell-theme input[type="checkbox"]:checked { background-color: #087c8b; border-color: var(--cyan); }
+.shell-theme .form-switch { padding-left: 0; min-height: 44px; align-items: center; }
+.shell-theme [id^="core_toolkit"], .shell-theme [id^="insole_toolkit"] { align-items: center; min-height: 54px; flex-wrap: wrap; gap: 4px; }
+.shell-theme [id^="core_toolkit"] > [id^="ui"], .shell-theme [id^="insole_toolkit"] > [id^="ui"] { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 3px; }
+.shell-theme [id^="icon_"] { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-size: 19px; }
+.shell-theme .modal-backdrop { background: #000; }
+.shell-theme .btn-close { filter: invert(1); min-width: 44px; min-height: 44px; }
+.shell-theme .alert { color: var(--soft); background: var(--bg-2); border-color: var(--line-2); }
+.shell-theme .shell-page { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+.shell-theme .shell-intro { padding: 44px 0 28px; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 24px; }
+.shell-theme .shell-intro h1 { font: 800 clamp(30px, 3.6vw, 52px)/1.25 var(--body); letter-spacing: -.035em; margin: 12px 0 16px; }
+.shell-theme .shell-intro p { color: var(--soft); margin: 0; max-width: 47em; }
+.shell-theme .shell-english { display: block; font-size: 13px; color: var(--mute); line-height: 1.7; margin-top: 5px; }
+.shell-theme .shell-section-head { display: flex; align-items: baseline; gap: 16px; margin: 28px 0 12px; }
+.shell-theme .shell-section-head h2 { font: 700 20px/1.5 var(--body); margin: 0; }
+.shell-theme .shell-note { color: var(--mute); font-size: 13px; line-height: 1.8; }
+.shell-theme .shell-details { border: 1px solid var(--line); border-radius: 8px; margin: 24px 0; padding: 0 20px 20px; }
+.shell-theme .shell-details > summary { min-height: 64px; padding: 18px 0; cursor: pointer; color: var(--ink); font-weight: 600; }
+@media (max-width: 640px) {
+  :root { --shell-bar-height: 64px; }
+  .shell-bar { gap: 6px; padding-left: max(8px, env(safe-area-inset-left)); padding-right: max(8px, env(safe-area-inset-right)); }
+  .shell-bar .shell-wide, .shell-chips { display: none; }
+  .shell-identity strong { font-size: 12px; }
+  .shell-actions { gap: 2px; }
+  .shell-bar .shell-button { padding: 8px; }
+  .shell-dialog { padding: 20px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) 20px; }
+  .shell-theme .shell-page { width: calc(100% - 32px); }
+  .shell-theme .shell-intro { display: block; padding: 28px 0 24px; }
+  .shell-theme .shell-intro > .shell-button { margin-top: 20px; }
+  .shell-notices { min-height: 144px; padding: 16px 0; }
+  .shell-theme .card-body { padding: 18px; }
+  .shell-theme .shell-footer { width: calc(100% - 32px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shell-bar *, .shell-dialog *, .shell-theme .btn, .shell-theme .form-check-input { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+.shell-theme .pilot-connect-label { display: flex; min-height: 44px; align-items: center; color: var(--soft); font-size: 14px; cursor: pointer; }
+
+.shell-dialog .shell-guide-meta { color: var(--cyan); font-size: 12px; margin: 0 0 12px; }

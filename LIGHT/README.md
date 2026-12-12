@@ -14,6 +14,20 @@
 |---|---|---|---|
 | （未確認） | | | |
 
+## 使い方 / How to
+
+1. 01 の「接続」を入れ、選択画面で ORPHE CORE を選びます。2台目は02から接続します。
+2. 01〜05 で光のパターンを選び、OFF で消灯します。
+3. 終了時は接続スイッチを切ります。
+
+Connect a CORE with switch 01 (02 for an optional second device), choose a light pattern, and use OFF to turn the light off. Turn the connection switch off when finished.
+
+接続操作を始めると操作欄が有効になりますが、接続成功を示すものではありません。取り消した場合はスイッチを切ってからやり直します。明るさ調整は、下記 Issues に記載された既知の課題です。
+
+Controls become enabled before connection finishes. If you cancel, turn the switch off before retrying. Brightness control has the known issue recorded below.
+
+上部の「あそびかた / How to」から、必要なもの・操作・対処方法を確認できます。ガイドの事実の出典は `guide.json` の `sources` に記載しています。
+
 ## Overview
 ORPHE.js LIGHT enables a user to control light emmitance on your ORPHE Core Module. 
 

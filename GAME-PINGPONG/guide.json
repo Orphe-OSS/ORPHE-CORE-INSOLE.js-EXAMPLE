@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "2人で、ピンポン。",
+    "en": "Two-player ping pong"
+  },
+  "summary": {
+    "ja": "1人1台の ORPHE CORE を回転させてパドルを動かし、先に3点を取るゲームです。",
+    "en": "Rotate one ORPHE CORE per player to move your paddle. The first to three points wins."
+  },
+  "placement": {
+    "ja": "2人で対戦",
+    "en": "Two players"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台と、プレイヤー2人。",
+      "en": "Two ORPHE CORE devices and two players."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "01 が左、02 が右です",
+      "en": "01 is left; 02 is right"
+    },
+    "text": {
+      "ja": "それぞれのプレイヤーが1台を動かします。CORE の前後の傾きで、画面のパドルが上下に動きます。",
+      "en": "Each player moves one CORE. Its pitch moves the paddle up and down."
+    },
+    "icon": "tilt"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "設定を選びます",
+        "en": "Choose your settings"
+      },
+      "text": {
+        "ja": "必要なら「ゲーム設定」を開き、速度やパドルの大きさを調整します。",
+        "en": "Open Game settings to adjust speed or paddle size if needed."
+      }
+    },
+    {
+      "title": {
+        "ja": "01 と02 を接続します",
+        "en": "Connect 01 and 02"
+      },
+      "text": {
+        "ja": "それぞれのスイッチを入れて別々の CORE を選びます。2台の角度データがそろうと、3秒のカウントダウンが始まります。",
+        "en": "Turn on each switch and select a different CORE. Once both send angle data, a three-second countdown starts."
+      }
+    },
+    {
+      "title": {
+        "ja": "CORE を傾けて打ち返します",
+        "en": "Tilt the CORE to return the ball"
+      },
+      "text": {
+        "ja": "相手側の端へボールが抜けると得点です。先に3点で勝ちです。",
+        "en": "Score when the ball passes the opponent’s edge. First to three wins."
+      }
+    },
+    {
+      "title": {
+        "ja": "ReGame でもう一度",
+        "en": "Play again with ReGame"
+      },
+      "text": {
+        "ja": "勝敗が出たら ReGame を押します。画面の下から設定も変更できます。",
+        "en": "After the result, press ReGame. Settings remain available below the play area."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "傾き → パドルの上下",
+        "en": "Tilt → paddle up / down"
+      },
+      "text": {
+        "ja": "センサーの pitch（前後の傾き）を使います。感度は左右別々に調整できます。",
+        "en": "Uses the sensor’s pitch. Sensitivity can be adjusted separately for each player."
+      },
+      "icon": "tilt"
+    }
+  ],
+  "keyboard": {
+    "ja": "パドルを動かすキーボード操作はありません。2台の実機が必要です。設定スライダーは矢印キーで調整できます。",
+    "en": "There are no keyboard paddle controls. Two devices are required. Use arrow keys on the settings sliders."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "選択画面に見つかりません",
+        "en": "Not in the chooser"
+      },
+      "text": {
+        "ja": "対応ブラウザで開き、端末の Bluetooth と CORE の電源を確認します。他のページで接続している場合は、その接続も確認してください。",
+        "en": "Use a supported browser. Check Bluetooth on your computer or phone and power on the CORE. Check any connection in another page."
+      }
+    },
+    {
+      "title": {
+        "ja": "2台つないでも始まりません",
+        "en": "Both connected, but not starting"
+      },
+      "text": {
+        "ja": "接続だけでなく、両方の角度データの受信を待ちます。接続UIとセンサーを確認してください。",
+        "en": "The game waits for angle data from both devices, not just a connection. Check the connection controls and sensors."
+      }
+    },
+    {
+      "title": {
+        "ja": "接続が切れました",
+        "en": "A device disconnected"
+      },
+      "text": {
+        "ja": "ゲームは接続待ちに戻ります。接続し直すと両方の角度データを待ちます。",
+        "en": "The game returns to connection waiting. Reconnect; it will wait for angle data from both devices."
+      }
+    },
+    {
+      "title": {
+        "ja": "プレイヤーが逆です",
+        "en": "Players appear swapped"
+      },
+      "text": {
+        "ja": "01 が左、02 が右です。どの CORE を選んだか確認してください。",
+        "en": "01 controls the left paddle; 02 controls the right. Check which CORE you selected."
+      }
+    }
+  ],
+  "metricLabels": {
+    "leftScore": {
+      "ja": "左の得点",
+      "en": "Left score"
+    },
+    "rightScore": {
+      "ja": "右の得点",
+      "en": "Right score"
+    }
+  },
+  "sources": [
+    "index.html: instructions, markDeviceReady, slider controls",
+    "sketch.js: Paddle.update, maxScore, beginGameCountdown, stopGameForDisconnect, regame",
+    "../catalog.json: game-pingpong"
+  ]
+}
