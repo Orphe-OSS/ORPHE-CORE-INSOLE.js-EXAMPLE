@@ -94,3 +94,26 @@ This section supersedes earlier pending guard / verification notes; firmware and
 - Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
 - With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-GAME-RHYTHM.json`. No feedback was submitted.
 - No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.
+
+## 2026-12-12 — connection regression checks
+
+ページの実装変更なし。CORE 2形式/CORE 3形式の入力、接続ライフサイクルと既存self-checkを確認しました。
+
+以下はWeb Bluetoothの模擬入力です。実機・FWの動作確認ではありません。以前の「すべてPASS」という記述より、この表と残件を優先してください。
+
+| State | 1: 種別 | 2: 自動chooserなし | 3: 同名/重複 | 4: 受信 | 5: 再接続 | 6: 取消 | 7: 非対応 |
+|---|---|---|---|---|---|---|---|
+| base | PASS | PASS | N/A | NOT RUN | N/A | PASS | FAIL |
+| before | PASS | PASS | N/A | NOT RUN | PASS | PASS | PASS |
+| current | PASS | PASS | N/A | PASS | PASS | PASS | PASS |
+| adopt | PASS | PASS | N/A | NOT RUN | PASS | PASS | PASS |
+
+Stateはbase=origin/develop、before=この作業開始時HEAD、current=このworktree、adopt=読み取り専用ex-adoptです。NOT RUNは比較状態で全ケースを再実行していない、またはハンドラーを観測できない項目です。N/Aは該当するスロット・操作・表示がない項目です。PASSの範囲・入力モード・各失敗の根拠は全ケース表（ローカルのみ: `.preview/dt-connect-matrix.md`）を参照してください。
+
+- 接続/再接続/取消: JSON（ローカルのみ: `.preview/dt-connect/current/GAME-RHYTHM-lifecycle-core-CR-3.json`）。同一1.2秒入力でハンドラー回数を比較。
+- load/reload・checked switchを伴うpersisted pageshowの模擬・重複・Bluetoothなし: JSON（ローカルのみ: `.preview/dt-connect/current-edge/GAME-RHYTHM-edge-core-CR-3.json`）。ネイティブbfcacheや実タブ間共有の検証ではありません。
+- 形式/モード: JSON（ローカルのみ: `.preview/dt-connect/current-formats/GAME-RHYTHM-formats-core-CR-3.json`）。INSOLEのファイル名末尾CR-3はCLI既定値で、INSOLEの入力はkind=insole/INS-SIM-1です。
+- 結果・前後証拠・標準チェック・画面確認: dt-connect-findings.md（ローカルのみ: `.preview/dt-connect-findings.md`）。
+- SDKの重複ガードは名前ではなくobject/idを比較。同名の別端末は接続できます。2スロットのページでは、日本語の明確な重複理由が不足しています。SDK修正候補（ローカルのみ: `.preview/dt-connect-sdk.patch`）は未適用・未ビルドです。
+
+TODO(owner): 指定されたCORE 3.0/CR-3とCORE 2.0/CR-2、使用予定のINSOLE/FWで実機確認し、確認者・日付・実際のFWを知らせてください。タブ共有・実bfcache・誤った種別の選択も確認対象です。対応FWと動作確認済みFWは記入していません。
