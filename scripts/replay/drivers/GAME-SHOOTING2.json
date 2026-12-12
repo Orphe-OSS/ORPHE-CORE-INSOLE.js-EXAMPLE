@@ -46,6 +46,14 @@
     {
       "expr": "isGameOver",
       "message": "Reach game over and final score"
+    },
+    {
+      "expr": "document.getElementById(\"final-score\").textContent === `SCORE: ${score}`",
+      "message": "Displayed final score must equal the counted score after collision"
+    },
+    {
+      "expr": "OrpheSite.history(\"GAME-SHOOTING2\")[0].metrics.score === score",
+      "message": "Saved result must equal the final counted score"
     }
   ],
   "screenshots": [
@@ -56,6 +64,6 @@
     "Selectors: #switch_ble0; observed #final-score. No bot mode, keyboard firing or page function calls.",
     "The acc listener uses normalized values with threshold 1.5; this scenario intentionally uses three-axis 16 G boundary pulses to exercise firing, not realistic hand input.",
     "Game-world player coordinates prove sensor steering; no CSS/layout probes.",
-    "Existing result mismatch: animate increments score after gameOver() captures final-score; observed final SCORE: 304 vs internal score 305."
+    "Final-score and saved-result assertions cover the previously observed 304 vs 305 mismatch. Sensor scenario unchanged."
   ]
 }

@@ -1,6 +1,6 @@
 {
   "url": "GAME-SPRINT-100M-VS/index.html",
-  "status": "partial",
+  "status": "ok",
   "clock": "virtual",
   "seed": 42,
   "devices": [
@@ -67,6 +67,10 @@
     {
       "expr": "player1.finished || player2.finished",
       "message": "Sprint must reach result"
+    },
+    {
+      "expr": "__sprintErrors.length === 0",
+      "message": "Sensor-driven steps must not throw or log SDK callback errors"
     }
   ],
   "screenshots": [
@@ -75,7 +79,8 @@
   ],
   "notes": [
     "Selectors: #switch_ble0, #switch_ble1, #start-btn; result #winner-time, #p1-final-time, #p2-final-time.",
-    "Player 1/2 receive 3/2 Hz vertical translation; no keyboard stepping."
+    "Player 1/2 receive 3/2 Hz vertical translation; no keyboard stepping.",
+    "Undefined playStep call removed; explicit console/error assertion covers SDK-caught step exceptions. Scenario unchanged."
   ],
-  "reason": "Existing Player.step() calls undefined this.playStep() (index.html:534), producing SDK-caught console errors for sensor steps. No error allowlist or patch. Race may still finish but is not a valid gate."
+  "initSource": "window.__sprintErrors = []; window.addEventListener(\"error\", e => __sprintErrors.push(e.message)); const sprintConsoleError = console.error; console.error = function (...args) { __sprintErrors.push(args.map(String).join(\" \")); sprintConsoleError.apply(this, args); };"
 }
