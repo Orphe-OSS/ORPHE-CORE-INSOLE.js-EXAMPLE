@@ -86,6 +86,8 @@ class BoxingGame {
             }
         };
         this.bufferSize = 100;
+        this.pendingSensorViews = new Map();
+        this.sensorViewFrame = null;
         
         // アクティブノーツ管理
         this.activeNotes = [];
@@ -584,11 +586,11 @@ class BoxingGame {
             buffer.resultant.shift();
         }
         
-        // チャート更新
-        this.updateChart(side, buffer);
-        
-        // UI更新
-        this.updateSensorValues(side, accel, gyro, resultant);
+        // Keep every sample for punch detection, but render only the latest values per frame.
+        this.pendingSensorViews.set(side, { accel, gyro, resultant });
+        if (this.sensorViewFrame === null) {
+            this.sensorViewFrame = requestAnimationFrame(() => this.flushSensorViews());
+        }
         
         // パンチ検出
         this.detectPunch(side, resultant, Date.now());
@@ -601,13 +603,23 @@ class BoxingGame {
         // データをリセット
         this.currentSensorData[side] = { accel: null, gyro: null };
     }
+
+    flushSensorViews() {
+        this.sensorViewFrame = null;
+        for (const [side, data] of this.pendingSensorViews) {
+            this.updateChart(side, this.sensorBuffer[side]);
+            this.updateSensorValues(side, data.accel, data.gyro, data.resultant);
+        }
+        this.pendingSensorViews.clear();
+    }
     
     // チャート更新
     updateChart(side, buffer) {
         const chart = side === 'left' ? this.leftChart : this.rightChart;
         if (!chart || buffer.resultant.length === 0) return;
         
-        chart.data.datasets[0].data = buffer.resultant;
+        // Chart.js observes array mutations; keep its display data separate from the sample buffer.
+        chart.data.datasets[0].data = buffer.resultant.slice();
         chart.data.datasets[1].data = buffer.accel.map(a => a[0]);
         chart.data.datasets[2].data = buffer.accel.map(a => a[1]);
         chart.data.datasets[3].data = buffer.accel.map(a => a[2]);

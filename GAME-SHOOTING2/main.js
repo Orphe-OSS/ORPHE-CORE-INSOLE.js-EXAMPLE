@@ -45,7 +45,8 @@ let coreEuler = { pitch: 0, roll: 0, yaw: 0 };
 let coreNeutralEuler = null;
 const orpheTiltLimit = 0.8;
 const orpheTiltGain = 0.85;
-const orpheShotThreshold = 1.5;
+const orpheShotThreshold = 1.5; // G, matching the SDK's converted_acc field.
+let pendingOrpheShot = false;
 
 // Shared Resources
 const resources = {};
@@ -207,10 +208,12 @@ function init() {
                 yaw: _euler.yaw - coreNeutralEuler.yaw
             };
         });
-        window.ble.on('acc', function (_acc) {
+        window.ble.on('converted_acc', function (_acc) {
+            if (isGameOver) return;
             let sum = Math.sqrt(_acc.x * _acc.x + _acc.y * _acc.y + _acc.z * _acc.z);
             if (sum > orpheShotThreshold) {
-                shoot();
+                // Latch short impulses; mesh/audio work belongs to the next rendered frame.
+                pendingOrpheShot = true;
             }
         });
     }
@@ -843,6 +846,7 @@ function resetGame() {
     score = 0;
     isGameOver = false;
     lastShotTime = 0;
+    pendingOrpheShot = false;
     botTargetX = 0;
     botTargetY = 0;
     coreEuler = { pitch: 0, roll: 0, yaw: 0 };
@@ -871,6 +875,10 @@ function animate() {
     requestAnimationFrame(animate);
 
     if (!isGameOver) {
+        if (pendingOrpheShot) {
+            pendingOrpheShot = false;
+            shoot();
+        }
         updatePlayer();
         updateBullets();
         updateEnemies();
