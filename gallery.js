@@ -1,4 +1,4 @@
-import { esc, pick, initialLanguage, language, bindFeedback, readJSON, isPublic, verification, levels, wearLabel, withoutDevice, deviceLabel, imageMarkup } from './play/shared.js';
+import { esc, pick, initialLanguage, language, bindFeedback, readJSON, isPublic, verification, levels, wearLabel, withoutDevice, deviceLabel, imageMarkup, track, countBucket, inputCheck } from './play/shared.js';
 
   const categoryLabels = {
     ja: {
@@ -382,6 +382,8 @@ let lang = initialLanguage();
 let entries = [];
 let extra = {};
 let failed = false;
+// Each of these READMEs explicitly documents a sensor-free demo or keyboard preview.
+const demoEntries = new Set(['showcase','exhibition','balance-sway','motion-basics','music-shoe']);
 const state = {device:'',category:'',difficulty:'',q:''};
 const devices = [['','すべて','All'],['core-1','CORE 1 個','1 CORE'],['core-2','CORE 2 個','2 COREs'],['insole','INSOLE','INSOLE'],['none','デバイスなし','No device']];
 const title = e => pick(extra[e.id]?.title,lang) || (lang === 'ja' ? entryTextJa[e.id]?.title : '') || e.title;
@@ -396,24 +398,36 @@ function readFilters() {
   if (state.category && !entries.some(e=>category(e)===state.category)) state.category='';
   $('#searchFilter').value = state.q;
 }
-function updateURL() {
+function updateURL(push = true) {
   const url = new URL(location.href);
   for (const [key,value] of Object.entries({...state,lang})) value ? url.searchParams.set(key,value) : url.searchParams.delete(key);
-  history.replaceState(null,'',url);
+  if (url.href !== location.href) history[push?'pushState':'replaceState'](null,'',url);
 }
 function deviceMatches(e) {
   const m = extra[e.id];
-  if (state.device === 'none') return withoutDevice(m);
+  if (state.device === 'none') return withoutDevice(m) || demoEntries.has(e.id);
   if (state.device === 'core-1' || state.device === 'core-2') {
     if (!['core','both'].includes(e.device)) return false;
+    if(m?.requirements?.core?.min===null)return state.device==='core-2';
     return (m?.requirements?.core?.min || e.device_count || e.devices || 1) <= (state.device === 'core-1' ? 1 : 2);
   }
   return !state.device || e.device === state.device || e.device === 'both';
 }
 function matches(e) {
   if (!deviceMatches(e) || (state.category && category(e)!==state.category) || (state.difficulty && e.difficulty!==state.difficulty)) return false;
-  const haystack = [title(e),description(e),e.title,e.value,e.id,entryTextJa[e.id]?.title,...(e.topics||[]),...(e.data||[]),...(e.audience||[])].join(' ').toLowerCase();
-  return haystack.includes(state.q.trim().toLowerCase());
+  const m=extra[e.id];
+  const multiplayer=m?.players&&m.players!=='unknown'&&m.players!=='1'?'ふたり 2人 二人 two players multiplayer':'';
+  const fields=[e.title,e.value,e.id,entryTextJa[e.id]?.title,entryTextJa[e.id]?.value,m?.title?.ja,m?.title?.en,m?.summary?.ja,m?.summary?.en,m?.controls?.ja,m?.controls?.en,categoryLabels.ja[category(e)],categoryLabels.en[category(e)],multiplayer,...(m?.searchTerms||[]),...(e.topics||[]),...(e.data||[]),...(e.audience||[])];
+  const haystack=fields.join(' ').normalize('NFKC').toLowerCase();
+  const aliases={'ジャンプ':['ジャンプ','jump','跳び'],'ふたり':['ふたり','2人','two players'],'歩容':['歩容','gait'],'gait':['歩容','gait']};
+  return state.q.normalize('NFKC').trim().toLowerCase().split(/\s+/).every(term=>{
+    const alternatives=aliases[term]||[term];
+    return alternatives.some(word=>{
+      // English acronyms should not match the tail of words such as "controlled".
+      if(/^[a-z]+$/.test(word))return new RegExp('\\b'+word+'\\b','i').test(haystack);
+      return haystack.includes(word);
+    });
+  });
 }
 function link(e) {
   const url = new URL(e.links?.demo || e.path, location.href);
@@ -424,11 +438,11 @@ function link(e) {
 function card(e) {
   const meta = extra[e.id];
   return `<a class="card" href="${esc(link(e))}" data-id="${esc(e.id)}">
-    <div class="thumb">${imageMarkup(e,meta)}${withoutDevice(meta)?`<span class="no-device">${lang==='ja'?'デバイスなしでも遊べます':'No-device controls'}</span>`:''}</div>
+    <div class="thumb">${imageMarkup(e,meta)}</div>
     <div class="card-body"><h3>${esc(title(e))}</h3><p>${esc(description(e))}</p>
       <div class="meta"><span class="device">${esc(deviceLabel(e,meta,lang))}</span>
         <span>${esc(levels[lang][e.difficulty] || e.difficulty)}</span><span>${esc(meta?.wear ? wearLabel(meta.wear,lang) : lang==='ja'?'装着は各ページで確認':'See page for mounting')}</span>
-        <span class="check">${esc(verification(e,lang))}</span>${e.status!=='public'?`<span>${lang==='ja'?'公開候補・試作':'Candidate / prototype'}</span>`:''}
+        ${demoEntries.has(e.id)?`<span class="check input-check">${lang==='ja'?'センサーなしのデモあり（README 記載）':'Sensor-free preview documented in README'}</span>`:withoutDevice(meta)?`<span class="check input-check">${esc(inputCheck(meta,lang))}</span>`:''}<span class="check">${esc(meta?.verificationNote?pick(meta.verificationNote,lang):verification(e,lang))}</span>${e.status!=='public'?`<span>${lang==='ja'?'公開候補・試作':'Candidate / prototype'}</span>`:''}
       </div>
     </div></a>`;
 }
@@ -443,22 +457,22 @@ function render() {
   language(lang);
   $('#sdkLink').href = `https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/${lang === 'en' ? 'en/' : ''}`;
   document.title = lang==='ja'?'サンプルを探す | ORPHE Examples':'Explore examples | ORPHE';
-  $('#pageTitle').innerHTML = lang==='ja'?'ひらいて、動かす。<br>つぎのアイデアへ。':'Open it. Move it.<br>Make it your own.';
+  $('#pageTitle').textContent = lang==='ja'?'サンプルを探す。':'Find your next example.';
   $('#pageLead').textContent=lang==='ja'?'ORPHE CORE・ORPHE INSOLE で動くサンプル集です。ゲーム、音、センサーの可視化から、つくりたいものを見つけてください。':'Explore examples for ORPHE CORE and ORPHE INSOLE. Find your next idea in games, sound and sensor visualisations.';
   $('#searchFilter').placeholder=lang==='ja'?'タイトル・使うデータ・トピック':'Title, sensor data or topic';
   renderFilters();
   const picks=['udon','game-super-start','game-super-hurdle'].map(id=>entries.find(e=>e.id===id)).filter(Boolean);
-  $('#playPicks').innerHTML=picks.map((e,i)=>`<a class="pick" href="${esc(link(e))}">${imageMarkup(e,extra[e.id],'',true)}<span><span class="eyebrow">0${i+1} / ${['STEP','REACT','RACE'][i]}</span><strong>${esc(title(e))} ↗</strong><small>${esc(deviceLabel(e,extra[e.id],lang))}</small></span></a>`).join('');
+  $('#playPicks').innerHTML=picks.map((e,i)=>`<a class="pick" href="${esc(link(e))}" data-id="${esc(e.id)}">${imageMarkup(e,extra[e.id])}<span><span class="eyebrow">0${i+1} / ${['STEP','REACT','RACE'][i]}</span><strong>${esc(title(e))} ↗</strong><small>${esc(deviceLabel(e,extra[e.id],lang))}</small></span></a>`).join('');
   if (failed) { renderError(); return; }
   const filtered=entries.filter(matches);
   const all = new URLSearchParams(location.search).get('all')==='1';
   $('#stats').textContent=(lang==='ja'?`${entries.length} 件中 ${filtered.length} 件を表示`:`${filtered.length} of ${entries.length} examples`)+(all?(lang==='ja'?' · 内部向けも表示中':' · Including internal tools'):'');
   const groups = new Map();
   filtered.forEach(e=>{const c=category(e);if(!groups.has(c))groups.set(c,[]);groups.get(c).push(e);});
-  $('#gallery').innerHTML=filtered.length?[...groups].map(([c,es])=>`<section class="category"><h2>${esc(categoryLabels[lang][c]||c)} <small>${es.length}</small></h2><div class="grid">${es.map(card).join('')}</div></section>`).join(''):`<div class="empty"><h2>${lang==='ja'?'条件に合うサンプルがありません。':'No examples match yet.'}</h2><p class="muted">${lang==='ja'?'キーワードを短くするか、絞り込みをリセットしてください。':'Try a shorter search or reset the filters.'}</p><button data-reset type="button">${lang==='ja'?'絞り込みをリセット':'Reset filters'}</button></div>`;
+  $('#gallery').innerHTML=filtered.length?[...groups].sort(([a],[b])=>categoryOrder.indexOf(a)-categoryOrder.indexOf(b)).map(([c,es])=>`<section class="category"><h2>${esc(categoryLabels[lang][c]||c)} <small>${es.length}</small></h2><div class="grid">${es.map(card).join('')}</div></section>`).join(''):`<div class="empty"><h2>${lang==='ja'?'条件に合うサンプルがありません。':'No examples match yet.'}</h2><p class="muted">${lang==='ja'?'キーワードを短くするか、絞り込みをリセットしてください。':'Try a shorter search or reset the filters.'}</p><button data-reset type="button">${lang==='ja'?'絞り込みをリセット':'Reset filters'}</button></div>`;
   $('#gallery').setAttribute('aria-busy','false');
 }
-function reset() { Object.keys(state).forEach(k=>state[k]=''); $('#searchFilter').value=''; updateURL(); render(); }
+function reset() { clearTimeout(searchTimer);  Object.keys(state).forEach(k=>state[k]=''); $('#searchFilter').value=''; updateURL(); render();track('gallery-filter',{filter:'reset',count:countBucket(entries.filter(matches).length)}); $('#searchFilter').focus(); }
 function renderError() {
   $('#stats').textContent=lang==='ja'?'一覧を読み込めませんでした。':'The collection could not be loaded.';
   $('#gallery').setAttribute('aria-busy','false');
@@ -468,7 +482,9 @@ async function load() {
   $('#gallery').setAttribute('aria-busy','true');
   try {
     const [catalog,playlist]=await Promise.all([readJSON('catalog.json'),readJSON('play/playlist.json')]);
-    extra=playlist.entries||{};
+    extra={...(playlist.entries||{})};
+    // The hub exposes two slots, but its one-CORE games only require slot 01.
+    extra['connection-hub']={requirements:{core:{min:1,max:2}},summary:{ja:'CORE 1〜2 個を接続し、対応する 6 ゲームを切り替えます。必要な数はゲームごとに異なります。接続を共有する展示用の入口です。',en:'Connect 1–2 COREs and switch between six supported games. Required sensors depend on the game. An event hub for sharing connections.'}};
     const all=new URLSearchParams(location.search).get('all')==='1';
     entries=catalog.entries.filter(e=>all||isPublic(e)).sort((a,b)=>(a.sort_order??10000)-(b.sort_order??10000));
     failed=false; readFilters(); render();
@@ -476,15 +492,19 @@ async function load() {
 }
 $('#filters').addEventListener('submit',e=>e.preventDefault());
 for (const [id,key] of [['deviceFilter','device'],['difficultyFilter','difficulty']]) {
-  $('#'+id).addEventListener('click',e=>{const b=e.target.closest('button[data-value]');if(!b)return;state[key]=b.dataset.value;updateURL();render();$('#'+id).querySelector(`[data-value="${state[key]}"]`)?.focus();});
+  $('#'+id).addEventListener('click',e=>{const b=e.target.closest('button[data-value]');if(!b)return;clearTimeout(searchTimer);state[key]=b.dataset.value;updateURL();render();track('gallery-filter',{filter:key,value:state[key]||'all',count:countBucket(entries.filter(matches).length)});$('#'+id).querySelector(`[data-value="${state[key]}"]`)?.focus();});
 }
-$('#categoryFilter').addEventListener('change',e=>{state.category=e.target.value;updateURL();render();});
-let searchFrame;
-$('#searchFilter').addEventListener('input',e=>{state.q=e.target.value;cancelAnimationFrame(searchFrame);searchFrame=requestAnimationFrame(()=>{updateURL();render();});});
+$('#categoryFilter').addEventListener('change',e=>{clearTimeout(searchTimer);state.category=e.target.value;updateURL();render();track('gallery-filter',{filter:'category',value:state.category||'all',count:countBucket(entries.filter(matches).length)});});
+let searchTimer;
+$('#searchFilter').addEventListener('input',e=>{
+  state.q=e.target.value;clearTimeout(searchTimer);
+  searchTimer=setTimeout(()=>{updateURL();render();track('gallery-search',{count:countBucket(entries.filter(matches).length)});},300);
+});
 $('#resetFilters').addEventListener('click',reset);
 $('#gallery').addEventListener('click',e=>{if(e.target.closest('[data-reset]'))reset();if(e.target.closest('[data-retry]'))load();});
-$('#languageToggle').addEventListener('click',()=>{lang=lang==='ja'?'en':'ja';updateURL();render();});
-window.addEventListener('popstate',()=>{lang=initialLanguage();load();});
+$('#languageToggle').addEventListener('click',()=>{lang=lang==='ja'?'en':'ja';updateURL();render();track('gallery-language',{lang});});
+window.addEventListener('popstate',()=>{clearTimeout(searchTimer);lang=initialLanguage();readFilters();render();});
+document.addEventListener('click',event=>{const a=event.target.closest('a[data-id]');if(a)track('gallery-open',{id:a.dataset.id,source:a.classList.contains('pick')?'pick':'catalogue'});});
 bindFeedback(()=>lang);
 language(lang);
 load();

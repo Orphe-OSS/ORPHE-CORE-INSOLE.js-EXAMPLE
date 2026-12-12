@@ -138,3 +138,41 @@ legend, .filter-label { display: block; color: var(--soft); font-size: 12px; mar
  .chips button { padding-inline: 12px; }
 }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *, *::before, *::after { transition:none !important; animation:none !important; } }
+/* The catalogue, not the promotional artwork, is this page's primary task. */
+.gallery-page .hero { padding:28px 0 20px; grid-template-columns:1fr 260px; gap:32px; }
+.gallery-page .hero h1 { font-size:clamp(30px,3vw,42px); margin:10px 0; }
+.gallery-page .hero .lead { max-width:850px; font-size:14px; line-height:1.7; }
+.gallery-page .hero .text-link { margin-top:4px; font-size:13px; }
+.gallery-page .hero-art figcaption { display:none; }
+.gallery-page .hero-art img { aspect-ratio:16/9; }
+.gallery-page .browse { padding-top:22px; }
+.gallery-page .section-head { margin-bottom:16px; }
+.gallery-page .browse .section-head .eyebrow { display:none; }
+.gallery-page .picks { margin:0 0 12px; padding:0; }
+.gallery-page .picks > summary { min-height:44px; cursor:pointer; color:var(--cyan); display:list-item; padding:10px 4px; }
+.gallery-page .picks > .section-head { display:none; }
+.gallery-page .picks .pick-grid { padding:4px 0 20px; }
+.gallery-page .toolbar { margin-bottom:10px; padding:18px; }
+.gallery-page .category { margin-top:28px; }
+@media(max-width:760px) {
+ .gallery-page .hero { display:block; padding:24px 0 12px; }
+ .gallery-page .hero-art { display:none; }
+ .gallery-page .hero .eyebrow { font-size:12px; }
+ .gallery-page .hero h1 { font-size:30px; }
+ .gallery-page .browse { padding-top:16px; }
+ .gallery-page .browse .section-head h2 { font-size:22px; }
+ .gallery-page .browse .section-head .note { font-size:12px; }
+ .gallery-page .filter-row { gap:12px; }
+ .gallery-page .filter-row + .filter-row { margin-top:12px; padding-top:12px; }
+ .gallery-page .card { display:grid; grid-template-columns:112px minmax(0,1fr); }
+ .gallery-page .card .thumb { aspect-ratio:1; align-self:start; margin-top:18px; }
+ .gallery-page .card-body { padding:16px 12px; }
+ .gallery-page .card h3 { font-size:17px; }
+ .gallery-page .card p { font-size:12px; margin:7px 0 10px; }
+ .gallery-page .card .meta { font-size:11px; }
+ .gallery-page .no-device { position:static; display:block; font-size:10px; }
+ .gallery-page .card .thumb:has(.no-device) { overflow:visible; margin-bottom:48px; }
+}
+
+input::placeholder { color:var(--mute); opacity:1; }
+.input-check { color:var(--lime); }

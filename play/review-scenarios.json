@@ -1,0 +1,611 @@
+[
+  {
+    "name": "final-gallery",
+    "run": {
+      "url": "index.html?lang=ja",
+      "initSource": "window.__events=[];window.OrpheSite={track:(name,props)=>window.__events.push({name,props}),history:()=>[],feedback:{hide(){},show(){},open(){}}};",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "shot": "after-gallery-1440.png"
+        },
+        {
+          "shot": "after-gallery-full.jpg",
+          "full": true,
+          "scale": 0.4
+        },
+        {
+          "eval": "(()=>{let x=document.querySelector(\"#searchFilter\");x.focus();x.value=\"\\u30b8\\u30e3\\u30f3\\u30d7\";x.dispatchEvent(new Event(\"input\",{bubbles:true}));})()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "({count:document.querySelector(\"#stats\").textContent,titles:[...document.querySelectorAll(\".card h3\")].map(x=>x.textContent),url:location.search})",
+          "as": "ジャンプ"
+        },
+        {
+          "eval": "document.querySelector(\"#searchFilter\").blur()"
+        },
+        {
+          "eval": "(()=>{let x=document.querySelector(\"#searchFilter\");x.focus();x.value=\"gait\";x.dispatchEvent(new Event(\"input\",{bubbles:true}));})()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "({count:document.querySelector(\"#stats\").textContent,titles:[...document.querySelectorAll(\".card h3\")].map(x=>x.textContent),url:location.search})",
+          "as": "gait"
+        },
+        {
+          "eval": "document.querySelector(\"#searchFilter\").blur()"
+        },
+        {
+          "eval": "(()=>{let x=document.querySelector(\"#searchFilter\");x.focus();x.value=\"\\u6b69\\u5bb9\";x.dispatchEvent(new Event(\"input\",{bubbles:true}));})()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "({count:document.querySelector(\"#stats\").textContent,titles:[...document.querySelectorAll(\".card h3\")].map(x=>x.textContent),url:location.search})",
+          "as": "歩容"
+        },
+        {
+          "eval": "document.querySelector(\"#searchFilter\").blur()"
+        },
+        {
+          "eval": "(()=>{let x=document.querySelector(\"#searchFilter\");x.focus();x.value=\"LED\";x.dispatchEvent(new Event(\"input\",{bubbles:true}));})()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "({count:document.querySelector(\"#stats\").textContent,titles:[...document.querySelectorAll(\".card h3\")].map(x=>x.textContent),url:location.search})",
+          "as": "LED"
+        },
+        {
+          "eval": "document.querySelector(\"#searchFilter\").blur()"
+        },
+        {
+          "eval": "(()=>{let x=document.querySelector(\"#searchFilter\");x.focus();x.value=\"\\u3075\\u305f\\u308a\";x.dispatchEvent(new Event(\"input\",{bubbles:true}));})()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "({count:document.querySelector(\"#stats\").textContent,titles:[...document.querySelectorAll(\".card h3\")].map(x=>x.textContent),url:location.search})",
+          "as": "ふたり"
+        },
+        {
+          "eval": "document.querySelector(\"#searchFilter\").blur()"
+        },
+        {
+          "eval": "(()=>{let x=document.querySelector(\"#searchFilter\");x.focus();x.value=\"zzzz-nothing\";x.dispatchEvent(new Event(\"input\",{bubbles:true}));})()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "({count:document.querySelector(\"#stats\").textContent,titles:[...document.querySelectorAll(\".card h3\")].map(x=>x.textContent),url:location.search})",
+          "as": "zzzz-nothing"
+        },
+        {
+          "eval": "document.querySelector(\"#searchFilter\").blur()"
+        },
+        {
+          "eval": "document.querySelector(\"#gallery\").scrollIntoView()"
+        },
+        {
+          "shot": "after-gallery-empty.png"
+        },
+        {
+          "eval": "history.back()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "({q:document.querySelector(\"#searchFilter\").value,titles:[...document.querySelectorAll(\".card h3\")].map(x=>x.textContent)})",
+          "as": "back"
+        },
+        {
+          "eval": "history.forward()"
+        },
+        {
+          "wait": 400
+        },
+        {
+          "eval": "document.querySelector(\"#searchFilter\").value",
+          "as": "forward"
+        },
+        {
+          "eval": "document.querySelector(\"[data-reset]\").click()"
+        },
+        {
+          "eval": "document.querySelector(\"#deviceFilter [data-value=core-1]\").click()"
+        },
+        {
+          "eval": "document.querySelector(\"#languageToggle\").click()"
+        },
+        {
+          "eval": "({lang:document.documentElement.lang,device:location.search,storage:localStorage.getItem(\"orphe-core-insole-examples-language\")})",
+          "as": "language"
+        },
+        {
+          "viewport": {
+            "w": 1024,
+            "h": 900
+          }
+        },
+        {
+          "eval": "scrollTo(0,0)"
+        },
+        {
+          "shot": "after-gallery-1024-en.png"
+        },
+        {
+          "viewport": {
+            "w": 390,
+            "h": 844,
+            "mobile": true
+          }
+        },
+        {
+          "shot": "after-gallery-mobile-en.png"
+        },
+        {
+          "eval": "document.querySelector(\"#languageToggle\").click();document.querySelector(\"#resetFilters\").click();scrollTo(0,0)"
+        },
+        {
+          "shot": "after-gallery-mobile.png"
+        },
+        {
+          "eval": "document.querySelector(\"#gallery\").scrollIntoView()"
+        },
+        {
+          "shot": "after-gallery-mobile-cards.png"
+        },
+        {
+          "eval": "(()=>{const a=document.querySelector(\".card\");a.addEventListener(\"click\",e=>e.preventDefault(),{once:true});a.click();})()"
+        },
+        {
+          "eval": "({overflow:document.documentElement.scrollWidth>innerWidth,images:[...document.querySelectorAll(\".card img\")].slice(0,4).map(i=>({loaded:i.complete&&i.naturalWidth>0,lazy:i.loading,w:i.width,h:i.height})),events:window.__events})",
+          "as": "audit"
+        },
+        {
+          "goto": "index.html?lang=en&category=gait-analysis&q=gait"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "eval": "({category:document.querySelector(\"#categoryFilter\").value,q:document.querySelector(\"#searchFilter\").value,lang:document.documentElement.lang,count:document.querySelector(\".card\")!==null})",
+          "as": "deepLink"
+        },
+        {
+          "key": "Tab"
+        },
+        {
+          "eval": "({focus:document.activeElement.tagName,outline:getComputedStyle(document.activeElement).outlineStyle})",
+          "as": "keyboard"
+        },
+        {
+          "eval": "document.querySelector('#resetFilters').click();document.querySelector('#deviceFilter [data-value=none]').click()"
+        },
+        {
+          "eval": "({count:document.querySelector('#stats').textContent,demos:[...document.querySelectorAll('.card')].filter(a=>['showcase','exhibition','balance-sway','motion-basics','music-shoe'].includes(a.dataset.id)).map(a=>a.dataset.id),allHints:[...document.querySelectorAll('.card .input-check')].map(a=>a.textContent)})",
+          "as": "noDevice"
+        },
+        {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          }
+        },
+        {
+          "eval": "scrollTo(0,0)"
+        },
+        {
+          "shot": "after-gallery-no-device.png"
+        }
+      ]
+    }
+  },
+  {
+    "name": "final-aoi",
+    "run": {
+      "url": "play/?lang=ja",
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "mobile": true
+      },
+      "initSource": "window.__events=[];window.OrpheSite={track:(name,props)=>window.__events.push({name,props}),history:()=>[],feedback:{hide(){},show(){},open(){}}};",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "click": "[data-device=\"core-2\"]"
+        },
+        {
+          "shot": "after-aoi-top.png"
+        },
+        {
+          "eval": "({buttonBottom:document.querySelector(\"#quickStart a\").getBoundingClientRect().bottom,viewport:innerHeight})",
+          "as": "firstScreen"
+        },
+        {
+          "click": "#quickStart a"
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "shot": "after-aoi-game.png"
+        },
+        {
+          "click": "#stageNext"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "shot": "after-aoi-next.png"
+        },
+        {
+          "eval": "({stage:document.querySelector(\"#stageName\").textContent,url:document.querySelector(\"#frameHost iframe\").src})",
+          "as": "next"
+        },
+        {
+          "click": "#stageBack"
+        },
+        {
+          "eval": "({focus:document.activeElement.outerHTML,events:window.__events})",
+          "as": "events"
+        },
+        {
+          "shot": "after-play-mobile-full.jpg",
+          "full": true,
+          "scale": 0.4
+        }
+      ]
+    }
+  },
+  {
+    "name": "final-ken",
+    "run": {
+      "url": "play/?course=core-1&lang=ja",
+      "initSource": "window.__events=[];window.OrpheSite={track:(name,props)=>window.__events.push({name,props}),history:()=>[],feedback:{hide(){},show(){},open(){}}};",
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "shot": "after-ken-top.png"
+        },
+        {
+          "shot": "after-play-desktop-full.jpg",
+          "full": true,
+          "scale": 0.4
+        },
+        {
+          "eval": "document.querySelector(\"#quickStart a\").focus()"
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "shot": "after-ken-game.png"
+        },
+        {
+          "click": "#stageNext"
+        },
+        {
+          "wait": 1700
+        },
+        {
+          "eval": "document.querySelector(\"#stageName\").textContent",
+          "as": "next"
+        },
+        {
+          "click": "#stageBack"
+        },
+        {
+          "click": "#languageToggle"
+        },
+        {
+          "shot": "after-play-en-desktop.png"
+        },
+        {
+          "viewport": {
+            "w": 390,
+            "h": 844,
+            "mobile": true
+          }
+        },
+        {
+          "shot": "after-play-en-mobile.png"
+        },
+        {
+          "eval": "({overflow:document.documentElement.scrollWidth>innerWidth,lang:document.documentElement.lang})",
+          "as": "layout"
+        },
+        {
+          "goto": "play/"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "eval": "document.documentElement.lang",
+          "as": "persistedLanguage"
+        }
+      ]
+    }
+  },
+  {
+    "name": "final-teacher",
+    "run": {
+      "url": "play/?lang=ja",
+      "initSource": "window.__events=[];window.OrpheSite={track:(name,props)=>window.__events.push({name,props}),history:()=>[],feedback:{hide(){},show(){},open(){}}};",
+      "steps": [
+        {
+          "eval": "document.querySelector(\"#classroom\").scrollIntoView()"
+        },
+        {
+          "shot": "after-teacher-plan.png"
+        },
+        {
+          "eval": "document.querySelector(\"#classroomKiosk\").click()"
+        },
+        {
+          "wait": 500
+        },
+        {
+          "shot": "after-teacher-kiosk.png"
+        },
+        {
+          "click": "#quickStart a"
+        },
+        {
+          "wait": 1400
+        },
+        {
+          "shot": "after-teacher-hub.png"
+        },
+        {
+          "eval": "window.savedHub=document.querySelector(\"#frameHost iframe\")"
+        },
+        {
+          "click": "#stageNext"
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "shot": "after-teacher-first.png"
+        },
+        {
+          "click": "#stageNext"
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "click": "#stageNext"
+        },
+        {
+          "wait": 1600
+        },
+        {
+          "shot": "after-teacher-third.png"
+        },
+        {
+          "eval": "({sameHub:window.savedHub===document.querySelector(\"#frameHost iframe\"),stage:document.querySelector(\"#stageName\").textContent,game:document.querySelector(\"#frameHost iframe\").contentDocument.querySelector(\"#frame\").src,autoReturn:document.querySelector(\"#autoReturn\").checked,events:window.__events})",
+          "as": "kiosk"
+        },
+        {
+          "click": "#stageNext"
+        },
+        {
+          "eval": "({closed:!document.querySelector(\"#stage\").open,inert:document.querySelector(\"#main\").inert})",
+          "as": "finished"
+        },
+        {
+          "viewport": {
+            "w": 390,
+            "h": 844,
+            "mobile": true
+          }
+        },
+        {
+          "shot": "after-kiosk-mobile.png"
+        }
+      ]
+    }
+  },
+  {
+    "name": "final-fallback",
+    "run": {
+      "url": "play/?course=none&lang=ja",
+      "initSource": "Object.defineProperty(navigator,\"bluetooth\",{value:undefined});window.OrpheSite={track(){throw Error(\"stub\")},history(){throw Error(\"stub\")},feedback:{hide(){throw Error(\"stub\")},show(){throw Error(\"stub\")}}};",
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "mobile": true
+      },
+      "steps": [
+        {
+          "wait": 500
+        },
+        {
+          "shot": "after-no-device-mobile.png"
+        },
+        {
+          "click": "[data-device=\"core-1\"]"
+        },
+        {
+          "eval": "({message:document.querySelector(\"#bluetoothNotice\").innerText,hidden:document.querySelector(\"#bluetoothNotice\").hidden})",
+          "as": "unsupported"
+        },
+        {
+          "eval": "document.querySelector(\"#bluetoothNotice button\").click()"
+        },
+        {
+          "eval": "({url:location.search,overflow:document.documentElement.scrollWidth>innerWidth})",
+          "as": "fallback"
+        },
+        {
+          "click": "#quickStart a"
+        },
+        {
+          "wait": 800
+        },
+        {
+          "click": "#stageBack"
+        },
+        {
+          "eval": "document.querySelector(\"#stage\").open",
+          "as": "closed"
+        }
+      ]
+    }
+  },
+  {
+    "name": "final-hub-menu",
+    "run": {
+      "url": "play/?course=classroom&kiosk=1&lang=ja",
+      "steps": [
+        {
+          "wait": 800
+        },
+        {
+          "eval": "document.querySelector('#quickStart a').click()"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "eval": "({menu:[...document.querySelector('#frameHost iframe').contentDocument.querySelectorAll('#games .game')].filter(b=>b.getBoundingClientRect().height>0).map(b=>({stop:b.dataset.playStop,title:b.querySelector('b').textContent,devices:b.querySelector('small').textContent}))})",
+          "as": "menu"
+        },
+        {
+          "shot": "after-teacher-hub.png"
+        },
+        {
+          "eval": "document.querySelector('#frameHost iframe').contentDocument.querySelector('[data-play-stop=\"2\"]').click()"
+        },
+        {
+          "wait": 1200
+        },
+        {
+          "eval": "({stage:document.querySelector('#stageName').textContent,next:document.querySelector('#stageNext').textContent})",
+          "as": "selected"
+        },
+        {
+          "click": "#stageNext"
+        },
+        {
+          "eval": "({closed:!document.querySelector('#stage').open})",
+          "as": "closed"
+        }
+      ]
+    }
+  },
+  {
+    "name": "final-keyboard-focus",
+    "run": {
+      "url": "play/?course=core-1&lang=ja",
+      "steps": [
+        {
+          "wait": 400
+        },
+        {
+          "click": "#quickStart a"
+        },
+        {
+          "wait": 1800
+        },
+        {
+          "eval": "document.activeElement.tagName",
+          "as": "focus"
+        },
+        {
+          "key": "Space"
+        },
+        {
+          "wait": 700
+        },
+        {
+          "eval": "document.querySelector(\"#frameHost iframe\").contentWindow.startDebug.state",
+          "as": "gameState"
+        },
+        {
+          "click": "#stageBack"
+        }
+      ]
+    }
+  },
+  {
+    "name": "final-details",
+    "run": {
+      "url": "play/?course=all-none&lang=ja",
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "mobile": true
+      },
+      "steps": [
+        {
+          "wait": 650
+        },
+        {
+          "shot": "after-no-device-mobile.png"
+        },
+        {
+          "eval": "({overflow:document.documentElement.scrollWidth>innerWidth,firstButtonBottom:document.querySelector('#quickStart a').getBoundingClientRect().bottom,checks:[...document.querySelectorAll('.stop .validation')].map(e=>e.textContent).filter(t=>t.includes('終了')||t.includes('発音'))})",
+          "as": "noDevice"
+        },
+        {
+          "goto": "play/?course=classroom&kiosk=1&lang=ja"
+        },
+        {
+          "wait": 650
+        },
+        {
+          "eval": "document.querySelector('.stops').scrollIntoView()"
+        },
+        {
+          "shot": "after-kiosk-mobile.png"
+        },
+        {
+          "eval": "({overflow:document.documentElement.scrollWidth>innerWidth,facts:[...document.querySelectorAll('.stop-facts')].every(e=>e.getBoundingClientRect().height>0),validation:[...document.querySelectorAll('.stop .validation')].every(e=>e.getBoundingClientRect().height>0)})",
+          "as": "kiosk"
+        },
+        {
+          "viewport": {
+            "w": 1440,
+            "h": 900
+          }
+        },
+        {
+          "eval": "scrollTo(0,0)"
+        },
+        {
+          "shot": "after-teacher-kiosk.png"
+        },
+        {
+          "shot": "after-teacher-full.jpg",
+          "full": true,
+          "scale": 0.4
+        }
+      ]
+    }
+  }
+]

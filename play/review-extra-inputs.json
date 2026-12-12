@@ -1,0 +1,129 @@
+[
+  {
+    "name": "verified-pk",
+    "run": {
+      "url": "GAME-PK/",
+      "steps": [
+        {
+          "wait": 1200
+        },
+        {
+          "eval": "document.querySelector(\"#start-btn\").click()"
+        },
+        {
+          "eval": "window.reviewKeys=setInterval(()=>{const c=document.querySelector('canvas'),r=c.getBoundingClientRect(),phase=window.game.state.phase;if(phase==='gameover'){clearInterval(window.reviewKeys);return;}if(!['aim','result'].includes(phase))return;for(const [type,x,y] of [['pointerdown',.5,.8],['pointermove',.4,.25],['pointerup',.4,.25]])c.dispatchEvent(new PointerEvent(type,{clientX:r.left+r.width*x,clientY:r.top+r.height*y,pointerId:1,bubbles:true}));},500)"
+        },
+        {
+          "wait": 30000
+        },
+        {
+          "eval": "clearInterval(window.reviewKeys);({phase:game.state.phase,remaining:game.state.shotsRemaining,goals:game.state.goalsScored})",
+          "as": "result"
+        },
+        {
+          "shot": "verified-pk.png"
+        }
+      ]
+    }
+  },
+  {
+    "name": "verified-adventure",
+    "run": {
+      "url": "GAME-SUPER-ADVENTURE/",
+      "steps": [
+        {
+          "wait": 1200
+        },
+        {
+          "eval": "document.querySelector(\"#start-btn\").click()"
+        },
+        {
+          "eval": "window.reviewKeys=setInterval(()=>{if(__adventure.mode==='result'){clearInterval(window.reviewKeys);return;}for(const key of ['ArrowLeft','Space']){window.dispatchEvent(new KeyboardEvent('keydown',{key:key==='Space'?' ':key,code:key,bubbles:true}));if(key==='Space')window.dispatchEvent(new KeyboardEvent('keyup',{key:' ',code:'Space',bubbles:true}));}},500)"
+        },
+        {
+          "wait": 55000
+        },
+        {
+          "eval": "clearInterval(window.reviewKeys);({mode:__adventure.mode,s:__adventure.sim.p.s,over:__adventure.sim.p.over,finished:__adventure.sim.p.finished,hearts:__adventure.sim.p.hearts})",
+          "as": "result"
+        },
+        {
+          "shot": "verified-adventure.png"
+        }
+      ]
+    }
+  },
+  {
+    "name": "verified-boxing",
+    "run": {
+      "url": "GAME-SUPER-BOXING/",
+      "timeoutMs": 300000,
+      "steps": [
+        {
+          "wait": 1800
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": 2000
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "eval": "window.reviewKeys=setInterval(()=>{for(const key of ['f','j','d','k','s','l'])for(const type of ['keydown','keyup'])window.dispatchEvent(new KeyboardEvent(type,{key,code:'Key'+key.toUpperCase(),bubbles:true}));},400)"
+        },
+        {
+          "waitFor": "document.querySelector(\"#svb-result-heading\")",
+          "timeout": 280000
+        },
+        {
+          "eval": "clearInterval(window.reviewKeys);({heading:document.querySelector(\"#svb-result-heading\").textContent})",
+          "as": "result"
+        },
+        {
+          "shot": "verified-boxing.png"
+        }
+      ]
+    }
+  },
+  {
+    "name": "verified-udon-touch",
+    "run": {
+      "url": "UDON/",
+      "viewport": {
+        "w": 390,
+        "h": 844,
+        "mobile": true
+      },
+      "steps": [
+        {
+          "wait": 1000
+        },
+        {
+          "eval": "document.querySelector('#btnDemo').click();document.querySelector('#btnGo').click()"
+        },
+        {
+          "eval": "window.reviewKeys=setInterval(()=>document.querySelectorAll('#pads [data-foot]').forEach(b=>b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,pointerType:'touch'}))),250)"
+        },
+        {
+          "wait": 40000
+        },
+        {
+          "eval": "clearInterval(window.reviewKeys);({result:document.querySelector('#resultName').textContent})",
+          "as": "result"
+        },
+        {
+          "shot": "verified-udon-touch.png"
+        }
+      ]
+    }
+  }
+]

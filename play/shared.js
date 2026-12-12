@@ -23,6 +23,24 @@ export function language(lang) {
 export function siteCall(fn) {
   try { if (window.OrpheSite) return fn(window.OrpheSite); } catch { /* The kit must never block navigation. */ }
 }
+// Send only stable IDs, choices and count buckets; never search text or sensor data.
+export function track(name, props = {}) {
+  siteCall(site => {
+    if (typeof site.track === 'function') site.track(name, props);
+    else if (typeof site.push === 'function') site.push('track', name, props);
+  });
+}
+export const countBucket = count => count === 0 ? '0' : count < 10 ? '1-9' : count < 25 ? '10-24' : '25-plus';
+export function inputCheck(meta, lang) {
+  const labels = {
+    complete: ['キーで開始・終了を確認', 'Keyboard start / finish checked'],
+    pointer: ['マウスで開始・終了を確認', 'Mouse start / finish checked'],
+    sound: ['キーの反応を確認・終了なし', 'Key response checked; no finish'],
+    partial: ['入力を確認・終了は未確認', 'Input checked; finish unverified'],
+    pending: ['デバイスなし操作は未確認', 'No-device operation unverified']
+  };
+  return (labels[meta?.noDeviceCheck] || labels.pending)[lang === 'en' ? 1 : 0];
+}
 export function bindFeedback(lang) {
   const button = document.querySelector('#feedback');
   button?.addEventListener('click', () => {
@@ -54,13 +72,13 @@ const wearLabels = {
 };
 const spaceLabels = {
   standing:['立って動かす','Standing'],stepping:['その場で足踏み','Step in place'],jumping:['その場でジャンプ','Jump in place'],
-  seated:['いすに座る','Seated'],swinging:['腕・足を振れる場所','Room to swing'],kicking:['足を振れる場所','Room to kick'],screen:['画面の前で','At your screen'],unknown:['必要な空間は未確認','Space not documented']
+  'seated-hand':['座って手を動かせます','Seated hand movement'],'seated-swing':['座って腕を振れます','Seated arm movement'],seated:['いすに座る','Seated'],swinging:['腕・足を振れる場所','Room to swing'],kicking:['足を振れる場所','Room to kick'],screen:['画面の前で','At your screen'],unknown:['必要な空間は未確認','Space not documented']
 };
 export const wearLabel = (key, lang) => (wearLabels[key] || wearLabels.unknown)[lang === 'en' ? 1 : 0];
 export const spaceLabel = (key, lang) => (spaceLabels[key] || spaceLabels.unknown)[lang === 'en' ? 1 : 0];
 export const withoutDevice = meta => !!meta?.modes?.some(m => ['keyboard','pointer','touch'].includes(m));
 export function deviceLabel(entry, meta, lang) {
-  if (meta?.requirements) return Object.entries(meta.requirements).map(([kind, count]) => `${kind.toUpperCase()} ×${count.min === count.max ? count.min : count.min + '–' + count.max}`).join(' / ');
+  if (meta?.requirements) return Object.entries(meta.requirements).map(([kind, count]) => count.min == null ? `${kind.toUpperCase()} ${lang==='ja'?'最大':'up to '}${count.max}${lang==='ja'?' 個・最少未確認':'; minimum unverified'}` : `${kind.toUpperCase()} ${count.min === count.max ? count.min : count.min + '–' + count.max}${lang==='ja'?(kind==='insole'?' 枚':' 個'):''}`).join(' / ');
   return `${{core:'CORE',insole:'INSOLE',both:'CORE / INSOLE'}[entry.device] || 'CORE'} ×${entry.device_count || entry.devices || 1}`;
 }
 export function imageMarkup(entry, meta, prefix = '', eager = false) {

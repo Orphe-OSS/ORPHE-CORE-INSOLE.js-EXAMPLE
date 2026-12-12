@@ -1,6 +1,6 @@
 # ORPHE Play
 
-デバイスから遊びを選ぶ入口です。`catalog.json` を正本として、`playlist.json` にコースの順番・操作の補足だけを持ちます。HTML / CSS / ES modules をそのまま配信します。ビルド・追加依存はありません。
+持っているセンサーの数から、短いコースや全ゲーム一覧を選ぶ入口です。ビルド不要の HTML / CSS / ES modules です。事実・画面・操作の検証記録は [REVIEW.md](REVIEW.md) を参照してください。
 
 ## 作成情報
 
@@ -8,7 +8,7 @@
 |---|---|
 | 作成者 | kikyu |
 | 対応 FW | 未記入 |
-| 前提にしている仕様 | このページはセンサーに直接接続しません。各 example の接続方式を使います。共有 API は `window.OrpheSite`、CORE 2 個の接続共有は既存 `HUB/` を使います。SDK は追加で読み込みません。 |
+| 前提にしている仕様 | このページはセンサーに直接接続しません。各 example の接続方式を使います。共有 API は `window.OrpheSite`、CORE の接続共有は既存 `HUB/` を使います。SDK は追加で読み込みません。 |
 
 ### 動作確認済み FW
 
@@ -16,81 +16,48 @@
 |---|---|---|---|
 | （未確認） | | | |
 
-## コースと shell の受け渡し
+## 一覧の正本とコース
 
-- `playlist.json` の `courses[].id` は `core-1` / `core-2` / `insole` / `none`。
-- `courses[].stops[]` の配列順が遊ぶ順番です。`id` は必ず `catalog.entries[].id` に対応します。
-- `i` は **0 始まり**です。リンクは example の `links.demo` に `?course=<id>&i=<index>&lang=ja|en` と `stop.params` を追加します。
-- `stop.params.device` は現在のゲームで実装済みのセンサー選択パラメータです。`slot0/slot1` は使いません。
-- shell は現在の `course` と `i` を検証し、`stops[i+1].id` から次の catalog entry を引きます。現在ページの catalog ID が `stops[i].id` と一致することも確認してください。最後は `play/?course=<id>&lang=<lang>` に戻します。
-- 通常のリンクはゲームへ直接移動します。ゲーム側の「つぎへ」は shell 担当の実装が必要です。この worktree では `assets/js/home-button.js` を変更していません。
-- shell が course 側の訪問も更新する場合は、以下の保存形の `visited[courseId][catalogId] = true` をマージできます。結果だけでも Play のチェックマークは付きます。
-- 公開判定は `status` が `public` / `public-candidate`、`public_navigation !== hidden`、`type !== internal-test`。gallery の `?all=1` のみ非公開項目も表示します。
+- `catalog.json` の ID / demo URL / 公開状態を正本にします。公開条件は `public` または `public-candidate`、`public_navigation !== hidden`、`type !== internal-test` です。
+- `playlist.json` は schema 2 です。`devices[]` は持ち物の選択、`courses[]` はその持ち物で使うコースです。`course.device` と `course.id` は別の値です。
+- `kind: "course"` は合計 10〜25 分の**編集上の試遊枠**、`kind: "catalogue"` は時間を指定しない全一覧です。時間は実測値・ゲーム制限時間・30 人全員の完了時間ではありません。接続、装着、交代は別に取ります。
+- 既存の `core-1` / `core-2` / `insole` / `none` URL は引き続き使えます。ただし、コース内の順番・長さは変更しています。過去の `i` を新しい順番として信用せず、ゲーム側で現在の catalog ID も照合してください。
+- `core-1` は 3 本 / 10 分、`core-2` は 3 本 / 11 分、`move-5` は 5 本 / 19 分、`versus` は 3 本 / 11 分、`classroom` は 3 本 / 11 分、`insole-1` は 2 本 / 10 分、`insole` は 3 本 / 11 分、`none` は 3 本 / 10 分です。
+- `all-core` から公開対象の 24 ゲームすべてを開けます。`all-core-1` / `all-insole` / `all-none` は持ち物別の自由選択です。
 
-### stop のフィールド
+### メタデータの読み方
 
-| フィールド | 内容 |
-|---|---|
-| `id` | catalog の ID |
-| `minutes` | **編集上の体験時間の目安**。準備を除いた試遊の時間枠であり、実測値やゲームの制限時間ではありません |
-| `wear` | `shoe`, `hand`, `insole`, `shoe-or-hand`, `shoe-or-thigh`, `none`, `unknown` |
-| `space` | `standing`, `stepping`, `jumping`, `seated`, `swinging`, `kicking`, `screen`, `unknown`。その場で動く目安で、必要面積の保証ではありません |
-| `players` | 人数の表示用ラベル。`core-1` のピンポン練習は 1 人に限定します |
-| `modes` | そのコースで使う入力。`core`, `insole`, `keyboard`, `touch`, `pointer` |
-| `params` | 既存 example が読むクエリ。コース・言語パラメータと合成します |
+`entries[id]` に日英のタイトル、短い説明、最初の画面で行う操作 `first`、デバイスなし操作 `controls`、根拠 `sources` を置きます。
 
-`entries[id]` は日英の短い説明、入力の根拠 `sources`、最少/最大台数 `requirements`、HUB 対応、画像の上書き、結果の照会キーを持ちます。`resultKeys` はディレクトリ名（例 `UDON` / `GAME-SUPER-START`）を優先し、catalog ID を代替として使います。
+- `requirements` の `min` / `max` はソース上の台数です。`min: null` は最少台数未確認。実機で確認したという意味ではありません。コードから読み取った INSOLE 1 枚の入力は `requirementNote` で通しプレイ未確認と表示します。
+- `wear` は装着場所。裏付けがない場合は `unknown`。`space` は動きの種類です。必要面積は全ゲームで未確認（`spaceVerified: false`）です。
+- `players: "unknown"` は人数未確認。コースで 1 個の CORE を使うピンポンは `players: "1"` とし、「ひとりで練習」を選ぶよう案内します。
+- `noDeviceCheck`: `complete` はキーで開始から終了まで確認、`pointer` はマウス操作で確認、`sound` は音源の再生状態の確認・終了なし（聴感は未確認）、`partial` は入力のみ確認・終了未確認、`pending` は未確認。表示はこの区別を維持します。
+- `verificationNote` は catalog と README の実機確認記録が一致しない場合の注記です。FW の確認済み表は変更していません。
+- `hub` は `HUB/index.html` の 6 ゲームだけです。対応可否と、実機接続が維持できたかは別です。
 
-## 進捗と Site Kit
+## 開く・つぎへ・展示
 
-- **訪問**は `orphe.site.play.v1` に保存します。cookie・ネットワーク送信はありません。保存不可ならメモリ上で動きます。
-- **プレイ済み**は `OrpheSite.history(key)` の結果があるときだけ表示します。結果を創作しません。
-- **ベスト**は `finish` / `win` / `lose` の `metrics.score` の最大値を **mode 別**に表示します。時間・距離などは大小どちらが良いかを推測しません。score がなければ「プレイ記録あり」です。
-- リセットはコース単位です。既存の Site Kit 履歴は削除せず、現在の結果の数値・モード・時刻の署名を保存して表示対象から外します。新しい結果は表示されます。時刻のない同一結果が履歴上限で入れ替わる場合は区別できません。
-- 保存形: `{ visited: { [courseId]: { [id]: true } }, hiddenResults: { [courseId]: { [id]: [signature] } } }`。
-- `history`, `feedback.open/hide` はすべて例外を吸収します。Kit がないときにも回遊でき、報告ボタンには準備中のメッセージが出ます。
-- 所有範囲の指示どおり `site-analytics.js` の既存タグを維持し、Play にも同じ相対参照を置いています。**この worktree に `site-kit.js` はまだありません。** loader の差し替え・新しい `data-page` の登録は Kit 担当と統合してください。ページビューや報告フォームを別実装していません。
-- `shared.js` はこの担当範囲内でのみ共有します。`assets/js/` を編集できないため、サイト全体の共有ファイルへは移していません。
+通常モードでもゲームを同じページの dialog / iframe 内で開き、常に「コースへ」「つぎのゲームへ」を表示します。各ゲームの変更や共通 shell の完成を待たずに次へ進めます。通常モードには「単独で開く」リンクもあります。元の href と Ctrl / Cmd / Shift クリックも維持します。
 
-## 展示モード
+リンクには `course=<id>&i=<zero-based index>&lang=ja|en` と `stop.params` を付けます。INSOLE 対応の既存ゲームには `device=insole|core` を渡します。ゲーム側の未実装の query は作りません。ゲーム内のモード（SOLO、VS、ひとりで練習）は画面で選びます。
 
-`play/?kiosk=1&course=core-2&lang=ja`。大きなタイルとモーダル内の「つぎへ」で回遊します。
+`play/?kiosk=1&course=classroom&lang=ja` で展示モードです。
 
-- 初回の HUB 対応ゲームは HUB の接続画面を開きます。接続したら上部の「ゲームを開く」を押します。
-- 既存 `window.__orpheHub.open()` / `showMenu()` を利用し、HUB の iframe を維持します。非対応ゲームへ移っても HUB 自体を破棄しません。別のデバイスコースを選ぶと HUB は閉じます（INSOLE と CORE のスロット競合を避けます）。
-- 対応する 6 ゲームは `HUB/index.html` の `GAMES` と一致します。通常の「つなぎっぱなしで遊ぶ」は既存 HUB のメニューへ移動します。
-- 外部リンクとフィードバックは展示画面で隠します。埋め込み内の外部リンクも非表示・クリック抑止します。ゲームのホームリンクはこのコースへ戻します。ブラウザそのものをロックする機能ではありません。
-- 自動戻りは初期状態 **オフ**。有効にすると画面のキー/ポインター操作が 3 分ない場合に戻ります。センサー入力は延長に使わないため、センサーだけの長いプレイではオフのままにしてください。
-- iframe 内の元ゲームの言語・アクセシビリティ・画面の大きさは各 example の実装に依存します。
+- CORE コースでは「接続を共有する」を選べます。通常はオフ、展示ではオン。最初に HUB の接続画面を開き、必要な 01 / 02 をつないでから上の「ゲームを開く」を押します。
+- HUB の iframe と `window.__orpheHub.open()` / `showMenu()` を使います。対応外ゲームでは個別接続が必要です。持ち物を変えたときは HUB を閉じます。埋め込み時はメニューを選択コースのゲームに絞り、選択と上部の「つぎへ」を同期します。
+- 展示では外部リンクと feedback を隠します。ブラウザをロックする機能ではありません。
+- 自動戻りは初期状態オフ。有効にすると画面操作が 3 分ないとコースへ戻ります。センサーだけの入力は延長に数えません。
+- 普通のゲームページ、埋め込みゲーム、HUB の実機接続、Bluefy での接続は今回未確認です。
 
-## デバイスなしの根拠
+## 進捗・言語・計測
 
-| ID | 操作 | 根拠 |
-|---|---|---|
-| `udon` | F / J / Space、タップ | `UDON/README.md`「遊び方」 |
-| `game-super-start` | Space | `GAME-SUPER-START/README.md`「遊び方」の操作表 |
-| `game-super-relay` | Space 押す/離す、Enter | `GAME-SUPER-RELAY/README.md`「遊び方」 |
-| `game-super-adventure` | ← / → / Space、左右タッチ | `GAME-SUPER-ADVENTURE/README.md`「遊び方」 |
-| `game-super-pingpong` | W/S、↑/↓、ドラッグ | `GAME-SUPER-PINGPONG/README.md`「あそびかた」 |
-| `game-super-hurdle` | SOLO ← / → | `GAME-SUPER-HURDLE/README.md`「必要なORPHE CORE数」、既存ページの KEYBOARD 表示 |
-| `game-ddr` | 4 方向矢印キー | `GAME-DDR/README.md`「Keyboard Controls」「Gameplay」 |
-| `drum-test` | 小文字 a からのキーで発音 | `drum_test/scripts.js:197` の `keyPressed` → `playSound`。接続条件なし |
-| `game-super-jump` | ← 長押し、→ / Space、タッチ | `GAME-SUPER-JUMP/README.md`「遊び方」 |
-| `game-super-boxing` | F / J ほかキーボード | `GAME-SUPER-BOXING/README.md` 冒頭・「遊び方」 |
-| `game-pk` | ドラッグ・リリース | `GAME-PK/README.md` 冒頭、`game_3d.js` の pointer イベント |
-| `game-shooting` | ← / → / M、Space 再開 | `GAME-SHOOTING/README.md`「Controls」、`sketch.js:33–40` |
-| `game-shooting2` | 矢印 / Space | `GAME-SHOOTING2/README.md`「操作の考え方」 |
-
-「keyboard fallback may be useful for screen/layout checks」のみのハードル派生例は、デバイスなしコースへは入れていません。シミュレータ専用ページもゲーム扱いにしていません。
-
-## 他の事実の根拠
-
-- 実機確認の表示・難易度・公開状態: **catalog.json のみ**。`device-verified-connect-stream` は「接続・受信を実機確認」、`owner-real-device-check` / `real-device-validated` は「実機確認済み」、その他は「実機確認待ち」。README の日付や FW は転載していません。
-- 1 個/1 枚でも動く UDON、1 個の ADVENTURE / SUPER-JUMP、1 個の SUPER-PINGPONG 練習: 各 README の遊び方・必要台数。
-- 靴/手への装着、人数、移動: 各 README（`entries[id].sources`）。drum は `drum_test/index.html`、MOVEYOURFEET の 10 秒は `MOVEYOURFEET/index.html`。
-- ブラウザ: 共有ブリーフ、ルート README、LP 参照の `scripts/landing/content.js`。充電は `GAME-BOXING/README.md` の接続トラブル、Bluetooth とキーのフォーカスは `GAME-DDR/README.md` の Troubleshooting。
-- 配色・書体スタック: 指定された landing.css のトークン。フォント/CDN は追加していません。
-- 追加画像: render bridge で撮った既存ページ。640 × 400 JPEG、すべて 200 KB 以下。動きを減らす設定では既存の GIF 2 点も静止画に切り替えます。`_thumbnails/play-*.jpg`。
+- 訪問は `orphe.site.play.v1` に保存します。`visited[courseId][catalogId] = true` です。結果は `OrpheSite.history(resultKey)` がある場合だけ表示します。「開いた」は完了ではありません。
+- リセットはそのコースの表示だけです。`hiddenResults[courseId][catalogId]` に結果の署名を保存し、Site Kit の履歴は削除しません。保存不可でもメモリ上で動作します。
+- 言語は URL の `lang`、保存値、ja の順。ギャラリーと Play で同じ保存キーを使います。
+- `shared.js` の `track()` は Site Kit 呼び出しの例外を吸収する薄いラッパーです。新しい分析基盤は実装していません。イベントはコース ID、stop ID、固定の選択値、件数の bucket のみ。検索文字列、名前、センサー情報は送りません。
+- イベント: `play-course-select` / `play-stop-open` / `play-next` / `kiosk-on` / `gallery-filter` / `gallery-search` / `gallery-open`。言語変更・進捗リセット・接続共有・自動戻りも固定値だけで計測します。
+- この worktree には `assets/js/site-kit.js` がまだありません。既存の `site-analytics.js` は維持しています。Kit 不在でもページは動きます。Kit 担当による loader の統合と本番送信確認は別途必要です。
 
 ## 検証
 
@@ -98,18 +65,15 @@
 node play/check-playlist.mjs
 node scripts/check-links.mjs
 node scripts/check-syntax.mjs
+python3 play/review-browser.py play/review-scenarios.json
 ```
 
-ブラウザ検証は `.shots/*-review.json` と `.shots/after-*.png` / `.jpg` に記録しています。Kit の履歴・フィードバックは契約に合わせた stub で確認しています。実機・GoatCounter 本番送信・各ゲーム全体のアクセシビリティ・旧 Safari / Firefox 実機は未確認です。
+最後のコマンドはオーナーが起動する render bridge (`127.0.0.1:4300`) を使います。結果・ログ・スクリーンショットは `.shots/`（git-ignored）に保存します。ブラウザや npm パッケージは追加しません。ゲームの入力試験は実機を偽装せず、画面の開始ボタンとキー / ポインター入力で行いました。`review-keyboard.json` と `review-extra-inputs.json` も同じ実行器で使えます。各 run の失敗時は終了コード 1、既存ゲームの console ログは個別に判断します。
 
-## TODO(owner) / 統合時に確認すること
+## TODO(owner)
 
-1. Kit の読み込みを統合し、`PLAY` と gallery の data-page、ゲームの `resultKeys` を合わせてください。score 以外のベストを表示するなら、各ゲームの指標名と評価方向を決めてください。
-2. 通常モードの「つぎのゲームへ」を shell 側で接続してください。新しい i へ移ったときの visited 更新も上記の形に合わせてください。
-3. 実機接続・連続切り替え・全ゲームの通しプレイの確認者、使用 FW、確認日を別担当の記録に残してください。このページは FW を仮定していません。
-4. `GAME-PINGPONG` と `GAME-SHOOTING` は装着位置・必要な空間の明記を見つけられませんでした。ページには未確認と表示しています。
-5. 台数の表現、試遊時間の目安、コース順は編集上の提案です。体験会で長さと負荷を見て調整してください。
-6. カタログ変更案: UDON / SUPER-ADVENTURE / SUPER-JUMP / SUPER-PINGPONG の `device_count:2` は最少台数を表していません。最少/最大台数と入力モードを正式フィールドに分けると追加メタデータが不要になります。上表のデバイスなしモードも正式化できます。
-7. カタログ変更案: UDON や SUPER-PINGPONG には README に実機確認の経緯がありますが catalog は pending。反対に PK / SHOOTING / SHOOTING2 と旧ハードル派生例には catalog の確認済みと README の未確認が混在します。オーナーの現在の確認範囲を正本にそろえてください。
-8. 既存 `GAME-SUPER-JUMP/README.md` の三段跳び判定、`GAME-SUPER-BOXING/README.md` の防御判定の未解決事項はゲーム担当へ。この画面にも短い注記を出しています。
-9. 既存の READY / LOADING 画面を写したサムネイルが複数残っています。実機のプレイ中の写真・スクリーンショットがあると、さらに内容を伝えやすくなります。
+1. 実機確認に使う FW、確認者、確認日、台数、端末を決めてください。Play の FW 表には記入していません。
+2. 30 人の授業に使う端末数、床の広さ、交代時間を現場で確かめてください。時間と配置は運営案です。
+3. catalog と README の実機確認範囲の不一致、最少台数未確認の例を正本で整理してください。
+4. Site Kit loader / data-page / resultKeys を統合してください。通常の単独ページの「つぎへ」は引き続き共通 shell の担当です。
+5. ゲーム側の未解決事項、旧タイトル、外部フォントなど、担当外の発見は REVIEW.md の一覧を参照してください。
