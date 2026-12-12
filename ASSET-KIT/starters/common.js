@@ -52,7 +52,8 @@ export function boot({ game, venue, options = {}, title, help, input, frame, res
   }
   if(!navigator.bluetooth)$('status').textContent=tr('キーボードで遊べます。センサー接続にはChrome / Edge（PC・Android）、iOSではBluefyを使用してください。','Keyboard play is ready. Sensors need Chrome / Edge (desktop or Android), or Bluefy on iOS.');
   else if(!sdk)$('status').textContent=tr('SDKを読み込めませんでした。キーボードで遊べます。','The SDK could not load. Keyboard play is ready.');
-  document.addEventListener('visibilitychange',()=>{stage?.setPlaying(!document.hidden);});
+  let resumeMotion=stage?.playing;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){resumeMotion=stage?.playing;stage?.setPlaying(false);}else stage?.setPlaying(resumeMotion);});
   window.addEventListener('pagehide',()=>{document.removeEventListener('keydown',keydown);stage?.dispose();},{once:true});
   return {stage,field,add,start,finish,press,get time(){return elapsed;},get active(){return active;},
     hud(value){if(elapsed-lastUI>.07||!active){$('readout').textContent=value;lastUI=elapsed;}},

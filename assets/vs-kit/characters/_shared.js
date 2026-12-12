@@ -155,6 +155,35 @@ export function makeAtlas(THREE, options) {
     ctx.font = '900 118px system-ui, sans-serif'; ctx.fillText(String(number).slice(0, 3), 128, 369, 224);
     ctx.font = 'bold 28px system-ui, sans-serif'; ctx.fillText(String(name).slice(0, 12), 128, 450, 224); texture.needsUpdate = true;
   }
+  function kit() {
+    const u={track:'singlet',team:'court'}[options.uniform]||options.uniform;
+    const female=options.presentation==='female',full=['training','futuristic'].includes(u);
+    const bare=(u==='boxing'||u==='swim')&&!female,crop=u==='crop'||(u==='boxing'&&female);
+    const x=t=>(.501+t*.47)*512,y=h=>(1-(.065+(h-.48)/.4*.92))*512;
+    ctx.save();ctx.beginPath();ctx.rect(256,0,242,484);ctx.clip();ctx.fillStyle=options.skinTone;ctx.fillRect(256,0,242,484);
+    if(!bare){
+      ctx.fillStyle=options.primary;ctx.beginPath();
+      const hem=crop?.687:['singlet','distance','throwing','court'].includes(u)?.577:.48;
+      const top=full?[[0,.842],[1,.842]]:[[0,.741],[.07,.785],[.12,.842],[.165,.841],[.18,.806],[.25,.792],[.32,.806],[.335,.841],[.38,.842],[.43,.785],[.5,.741],[.61,.775],[.69,.842],[.73,.839],[.75,.822],[.77,.839],[.81,.842],[.89,.775],[1,.741]];
+      ctx.moveTo(x(top[0][0]),y(top[0][1]));
+      for(let i=1;i<top.length;i++){const a=top[i-1],b=top[i];ctx.quadraticCurveTo(x((a[0]+b[0])/2),y(a[1]),x(b[0]),y(b[1]));}
+      ctx.lineTo(x(1),y(hem+.008));ctx.quadraticCurveTo(x(.75),y(hem-.012),x(.5),y(hem+.008));ctx.quadraticCurveTo(x(.25),y(hem-.012),x(0),y(hem+.008));ctx.closePath();ctx.fill();
+      ctx.save();ctx.clip();
+      // Sweeping side insets and fine piping follow the cylindrical fabric UVs.
+      for(const side of [0,.5,1]){
+        ctx.fillStyle=options.secondary;ctx.beginPath();ctx.moveTo(x(side-.105),y(.80));ctx.bezierCurveTo(x(side-.095),y(.73),x(side-.028),y(.65),x(side-.065),y(.49));ctx.lineTo(x(side+.065),y(.49));ctx.bezierCurveTo(x(side+.028),y(.65),x(side+.095),y(.73),x(side+.105),y(.80));ctx.closePath();ctx.fill();
+        ctx.strokeStyle=options.accent;ctx.lineWidth=1.4;ctx.stroke();
+      }
+      ctx.strokeStyle=options.accent;ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(x(.10),y(.765));ctx.quadraticCurveTo(x(.25),y(.748),x(.40),y(.765));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(x(.60),y(.770));ctx.quadraticCurveTo(x(.75),y(.735),x(.90),y(.770));ctx.stroke();
+      ctx.restore();
+    }
+    if(['singlet','distance','court','throwing','boxing'].includes(u)){
+      ctx.fillStyle=options.secondary;ctx.fillRect(256,y(.566),242,484-y(.566));
+    }
+    ctx.restore();texture.needsUpdate=true;
+  }
   function expression(name) {
     ctx.fillStyle = options.skinTone; ctx.fillRect(0, 0, 256, 256);
     // This tile is projected only on the front of the head, leaving the hair independent.
@@ -162,25 +191,27 @@ export function makeAtlas(THREE, options) {
     ctx.fillStyle = shade; ctx.fillRect(0, 0, 256, 256);
     ctx.strokeStyle = '#30242b'; ctx.lineCap = 'round'; ctx.lineWidth = 4;
     if (options.face !== 'none') {
-      for (const x of [77, 179]) {
-        ctx.fillStyle = '#f3eee0'; ctx.beginPath(); ctx.ellipse(x, 123, 17, name === 'focus' ? 6 : 8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#554037'; ctx.beginPath(); ctx.ellipse(x + 1, 123, 7, 8, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#24252d'; ctx.beginPath(); ctx.ellipse(x + 1, 123, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#f3f8ed'; ctx.beginPath(); ctx.arc(x - 4, 120, 2, 0, Math.PI * 2); ctx.fill();
-        if (options.face === 'detailed') {
-          const inward = name === 'focus' || name === 'effort' ? (x < 128 ? 7 : -7) : 0;
-          ctx.beginPath(); ctx.moveTo(x - 17, 103 - inward); ctx.quadraticCurveTo(x, 98, x + 17, 103 + inward); ctx.stroke();
-          ctx.fillStyle = 'rgba(200,88,73,.14)'; ctx.beginPath(); ctx.ellipse(x, 148, 23, 8, 0, 0, Math.PI * 2); ctx.fill();
+      for (const x of [78,178]) {
+        // Dark almond-shaped eyes carry one quiet catchlight, never circular outlines.
+        ctx.fillStyle='#342824';ctx.beginPath();ctx.moveTo(x-17,126);ctx.quadraticCurveTo(x-3,116,x+17,124);ctx.quadraticCurveTo(x+3,132,x-17,126);ctx.fill();
+        ctx.fillStyle='#d8c3ad';ctx.beginPath();ctx.ellipse(x-7,124,4.5,2.1,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#f1ede1';ctx.fillRect(x+1,122,2.4,2.4);
+        if(options.face==='detailed'){
+          const tilt=name==='focus'||name==='effort'?(x<128?3:-3):0;
+          ctx.lineWidth=5;ctx.strokeStyle=options.hairColor||'#30242b';ctx.beginPath();ctx.moveTo(x-18,109-tilt);ctx.quadraticCurveTo(x,104,x+16,110+tilt);ctx.stroke();
+          ctx.strokeStyle='rgba(84,42,29,.18)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-13,136);ctx.quadraticCurveTo(x,141,x+14,136);ctx.stroke();
         }
       }
-      ctx.beginPath();
-      if (name === 'smile') { ctx.moveTo(98, 177); ctx.quadraticCurveTo(128, 203, 158, 177); ctx.quadraticCurveTo(128, 185, 98, 177); ctx.fillStyle = '#6f3935'; ctx.fill(); }
-      else if (name === 'effort') { ctx.ellipse(128, 182, 15, 14, 0, 0, Math.PI * 2); ctx.fillStyle = '#693b38'; ctx.fill(); }
-      else { ctx.moveTo(110, 181); ctx.quadraticCurveTo(128, name === 'focus' ? 177 : 186, 146, 180); ctx.stroke(); }
+      ctx.strokeStyle='rgba(73,33,24,.65)';ctx.lineWidth=2.6;ctx.beginPath();
+      ctx.moveTo(110,183);ctx.quadraticCurveTo(128,name==='smile'?191:name==='effort'?181:184,146,183);ctx.stroke();
+      ctx.strokeStyle='rgba(244,180,147,.30)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(115,188);ctx.quadraticCurveTo(128,191,141,188);ctx.stroke();
+      if(options.face==='detailed'){
+        ctx.strokeStyle='rgba(75,35,25,.28)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(120,155);ctx.quadraticCurveTo(128,160,136,155);ctx.stroke();
+      }
     }
     texture.needsUpdate = true;
   }
-  print(options.number || '', options.nameText || ''); expression(options.expression || 'neutral');
+  kit();print(options.number || '', options.nameText || ''); expression(options.expression || 'neutral');
   return { texture, expression, print };
 }
 
@@ -207,6 +238,18 @@ export class SkinSurface {
   }
   cap(ring,color,weights,sign,part){const p=this.centre(ring),id=this.vertex(p,color,weights,[.99,.99],part);for(let j=0;j<ring.length;j++)this.face(id,ring[j],ring[(j+1)%ring.length],[0,sign,0]);}
   geometry(){
+    // Complex shoulder branches need a consistent winding even where a local radial
+    // normal is ambiguous. Propagate orientation over shared edges before averaging.
+    const edges=new Map(),links=Array.from({length:this.faces.length/3},()=>[]);
+    for(let f=0;f<links.length;f++)for(let k=0;k<3;k++){
+      const a=this.faces[f*3+k],b=this.faces[f*3+(k+1)%3],key=a<b?`${a}/${b}`:`${b}/${a}`;
+      if(edges.has(key)){const e=edges.get(key),same=e.a===a;links[f].push([e.f,same]);links[e.f].push([f,same]);}else edges.set(key,{a,f});
+    }
+    const flips=new Int8Array(links.length);flips.fill(-1);flips[0]=0;const todo=[0];
+    while(todo.length){const f=todo.pop();for(const [n,same] of links[f])if(flips[n]<0){flips[n]=flips[f]^(same?1:0);todo.push(n);}}
+    for(let f=0;f<flips.length;f++)if(flips[f]===1){const at=f*3,t=this.faces[at+1];this.faces[at+1]=this.faces[at+2];this.faces[at+2]=t;}
+    let volume=0;for(let i=0;i<this.faces.length;i+=3){const a=this.point(this.faces[i]),b=this.point(this.faces[i+1]),c=this.point(this.faces[i+2]);volume+=a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]);}
+    if(volume<0)for(let i=0;i<this.faces.length;i+=3){const t=this.faces[i+1];this.faces[i+1]=this.faces[i+2];this.faces[i+2]=t;}
     const T=this.T,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(this.sw,4));g.setIndex(this.faces);g.computeVertexNormals();
     // Split only colour seams; coincident vertices retain identical normals and bone weights.
     const out=g.toNonIndexed(),colors=out.attributes.color,uv=out.attributes.uv,parts={};
@@ -214,6 +257,21 @@ export class SkinSurface {
     for(let i=0;i<this.faces.length;i++){
       const part=names.get(this.faces[i]);(parts[part]??=[]).push(i);
       const color=this.faceColors[Math.floor(i/3)];if(color){this.color.set(color);colors.setXYZ(i,this.color.r,this.color.g,this.color.b);uv.setXY(i,.99,.99);}
+    }
+    // Unwrap the single body seam at +X without duplicating deforming topology.
+    for(let i=0;i<uv.count;i+=3){
+      const us=[uv.getX(i),uv.getX(i+1),uv.getX(i+2)];
+      if(us.every(u=>u>=.5009&&u<=.9711)&&Math.max(...us)-Math.min(...us)>.235)
+        for(let j=0;j<3;j++)if(us[j]<.736)uv.setX(i+j,us[j]+.47);
+    }
+    const normals=out.attributes.normal;
+    for(let i=0;i<colors.count;i++){
+      const part=names.get(this.faces[i]),p=this.point(this.faces[i]),H=this.rig.measurements?.height||1.8;
+      let shade=.96+.04*Math.max(0,normals.getY(i));
+      if(part==='head'&&p[1]<H*.89)shade*=.92;
+      if((part?.startsWith('arm')||part?.startsWith('deltoid'))&&p[0]*normals.getX(i)<0)shade*=.94;
+      if(part?.startsWith('leg')&&p[0]*normals.getX(i)<0)shade*=.95;
+      colors.setXYZ(i,colors.getX(i)*shade,colors.getY(i)*shade,colors.getZ(i)*shade);
     }
     out.userData.parts=parts;out.computeBoundingSphere();g.dispose();return out;
   }

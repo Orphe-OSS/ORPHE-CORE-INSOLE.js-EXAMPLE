@@ -93,7 +93,13 @@ function actualRatios(a){
   a.anchors.footL.getWorldPosition(ankle);a.anchors.shoulderL.getWorldPosition(shoulderL);a.anchors.shoulderR.getWorldPosition(shoulderR);a.anchors.elbowL.getWorldPosition(elbow);a.anchors.handL.getWorldPosition(wrist);a.anchors.hips.getWorldPosition(hips);
   let floor=Infinity;a.object.traverse(m=>{if(!m.isMesh||m.name==='contact-shadow')return;const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)floor=Math.min(floor,p.getY(i));});
   const H=head.max[1]-floor,shoulders=shoulderL.distanceTo(shoulderR),arm=shoulderL.distanceTo(elbow)+elbow.distanceTo(wrist)+(wrist.y-hand.min[1]);
-  return {height:H,heads:H/(head.max[1]-head.min[1]),shoulderWaist:shoulders/(waist.max[0]-waist.min[0]),shoulderH:shoulders/H,leg:(hips.y-floor)/H,wingspan:(shoulders+2*arm)/H};
+  const neck=extents(g,parts.neckSection),base=extents(g,parts.neckBase),roof=extents(g,parts.acromionSurface),chest=extents(g,parts.chestSection);
+  const left=extents(g,parts.deltoidL),right=extents(g,parts.deltoidR);
+  const pointAtMaxX=ids=>ids.reduce((best,i)=>g.attributes.position.getX(i)>g.attributes.position.getX(best)?i:best,ids[0]);
+  const baseId=pointAtMaxX(parts.neckBase),roofId=pointAtMaxX(parts.acromionSurface),position=g.attributes.position;
+  const trapSlope=Math.atan2(position.getY(baseId)-position.getY(roofId),position.getX(roofId)-position.getX(baseId))*180/Math.PI;
+  return {height:H,heads:H/(head.max[1]-head.min[1]),shoulderWaist:shoulders/(waist.max[0]-waist.min[0]),shoulderH:shoulders/H,leg:(hips.y-floor)/H,wingspan:(shoulders+2*arm)/H,
+    trapSlope,neckHead:(neck.max[0]-neck.min[0])/(head.max[0]-head.min[0]),deltoidAcromion:(left.max[0]-right.min[0])/shoulders,chestWaistDepth:(chest.max[2]-chest.min[2])/(waist.max[2]-waist.min[2]),deltoidDrop:(roof.min[1]-left.max[1])/H};
 }
 integration('actual geometry ratios: every event physique × presentation is within its authored range',()=>{
   const ranges={sprinter:[.52,.54,1.50,1.75,1.09,1.14],distance:[.53,.54,1.50,1.75,1.06,1.11],jumper:[.535,.545,1.55,1.75,1.09,1.14],thrower:[.51,.53,1.45,1.62,1.11,1.16],swimmer:[.51,.52,1.65,1.88,1.145,1.20],gymnast:[.50,.51,1.55,1.72,1.05,1.11],fighter:[.525,.535,1.60,1.75,1.10,1.15],court:[.535,.545,1.58,1.73,1.11,1.16]};
@@ -102,7 +108,10 @@ integration('actual geometry ratios: every event physique × presentation is wit
     const a=athlete.create(THREE,{build,presentation,hair:'shaved',uniform:'sprint',number:'',coreShoes:false}),r=actualRatios(a),limits=ranges[build],within=(v,min,max,name)=>assert.ok(v>=min&&v<=max,`${build}/${presentation} ${name}: ${v} outside ${min}–${max}`);
     within(r.heads,build==='gymnast'?7.49:7.69,build==='gymnast'?7.51:8.01,'heads');within(r.leg,limits[0],limits[1],'hip/height');within(r.shoulderWaist,limits[2],limits[3],'shoulder/waist');within(r.wingspan,limits[4],limits[5],'wingspan/height');
     assert.ok(Math.abs(r.height-a.options.height)<1e-6);
-    rows.push({build,presentation,H:r.height.toFixed(2),heads:r.heads.toFixed(2),'shoulder/waist':r.shoulderWaist.toFixed(3),'hip/H':r.leg.toFixed(3),'span/H':r.wingspan.toFixed(3)});a.dispose();
+    within(r.trapSlope,12.9,24.1,'trapezius slope');within(r.neckHead,.68,.87,'neck/head width');
+    within(r.deltoidAcromion,1.17,1.34,'deltoid/acromion width');within(r.chestWaistDepth,1.65,1.94,'chest/waist depth');
+    assert.ok(r.deltoidDrop>.025,`${build}: deltoid widest point must sit below acromion`);
+    rows.push({build,presentation,H:r.height.toFixed(2),heads:r.heads.toFixed(2),'shoulder/waist':r.shoulderWaist.toFixed(3),'hip/H':r.leg.toFixed(3),'span/H':r.wingspan.toFixed(3),'trap deg':r.trapSlope.toFixed(1),'neck/head':r.neckHead.toFixed(3),'deltoid/acromion':r.deltoidAcromion.toFixed(3),'chest/waist depth':r.chestWaistDepth.toFixed(3)});a.dispose();
   }
   console.table(rows);
 });
@@ -110,9 +119,9 @@ integration('surface is one watertight connected component; seam positions and w
   for(const build of builds){const a=athlete.create(THREE,{build,uniform:'sprint',coreShoes:false}),m=a.object.getObjectByName('athlete-surface'),g=m.geometry,p=g.attributes.position,w=g.attributes.skinWeight,si=g.attributes.skinIndex;
     const keys=new Map(),groups=[],ids=[];
     for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i),si.getX(i),si.getY(i),si.getZ(i),si.getW(i),w.getX(i),w.getY(i),w.getZ(i),w.getW(i)].join(',');if(!keys.has(key)){keys.set(key,groups.length);groups.push([])}const id=keys.get(key);groups[id].push(i);ids.push(id);}
-    const edges=new Map(),neighbors=groups.map(()=>new Set());
-    for(let i=0;i<ids.length;i+=3)for(let j=0;j<3;j++){const x=ids[i+j],y=ids[i+(j+1)%3],key=x<y?`${x}/${y}`:`${y}/${x}`;edges.set(key,(edges.get(key)||0)+1);neighbors[x].add(y);neighbors[y].add(x);}
-    for(const [edge,count] of edges)assert.equal(count,2,`${build}: open or non-manifold seam ${edge}`);
+    const edges=new Map(),directions=new Map(),neighbors=groups.map(()=>new Set());
+    for(let i=0;i<ids.length;i+=3)for(let j=0;j<3;j++){const x=ids[i+j],y=ids[i+(j+1)%3],key=x<y?`${x}/${y}`:`${y}/${x}`;edges.set(key,(edges.get(key)||0)+1);directions.set(key,(directions.get(key)||0)+(x<y?1:-1));neighbors[x].add(y);neighbors[y].add(x);}
+    for(const [edge,count] of edges){assert.equal(count,2,`${build}: open or non-manifold seam ${edge}`);assert.equal(directions.get(edge),0,`${build}: reversed face at ${edge}`);}
     const seen=new Set([0]),todo=[0];while(todo.length){for(const i of neighbors[todo.pop()])if(!seen.has(i)){seen.add(i);todo.push(i)}}assert.equal(seen.size,groups.length,`${build}: detached skin island`);
     const v=new THREE.Vector3(),first=new THREE.Vector3();
     for(let angle=0;angle<=140;angle+=20){setRest(a);for(const side of ['L','R']){a.anchors['knee'+side].rotation.x=angle*Math.PI/180;a.anchors['elbow'+side].rotation.x=-angle*Math.PI/180;a.anchors['shoulder'+side].rotation.z=(side==='L'?1:-1)*angle*.003;}
@@ -146,5 +155,18 @@ integration('legacy height scales resolve once, including short female and gymna
   for(const build of builds)for(const presentation of ['female','male']){
     const base=athlete.create(THREE,{build,presentation});
     for(const height of [.8,1,1.2]){const a=athlete.create(THREE,{build,presentation,height});assert.ok(Math.abs(a.measurements.height-base.measurements.height*height)<1e-10);assert.equal(a.measurements.height,a.options.height);assert.ok(Math.abs(actualRatios(a).height-a.options.height)<1e-6);a.dispose();}base.dispose();
+  }
+});
+
+// Clavicle vertices must respond to both chest and arm, without dragging the neck.
+integration('shoulder skin distributes arm rotation locally and the neck remains a stable column',()=>{
+  for(const build of builds)for(const presentation of ['male','female']){
+    const a=athlete.create(THREE,{build,presentation,uniform:'sprint'}),m=a.object.getObjectByName('athlete-surface'),g=m.geometry;
+    setRest(a);const ids=g.userData.parts.acromionSurface,neck=g.userData.parts.neckSection;
+    const before=new Map(),v=new THREE.Vector3();for(const i of [...ids,...neck]){m.getVertexPosition(i,v);before.set(i,v.clone());}
+    a.anchors.shoulderL.rotation.z=1.5;a.object.updateMatrixWorld(true);m.skeleton.update();
+    let moved=0;for(const i of ids){m.getVertexPosition(i,v);if(v.distanceTo(before.get(i))>.001)moved++;}
+    assert.ok(moved>0);for(const i of neck){m.getVertexPosition(i,v);assert.ok(v.distanceTo(before.get(i))<1e-7);}
+    a.dispose();
   }
 });

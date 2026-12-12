@@ -6,7 +6,7 @@
 |---|---|
 | `sky.js` / `env-sky` | `style`: `day`, `golden-hour`, `dusk`, `night`, `aurora`, `city-glow`。`radius` と `seed`。 / Six sky palettes, seeded stars and aurora ribbons. |
 | `light-stadium.js`, `light-gymnasium.js`, `light-future.js`, `light-boxing.js`, `light-training.js`, `light-street.js` | 会場と共通の照明関数を使います。`time`, `intensity`。 / Same rig implementation as each venue. |
-| `crowd.js` / `env-crowd` | `count`（最大5,000 / max 5,000）, `theme`, `excitement`, `seed`。 / Instanced cloth silhouettes and heads. |
+| `crowd.js` / `env-crowd` | `count`（最大5,000 / max 5,000）, `theme`, `excitement`, `seed`。 / Instanced spectators with shirts, faces, natural hair and cheering arms. |
 | `particles.js` / `env-particles` | `style`: `confetti`, `sparks`, `dust`, `impact`, `motes`。`count`, `spread`, `color`, `seed`。 |
 | `light-beams.js` / `env-light-beams` | `height`, `radius`, `targetX/Z`, `opacity`, `color`。 / Transparent beam volume and landing ring. |
 | `ground-fog.js` / `env-ground-fog` | `width`, `density`, `color`, `seed`。 / Drifting canvas-textured ground wisps. |
@@ -26,7 +26,7 @@ audience.setState('excitement', 0.6);
 audience.update(deltaSeconds, elapsedSeconds);
 ```
 
-観客の配置は `seats: [[x,y,z], …]`（またはVector3）、`rows: [{ x,y,z,count,dx,dz }]`、`area: { width, depth }` の順で指定できます。座席の入力は書き換えません。人数は指定された座席数までです。 / Supply explicit seats, row definitions, or an area. Inputs are copied; crowd count is capped by available seats. Each figure is a simple shirt and head, not a detailed character. A wave lifts figures in a travelling pattern.
+観客の配置は `seats: [[x,y,z], …]`（またはVector3）、`rows: [{ x,y,z,count,dx,dz }]`、`area: { width, depth }` の順で指定できます。座席の入力は書き換えません。人数は指定された座席数までです。 / Supply explicit seats, row definitions, or an area. Inputs are copied; crowd count is capped by available seats. Near figures use 110 triangles before optional flags; distant figures use 28. A wave raises arms and slightly lifts the torso. These are crowd silhouettes, not hero characters.
 
 ```js
 import particles from './particles.js';
@@ -74,3 +74,14 @@ shadow.dispose();
 ```
 
 影は地面y=0向けです。段差のある床では呼び出し側で高さを合わせてください。 / Match the shadow's height to the local ground on stepped surfaces. No scene settings, renderer settings or global lights are changed by the helper.
+
+
+## 観客の距離と予算 / Crowd detail and budget
+
+`pose` は `mixed` / `seated` / `standing`、`flags` は少数の応援旗、`detail` は `auto` / `distant` です。`auto` は1,200人までは立体、1,200人を超える場合は遠景向けの薄い形を使います。髪・肌・服・身長差はseedで決まり、更新時に色は変わりません。 `yaw` を数値で渡すと全員の向きを指定できます。省略すると原点へ向きます。
+
+`auto` uses volumetric figures up to 1,200 people and thin distant figures above that count. `detail: 'distant'` selects the inexpensive version explicitly. Shirts, skin, natural hair and scale variation are seeded. Optional `yaw` faces a batch in one direction; the default faces the origin. Flags occur on roughly 4.5% of people and remain attached to a raised hand. Counts in `stats` include flags and all instances.
+
+座席を渡したときのyは座面、立ち姿だけで使う場合は足元です。会場に配置するときは段や座面に合わせます。陸上スタジアムは近い客席と遠い客席を分け、最大設定でも会場の三角形・描画回数の予算を守ります。未来のアリーナも同じ人型の観客を使います。
+
+With seats, y describes the seat surface; for a standing-only batch it describes the feet. Match it to the seating geometry. The stadium combines a small near batch and a distant batch to fit the venue budget; the future arena uses the same spectator family. The low-detail version is intentionally planar and should stay in distant rows.

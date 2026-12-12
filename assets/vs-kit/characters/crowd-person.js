@@ -6,7 +6,7 @@ export function createCrowdBatch(THREE, count = 100, defaults = {}) {
   count = Math.max(1, Math.min(10000, Math.floor(Number(count) || 1)));
   const object = new THREE.Group(); object.name = 'character-crowd-batch';
   const rig = createSkeleton(THREE), cube = new THREE.BoxGeometry(1, 1, 1);
-  const headBuilder = new MeshBuilder(THREE); headBuilder.ball(null, '#ffffff', [0,0,0], [1,1,1], 0); headBuilder.box(null, '#d4b7a0', [0,-1.15,0], [.5,.8,.6]); headBuilder.ball(null,'#39303a',[0,.46,-.16],[1.02,.71,.89],0); const head = headBuilder.geometry();
+  const headBuilder = new MeshBuilder(THREE); headBuilder.ball(null, '#ffffff', [0,0,0], [1,1,1], 0); headBuilder.box(null, '#d4b7a0', [0,-1.15,0], [.5,.8,.6]); headBuilder.ball(null,'#39303a',[0,.58,-.08],[.98,.42,.96],0); const head = headBuilder.geometry();
   const torso=profileGeometry(THREE,[[-.5,.42,.44],[.24,.53,.5],[.5,.34,.39]],6);
   const material = new THREE.MeshLambertMaterial({ color: '#ffffff',vertexColors:true });
   const white=new Float32Array(cube.attributes.position.count*3);white.fill(1);cube.setAttribute('color',new THREE.Float32BufferAttribute(white,3));
@@ -47,7 +47,7 @@ export function createCrowdBatch(THREE, count = 100, defaults = {}) {
     return true;
   }
   // Initialise every slot, including instance colours, before exposing the batch.
-  for (let i = 0; i < count; i++) writePose(i, defaults.pose || 'standing', { x: (i % 10) * .65, z: -Math.floor(i / 10) * .7, colors:{...colors,shirt:defaults.varyColors===false?colors.shirt:shirtPalette[Math.floor(random()*shirtPalette.length)]} });
+  for (let i = 0; i < count; i++) writePose(i, defaults.pose || 'standing', { x: (i % 10) * .65, z: -Math.floor(i / 10) * .7, colors:{...colors,skin:defaults.varyColors===false?colors.skin:['#edc6a6','#d7a27e','#bc805b','#935d40','#633e2c'][Math.floor(random()*5)],shirt:defaults.varyColors===false?colors.shirt:shirtPalette[Math.floor(random()*shirtPalette.length)]} });
   const free = disposer(object, rig.skeleton);
   return { object, meshes, writePose, stats: measure(object), dispose: free };
 }

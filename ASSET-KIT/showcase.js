@@ -9,9 +9,9 @@ export function createShowcase(canvas, renderer) {
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(43, 1.6, .04, 1200);
   const instances = [], context = canvas.getContext('2d');
   const venue = stadium.create(THREE, { layout: 'straight100', time: 'night', seed: 7 }); instances.push(venue); scene.add(venue.object);
-  const start = venue.anchors.startLine;
+  const start = venue.anchors.startLine.clone(); start.z += 9;
   for (let i = 0; i < 3; i++) {
-    const runner = athlete.create(THREE, { primary: ['#22e3ff', '#ff795c', '#b6ff3c'][i], hair: ['short', 'tied', 'swept'][i], number: String(i + 1).padStart(2, '0'), seed: i + 2 });
+    const runner = athlete.create(THREE, { build: ['sprinter','jumper','court'][i], presentation: i===1?'female':'male', height:[1.84,1.78,2.05][i], primary: ['#22e3ff', '#ff795c', '#b6ff3c'][i], hair: ['short', 'tied', 'swept'][i], number: String(i + 1).padStart(2, '0'), seed: i + 2 });
     runner.object.position.set(start.x + (i - 1) * 1.4, 0, start.z + 3 + i * .35); runner.object.rotation.y = Math.PI;
     runner.play('run'); runner.update?.(.18 + i * .12, .18 + i * .12); scene.add(runner.object); instances.push(runner);
     const block = blocks.create(THREE); block.object.position.set(start.x + (i-1)*1.4,0,start.z+5); scene.add(block.object); instances.push(block);

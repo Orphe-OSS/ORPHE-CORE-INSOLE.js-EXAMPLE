@@ -4,7 +4,7 @@ Procedural, original 3D assets for virtual sports. Browse them in [`ASSET-KIT`](
 
 ## Import / 読み込み
 
-Assets do not import three.js themselves. Supply the caller's `THREE` (r150+ contract; the viewer tests r160). The registry loads available part indexes and falls back to individually importing the static manifest. A broken module is isolated in `registryProblems`.
+Assets do not import three.js themselves. Supply the caller's `THREE` (r150+ contract; the viewer tests r160). The registry loads available part indexes and falls back to individually importing the static manifest. A broken module is isolated in `registryProblems`. Counts and visible asset names on the front page come from these loaded descriptors.
 
 ```js
 import * as THREE from 'three';
@@ -51,6 +51,12 @@ The container must have a height. The helper configures sRGB output, ACES tone m
 
 The renderer includes a three-point exhibition rig, gradient backdrop, ground disc and contact shadow for standalone assets. Venue instances are detected from their camera anchor and use only their own rig. `setLight('asset')` disables the helper's rig to show a venue's own lights. Debug helpers are kept separate from exported asset objects.
 
+## Character sizes and presets / 身長とプリセット
+
+Character heights vary. Use `instance.bounds` for framing and joint anchors for attachment, not a fixed 1.7 m offset. The viewer offers the eight physiques, both presentations, muscle definition and a separate automatic/manual height control. [The preset line-up](../../ASSET-KIT/lineup.html) compares every exported preset at the same camera scale. “Show in venue” places the unchanged character at `anchors.spawn`.
+
+The crowd's low-poly style is intentionally different from the full skinned athlete: `character-crowd-person` keeps its 208-triangle, 12-draw batch contract. `env-crowd` adds natural hair, skin/shirt variation, seated/standing poses, raised arms and occasional flags; high-count batches switch to a 28-triangle distant silhouette. See [environment options](env/README.md).
+
 ## Export / 書き出し
 
 `core/export.js` provides `toGLB(object)`, `snapshot(stage,{transparent})`, `assetSnippet(descriptor,options,file)`, and `sceneHTML(items,{sensor,lang,time,playing,view})`.
@@ -69,7 +75,7 @@ The renderer includes a three-point exhibition rig, gradient backdrop, ground di
 4. Run `node assets/vs-kit/core/contract.test.mjs`, inspect it in the viewer at desktop/mobile sizes, test relevant option extremes and motion phases, and record remaining problems.
 5. Run the repository link/syntax checks. Do not add external art, fonts or runtime packages.
 
-The Node fake THREE is a structural double. It does not prove geometric correctness, GPU performance or disposal on a real GPU. The browser audit and screenshots are the rendering evidence. Validation findings are shown rather than hiding otherwise usable modules.
+The Node fake THREE models indexed attribute expansion, skin attributes, Bone/Skeleton/SkinnedMesh identity and geometry userData. Skin validation rejects absent or mismatched attributes, invalid bone indices and unnormalised weights. The Node fake THREE is a structural double. It does not prove geometric correctness, GPU performance or disposal on a real GPU. The browser audit and screenshots are the rendering evidence. Validation findings are shown rather than hiding otherwise usable modules.
 
 ## Licence / ライセンス
 

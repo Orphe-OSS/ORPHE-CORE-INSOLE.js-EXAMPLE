@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="icon" href="../icon.svg"><style>html,body{margin:0;background:#0a0f1f}#stage{width:400px;height:500px}</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script><div id="stage"></div><script type="module">
+import * as THREE from 'three';import {athlete,presets} from '../../assets/vs-kit/characters/index.js';import {createStage} from '../../assets/vs-kit/core/stage.js';
+const stage=createStage({container:document.querySelector('#stage'),animate:false});
+window.capturePresets=()=>{const images={};for(const [id,preset]of Object.entries(presets)){const a=athlete.create(THREE,preset.options);a.play('idle');a.update(.2,.2);stage.set(a);stage.camera.position.set(.55,1.18,3.9);stage.controls.target.set(0,1.08,0);stage.controls.update();stage.render();images[id]=stage.canvas.toDataURL('image/jpeg',.86);}return images;};window.ready=true;
+</script>

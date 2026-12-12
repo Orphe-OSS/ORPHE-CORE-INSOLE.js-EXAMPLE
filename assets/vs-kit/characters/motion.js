@@ -242,7 +242,8 @@ export function sampleMotion(p, name, u, state = emptyState) {
       rotation(p,'neck',.025,0,.020);rotation(p,'head',.016+.006*Math.sin(phi-.7),.015*Math.sin(phi+.7),.010);
       const spread=.075+style[1]*.6;
       arm(p,'L',.05+.012*Math.sin(phi-.25),.25,spread);arm(p,'R',.025-.012*sway,.19,-spread);
-      rotation(p,'handL',.06,0,.06);rotation(p,'handR',.04,0,-.04);break;
+      rotation(p,'handL',.04,0,.035);rotation(p,'handR',.04,0,-.035);
+      rotation(p,'footL',0,.075,0);rotation(p,'footR',0,-.075,0);break;
     }
     case 'ready': {
       const bounce=.5-.5*Math.cos(2*phi),shake=Math.sin(phi);

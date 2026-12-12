@@ -1,3 +1,4 @@
+import crowd from '../env/crowd.js';
 import { builder,define,option,seedOption,lightOption,bannerOption,rig,v3,camera,rng,clamp,TAU } from './_shared.js';
 import sky from '../env/sky.js';
 import particles from '../env/particles.js';
@@ -59,10 +60,11 @@ export const descriptor=define('venue-future-arena','venue','未来のアリー�
     const screens=[board];
     for(const s of [-1,1]){const g=b.group('floating-screen',[s*(width/2+7),5,5]);g.rotation.y=-s*.65;b.box(metal,6,2.8,.2,0,0,0,[],g);b.box(glow,6,.035,.23,0,-1.4,0,[],g);screens.push(liveScreen(b,{title:o.banner,width:5.6,height:2.3,position:[0,0,-.12],accent:colors[0],parent:g}));}
     b.handlers.set('text',v=>screens.forEach(s=>s.set(v)));b.handlers.set('screen',v=>screens.forEach(s=>s.set(v)));
-    b.group('light-audience');
-    const audienceGeo=b.geom('audience-shard',()=>gradientGeometry(b,new T.ConeGeometry(.22,1.1,4),'#172b46',colors[0]));const audienceSurface=b.mat('#ffffff',{basic:true,vertexColors:true});
-    const audienceCount=600,mesh=new T.InstancedMesh(audienceGeo,audienceSurface,audienceCount);b.object.add(mesh);mesh.name='light-audience-shards';mesh.frustumCulled=false;const temp=new T.Object3D(),audienceData=new Float32Array(audienceCount*4);
-    for(let i=0;i<audienceCount;i++){const tier=Math.floor(i/150),a=(i%150)/150*TAU,r=27+tier*2.1,x=Math.cos(a)*(lane?width/2+13+tier*2.1:r),z=Math.sin(a)*(lane?depth/2+11+tier*2.1:r);audienceData.set([x,tier*.9,z,random()*TAU],i*4);b.box(edge,.6,.15,.7,x,tier*.9-.1,z,[0,-a,0]);}
+    const audienceSeats=[];
+    for(let i=0;i<600;i++){const tier=Math.floor(i/150),a=(i%150)/150*TAU,r=27+tier*2.1,x=Math.cos(a)*(lane?width/2+13+tier*2.1:r),z=Math.sin(a)*(lane?depth/2+11+tier*2.1:r);audienceSeats.push([x,tier*.9+.12,z]);random();b.box(edge,.6,.15,.7,x,tier*.9-.1,z,[0,-a,0]);}
+    const audience=b.child(crowd.create(T,{seats:audienceSeats,count:600,seed:o.seed,excitement:.3}));
+    // Preserve the existing live-state inspection name while replacing cones with spectators.
+    audience.object.getObjectByName('spectator-shirts').name='light-audience-shards';
     // Depth is encoded per layer; distant structures become the horizon colour.
     for(let layer=0;layer<3;layer++){
       const geo=b.geom('skyline-'+layer,()=>gradientGeometry(b,new T.BoxGeometry(1,1,1),colors[2],layer===2?'#52617c':colors[3]));const m=b.mat('#ffffff',{basic:true,vertexColors:true});
@@ -77,13 +79,13 @@ export const descriptor=define('venue-future-arena','venue','未来のアリー�
     pool(b,0,0,width*1.6,depth*1.15,colors[0],.095,.006);contactShadow(b,{x:0,z:lane?-depth/2+4:-8,width:1.3,depth:1,opacity:.5,y:.04});
     const pulse=b.group('footstep-ripple'),ripple=b.mat(colors[1],{basic:true,transparent:true,opacity:0,depthWrite:false});b.ring(ripple,1,.045,[0,.045,0],[Math.PI/2,0,0],pulse,48);
     let energy=0,age=10,excitement=.3;
-    b.handlers.set('excitement',v=>{excitement=clamp(v,0,1);});b.handlers.set('pulse',v=>{energy=clamp(v,0,1);});
+    b.handlers.set('excitement',v=>{excitement=clamp(v,0,1);audience.setState('excitement',excitement);});b.handlers.set('pulse',v=>{energy=clamp(v,0,1);});
     b.handlers.set('footstep',v=>{if(!v)return;let x=clamp(v.x,-width/2,width/2),z=clamp(v.z,-depth/2,depth/2);if(ring&&Math.hypot(x,z)>13){const k=13/Math.hypot(x,z);x*=k;z*=k;}pulse.position.set(x,0,z);age=0;energy=1;});
     b.updates.push((dt,t)=>{
       dt=clamp(dt,0,.1);energy=Math.max(0,energy-dt*1.2);grid.opacity=.28+energy*.6;halo.rotation.y=t*.035;age+=dt;const s=.15+age*3;pulse.scale.set(s,1,s);ripple.opacity=Math.max(0,.85-age);
       for(let i=0;i<pylonGroups.length;i++)pylonGroups[i].position.y=.7+(t*.9+i*.7)%6.2;
       for(let i=0;i<floats.length;i++)floats[i].rotation.y=t*.03+i;
-      for(let i=0;i<audienceCount;i++){const k=i*4,h=.45+excitement*(.7+.4*Math.sin(t*3+audienceData[k+3]));temp.position.set(audienceData[k],audienceData[k+1]+h*.55,audienceData[k+2]);temp.scale.set(1,h,1);temp.rotation.set(0,t*.15+audienceData[k+3],0);temp.updateMatrix();mesh.setMatrixAt(i,temp.matrix);}mesh.instanceMatrix.needsUpdate=true;
+
     });
     horizonHaze(b,{radius:68,height:42,color:colors[3],opacity:.36});
     if(o.lights)rig(b,'night','future');

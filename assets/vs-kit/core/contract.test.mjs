@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { validate, validateDescriptor } from './validate.js';
+import { validate, validateDescriptor, validateSkin } from './validate.js';
 import { normalizeOptions } from './options.js';
 import { fakeTHREE, installCanvasDouble } from './fake-three.mjs';
 installCanvasDouble();
@@ -15,6 +15,18 @@ const full = fixture.default.create(fakeTHREE), noRig = { ...full, anchors: {}, 
 assert.ok(validate({ ...fixture.default, rig: 'full' }, noRig).some(p => p.startsWith('anchors.')));
 assert.equal(validate({ ...fixture.default, rig: 'none' }, noRig).length, 0);
 full.dispose();
+// A richer double must not turn malformed skin data into a passing contract.
+const skinGeometry=new fakeTHREE.BufferGeometry(),skinMesh=new fakeTHREE.SkinnedMesh(skinGeometry,{});
+skinMesh.bind(new fakeTHREE.Skeleton([new fakeTHREE.Bone()]));
+assert.equal(validateSkin(skinMesh).length,1);
+skinGeometry.setAttribute('skinIndex',new fakeTHREE.Uint16BufferAttribute(new Array(12).fill(0),4));
+skinGeometry.setAttribute('skinWeight',new fakeTHREE.Float32BufferAttribute([1,0,0,0,1,0,0,0,1,0,0,0],4));
+assert.deepEqual(validateSkin(skinMesh),[]);
+skinGeometry.attributes.skinWeight.setX(1,.5);assert.match(validateSkin(skinMesh)[0],/sum to one/);
+skinGeometry.attributes.skinWeight.setX(1,1);skinGeometry.attributes.skinIndex.setX(2,99);assert.match(validateSkin(skinMesh)[0],/bone index/);
+const indexed=new fakeTHREE.BufferGeometry();indexed.setIndex([2,0,1]);
+const expanded=indexed.toNonIndexed();assert.equal(expanded.index,null);assert.notEqual(expanded,indexed);assert.deepEqual(Array.from(expanded.attributes.position.array),[0,1,0,0,0,0,1,0,0]);
+indexed.dispose();assert.notEqual(expanded.disposed,true,'Expanding geometry must own independent resources');
 const report = [], seen = new Set();
 let failures = 0;
 for (const entry of entries) {

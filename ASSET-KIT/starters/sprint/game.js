@@ -29,13 +29,14 @@ const app = boot({
     runner.setState?.('cadence', Math.max(45, speed * 25));
     crowd.setState('excitement', speed / 10);
     const z = runner.object.position.z;
-    app.stage.camera.position.set(start.x + 5.8, 2.5, z - 7.5);
-    app.stage.controls.target.set(start.x, 1.1, z + 3);
+    app.stage.camera.position.set(start.x - (app.stage.camera.aspect < 1 ? 3.8 : 5.8), 2.7, z + (app.stage.camera.aspect < 1 ? 10 : 7));
+    app.stage.controls.target.set(start.x + .7, runner.bounds.height * .48, z);
     app.stage.controls.update();
     app.hud(`${distance.toFixed(0)} / 60 M`);
     if (distance >= 60 || t >= 45) {
       const finished = distance >= 60, won = t < 60 / 4.5;
       runner.play(finished ? 'celebrate' : 'idle');
+      app.camera([start.x - 3.8, 2.5, z + 9], [start.x + .5, runner.bounds.height * .52, z]);
       tape.setState('broken', finished);
       board.setState('text', `${t.toFixed(2)} S`);
       app.finish(
@@ -49,15 +50,16 @@ const app = boot({
   },
 });
 
-const start = app.field.anchors.startLine;
-const runner = app.add('character-athlete', { primary: '#22e3ff', seed: 2 }, [start.x, 0, start.z]);
-const rival = app.add('character-rival-hologram', {}, [start.x + 1.4, 0, start.z]);
+const start = app.field.anchors.startLine.clone(); start.z += 7;
+const athleteOptions = { build: 'sprinter', presentation: 'male', height: 1.84, muscle: .8, primary: '#22e3ff', seed: 2 };
+const runner = app.add('character-athlete', athleteOptions, [start.x, 0, start.z]);
+const rival = app.add('character-rival-hologram', athleteOptions, [start.x + 1.4, 0, start.z]);
 runner.play('idle'); rival.play('idle');
 app.add('prop-starting-blocks', {}, [start.x, 0, start.z - .5]);
 const tape = app.add('prop-finish-tape', { width: 5, text: '60 M' }, [start.x + .7, 0, start.z + 60]);
 app.add('prop-timing-gate', { width: 5 }, [start.x + .7, 0, start.z + 60]);
 const board = app.add('prop-scoreboard', { width: 4, text: '60 M' }, [start.x + .7, 3.3, start.z + 60]);
 const seats = Array.from({ length: 60 }, (_, i) => [start.x + 8 + (i % 3) * .8, .2 + Math.floor(i % 3) * .5, start.z + Math.floor(i / 3) * 3]);
-const crowd = app.add('env-crowd', { count: 60, seats, seed: 8 });
-app.camera([start.x + 5.8, 2.5, start.z - 7.5], [start.x, 1.1, start.z + 3]);
+const crowd = app.add('env-crowd', { count: 60, seats, seed: 8, yaw: -Math.PI / 2 });
+app.camera([start.x - 4, 2.4, start.z + 9], [start.x + .7, runner.bounds.height * .5, start.z]);
 window.__starter = { app, get state() { return { distance, speed, stamps, time: app.time, active: app.active }; } };

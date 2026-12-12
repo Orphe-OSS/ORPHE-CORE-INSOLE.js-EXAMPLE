@@ -113,11 +113,17 @@ export const descriptor=define('venue-athletics-stadium','venue','陸上スタ�
     }
     glows(b,roofLights,night?9:4,'#b5ddff',night?.7:.25);
     const chosen=seatPositions.filter((_,i)=>((i*73)%101)/101<o.crowdDensity);
-    let audience;
-    if(chosen.length){const count=Math.min(5000,chosen.length);audience=b.child(crowd.create(T,{seats:Array.from({length:count},(_,i)=>chosen[Math.floor(i*chosen.length/count)]),count,seed:o.seed,excitement:.32}));}
+    const audiences=[];
+    if(chosen.length){
+      // Keep close rows volumetric; distant rows use the flat-crowned silhouette at 28 triangles.
+      const nearCount=Math.min(chosen.length,Math.floor(220*o.crowdDensity));
+      if(nearCount)audiences.push(b.child(crowd.create(T,{seats:chosen.slice(0,nearCount),count:nearCount,seed:o.seed,excitement:.32})));
+      const rest=chosen.slice(nearCount),count=Math.min(rest.length,Math.floor(1400*o.crowdDensity));
+      if(count)audiences.push(b.child(crowd.create(T,{seats:Array.from({length:count},(_,i)=>rest[Math.floor(i*rest.length/count)]),count,detail:'distant',seed:o.seed+1,excitement:.32})));
+    }
     const flash=b.child(flashes.create(T,{radius:60,intensity:night?.65:.12,seed:o.seed}));
-    b.handlers.set('excitement',v=>{audience?.setState('excitement',v);flash.setState('intensity',clamp(v,0,1)*(night?.8:.15));});
-    b.handlers.set('wave',v=>audience?.setState('wave',v));
+    b.handlers.set('excitement',v=>{for(const audience of audiences)audience.setState('excitement',v);flash.setState('intensity',clamp(v,0,1)*(night?.8:.15));});
+    b.handlers.set('wave',v=>{for(const audience of audiences)audience.setState('wave',v);});
     // One repeating local canvas gives the LED ribbon readable detail without dozens of textures.
     const led=liveScreen(b,{title:o.banner,width:13,height:.9,position:[trackX+7,.72,0],rotation:[0,-Math.PI/2,0],accent:'#b6ff3c',scroll:true});
     const ledMat=led.mesh.material;led.mesh.visible=false;

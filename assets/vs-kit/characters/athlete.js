@@ -52,70 +52,99 @@ function surfaceColor(o,p,part,y,x,z){
     return o.primary;
   }
   if(part==='arm')return u==='futuristic'?o.secondary:o.primary;
-  return Math.abs(x)>p.hipX+.027*H?o.primary:o.secondary;
+  return o.secondary;
 }
 function bodySurface(T,rig,o){
   const p=rig.measurements,H=p.height,s=new SkinSurface(T,rig),N=16,f=o.presentation==='female';
-  const chest=p.shoulderWidth*.435, waist=p.waistWidth/2,hip=p.hipWidth/2,d=p.depth;
-  // Shoulder girdle, chest, lats and waist are part of the same skin as the limbs.
+  const chest=p.shoulderWidth*.432,waist=p.waistWidth/2,hip=p.hipWidth/2,d=p.depth;
+  const shoulderRoof=p.shoulderY+.005*H;
+  const neckBase=shoulderRoof+Math.tan(p.trapSlope*Math.PI/180)*(chest*.99-p.neckRadius);
+  // A shallow lumbar curve, paired glutes and pectoral planes survive a side silhouette.
   const rows=[
-    [p.hipHeight-.048*H,hip*.88,.057*H*d,-.007*H],
-    [p.hipHeight,hip,.065*H*d,-.008*H],
-    [.578*H,mix(hip,waist,.60),.054*H*d,-.003*H],
-    [.610*H,waist,.047*H*d,0],
-    [.674*H,mix(waist,chest,.55),.055*H*d,.003*H],
-    [.741*H,chest,.065*H*d,.003*H],
-    [.783*H,chest*1.01,.061*H*d,0],
-    [.827*H,chest*.96,.048*H*d,-.005*H],
-    [.837*H,p.neckRadius*1.34,.030*H*d,-.006*H],
-    [.853*H,p.neckRadius,.026*H,-.003*H],
-    [H-p.headHeight,p.neckRadius*.90,.026*H,.004*H],
+    [p.hipHeight-.048*H,hip*.88,.059*H*d,-.010*H],
+    [p.hipHeight,hip,.069*H*d,-.013*H],
+    [.578*H,mix(hip,waist,.60),.052*H*d,-.003*H],
+    [.610*H,waist,.043*H*d,.006*H],
+    [.662*H,mix(waist,chest,.46),.055*H*d,.003*H],
+    [.704*H,chest*.91,.065*H*d,.001*H],
+    [.741*H,chest,.073*H*d,.001*H],
+    [.783*H,chest*1.01,.065*H*d,-.003*H],
+    [shoulderRoof,chest*.99,.045*H*d,-.007*H],
+    [neckBase,p.neckRadius,.030*H,-.005*H],
+    [(neckBase+H-p.headHeight)/2,p.neckRadius*.98,.029*H,-.002*H],
+    [H-p.headHeight,p.neckRadius*.91,.027*H,.003*H],
   ];
-  const torso=[],holeLow=rows.findIndex(r=>r[0]===.741*H),holeHigh=rows.findIndex(r=>r[0]===.827*H);
+  const torso=[],holeLow=6,holeHigh=8;
   for(let row=0;row<rows.length;row++){
     const [y,rx,rz,cz]=rows[row],ring=[];
     for(let j=0;j<N;j++){
-      const a=j/N*Math.PI*2,x=Math.cos(a)*rx;let z=Math.sin(a)*rz+cz;
-      if(y>=.741*H&&y<=.783*H&&z>0)z+=.006*H*p.muscle*(f?.55:1)*Math.sin(a)*Math.min(1,Math.abs(Math.cos(a))*3);
-      ring.push(s.vertex([x,y,z],surfaceColor(o,p,'trunk',y,x,z),trunkWeights(y,p),[.99,.99],y===.610*H?'waist':'trunk'));
+      const a=j/N*Math.PI*2,co=Math.cos(a),sn=Math.sin(a),x=co*rx;
+      let yy=y,z=sn*rz+cz;
+      if(row===8)yy+=.007*H*(1-Math.abs(co));
+      if(row===6||row===7){
+        // Pectoral pairs are broad planes, with a restrained sternum groove.
+        if(sn>0)z+=.009*H*(.35+.65*p.muscle)*(f?.92:1)*sn*Math.sin(Math.min(1,Math.abs(co)*1.7)*Math.PI*.6);
+        else z-=.003*H*p.muscle*Math.abs(co)*(-sn);
+      }
+      if(row<=1&&sn<0)z-=.009*H*p.girth*(-sn)*Math.sin(Math.min(1,Math.abs(co)*1.7)*Math.PI*.65);
+      let weights=trunkWeights(yy,p);
+      if(row>=6&&row<=8){
+        const side=co>0?'L':'R',amount=Math.pow(Math.abs(co),5)*(row===8?.42:row===7?.25:.07);
+        weights={chest:1-amount,['shoulder'+side]:amount};
+      }else if(row===9)weights={chest:.42,neck:.58};
+      const part=row===3?'waist':row===6?'chestSection':row===8?'acromionSurface':row===9?'neckBase':row===10?'neckSection':'trunk';
+      const uv=[.501+j/N*.47,.065+clamp((yy/H-.48)/.4)*.92];
+      ring.push(s.vertex([x,yy,z],o._atlas?'#ffffff':surfaceColor(o,p,'trunk',yy,x,z),weights,o._atlas?uv:[.99,.99],part));
     }torso.push(ring);
     if(row>0){const prev=torso[row-1],hole=row>holeLow&&row<=holeHigh;
-      for(let j=0;j<N;j++){if(hole&&[14,15,0,1,6,7,8,9].includes(j))continue;const k=(j+1)%N,ids=[prev[j],prev[k],ring[k],ring[j]],c=s.centre(ids);const color=surfaceColor(o,p,'trunk',c[1],c[0],c[2]);s.face(ids[0],ids[1],ids[2],[c[0],0,c[2]],color);s.face(ids[0],ids[2],ids[3],[c[0],0,c[2]],color);}
+      for(let j=0;j<N;j++){if(hole&&[14,15,0,1,6,7,8,9].includes(j))continue;const k=(j+1)%N,ids=[prev[j],prev[k],ring[k],ring[j]],c=s.centre(ids),color=o._atlas?null:surfaceColor(o,p,'trunk',c[1],c[0],c[2]);
+        s.face(ids[0],ids[1],ids[2],[c[0],0,c[2]],color);s.face(ids[0],ids[2],ids[3],[c[0],0,c[2]],color);
+      }
     }
   }
-  // Chin → crown: a small angular jaw and calm, adult face, without toy cheeks.
-  const headRows=[[0,.025,.027,.012],[.10,.034,.038,.012],[.23,.041,.044,.007],[.43,.044,.048,.001],[.65,.044,.047,-.002],[.83,.037,.041,-.004],[.95,.022,.025,-.005],[1,.001,.001,-.005]];
+  // Jaw, cheek, eye socket and brow levels give the face a readable adult profile.
+  const headRows=[[0,.026,.027,.010],[.10,.034,.036,.013],[.22,.040,.041,.008],[.37,.044,.046,.001],[.48,.043,.045,-.001],[.57,.043,.048,-.002],[.72,.043,.046,-.004],[.87,.035,.038,-.005],[.96,.021,.023,-.005],[1,.001,.001,-.005]];
   let prev=torso.at(-1);
   for(const [t,rx,rz,cz] of headRows){const ring=[],y=H-p.headHeight+t*p.headHeight;
-    for(let j=0;j<N;j++){const a=j/N*Math.PI*2,x=Math.cos(a)*rx*H,z=Math.sin(a)*rz*H+cz*H,front=Math.sin(a)>.05;
-      const uv=o.face!=='none'&&front?[(x/(.088*H)+.5)*.5,.5+t*.5]:[.99,.99];
-      ring.push(s.vertex([x,y,z],o.face!=='none'&&front?'#ffffff':o.skinTone,blend('neck','head',t*8+.5),uv,'head'));
-    }s.bridge(prev,ring);prev=ring;
+    for(let j=0;j<N;j++){const a=j/N*Math.PI*2,co=Math.cos(a),sn=Math.sin(a),x=Math.sign(co)*Math.pow(Math.abs(co),t<.37?(f?.90:.78):1)*rx*H;let z=Math.sign(sn)*Math.pow(Math.abs(sn),t<.37?.82:1)*rz*H+cz*H;
+      if(sn>0){if(t===.37)z+=.003*H*Math.abs(co);if(t===.48)z-=.0035*H*Math.abs(co);if(t===.57)z+=.002*H*Math.abs(co);}
+      const uv=o.face!=='none'&&sn>.05?[(x/(.088*H)+.5)*.5,.5+t*.5]:[.99,.99];
+      ring.push(s.vertex([x,y,z],o.face!=='none'&&sn>.05?'#ffffff':o.skinTone,blend('neck','head',t*10+.65),uv,'head'));
+    }s.bridge(prev,ring,t===0?()=>o.skinTone:c=>c[2]<.002*H?o.skinTone:null);prev=ring;
   }s.cap(prev,o.skinTone,{head:1},1,'head');
   for(const side of ['L','R']){
-    const sign=side==='L'?1:-1,offset=side==='L'?0:8;
-    const col=i=>(i+offset+N)%N;
-    const boundary=[...[-2,-1,0,1,2].map(i=>torso[holeLow][col(i)]),torso[holeLow+1][col(2)],... [2,1,0,-1,-2].map(i=>torso[holeHigh][col(i)]),torso[holeLow+1][col(-2)]];
+    const sign=side==='L'?1:-1,offset=side==='L'?0:8,col=i=>(i+offset+N)%N;
+    const boundary=[...[-2,-1,0,1,2].map(i=>torso[holeLow][col(i)]),torso[holeLow+1][col(2)],...[2,1,0,-1,-2].map(i=>torso[holeHigh][col(i)]),torso[holeLow+1][col(-2)]];
     const center=s.centre(boundary),angles=boundary.map(i=>{const a=s.point(i);return Math.atan2(a[2]/(.06*H),-(a[1]-center[1])/(.038*H));});
     const shoulder='shoulder'+side,elbow='elbow'+side,hand='hand'+side,sh=p.shoulderY,ey=sh-p.upperArm,wy=ey-p.forearm,ax=sign*p.shoulderWidth/2;
     let last=boundary;
-    // The elbow is a continuous three-ring crease, never two overlapping cylinders.
+    // Deltoid peaks below the acromion; biceps/triceps have separate front/back fullness.
     const armRows=[
-      [sh-.019*H,.035,.036,1.05],[sh-.036*H,.038,.038,.55],[sh-.052*H,.033,.035,.10],[sh-.085*H,.029,.031,0],
-      [ey+.030*H,.022,.025,0],[ey+.012*H,.019,.022,0],[ey,.018,.020,0],[ey-.012*H,.019,.021,0],
-      [ey-.043*H,.024,.025,0],[ey-.085*H,.020,.021,0],[wy+.022*H,.013,.014,0],[wy,.012,.014,0],
-      [wy-.020*H,.019,.014,0],[wy-.049*H,.020,.013,0],[wy-p.hand*.82,.016,.011,0],[wy-p.hand,.009,.007,0],
+      [sh-.022*H,.026,.032,.60],[sh-.042*H,.034,.037,.10],[sh-.070*H,.030,.034,0],
+      [sh-.091*H,.028,.032,0],[ey+.040*H,.024,.027,0],[ey+.015*H,.018,.020,0],
+      [ey,.017,.019,0],[ey-.016*H,.019,.022,0],[ey-.043*H,.024,.026,0],
+      [ey-.073*H,.022,.022,0],[wy+.025*H,.013,.014,0],[wy,.011,.013,0],
+      [wy-.022*H,.013,.020,0],[wy-.049*H,.013,.021,0],[wy-p.hand*.78,.012,.019,0],
+      [wy-p.hand*.94,.010,.016,0],[wy-p.hand,.006,.009,0],
     ];
     for(let ri=0;ri<armRows.length;ri++){
       const [y,rx,rz,tilt]=armRows[ri],isHand=y<wy,bulk=isHand?1:p.girth;
-      let weights=y>sh-.052*H?blend('chest',shoulder,(sh+.004*H-y)/(.056*H)):y>ey+.023*H?{[shoulder]:1}:y>ey-.023*H?blend(shoulder,elbow,(ey+.023*H-y)/(.046*H)):y>wy+.014*H?{[elbow]:1}:blend(elbow,hand,(wy+.014*H-y)/(.025*H));
+      const weights=y>sh-.052*H?blend('chest',shoulder,(sh+.008*H-y)/(.060*H)):y>ey+.023*H?{[shoulder]:1}:y>ey-.023*H?blend(shoulder,elbow,(ey+.023*H-y)/(.046*H)):y>wy+.014*H?{[elbow]:1}:blend(elbow,hand,(wy+.014*H-y)/(.025*H));
       const ring=angles.map(a=>{
-        const x=ax-sign*Math.cos(a)*rx*H*bulk*Math.cos(tilt),yy=y-Math.cos(a)*rx*H*bulk*Math.sin(tilt),z=Math.sin(a)*rz*H*bulk-.008*H;
-        return s.vertex([x,yy,z],isHand?o.skinTone:surfaceColor(o,p,'arm',y,x,z),weights,[.99,.99],isHand?'hand'+side:'arm'+side);
-      });s.bridge(last,ring,c=>isHand?o.skinTone:surfaceColor(o,p,'arm',c[1],c[0],c[2]));last=ring;
+        const along=clamp((sh-y)/p.upperArm),hang=-.006*H*Math.sin(Math.PI*along),curl=isHand?clamp((wy-y)/p.hand-.4)*.016*H:0;
+        const x=ax+sign*hang-sign*Math.cos(a)*rx*H*bulk*Math.cos(tilt)-sign*curl;
+        const yy=y-Math.cos(a)*rx*H*bulk*Math.sin(tilt);
+        let z=Math.sin(a)*rz*H*bulk-.008*H;
+        if(y>ey&&y<sh-.045*H)z+=(Math.sin(a)>0?.003:-.002)*H*p.muscle*Math.sin(Math.PI*along);
+        return s.vertex([x,yy,z],isHand?o.skinTone:surfaceColor(o,p,'arm',y,x,z),weights,[.99,.99],isHand?'hand'+side:ri===1?'deltoid'+side:'arm'+side);
+      });
+      if(ri===0){
+        const mid=ring.map((id,j)=>{const a=s.point(boundary[j]),b=s.point(id),q=a.map((v,k)=>mix(v,b[k],.52));q[0]+=sign*.002*H;q[1]-=Math.cos(angles[j])*.002*H;q[2]+=Math.sin(angles[j])*.002*H;return s.vertex(q,surfaceColor(o,p,'arm',q[1],q[0],q[2]),{chest:.53,[shoulder]:.47},[.99,.99],'arm'+side);});
+        s.bridge(last,mid,c=>surfaceColor(o,p,'arm',c[1],c[0],c[2]));last=mid;
+      }
+      s.bridge(last,ring,c=>isHand?o.skinTone:surfaceColor(o,p,'arm',c[1],c[0],c[2]));last=ring;
     }s.cap(last,o.skinTone,{[hand]:1},-1,'hand'+side);
   }
-  // Shared crotch seam splits the pelvis into two closed, connected leg branches.
   const crotch=s.vertex([0,p.hipHeight-.073*H,0],o.secondary,{hips:1});
   for(const side of ['L','R']){
     const sign=side==='L'?1:-1,hipBone='hip'+side,knee='knee'+side,foot='foot'+side;
@@ -123,50 +152,64 @@ function bodySurface(T,rig,o){
     const cx=sign*p.hipX,angles=boundary.map(i=>{const v=s.point(i);return Math.atan2(v[2]/(.057*H*p.depth),(v[0]-cx)/(.048*H*p.girth));});
     let last=boundary;const ky=p.hipHeight-p.thigh,ay=p.sole;
     const rings=[
-      [p.hipHeight-.093*H,.046,.054,-.008], [p.hipHeight-.145*H,.044,.049,-.003],
-      [ky+.060*H,.031,.035,.004],[ky+.023*H,.024,.025,.005],[ky,.0215,.023,.004],
-      [ky-.023*H,.023,.025,0],[ky-.067*H,.029,.032,-.008],[ky-.109*H,.026,.029,-.008],
-      [ay+.074*H,.018,.022,-.005],[ay+.025*H,.013,.016,0],[ay-.008*H,.013,.017,.005],
+      [p.hipHeight-.093*H,.047,.056,-.008],[p.hipHeight-.145*H,.043,.049,-.002],
+      [ky+.060*H,.031,.035,.004],[ky+.030*H,.025,.027,.006],[ky+.009*H,.021,.024,.007],[ky-.010*H,.020,.023,.004],
+      [ky-.040*H,.026,.030,-.004],[ky-.075*H,.029,.033,-.009],[ky-.112*H,.025,.028,-.010],
+      [ay+.074*H,.017,.021,-.008],[ay+.031*H,.012,.015,-.003],[ay-.008*H,.012,.016,.004],
     ];
     for(const [y,rx,rz,cz] of rings){
-      let weights=y>p.hipHeight-.115*H?blend('hips',hipBone,(p.hipHeight-.034*H-y)/(.081*H)):y>ky+.027*H?{[hipBone]:1}:y>ky-.027*H?blend(hipBone,knee,(ky+.027*H-y)/(.054*H)):y>ay+.023*H?{[knee]:1}:blend(knee,foot,(ay+.023*H-y)/(.031*H));
-      const ring=angles.map(a=>{const x=cx+Math.cos(a)*rx*H*p.girth,z=Math.sin(a)*rz*H*p.girth+cz*H;return s.vertex([x,y,z],surfaceColor(o,p,'leg',y,x,z),weights,[.99,.99],'leg'+side);});s.bridge(last,ring,c=>surfaceColor(o,p,'leg',c[1],c[0],c[2]));last=ring;
+      const weights=y>p.hipHeight-.115*H?blend('hips',hipBone,(p.hipHeight-.034*H-y)/(.081*H)):y>ky+.027*H?{[hipBone]:1}:y>ky-.027*H?blend(hipBone,knee,(ky+.027*H-y)/(.054*H)):y>ay+.023*H?{[knee]:1}:blend(knee,foot,(ay+.023*H-y)/(.031*H));
+      const ring=angles.map(a=>{const co=Math.cos(a),sn=Math.sin(a),calf=y<ky-.02*H&&y>ay+.06*H,quad=y>ky+.01*H&&y<ky+.07*H;
+        const asym=calf?(1-.10*sign*co):quad?(1-.07*sign*co):1;
+        const x=cx+co*rx*H*p.girth*asym,z=sn*rz*H*p.girth+cz*H;
+        return s.vertex([x,y,z],surfaceColor(o,p,'leg',y,x,z),weights,[.99,.99],'leg'+side);
+      });s.bridge(last,ring,c=>surfaceColor(o,p,'leg',c[1],c[0],c[2]));last=ring;
     }s.cap(last,o.skinTone,{[foot]:1},-1,'leg'+side);
   }
   return s.geometry();
 }
-function hairShell(T, style) {
-  const positions = [], indices = [], segments = 16, rows = 6;
-  for (let row = 0; row <= rows; row++) for (let i = 0; i <= segments; i++) {
-    const phi = i / segments * Math.PI * 2, front = Math.max(0, Math.sin(phi));
-    const theta = (.015 + row / rows * .985) * (1.85 - .57 * front + (style === 'swept' ? .13 * Math.cos(phi) * front : 0));
-    positions.push(-Math.cos(phi) * Math.sin(theta), Math.cos(theta), Math.sin(phi) * Math.sin(theta));
+function hair(b,o,p){
+  const T=b.T,H=p.height,hh=p.headHeight,style={fade:'short',afro:'curly',ponytail:'tied',buzz:'shaved'}[o.hair]||o.hair;
+  const capped=o.cap||style==='cap',short=style==='shaved',positions=[],indices=[],N=16,R=8,random=rng(o.seed);
+  const skull=[[.2,.040,.041,.008],[.37,.044,.046,.001],[.48,.043,.045,-.001],[.57,.043,.048,-.002],[.72,.043,.046,-.004],[.87,.035,.038,-.005],[.96,.021,.023,-.005],[1,0,0,-.005]];
+  for(let r=0;r<=R;r++)for(let j=0;j<=N;j++){
+    const a=j/N*Math.PI*2,sn=Math.sin(a),co=Math.cos(a),front=Math.max(0,sn);
+    const edge=.42+.30*front+(style==='swept'?.065*co*front:0),t=mix(edge,1.016,Math.cos(r/R*Math.PI/2));
+    const at=clamp(t,.2,1),upper=skull.findIndex(v=>v[0]>=at),hi=skull[Math.max(1,upper)],lo=skull[Math.max(0,upper-1)],q=clamp((at-lo[0])/(hi[0]-lo[0]));
+    const margin=short?.0046:.0042,rx=mix(lo[1],hi[1],q)+margin,rz=mix(lo[2],hi[2],q)+margin,cz=mix(lo[3],hi[3],q);
+    const lift=short?0:style==='swept'?.028*(1+co)*front*Math.sin(Math.PI*r/R):.009*Math.sin(Math.PI*r/R);
+    positions.push(co*rx*H,hh*(t+lift),sn*rz*H+cz*H);
   }
-  for (let r = 0; r < rows; r++) for (let i = 0; i < segments; i++) { const a = r * (segments + 1) + i, c = a + segments + 1; indices.push(a, c, a + 1, a + 1, c, c + 1); }
-  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(positions, 3)); g.setIndex(indices); g.computeVertexNormals(); return g;
+  for(let r=0;r<R;r++)for(let j=0;j<N;j++){const a=r*(N+1)+j,c=a+N+1;indices.push(a,a+1,c,a+1,c+1,c);}
+  const crown=positions.length/3;positions.push(0,hh*1.018,-.005*H);for(let j=0;j<N;j++)indices.push(crown,j+1,j);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setIndex(indices);g.computeVertexNormals();b.add(g,'head',short?new T.Color(o.skinTone).lerp(new T.Color(o.hairColor),.72):o.hairColor);
+  if(style==='bob'||style==='long'){
+    const bottom=style==='long'?-.28*hh:.08*hh;
+    b.loft('head',o.hairColor,[[bottom,.040*H,.016*H],[.16*hh,.048*H,.023*H],[.52*hh,.046*H,.025*H]],[0,0,-.033*H], [1,1,1],[0,0,0],null,12);
+    for(const sign of [-1,1])b.loft('head',o.hairColor,[[bottom+.06*hh,.008*H,.016*H],[.25*hh,.014*H,.022*H],[.70*hh,.010*H,.022*H]],[sign*.039*H,0,-.004*H]);
+  }
+  if(style==='tied'){
+    b.ball('head',o.hairColor,[0,.64*hh,-.058*H],[.021*H,.025*H,.026*H],1);
+    b.loft('head',o.hairColor,[[.02*hh,.012*H,.014*H],[.30*hh,.022*H,.018*H],[.64*hh,.014*H,.016*H]],[0,0,-.064*H]);
+    b.tube('head',o.accent,[0,.50*hh,-.064*H],.016*H,.017*H,.007*H);
+  }
+  if(style==='braids')for(const sign of [-1,1]){
+    for(let i=0;i<4;i++)b.loft('head',i===3?o.accent:o.hairColor,[[0,.006*H,.007*H],[.015*H,.009*H,.009*H],[.032*H,.007*H,.008*H]],[sign*(.043+.001*i)*H,(.43-i*.20)*hh,-.025*H],[1,1,1],[0,0,sign*.06],null,6);
+  }
+  if(style==='curly')for(let i=0;i<(capped?6:18);i++){
+    const a=i*2.39996,t=i/18,r=.043*H*Math.sqrt(1-t*t),size=(.014+random()*.004)*H;
+    b.ball('head',o.hairColor,[Math.cos(a)*r,hh*(.63+t*.41),Math.sin(a)*r-.004*H],[size,size*.82,size],0);
+  }
+  if(capped){
+    b.add(new T.SphereGeometry(1,16,5,0,Math.PI*2,0,Math.PI*.49),'head',o.secondary,[0,.61*hh,-.003*H],[.048*H,.054*H,.051*H]);
+    b.loft('head',o.primary,[[.60*hh,.045*H,.026*H],[.607*hh,.046*H,.027*H]],[0,0,.057*H],[1,1,1],[0,0,0],null,12);
+  }
+  if(o.headband)b.add(new T.CylinderGeometry(.047*H,.048*H,.009*H,20,1,true),'head',o.accent,[0,.66*hh,-.002*H],[1,1,1.05]);
 }
-function hair(b, o) {
-  const T = b.T, color = o.hairColor, random = rng(o.seed), shaved = o.hair === 'shaved', capped=o.cap||o.hair==='cap';
-  b.add(hairShell(T, o.hair), 'head', color, [0, .105, -.004], shaved ? [.134, .151, .121] : [.145, .171, .131]);
-  if (o.hair === 'short' && !capped) for (let i = 0; i < 2; i++) b.ball('head', color, [-.042 + i * .07, .247 + i * .008, .022], [.075, .039, .079], 1);
-  if (o.hair === 'swept' && !capped) { b.ball('head', color, [.026, .253, .04], [.123, .059, .10]); b.ball('head', color, [-.065, .217, .085], [.058, .062, .05], 0); }
-  if (o.hair === 'bob' || o.hair === 'long') {
-    const long = o.hair === 'long', length = long ? .22 : .13;
-    b.loft('head', color, [[.17,.14,.095], [.06,.157,.09], [.06-length,.14,.068], [.04-length,.12,.06]], [0,0,-.056]);
-    for (const s of [-1, 1]) b.loft('head', color, [[.18,.027,.07], [.08,.045,.075], [.06-length,.038,.052], [.04-length,.013,.032]], [s*.127,0,.015]);
-  }
-  if (o.hair === 'tied') { b.ball('head', o.accent, [0,.17,-.133], [.036,.032,.026], 0); b.ball('head', color, [0,.11,-.181], [.07,.145,.065]); }
-  if (o.hair === 'braids') for (const s of [-1,1]) for (let i=0;i<5;i++) b.ball('head', i===4?o.accent:color, [s*(.128+.004*i), .15-i*.045, -.066], [.032,.035,.036], 0);
-  if (o.hair === 'curly') for (let i=0;i<(capped?8:24);i++) {
-    const angle=i*2.39996, y=i/24, r=.123*Math.sqrt(1-y*y);
-    b.ball('head', color, [Math.cos(angle)*r,.14+y*.14,Math.sin(angle)*r-.008], [.05+random()*.012,.049,.05], 0);
-  }
-  if (o.cap || o.hair === 'cap') {
-    b.add(new T.SphereGeometry(1, 12, 5, 0, Math.PI*2, 0, Math.PI*.48), 'head', o.secondary, [0,.145,0], [.154,.143,.14]);
-    b.ball('head', o.primary, [0,.172,.137], [.158,.017,.112], 1);
-    b.box('head', o.accent, [0,.229,.118], [.038,.024,.01]);
-  }
-  if (o.headband) b.add(new T.CylinderGeometry(capped?.154:.146,capped?.157:.149,.033,20,1,true), 'head', o.accent, [0,capped?.177:.19,0], [1,1,.92]);
+function noseGeometry(T,H){
+  // A narrow bridge widens into two nostril planes; its tip is a wedge, not a bead.
+  const p=[-.004,.066,.044, .004,.066,.044, -.008,.043,.046, .008,.043,.046, 0,.044,.060, 0,.038,.047];
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p.map(v=>v*H),3));g.setIndex([0,2,4,0,4,1,1,4,3,2,5,4,3,4,5,0,1,3,0,3,2,2,3,5]);g.computeVertexNormals();return g;
 }
 function corePod(b, glow, bone, position, o, onHand = false) {
   const [x,y,z]=position, rotation=onHand?[Math.PI/2,0,0]:[0,0,0];
@@ -196,17 +239,42 @@ function remapPart(builder,start,pivot,scale,offset=[0,0,0]){
     len=Math.sqrt(len);for(let k=0;k<3;k++)builder.normal[i+k]/=len;
   }
 }
-function dress(body,gear,glow,rig,o){
-  const T=body.T,p=rig.measurements,H=p.height,u=kitName(o),female=o.presentation==='female',v=new T.Vector3();
-  const h=p.headHeight/.30,headBase=H-p.headHeight;
-  const hairOptions={...o,hair:{fade:'short',afro:'curly',ponytail:'tied',buzz:'shaved'}[o.hair]||o.hair};
-  const start=body.position.length;
-  if(!o.swimCap){hair(body,hairOptions);remapPart(body,start,[0,headBase,0],[h*.88,h,h],[0,.045*h,0]);}
-  else {
-    body.add(new T.SphereGeometry(1,16,6,0,Math.PI*2,0,Math.PI*.60),'head',o.primary,[0,p.headHeight*.64,-.004*H],[.047*H,p.headHeight*.43,.049*H]);
+function chestBib(body,surface,p){
+  const H=p.height,a=surface.attributes,xmin=-.048*H,xmax=.048*H,ymin=.7135*H,ymax=.7785*H;
+  const vertex=i=>({p:[a.position.getX(i),a.position.getY(i),a.position.getZ(i)],n:[a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i)],w:Array.from({length:17},(_,bone)=>{let w=0;for(let k=0;k<4;k++)if(a.skinIndex.array[i*4+k]===bone)w+=a.skinWeight.array[i*4+k];return w;})});
+  const interpolate=(a,b,t)=>({p:a.p.map((v,i)=>mix(v,b.p[i],t)),n:a.n.map((v,i)=>mix(v,b.n[i],t)),w:a.w.map((v,i)=>mix(v,b.w[i],t))});
+  function clip(poly,axis,bound,sign){
+    const out=[];for(let i=0;i<poly.length;i++){
+      const a=poly[i],b=poly[(i+1)%poly.length],inside=(a.p[axis]-bound)*sign>=0,next=(b.p[axis]-bound)*sign>=0;
+      if(inside)out.push(a);if(inside!==next)out.push(interpolate(a,b,(bound-a.p[axis])/(b.p[axis]-a.p[axis])));
+    }return out;
   }
-  for(const sign of [-1,1])body.ball('head',o.skinTone,[sign*.045*H,p.headHeight*.41,0],[.009*H,.017*H,.009*H],0);
-  body.ball('head',o.skinTone,[0,p.headHeight*.40,.050*H],[.008*H,.012*H,.009*H],0);
+  function append(v){
+    const length=Math.hypot(...v.n)||1,n=v.n.map(x=>x/length);
+    body.position.push(...v.p.map((x,i)=>x+n[i]*.0011*H));body.normal.push(...n);body.color.push(1,1,1);
+    body.uv.push((v.p[0]-xmin)/(xmax-xmin)*.5,(v.p[1]-ymin)/(ymax-ymin)*.5);
+    const weights=v.w.map((w,i)=>[i,w]).filter(([,w])=>w>0).sort((a,b)=>b[1]-a[1]).slice(0,4),sum=weights.reduce((s,[,w])=>s+w,0);
+    for(let k=0;k<4;k++){body.skinIndex.push(weights[k]?.[0]||0);body.skinWeight.push(weights[k]?weights[k][1]/sum:0);}
+  }
+  // Clip the actual chest triangles: sampling a rectangular grid cuts through convex
+  // pectoral planes between samples and makes a ragged bib even in the bind pose.
+  for(let i=0;i<a.position.count;i+=3){
+    if(a.position.getZ(i)<0||a.normal.getZ(i)<.15)continue;
+    const ys=[0,1,2].map(k=>a.position.getY(i+k)),xs=[0,1,2].map(k=>a.position.getX(i+k));
+    if(Math.max(...ys)<ymin||Math.min(...ys)>ymax||Math.max(...xs)<xmin||Math.min(...xs)>xmax)continue;
+    let poly=[vertex(i),vertex(i+1),vertex(i+2)];
+    for(const [axis,bound,sign] of [[0,xmin,1],[0,xmax,-1],[1,ymin,1],[1,ymax,-1]])poly=clip(poly,axis,bound,sign);
+    for(let j=1;j<poly.length-1;j++){append(poly[0]);append(poly[j]);append(poly[j+1]);}
+  }
+}
+function dress(body,gear,glow,rig,o,surface){
+  const T=body.T,p=rig.measurements,H=p.height,u=kitName(o),female=o.presentation==='female',v=new T.Vector3();
+  if(!o.swimCap)hair(body,o,p);
+  else body.add(new T.SphereGeometry(1,16,6,0,Math.PI*2,0,Math.PI*.60),'head',o.primary,[0,p.headHeight*.60,-.004*H],[.047*H,p.headHeight*.43,.049*H]);
+  for(const sign of [-1,1]){
+    body.loft('head',o.skinTone,[[.28*p.headHeight,.004*H,.005*H],[.39*p.headHeight,.007*H,.008*H],[.52*p.headHeight,.006*H,.006*H],[.55*p.headHeight,.002*H,.003*H]],[sign*.044*H,0,-.002*H], [1,1,1],[0,0,sign*.11],null,6);
+  }
+  body.add(noseGeometry(T,H),'head',o.skinTone);
   if(o.goggles){
     for(const sign of [-1,1]){
       gear.ball('head',o.secondary,[sign*.022*H,p.headHeight*.77,.041*H],[.019*H,.010*H,.008*H],1);
@@ -215,8 +283,7 @@ function dress(body,gear,glow,rig,o){
   }
   const torsoBare=(u==='boxing'&&!female)||(u==='swim'&&!female);
   if((o.number||o.nameText)&&!torsoBare){
-    const y=(u==='crop'||u==='boxing'?.728:.718)*H,z=.070*H*p.depth+.006*H;
-    body.add(new T.PlaneGeometry(.099*H,.076*H,2,3),'spine','#ffffff',[0,y-.610*H,z],[1,1,1],[0,0,0],[0,0,.5,.5],{to:'chest',min:.61*H,max:.755*H});
+    chestBib(body,surface,p);
   }
   const loose=['singlet','distance','court','throwing','boxing'].includes(u),hem={singlet:.112,distance:.088,court:.210,throwing:.145,boxing:.183}[u]||0;
   if(loose){
@@ -232,7 +299,7 @@ function dress(body,gear,glow,rig,o){
       // A narrow split seam replaces the previous thick block on the outside of each thigh.
       body.box(hip,o.primary,[sign*(.047*p.girth+extra)*H,-hem*H*.65,0],[.004*H,hem*H*.60,.020*H]);
     }
-    body.ball(hand,o.skinTone,[-sign*.018*H,-.027*H,.010*H],[.009*H,.023*H,.010*H],1);
+    body.loft(hand,o.skinTone,[[-.049*H,.005*H,.006*H],[-.032*H,.008*H,.010*H],[-.012*H,.007*H,.010*H]],[-sign*.010*H,0,.020*H],[1,1,1],[sign*.20,0,-sign*.18],null,8);
     if(o.wristbands)body.loft(elbow,o.accent,[[-p.forearm+.022*H,.015*H,.016*H],[-p.forearm+.005*H,.014*H,.016*H]],[0,0,-.008*H]);
     if(o.tape){body.box(shoulder,o.accent,[sign*.028*H,-.031*H,.025*H],[.007*H,.052*H,.002*H],[0,0,sign*.18]);}
     if(o.gloves||u==='boxing'){
@@ -268,10 +335,10 @@ export function createAthlete(THREE,options={},extension={}){
   const object=new THREE.Group();object.name=extension.name||'character-athlete';
   const rig=createSkeleton(THREE,o,p);object.add(rig.anchors.hips);object.updateMatrixWorld(true);
   const body=new MeshBuilder(THREE,rig),gear=new MeshBuilder(THREE,rig),glow=new MeshBuilder(THREE,rig),atlas=makeAtlas(THREE,o);
-  const geometry=bodySurface(THREE,rig,atlas.texture?o:{...o,face:'none'});
+  const geometry=bodySurface(THREE,rig,atlas.texture?{...o,_atlas:true}:{...o,face:'none'});
   const material=rimMaterial(THREE,{vertexColors:true,map:atlas.texture,roughness:.67,metalness:0},o.rim);
   const surface=new THREE.SkinnedMesh(geometry,material);surface.name='athlete-surface';surface.bind(rig.skeleton,new THREE.Matrix4());surface.frustumCulled=false;surface.castShadow=surface.receiveShadow=true;object.add(surface);
-  dress(body,gear,glow,rig,o);extension.build?.(body,glow,rig,o);
+  dress(body,gear,glow,rig,o,geometry);extension.build?.(body,glow,rig,o);
   object.add(meshFrom(THREE,body,rimMaterial(THREE,{vertexColors:true,map:atlas.texture,roughness:.78,metalness:0},o.rim),rig));
   object.add(meshFrom(THREE,gear,rimMaterial(THREE,{vertexColors:true,roughness:.48,metalness:.035},o.rim),rig));
   if(glow.position.length){const m=meshFrom(THREE,glow,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}),rig);m.name='luminous-trim';object.add(m);}

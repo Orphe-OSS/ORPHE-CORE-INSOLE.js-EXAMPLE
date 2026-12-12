@@ -21,6 +21,7 @@ ORPHEのバーチャルスポーツ用3D素材を探し、設定・配置・書�
 
 - HTTPサーバーで `ASSET-KIT/index.html` を開きます。ビルドと追加npmパッケージは不要です。
 - `?lang=en` は英語、`?asset=character-athlete&opt.uniform=boxing` は素材と設定の直接リンクです。
+- [全プリセット](lineup.html)では、現在の16種類を同じカメラ・縮尺で比較できます。名前・身長はキャラクターのpreset定義から読み込みます。 / The preset line-up reads names and heights from the character registry.
 - `?fixtures=1` は2つの小さな検証用素材だけを表示します。
 - 3D表示にはWebGLとthree.js r160のCDN読み込みが必要です。利用できない場合も説明とコードは表示します。
 - カメラはドラッグ・ホイール、または表示枠にフォーカスして矢印・+/−・Homeで操作できます。
@@ -99,3 +100,14 @@ Two WebGL contexts serve the workbench and shared previews. The hero is copied t
 
 全素材の写真付き一覧は[キットREADME](../assets/vs-kit/README.md)、全件の実測と残る見た目の問題は[REVIEW.md](REVIEW.md)を参照してください。
 See the [kit README](../assets/vs-kit/README.md) for the illustrated inventory and [REVIEW.md](REVIEW.md) for the final measured and visual audit.
+
+
+## KIT POLISH 検証 / Verification
+
+身長は固定値ではありません。`build` は8種類、`presentation` は2種類、`muscle` は0–1で選びます。身長は「体格に合う標準値」を使うか、メートルで指定します。旧体型名を含むURLも引き続き読み込めます。「会場で見る」は会場のspawnへ移動し、キャラクターのスケールを変更しません。
+
+Physique, presentation, muscle and height remain descriptor options. The height control separates the build default from an explicit value in metres; it does not expose legacy scale aliases as a misleading height slider. Venue placement preserves the character's real size. The three starters use a sprinter, a jumper and a gymnast; the sprint rival receives the player's appearance options.
+
+検証結果と全素材の所見は [REVIEW.md](REVIEW.md)、キーボード完走は `polish-starter-results.json`、高さと会場内表示は `polish-viewer-results.json` を参照してください。画像はすべて現在の素材のthree.js描画です。`media/lineup.jpg` は同一縮尺の描画を並べた比較画像です。
+
+Authoring capture tools (render bridge required; no page build): `python3 ASSET-KIT/capture-review.py thumbs`, `python3 ASSET-KIT/capture-review.py media`, `python3 ASSET-KIT/polish-capture.py`, `python3 ASSET-KIT/polish-starters.py`, `python3 ASSET-KIT/polish-viewer.py`. `fixtures/preset-capture.html` is the capture surface for preset portraits. The full review distinguishes browser geometry checks, screenshot observations and untested hardware.
