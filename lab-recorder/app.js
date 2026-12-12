@@ -810,6 +810,7 @@
     setPhase("recording");
     renderMarkers();
     log("success", "logStarted", { count: active.length });
+    try { window.OrpheSite && OrpheSite.track('measure-start', { count: active.length, mode: "fifo" }); } catch (_) {} // [site-kit]
     state.tickTimer = root.setInterval(onTick, 100);
   }
 
@@ -1285,6 +1286,7 @@
     const file = trialFiles(state.trial)[kind];
     if (!file) return;
     saveBlob(file.build(), file.type, file.name);
+    try { window.OrpheSite && kind === 'csv' && OrpheSite.track('export-csv', {}); } catch (_) {} // [site-kit]
   }
 
   function saveAndNext() {
@@ -1297,6 +1299,7 @@
       root.setTimeout(() => saveBlob(files[kind].build(), files[kind].type, files[kind].name), index * DOWNLOAD_STAGGER_MS);
     });
     state.trials.push(Core.summarizeTrial(trial));
+    try { window.OrpheSite && OrpheSite.track('record-saved', { count: state.trials.length }); } catch (_) {} // [site-kit]
     renderTrials();
 
     const nextTrial = Core.nextTrialNumber(trial.metadata.trial_number);

@@ -245,6 +245,7 @@
     state.completedAt = null;
     state.idleReceiving = false;
     state.sessionSource = state.demo.running ? "demo" : "live";
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: state.sessionSource }); } catch (_) {} // [site-kit]
     cue("start");
     renderAll();
   }
@@ -252,6 +253,7 @@
   function completeReport() {
     state.recording = false;
     state.complete = true;
+    try { window.OrpheSite && OrpheSite.track('measure-done', { mode: state.sessionSource }); } catch (_) {} // [site-kit]
     state.completedAt = Date.now();
     if (state.demo.running) stopDemo({ preserveSource: true });
     // CG は確定したレポートの平均を保持し続ける（以降の歩は反映しない）。recorder の行はコピーで渡す。
@@ -295,6 +297,7 @@
     anchor.style.display = "none";
     document.body.appendChild(anchor);
     anchor.click();
+    try { window.OrpheSite && OrpheSite.track('export-csv', {}); } catch (_) {} // [site-kit]
     root.setTimeout(() => {
       root.URL.revokeObjectURL(url);
       if (anchor.parentNode) anchor.parentNode.removeChild(anchor);

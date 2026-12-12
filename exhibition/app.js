@@ -547,6 +547,7 @@ window.onload = function () {
     applySwapPitchRoll(swapPitchRoll);
     swapToggle.addEventListener('change', function () {
         applySwapPitchRoll(this.checked);
+        try { window.OrpheSite && OrpheSite.track('mode-change', { mode: swapPitchRoll ? 'swapped' : 'default' }); } catch (_) {} // [site-kit]
     });
     document.getElementById('reset_attitude').addEventListener('click', () => AttitudeViz.reset());
 

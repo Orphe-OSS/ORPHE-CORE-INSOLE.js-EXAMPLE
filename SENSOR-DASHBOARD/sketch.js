@@ -211,6 +211,7 @@ function connectDevice(deviceIndex) {
             console.log(`Device ${deviceIndex + 1} connected: ${deviceName}`);
             // begin() 実行後、profile.device_information を参照して左右を決める
             setupDeviceMapping(deviceIndex);
+            try { window.OrpheSite && OrpheSite.track('measure-start', { mode: kind }); } catch (_) {} // [site-kit]
         })
         .catch(error => {
             console.error(`Device ${deviceIndex + 1} connection error:`, error);

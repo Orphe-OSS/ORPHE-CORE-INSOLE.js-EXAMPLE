@@ -763,6 +763,7 @@
     }
     appState.audioUnsupported = !ok && nextEnabled;
     appState.audioEnabled = ok ? nextEnabled : false;
+    try { window.OrpheSite && appState.audioEnabled && OrpheSite.track('audio-start', { mode: appState.audioMode }); } catch (_) {} // [site-kit]
     updateBadges();
   }
 
