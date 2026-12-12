@@ -1,0 +1,81 @@
+{
+  "url": "GAME-HURDLE-VS/index.html",
+  "status": "ok",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "game-hurdle-vs.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#switch_ble0\") && window.player1 && window.player2",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "eval": "document.querySelector(\"#start-btn\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "click": "#start-btn"
+    },
+    {
+      "advance": 4000
+    }
+  ],
+  "probes": [
+    {
+      "name": "race",
+      "expr": "({players:[player1,player2].map(p=>({state:p.state,finished:p.finished,time:p.finishTime,hits:p.hits,ground:p.isGround,stamina:p.stamina,distance:-p.camera.position.z})),lastJump:lastJumpTime.slice(),result:[\"winner-time\",\"p1-final-time\",\"p2-final-time\"].map(id=>document.getElementById(id).textContent)})",
+      "at": [
+        2000,
+        10000,
+        24000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "lastJumpTime[0] > 0 && lastJumpTime[1] > 0 && lastJumpTime[0] !== lastJumpTime[1]",
+      "message": "Distinct sensor pitch must trigger jumps for both players"
+    },
+    {
+      "expr": "player1.finished || player2.finished",
+      "message": "Race must reach its result screen"
+    }
+  ],
+  "screenshots": [
+    2000,
+    24000
+  ],
+  "notes": [
+    "Selectors: #switch_ble0, #switch_ble1, #start-btn; observed result text #winner-time, #p1-final-time, #p2-final-time.",
+    "Both CORE fixtures use different pitch periods/amplitudes. No keyboard movement or direct game calls.",
+    "Default accel threshold is 0.3 G against magnitude including gravity; stand can accelerate. Jump history, collisions and race records distinguish motion."
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "url": "WORKSHOP_07/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "workshop_07-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === 'complete' && document.querySelector('#switch_ble0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "({samples:acc_x.length,tail:acc_x.slice(-8),powers:powers.slice(0,24),peakBin:powers.slice(1,200).indexOf(Math.max(...powers.slice(1,200)))+1})",
+      "at": [
+        2200,
+        3200
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "powers.length===400 && Math.max(...powers.slice(1,200))>1",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    3200
+  ],
+  "notes": [
+    "UI selector #switch_ble0. Probes acc_x and powers (actual DFT output), no canvas hash. 3.2 seconds fills 400 samples and recomputes DFT repeatedly."
+  ],
+  "status": "ok"
+}

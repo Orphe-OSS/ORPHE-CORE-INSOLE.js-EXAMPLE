@@ -16,3 +16,19 @@ test('empty, failed, changed writes and repeated new errors all fail',()=>{
  for(const change of [r=>r.ok=false,r=>r.writes.push({device:0,at:0,bytes:[2,1,0]}),r=>r.errors.push('error')]){const b=run();change(b);assert.equal(compareResults(run(),b,{probes:[]}).equal,false);}
  const c=run(),d=run();c.errors=['error'];d.errors=['error','error'];assert.equal(compareResults(c,d,{probes:[]}).newErrors[0].added,1);
 });
+
+test('comparison masks only seven-byte DATE_TIME payloads; exact self-check retains raw time',()=>{
+ const a=run(),b=run(),driver={probes:[]};
+ a.writes=[{device:0,at:0,characteristic:'time',bytes:[24,1,1,9,0,0,79]}];
+ b.writes=[{device:0,at:0,characteristic:'time',bytes:[24,1,1,9,0,0,73]}];
+ assert.equal(compareResults(a,b,driver).equal,true);
+ assert.equal(compareResults(a,b,driver,{exact:true}).equal,false);
+ for(const mutate of [w=>w.device=1,w=>w.at=20,w=>w.bytes.pop(),w=>w.characteristic='info']){
+  const c=structuredClone(b);mutate(c.writes[0]);assert.equal(compareResults(a,c,driver).equal,false);
+ }
+ a.writes[0].characteristic=b.writes[0].characteristic='info';
+ assert.equal(compareResults(a,b,driver).equal,false); // Never mask a command by byte 24 alone.
+ a.writes=[{device:0,at:0,characteristic:'info',bytes:[2,1,2]}];
+ b.writes=[{device:0,at:0,characteristic:'info',bytes:[2,1,3]}];
+ assert.equal(compareResults(a,b,driver).equal,false);
+});

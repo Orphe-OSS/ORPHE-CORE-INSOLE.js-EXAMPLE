@@ -1,0 +1,65 @@
+{
+  "url": "CORETOOLKIT-STARTER/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "coretoolkit-starter-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === 'complete' && document.querySelector('#switch_ble0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "[0,1].map(i=>Object.fromEntries(['sq','el','sd','svg','sva','gait','stride','pronation'].map(p=>[p,['w','x','y','z'].map(a=>document.getElementById(p+i+'_'+a)?.textContent ?? null)])))",
+      "at": [
+        1800,
+        5600
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "Number(document.querySelector('#gait0_z').textContent)>0 && Number(document.querySelector('#gait1_z').textContent)>0 && document.querySelector('#stride0_y').textContent!==document.querySelector('#stride1_y').textContent",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    5600
+  ],
+  "notes": [
+    "UI selectors: #switch_ble0, #switch_ble1. Probe IDs: sq/el/sd/svg/sva/gait/stride/pronation + device 0|1 + _w|x|y|z (existing table cell IDs). Asymmetric stride, pitch and pronation distinguish devices."
+  ],
+  "status": "ok"
+}

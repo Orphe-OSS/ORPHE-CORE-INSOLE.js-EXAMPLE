@@ -176,7 +176,21 @@
   const config = host.__REPLAY_CONFIG__ || {};
   const virtual = config.clock === 'virtual';
   const epoch = config.epoch ?? 1704067200000;
-  let clockMs = 0, nextTimer = 1, scenarioTime = 0, running = false, tickTimer, resolveDone;
+  let clockMs = 0, nextTimer = 1, scenarioTime = 0, running = false, tickTimer, resolveDone, startedAt = null;
+  let pendingFetches=0, lastNetworkActivity=native.now();
+  // Native network readiness must not consume virtual game time. The cloned body
+  // lets page code keep its original Response and its own consumption semantics.
+  if(typeof host.fetch==='function') {
+    const fetch=host.fetch.bind(host);
+    host.fetch=(...args)=>{
+      pendingFetches++;lastNetworkActivity=native.now();
+      const finish=()=>{pendingFetches--;lastNetworkActivity=native.now();};
+      return fetch(...args).then(response=>{
+        try{response.clone().arrayBuffer().then(finish,finish);}catch{finish();}
+        return response;
+      },error=>{finish();throw error;});
+    };
+  }
   const timers = new Map(), writes = [], log = [], failures = [], devices = [];
   let scenario = { duration: 1000, timeline: [] }, done;
   const now = () => virtual ? clockMs : native.now();
@@ -310,12 +324,12 @@
     if(scenarioTime>=scenario.duration){pause();resolveDone({time:scenarioTime});note('done');}
   }
   function pause(){running=false;if(tickTimer!=null)host.clearInterval(tickTimer);tickTimer=null;}
-  function play(){if(running||scenarioTime>=scenario.duration)return done;running=true;const anchor=native.now()-scenarioTime;tickTimer=host.setInterval(()=>{if(virtual)tick();else{const target=Math.min(scenario.duration,native.now()-anchor);while(running&&scenarioTime+20<=target)tick();}},20);return done;}
+  function play(){if(running||scenarioTime>=scenario.duration)return done;if(startedAt===null)startedAt=now();running=true;const anchor=native.now()-scenarioTime;tickTimer=host.setInterval(()=>{if(virtual)tick();else{const target=Math.min(scenario.duration,native.now()-anchor);while(running&&scenarioTime+20<=target)tick();}},20);return done;}
   function load(input){
     pause();scenario=JSON.parse(JSON.stringify(input));if(!Number.isFinite(scenario.duration)||scenario.duration<=0)throw new Error('scenario.duration must be positive milliseconds');
     Math.random=random(scenario.seed??config.seed??1);
     scenario.duration=Math.ceil(scenario.duration/20)*20;
-    scenario.timeline=(scenario.timeline||[]).sort((a,b)=>a.at-b.at);scenarioTime=0;choice=0;writes.length=0;log.length=0;failures.length=0;devices.length=0;
+    scenario.timeline=(scenario.timeline||[]).sort((a,b)=>a.at-b.at);scenarioTime=0;startedAt=null;choice=0;writes.length=0;log.length=0;failures.length=0;devices.length=0;
     for(const [i,f] of (scenario.devices||config.devices||[{id:0},{id:1,side:'right'}]).entries())devices.push(new Device(f,i));
     failures.push(...(scenario.failures||[]));
     for(const e of scenario.timeline){if(!Number.isFinite(e.at)||e.at<0||!devices.some(d=>String(d.fixture.id)===String(e.device)))throw new Error('Invalid timeline device or time');pose(e.motion,0,e.params||{});}
@@ -327,10 +341,30 @@
   }
   function seek(ms){if(running)throw new Error('Pause before seek');if(!Number.isFinite(ms)||ms<0||ms>scenario.duration||ms%20!==0)throw new Error('Seek requires a 20 ms boundary inside scenario');scenarioTime=ms;note('seek');if(ms<scenario.duration)done=new Promise(r=>resolveDone=r);return ms;}
   function hashCanvas(selector, region){const c=document.querySelector(selector);if(!c)throw new Error('Canvas missing: '+selector);const r=region||[0,0,c.width,c.height];const copy=document.createElement('canvas');copy.width=r[2];copy.height=r[3];const ctx=copy.getContext('2d');ctx.drawImage(c,...r,0,0,r[2],r[3]);let h=2166136261;for(const b of ctx.getImageData(0,0,r[2],r[3]).data)h=Math.imul(h^b,16777619);return (h>>>0).toString(16).padStart(8,'0');}
-  host.__replay={load,play,pause,seek,advance,writes,log,
+  // Canvas buttons have no DOM node. Route a pointer gesture through DOM listeners,
+  // scaling logical canvas coordinates so presentation-only layout changes remain harmless.
+  function canvasClick({selector,x,y}) {
+    const c=document.querySelector(selector);
+    if(!c || typeof c.getContext!=='function')throw new Error('Canvas missing: '+selector);
+    if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||x>1||y<0||y>1)throw new Error('Canvas coordinates must be fractions in [0,1]');
+    c.scrollIntoView({behavior:'instant',block:'center'});
+    const rect=c.getBoundingClientRect();
+    for(const type of ['mousemove','mousedown','mouseup','click'])c.dispatchEvent(new MouseEvent(type,{bubbles:true,cancelable:true,view:host,clientX:rect.left+rect.width*x,clientY:rect.top+rect.height*y,button:0,buttons:type==='mousedown'?1:0}));
+    return true;
+  }
+  host.__replay={load,play,pause,seek,advance,writes,log,canvasClick,
     probe(value){const visit=(v)=>{if(v===undefined||typeof v==='function'||typeof v==='number'&&!Number.isFinite(v))throw new Error('Probe contains undefined/non-finite value');if(v&&typeof v==='object')for(const x of Object.values(v))visit(x);};visit(value);return value;},injectFailure:f=>failures.push({...f}),disconnect:id=>devices.find(d=>String(d.fixture.id)===String(id))?.gatt.disconnect(),hashCanvas,
     get done(){return done;},get time(){return scenarioTime;},get clock(){return virtual?'virtual':'real';},get clockTime(){return now();},
-    get state(){return {time:scenarioTime,running,devices:devices.map(d=>({id:d.fixture.id,connected:d.gatt.connected,notifications:d.notifications,steps:d.steps,mode:d.mode}))};},
+    get state(){return {time:scenarioTime,startedAt,running,devices:devices.map(d=>({id:d.fixture.id,connected:d.gatt.connected,notifications:d.notifications,steps:d.steps,mode:d.mode}))};},
+    async settle({quietMs=100,timeout=60000}={}) {
+      const start=native.now();let readyAt=null;
+      for(;;){
+        const current=native.now();
+        if(document.readyState==='complete'&&pendingFetches===0){if(readyAt===null)readyAt=current;if(current-Math.max(readyAt,lastNetworkActivity)>=quietMs)return true;}else readyAt=null;
+        if(current-start>timeout)throw new Error('Page/network readiness timed out');
+        await new Promise(r=>native.timeout(r,10));
+      }
+    },
     async until(expression,{timeout=15000,step=20}={}) {const start=native.now();while(!(0,eval)(expression)){if(native.now()-start>timeout)throw new Error('Replay wait timed out: '+expression);await advance(step);await new Promise(r=>native.timeout(r,10));}return true;},
     async to(ms){if(!Number.isFinite(ms)||ms<0||ms>scenario.duration||ms%20!==0)throw new Error('to expects a 20 ms boundary within duration');if(ms>scenarioTime&&!running)throw new Error('Call play before to');if(ms<scenarioTime)throw new Error('Cannot replay backwards; reload the page');if(virtual)await advance(ms-scenarioTime);else await this.until('__replay.time >= '+Number(ms),{timeout:Math.max(15000,ms-scenarioTime+5000)});return scenarioTime;},
   };

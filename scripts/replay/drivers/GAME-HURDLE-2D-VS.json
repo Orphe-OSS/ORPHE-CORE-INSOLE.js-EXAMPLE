@@ -1,0 +1,78 @@
+{
+  "url": "GAME-HURDLE-2D-VS/index.html",
+  "status": "partial",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "game-hurdle-2d-vs.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#switch_ble0\")",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "eval": "document.querySelector(\"#start-btn\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "click": "#start-btn"
+    },
+    {
+      "advance": 100
+    }
+  ],
+  "probes": [
+    {
+      "name": "race",
+      "expr": "({players:[player1,player2].map(p=>({state:p.state,finished:p.finished,time:p.finishTime,hits:p.hits,ground:p.isGround,stamina:p.stamina,distance:p.position})),lastJump:lastJumpTime.slice(),result:[\"winner-time\",\"p1-final-time\",\"p2-final-time\"].map(id=>document.getElementById(id).textContent)})",
+      "at": [
+        2000,
+        10000,
+        12000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "lastJumpTime[0] > 0 && lastJumpTime[1] > 0 && lastJumpTime[0] !== lastJumpTime[1]",
+      "message": "Distinct sensor pitch must trigger jumps for both players"
+    }
+  ],
+  "screenshots": [
+    2000,
+    12000
+  ],
+  "notes": [
+    "Selectors: #switch_ble0, #switch_ble1, #start-btn; observed result text #winner-time, #p1-final-time, #p2-final-time.",
+    "Both CORE fixtures use different pitch periods/amplitudes. No keyboard movement or direct game calls.",
+    "Default accel threshold is 0.3 G against magnitude including gravity; stand can accelerate. Jump history, collisions and race records distinguish motion."
+  ],
+  "reason": "Existing collision bug prevents a normal result: max ballistic jump height 5^2/(2*16)=0.78125 m is below 0.84 m hurdle; every frame inside 0.5 m calls hitHurdle again. Observed 510 hits at 10 s and first hurdle stall. Input/jump diagnostics only."
+}

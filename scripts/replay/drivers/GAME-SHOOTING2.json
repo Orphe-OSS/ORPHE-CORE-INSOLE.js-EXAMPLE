@@ -1,0 +1,61 @@
+{
+  "url": "GAME-SHOOTING2/index.html",
+  "status": "ok",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "game-shooting2.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#switch_ble0\") && typeof player!==\"undefined\" && !!player",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "game",
+      "expr": "({over:isGameOver,score,lastShot:lastShotTime,x:player.position.x,y:player.position.y,shots:bullets.length,final:document.getElementById(\"final-score\").textContent})",
+      "at": [
+        1000,
+        2000,
+        6000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "lastShotTime>0",
+      "message": "Raw sensor pulses must fire lasers"
+    },
+    {
+      "expr": "isGameOver",
+      "message": "Reach game over and final score"
+    }
+  ],
+  "screenshots": [
+    2000,
+    6000
+  ],
+  "notes": [
+    "Selectors: #switch_ble0; observed #final-score. No bot mode, keyboard firing or page function calls.",
+    "The acc listener uses normalized values with threshold 1.5; this scenario intentionally uses three-axis 16 G boundary pulses to exercise firing, not realistic hand input.",
+    "Game-world player coordinates prove sensor steering; no CSS/layout probes.",
+    "Existing result mismatch: animate increments score after gameOver() captures final-score; observed final SCORE: 304 vs internal score 305."
+  ]
+}

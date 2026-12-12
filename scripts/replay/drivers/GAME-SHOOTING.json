@@ -1,0 +1,60 @@
+{
+  "url": "GAME-SHOOTING/index.html",
+  "status": "ok",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "game-shooting.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#switch_ble0\") && typeof player!==\"undefined\" && !!player",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "game",
+      "expr": "({over:isGameOver,x:player.x,missiles:missiles.length,enemies:enemies.length,roll:euler.roll})",
+      "at": [
+        1000,
+        4000,
+        8000,
+        30000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "isGameOver",
+      "message": "Reach game-over result after sensor play"
+    },
+    {
+      "expr": "missiles.length>0",
+      "message": "Sensor acceleration must create missiles"
+    }
+  ],
+  "screenshots": [
+    4000,
+    30000
+  ],
+  "notes": [
+    "Selector: #switch_ble0; the game starts on page load.",
+    "Game-world x is observed as sensor-driven movement, not canvas/layout geometry. No canvas hash."
+  ]
+}

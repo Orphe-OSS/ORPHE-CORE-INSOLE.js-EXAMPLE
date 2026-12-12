@@ -1,0 +1,89 @@
+{
+  "url": "GAME-BOXING/index.html",
+  "status": "ok",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "game-boxing.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && window.boxingGame",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#connectLeft"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#connectRight"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "eval": "document.querySelector(\"#startBtn\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "click": "#startBtn"
+    }
+  ],
+  "probes": [
+    {
+      "name": "round",
+      "expr": "({alerts:window.__replayAlerts.slice(),state:boxingGame.gameState,score:boxingGame.score,maxCombo:boxingGame.maxCombo,stats:boxingGame.punchStats,lastPunch:boxingGame.lastPunchTime,notes:boxingGame.currentNoteIndex,total:boxingGame.totalNotes,display:[\"score\",\"totalPunches\",\"successfulHits\",\"achievementRate\"].map(id=>document.getElementById(id).textContent)})",
+      "at": [
+        10000,
+        30000,
+        50000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "boxingGame.punchStats.successfulHits>0 && boxingGame.score>0",
+      "message": "Sensor punches must score notes"
+    },
+    {
+      "expr": "boxingGame.gameState===\"idle\" && boxingGame.currentNoteIndex===boxingGame.totalNotes",
+      "message": "Round must finish"
+    },
+    {
+      "expr": "boxingGame.lastPunchTime.left>0 && boxingGame.lastPunchTime.right>0 && boxingGame.lastPunchTime.left!==boxingGame.lastPunchTime.right",
+      "message": "Both hands must be independently driven"
+    }
+  ],
+  "screenshots": [
+    10000,
+    50000
+  ],
+  "notes": [
+    "Selectors: #connectLeft, #connectRight, #startBtn. Result/HUD #score, #totalPunches, #successfulHits, #achievementRate.",
+    "Different 4/3 Hz lateral translations generate threshold-crossing sensor punches. Default maxAcceleration=10 permits start without calibration; calibration not covered.",
+    "Completion alert is recorded in __replayAlerts and dismissed by initSource to avoid blocking the virtual timer. Full text is probed; final screenshot is the completed HUD, not the native modal. No scoring, sensor callback or game function is replaced."
+  ],
+  "initSource": "window.__replayAlerts=[]; window.alert=message=>window.__replayAlerts.push(String(message));",
+  "actions": [
+    {
+      "at": 0,
+      "eval": "document.querySelector(\"#gameArea\").scrollIntoView({behavior:\"instant\",block:\"start\"})"
+    }
+  ]
+}
