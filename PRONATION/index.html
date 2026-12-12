@@ -16,10 +16,29 @@
   <script src="../assets/js/example-shell.js" data-example="PRONATION" data-layout="stack" defer></script>
 </head>
 
-<body class="bg-dark text-light shell-theme shell-compact pilot-pronation">
+<body data-feedback="off" class="bg-dark text-light shell-theme shell-compact pilot-pronation">
   <div class="container shell-page" role="main">
-<header class="shell-intro"><div><span class="shell-eyebrow">PRONATION / GAIT TOOL</span><h1>足の傾きを、見てみます。</h1><p>着地時の足の傾き（プロネーション）を、角度と図で確かめます。<span class="shell-english" lang="en">Explore the foot’s tilt on landing: pronation, shown as angles and a diagram.</span></p></div><button type="button" class="shell-button shell-primary" data-shell-guide>あそびかた <span lang="en">/ How to</span> ↗</button></header><div class="shell-notices" data-shell-notices><p>接続する前に、あそびかたを確認してください。</p><p class="shell-environment-copy">Chrome / Edge · iOS: Bluefy</p></div><div class="shell-section-head"><span class="shell-eyebrow">01 / CONNECT</span><h2>CORE をつなぐ <span class="shell-english" lang="en">Connect your CORE</span></h2></div>
-    <div class="pilot-toolkit-labels"><label class="pilot-connect-label" for="switch_ble0">01 をつなぐ / Connect 01</label><label class="pilot-connect-label" for="switch_ble1">02 をつなぐ / Connect 02</label></div>
+    <header class="shell-intro">
+      <div>
+        <span class="shell-eyebrow" data-shell-only="ja">歩容を観察 / ORPHE CORE</span>
+        <span class="shell-eyebrow" data-shell-only="en" lang="en">GAIT / ORPHE CORE</span>
+        <h1>Pronation</h1>
+        <p data-shell-only="ja">歩いて、着地するときの足の傾きを図と角度で見ます。</p>
+        <p data-shell-only="en" lang="en">Walk and see how your feet tilt on landing, in angles and a diagram.</p>
+      </div>
+      <button type="button" class="shell-button" data-shell-guide><span data-shell-only="ja">使い方を見る</span><span data-shell-only="en" lang="en">How to use</span><span aria-hidden="true">↗</span></button>
+    </header>
+    <section class="pronation-connect" aria-labelledby="connect-heading">
+      <div class="pronation-step-head">
+        <span class="pronation-step" aria-hidden="true">1</span>
+        <h2 id="connect-heading"><span data-shell-only="ja">CORE を接続します</span><span data-shell-only="en" lang="en">Connect your CORE</span></h2>
+        <p data-shell-only="ja">1台から使えます。両足を見るときは2台をつなぎます。</p>
+        <p data-shell-only="en" lang="en">Start with one device; connect two to see both feet.</p>
+      </div>
+      <div class="pilot-toolkit-labels">
+        <label class="pilot-connect-label pronation-primary" for="switch_ble0"><span data-shell-only="ja">01 を接続 → 左の図</span><span data-shell-only="en" lang="en">Connect 01 → left diagram</span></label>
+        <label class="pilot-connect-label" for="switch_ble1"><span data-shell-only="ja">02 を接続 → 右の図</span><span data-shell-only="en" lang="en">Connect 02 → right diagram</span></label>
+      </div>
     <nav class="navbar bg-dark" style="font-size:1.2em;"> 
       <div id='toolkit_placeholder' class="container-fluid justify-content-between" style="padding:0px;margin:0px;">
         <!--<p class="align-bottom">SIMPLE VISUALIZATION SERIES</p>  --> 
@@ -30,27 +49,45 @@
   </div>
 
     </nav>
+      <div class="shell-notices" data-shell-notices></div>
+    </section>
 
     <div class="row mt-4">
       <div class="col-sm-12">
         
         
-        <div class="shell-section-head"><span class="shell-eyebrow">02 / OBSERVE</span><h2>着地時の傾き <span class="shell-english" lang="en">Tilt on landing</span></h2></div>
-        <p class="shell-note">未接続の 0° / NORMAL は初期表示です。CORE をつないで歩くと、受信した値を表示します。<span class="shell-english" lang="en">0° / NORMAL is the initial display. Connect your CORE and walk to see incoming values.</span></p>
+        <div class="shell-section-head pronation-observe">
+          <span class="pronation-step" aria-hidden="true">2</span>
+          <h2><span data-shell-only="ja">歩いて、変化を見ます</span><span data-shell-only="en" lang="en">Walk and watch</span></h2>
+          <p class="shell-note" data-shell-only="ja">受信前の 0°・NORMAL は初期値です。</p>
+          <p class="shell-note" data-shell-only="en" lang="en">Before data arrives, 0° / NORMAL are initial values.</p>
+        </div>
+        <div class="pronation-mobile-note">
+          <p data-shell-only="ja">図を見るときは、パソコンなどの広い画面を使ってください。小さい画面では図の文字が重なります。受信値は下の「数値を詳しく見る」で確認できます。</p>
+          <p data-shell-only="en" lang="en">Use a larger screen for the diagram: its labels overlap on small screens. You can still read incoming data under Detailed values below.</p>
+        </div>
     </div>
 
     <div class="container-sm mt-4">
-      <div class="pronation-chart-scroll shell-canvas-frame shell-light-surface" tabindex="0" role="region" aria-label="足の傾きの図。狭い画面では横にスクロールできます / Foot tilt diagram; scroll horizontally on narrow screens"><div id="canvas_placeholder">
+      <div class="pronation-chart-scroll shell-canvas-frame shell-light-surface" tabindex="0" role="region" aria-label="Pronation"><div id="canvas_placeholder">
       </div>
-      </div><p class="shell-note">細い線：履歴 ／ 太い線：移動平均。図は横にスクロールできます。<span class="shell-english" lang="en">Thin lines: history. Thick line: moving average. Scroll the diagram sideways on a small screen.</span></p>
+      </div>
+      <div class="pronation-legend">
+        <p data-shell-only="ja"><span class="legend-line" aria-hidden="true"></span>細い線：保存されている値 <span class="legend-line legend-average" aria-hidden="true"></span>太い線：平均</p>
+        <p data-shell-only="en" lang="en"><span class="legend-line" aria-hidden="true"></span>Thin lines: stored values <span class="legend-line legend-average" aria-hidden="true"></span>Thick line: average</p>
+        <span data-shell-only="ja">角度の単位：度（°）</span><span data-shell-only="en" lang="en">Angles in degrees (°)</span>
+      </div>
       <!-- <button id="stopNotifications" class="btn btn-light">Stop Notify</button> -->
       <hr>
   
-      <details class="shell-details"><summary>数値を詳しく見る <span lang="en">/ Detailed values</span></summary><p class="shell-note">Quat＝姿勢、Euler＝角度、Gyro＝回転、Acc＝加速度。空欄は値がまだ表示されていません。<span class="shell-english" lang="en">Quat: orientation; Euler: angles; Gyro: rotation; Acc: acceleration. Empty cells have no displayed value yet.</span></p><div class="row small">
+      <details class="shell-details pronation-values"><summary><span data-shell-only="ja">数値を詳しく見る</span><span data-shell-only="en" lang="en">Detailed values</span></summary>
+        <p class="shell-note" data-shell-only="ja">Quat＝姿勢、Euler＝角度、Gyro＝回転、Acc＝加速度です。空欄にはまだ値が表示されていません。</p>
+        <p class="shell-note" data-shell-only="en" lang="en">Quat: orientation; Euler: angles; Gyro: rotation; Acc: acceleration. Empty cells have no displayed value yet.</p>
+        <div class="row small">
         <div class="col-6">
           <div class="card text-white bg-dark mt-4" style="font-size:0.5em">
             <div class="card-header">
-              Device Name: <span id="device_name0"> </span> (<span id="uuid_name0"> </span>)
+              <span data-shell-only="ja">01 のデバイス：</span><span data-shell-only="en" lang="en">Device 01: </span><span id="device_name0"> </span> (<span id="uuid_name0"> </span>)
             </div>
   
             <div class="card-body">
@@ -199,7 +236,7 @@
         <div class="col-6">
           <div class="card text-white bg-dark mt-4" style="font-size:0.5em">
             <div class="card-header">
-              Device Name: <span id="device_name1"> </span> (<span id="uuid_name1"> </span>)
+              <span data-shell-only="ja">02 のデバイス：</span><span data-shell-only="en" lang="en">Device 02: </span><span id="device_name1"> </span> (<span id="uuid_name1"> </span>)
             </div>
   
             <div class="card-body">
@@ -348,11 +385,18 @@
       </div>
   
       </details>
-      <details class="shell-details"><summary>この図について <span lang="en">/ About the diagram</span></summary><p>接地開始から足裏が地面につくまでの傾きの変化を表示します。中足部からの接地では 0° になります。このサンプルでは 20° 以上を OVER PRONATION、−20° 以下を OVER SUPINATION と区分しています。<span class="shell-english" lang="en">The value describes angle change from initial contact to foot flat (0° for midfoot landings). This example labels angles ≥20° as OVER PRONATION and ≤−20° as OVER SUPINATION.</span></p><a href="https://media.orphe.io/keyword/pronation">プロネーションの説明 / About pronation ↗</a></details>
-      <hr>
+      <details class="shell-details"><summary><span data-shell-only="ja">図の読み方・分類について</span><span data-shell-only="en" lang="en">Reading the diagram and categories</span></summary>
+        <p data-shell-only="ja">図の Last 5 values は保存されている5つの値、Moving Average はその平均です。接地開始から足裏が地面につくまでの傾きの変化を表示します。中足部からの接地では 0° になります。</p>
+        <p data-shell-only="en" lang="en">Last 5 values shows the five stored values; Moving Average shows their mean. The angle describes the change from initial contact to foot flat (0° for midfoot landings).</p>
+        <p data-shell-only="ja">このサンプルでは平均が 20° 以上を OVER PRONATION、−20° 以下を OVER SUPINATION と表示します。NORMAL などの文字は、このサンプルの区分です。</p>
+        <p data-shell-only="en" lang="en">This example labels an average of ≥20° as OVER PRONATION and ≤−20° as OVER SUPINATION. Labels such as NORMAL are categories used by this example.</p>
+        <a class="pronation-reference" href="https://media.orphe.io/keyword/pronation"><span data-shell-only="ja">プロネーションの説明 ↗</span><span data-shell-only="en" lang="en">About pronation ↗</span></a>
       <footer class="text-center small">
         &copy; 2022 Yuya Kikukawa
       </footer>
+      </details>
+      <hr>
+
   
     </div>
 

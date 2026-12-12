@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "Air Walker",
+    "en": "Air Walker"
+  },
+  "summary": {
+    "ja": "足の動きから活動量と歩数を表示するダッシュボードです。",
+    "en": "A dashboard showing activity and step counts from foot movement."
+  },
+  "placement": {
+    "ja": "活動量・歩数を見る",
+    "en": "Activity & step dashboard"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台。接続枠は01です。",
+      "en": "One ORPHE CORE, using connection slot 01."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "足の動きを見ます",
+      "en": "Observe foot movement"
+    },
+    "text": {
+      "ja": "CORE を靴につけて使います。装着方向や左右に関する説明は、このサンプルにはありません。",
+      "en": "Use the CORE on your shoe. This sample does not specify an orientation or left/right placement."
+    }
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "CORE をつなぎます",
+        "en": "Connect the CORE"
+      },
+      "text": {
+        "ja": "01 のスイッチを入れ、CORE を選びます。",
+        "en": "Turn on switch 01 and select a CORE."
+      }
+    },
+    {
+      "title": {
+        "ja": "足を動かします",
+        "en": "Move your foot"
+      },
+      "text": {
+        "ja": "動きのデータを受信すると活動量が更新され、条件に合うと歩数が増えます。開始ボタンはありません。",
+        "en": "Activity updates as movement data arrives; the step count increases when the criteria are met. There is no start button."
+      }
+    },
+    {
+      "title": {
+        "ja": "必要に応じて設定・履歴を開きます",
+        "en": "Open settings or history"
+      },
+      "text": {
+        "ja": "判定の割合、最短間隔、換算係数は「検出・換算の設定」から調整できます。",
+        "en": "Adjust the threshold, minimum interval and conversion factors in Detection & conversion settings."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "動き → 活動量・歩数",
+        "en": "Movement → activity & steps"
+      },
+      "text": {
+        "ja": "活動量は加速度の変化から計算します。歩数はこのページ独自の判定で、実際の歩数と一致する保証はありません。",
+        "en": "Activity is calculated from changes in acceleration. The page’s own step detector is not guaranteed to match actual steps."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "Tab で接続と設定に移動できます。数値欄は直接入力できます。動きの入力には実機が必要です。",
+    "en": "Use Tab for connection and settings. Numeric fields accept direct input. Movement input requires a real device."
+  },
+  "numbers": [
+    {
+      "title": {
+        "ja": "0 は初期表示です",
+        "en": "Zero is the initial display"
+      },
+      "text": {
+        "ja": "活動量はセンサー受信前は空欄です。歩数・換算値の0は測定結果ではありません。以前の記録がある場合は、その値を表示します。",
+        "en": "Activity starts blank. Initial zero counts and estimates are not measurements. Existing saved records are restored when available."
+      }
+    },
+    {
+      "title": {
+        "ja": "熱量と距離は換算値です",
+        "en": "Energy and distance are estimates"
+      },
+      "text": {
+        "ja": "カウント数に設定の係数を掛けます。単位表記は元のページに合わせて cal と km です。",
+        "en": "These multiply the count by the configured factors. Unit labels remain cal and km as in the original page."
+      }
+    },
+    {
+      "title": {
+        "ja": "自動で記録します",
+        "en": "Records are saved automatically"
+      },
+      "text": {
+        "ja": "カウント時に今日の記録をこのブラウザへ保存します。固定の終了画面はありません。",
+        "en": "Today’s record is saved in this browser when a count is detected. There is no fixed finish screen."
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "歩数が合いません",
+        "en": "The count looks wrong"
+      },
+      "text": {
+        "ja": "「検出・換算の設定」の判定の割合と最短間隔を確認します。↻ で各項目の初期値に戻せます。",
+        "en": "Check Threshold and Interval in settings. Each ↻ restores that field’s default."
+      }
+    },
+    {
+      "title": {
+        "ja": "接続が切れました",
+        "en": "Disconnected"
+      },
+      "text": {
+        "ja": "元の実装は案内を出した後にページを読み直します。01 から接続し直します。",
+        "en": "The original implementation shows an alert and reloads the page. Connect again with 01."
+      }
+    },
+    {
+      "title": {
+        "ja": "記録を消す前に",
+        "en": "Before erasing records"
+      },
+      "text": {
+        "ja": "「記録を消す」は、このサイトのほかのページを含む保存データも消去します。確認画面で取り消せます。",
+        "en": "Erase data also clears saved data for other pages on this site. You can cancel at the confirmation dialog."
+      }
+    }
+  ],
+  "sources": [
+    "README.md: 使うデータ / 必要なORPHE CORE数",
+    "sketch.js: acc listener, showStepsNumber, getCalorie, getDistance, saveWorkout, loadHistory, saveParameters, onDisconnect",
+    "index.html: original settings values, eraseTodayWorkout",
+    "chart_and_gauge_design.js: opts",
+    "../docs/EXAMPLE-INVENTORY.md: AIRWALKER",
+    "../catalog.json: airwalker"
+  ]
+}

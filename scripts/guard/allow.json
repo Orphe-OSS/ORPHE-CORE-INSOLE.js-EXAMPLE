@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "example": "AIRWALKER",
+    "file": "AIRWALKER/index.html",
+    "reason": "sketch.js:134 の resetParameters(dom_id, value) は呼び出し側が渡す id セレクタ（#threshold / #interval / #cal_per_step / #km_per_step）だけで要素を引く。4 つの呼び出しと 4 つの input（type・class・value・id・onchange）は base と head で一致（照合済み）。構造の変更はカード枠と折りたたみ（details）の追加だけ。",
+    "hash-of-diff": "08c2f7db1b9206a14b6234ed001089d7d4c443330287d7db088251018bd15117"
+  }
+]

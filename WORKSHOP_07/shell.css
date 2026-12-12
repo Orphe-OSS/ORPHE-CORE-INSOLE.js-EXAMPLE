@@ -1,0 +1,59 @@
+/* A fixed-size p5 chart keeps its original pixels and input coordinates. */
+.workshop-page .shell-intro h1 { font-family: var(--display); font-size: clamp(30px, 3.5vw, 44px); letter-spacing: 0; }
+.workshop-page .workshop-workspace { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 8px; }
+.workshop-page .workshop-step-head { display: flex; align-items: center; gap: 12px; }
+.workshop-page .workshop-number { color: var(--cyan); font: 28px/1 var(--display); }
+.workshop-page .workshop-step-head h2 { font: 700 18px/1.5 var(--body); margin: 0; }
+.workshop-page .workshop-connect { padding: 20px; border-radius: 10px; }
+.workshop-page .workshop-requirement { color: var(--mute); font-size: 13px; margin: 8px 0 16px; }
+.workshop-page .workshop-connect-label { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 16px; background: var(--grad); color: var(--bg); border-radius: 4px; font-weight: 700; cursor: pointer; }
+.workshop-page #toolkit_placeholder { padding: 6px 0; }
+.workshop-page [id^="core_toolkit"] { margin: 0 !important; }
+/* The SDK makes these actions invisible until connected; avoid an empty row. */
+.workshop-page #toolkit_placeholder [id^="ui"][style*="visibility: hidden"] { display: none; }
+.workshop-page #ble-support-message { display: none !important; } /* The shared notice includes all supported browsers. */
+.workshop-page .shell-notices { font-size: 13px; border-bottom: 0; }
+.workshop-page .workshop-instructions { list-style: none; padding: 0; margin: 16px 0 0; border-top: 1px solid var(--line); }
+.workshop-page .workshop-instructions li { margin-top: 16px; }
+.workshop-page .workshop-instructions strong { display: block; font-size: 14px; }
+.workshop-page .workshop-instructions p { margin: 4px 0 0; font-size: 13px; color: var(--mute); }
+.workshop-page .workshop-ready-note { font-size: 13px; color: var(--soft); margin: 10px 0 14px; }
+.workshop-page .workshop-chart-layout { display: grid; grid-template-columns: 400px minmax(0, 1fr); align-items: start; gap: 22px; }
+.workshop-page .workshop-chart, .workshop-page .workshop-observe { min-width: 0; }
+.workshop-page .workshop-canvas { width: 400px; max-width: 100%; border: 0; outline: 1px solid var(--line-2); border-radius: 6px; overflow: auto; }
+.workshop-page .workshop-canvas canvas { display: block; max-width: none; }
+.workshop-page #workshop-chart-help { font-size: 12px; margin: 12px 0 0; }
+.workshop-page .workshop-legend h3 { font-size: 14px; margin: 0 0 14px; color: var(--ink); }
+.workshop-page .workshop-legend dl { margin: 0; }
+.workshop-page .workshop-legend dl > div { padding: 14px 0; border-top: 1px solid var(--line); }
+.workshop-page .workshop-legend dt { font-size: 13px; color: var(--ink); }
+.workshop-page .workshop-legend dd { margin: 8px 0 0; font-size: 13px; color: var(--soft); }
+.workshop-page .workshop-swatch { display: inline-block; vertical-align: middle; width: 16px; height: 4px; margin-right: 8px; }
+.workshop-page .signal { background: #04060f; outline: 1px solid var(--mute); }
+.workshop-page .components { background: #ff0000; }
+.workshop-page .spectrum { background: #00c800; }
+.workshop-page .workshop-legend > .shell-note { margin-top: 10px; font-size: 12px; }
+.workshop-page .shell-details { margin-top: 28px; scroll-margin-top: calc(var(--shell-bar-height) + 12px); }
+.workshop-page .shell-details:not([open]) { padding-bottom: 0; }
+.workshop-page .shell-details .shell-actions { margin-top: 20px; }
+@media (max-width: 1199px) {
+ .workshop-page .workshop-workspace { grid-template-columns: 280px minmax(0, 1fr); gap: 24px; }
+ .workshop-page .workshop-chart-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+ .workshop-page .workshop-legend dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+@media (max-width: 767px) {
+ .workshop-page .workshop-workspace { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+ .workshop-page .workshop-connect { padding: 18px; }
+ .workshop-page .workshop-instructions { display: grid; grid-template-columns: 1fr; gap: 0; }
+ .workshop-page .workshop-legend dl { grid-template-columns: 1fr; gap: 0; }
+ .workshop-page .workshop-legend dl > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; }
+ .workshop-page .workshop-legend dd { margin: 0; }
+ .workshop-page .shell-intro > .shell-button { margin-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .workshop-page * { scroll-behavior: auto !important; }
+}
+
+.workshop-page .workshop-observe, .workshop-page .workshop-canvas { scroll-margin-top: calc(var(--shell-bar-height) + 12px); }
+.workshop-page.shell-no-bluetooth .workshop-connect-label { background: var(--panel); color: var(--mute); outline: 1px solid var(--line); cursor: not-allowed; }
+.workshop-page.shell-no-bluetooth .shell-intro > .shell-button { background: var(--grad); color: var(--bg); border-color: transparent; }

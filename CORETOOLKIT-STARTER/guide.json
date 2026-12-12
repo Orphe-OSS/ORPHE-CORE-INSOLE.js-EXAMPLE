@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "CoreToolkit Starter",
+    "en": "CoreToolkit Starter"
+  },
+  "summary": {
+    "ja": "CORE を傾けたり歩いたりして、センサーの数値を確かめる開発用ひな形です。",
+    "en": "A development template for checking sensor values as you tilt your CORE or walk."
+  },
+  "placement": {
+    "ja": "センサー表示・開発のひな形",
+    "en": "Sensor monitor & development template"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台。01・02 の接続欄があります。",
+      "en": "Two ORPHE CORE devices, using connection slots 01 and 02."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "まずは傾きから",
+      "en": "Start with a tilt"
+    },
+    "text": {
+      "ja": "手元で CORE を傾けると姿勢・角度の値を確認できます。歩容の確認には靴で使います。",
+      "en": "Tilt your CORE in your hand to check orientation and angle values. Use it on your shoes to observe gait data."
+    }
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01 を接続します",
+        "en": "Connect 01"
+      },
+      "text": {
+        "ja": "01 のスイッチを入れて CORE を選びます。",
+        "en": "Turn on switch 01 and choose a CORE."
+      }
+    },
+    {
+      "title": {
+        "ja": "02 を接続します",
+        "en": "Connect 02"
+      },
+      "text": {
+        "ja": "02 では別の CORE を選びます。番号は接続枠です。",
+        "en": "Choose a different CORE for 02. These numbers identify connection slots."
+      }
+    },
+    {
+      "title": {
+        "ja": "数値の表を開きます",
+        "en": "Open the value tables"
+      },
+      "text": {
+        "ja": "「センサーの数値を見る」を開き、CORE を傾けます。空欄はその値がまだ表示されていない状態です。",
+        "en": "Open View sensor values and tilt your CORE. Blank cells have no displayed value yet."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "動き → 数値",
+        "en": "Movement → values"
+      },
+      "text": {
+        "ja": "姿勢、角度、加速度、回転、歩容などを2台分の表に表示します。",
+        "en": "The two tables show orientation, angles, acceleration, rotation and gait values."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "接続スイッチと表の開閉はキーボードで操作できます。センサー値の更新には実機が必要です。",
+    "en": "Use the keyboard for connection switches and table disclosure. Updating sensor values requires real devices."
+  },
+  "numbers": [
+    {
+      "title": {
+        "ja": "描画領域はひな形です",
+        "en": "The canvas is a placeholder"
+      },
+      "text": {
+        "ja": "灰色の p5.js 領域は固定の説明を表示します。センサーで動く描画は実装されていません。狭い画面では固定の英語が切れる場合があります。",
+        "en": "The gray p5.js canvas displays a fixed message. Sensor-driven graphics are not implemented. Its fixed English text can be clipped on narrow screens."
+      }
+    },
+    {
+      "title": {
+        "ja": "Acc の単位は G です",
+        "en": "Acc is in G"
+      },
+      "text": {
+        "ja": "Acc は converted_acc の値です。ほかの欄も、それぞれのデータを受信すると更新されます。",
+        "en": "Acc displays converted_acc. Other fields update when their corresponding data arrives."
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "表が空欄です",
+        "en": "The tables are blank"
+      },
+      "text": {
+        "ja": "接続UIと CORE を確認します。すべての欄が同時に更新されるとは限りません。",
+        "en": "Check the connection UI and CORE. Not every field necessarily updates at the same time."
+      }
+    },
+    {
+      "title": {
+        "ja": "選択を取り消しました",
+        "en": "You cancelled the chooser"
+      },
+      "text": {
+        "ja": "接続状態を確認し、使う接続枠のスイッチから選び直します。",
+        "en": "Check the connection state, then select again using that slot’s switch."
+      }
+    }
+  ],
+  "sources": [
+    "README.md: 使うデータ / 必要なORPHE CORE数",
+    "sketch.js: setup, draw, windowResized, window.onload and sensor subscriptions",
+    "../docs/EXAMPLE-INVENTORY.md: CORETOOLKIT-STARTER",
+    "../catalog.json: coretoolkit-starter"
+  ]
+}

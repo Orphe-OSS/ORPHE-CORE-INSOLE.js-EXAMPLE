@@ -1,8 +1,8 @@
 {
   "version": 1,
   "title": {
-    "ja": "着地するときの、足の傾きを見ます",
-    "en": "See how the foot tilts on landing"
+    "ja": "Pronation",
+    "en": "Pronation"
   },
   "summary": {
     "ja": "歩容データのプロネーション（着地時の足の傾き）を、角度と図で表示します。",
@@ -77,8 +77,8 @@
   "numbers": [
     {
       "title": {
-        "ja": "Last 5 values / Moving Average",
-        "en": "Last 5 values / Moving Average"
+        "ja": "履歴と平均の角度",
+        "en": "Stored angles and their average"
       },
       "text": {
         "ja": "履歴配列の5つの値と、その平均です。角度の単位は °（度）です。",
@@ -139,6 +139,16 @@
       "text": {
         "ja": "どちらの CORE を01・02に接続したかを確認します。このページの図はスロット番号で表示先が決まります。",
         "en": "Check which CORE was connected as 01 and 02. This page assigns its diagrams by slot number."
+      }
+    },
+    {
+      "title": {
+        "ja": "図の文字が重なります",
+        "en": "Diagram labels overlap"
+      },
+      "text": {
+        "ja": "図の確認にはパソコンなどの広い画面を使ってください。小さい画面でも「数値を詳しく見る」で受信値を読めます。",
+        "en": "Use a larger screen for the diagram. On a small screen, open Detailed values to read incoming data."
       }
     }
   ],
