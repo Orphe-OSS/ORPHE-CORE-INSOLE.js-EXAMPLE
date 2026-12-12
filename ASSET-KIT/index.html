@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="description" content="ORPHEのバーチャルスポーツ向け3D素材。キャラクター・会場・小道具を組み合わせ、コードと一緒に持ち出せます。">
+  <title>Virtual Sports Asset Kit · ORPHE</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+  <script src="../assets/js/site-analytics.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-ja="本文へ" data-en="Skip to content">本文へ</a>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="ORPHE examples"><img src="icon.svg" width="32" height="32" alt="">ORPHE <span> / ASSET KIT</span></a>
+    <nav aria-label="Main navigation">
+      <a href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/start/" data-door="start" data-ja="はじめる" data-en="Get started">はじめる</a>
+      <a href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/play/" data-door="play" data-ja="あそぶ" data-en="Play">あそぶ</a>
+      <a href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/develop/" data-door="build" data-ja="つくる" data-en="Build">つくる</a>
+    </nav>
+    <button id="language" aria-label="Switch to English">EN</button>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div><p class="eyebrow">VIRTUAL SPORTS / OPEN WORKBENCH</p><h1><span data-ja="次のスポーツを、" data-en="Your next sport">次のスポーツを、</span><span data-ja="ここから。" data-en="starts here.">ここから。</span></h1><p class="lead" data-ja="キャラクター、会場、小道具。選んで、組み合わせて、あなたのゲームへ。センサーなしで試せます。" data-en="Characters, venues and props. Pick, compose and bring them into your game. No sensor needed to explore.">キャラクター、会場、小道具。選んで、組み合わせて、あなたのゲームへ。センサーなしで試せます。</p></div>
+      <div class="hero-meta"><strong id="asset-count">—</strong><span>PROCEDURAL ASSETS</span><small>METRES · Y UP · THREE.JS</small></div>
+    </section>
+    <div class="workspace-nav"><div role="group" aria-label="Workspace"><button id="asset-mode" class="active" aria-pressed="true" data-ja="01 素材を見る" data-en="01 Explore assets">01 素材を見る</button><button id="composer-mode" aria-pressed="false" data-ja="02 シーンをつくる" data-en="02 Compose a scene">02 シーンをつくる</button></div><a href="#docs" data-ja="使い方 ↗" data-en="Guide ↗">使い方 ↗</a></div>
+    <p id="notice" class="notice" role="status" aria-live="polite" data-ja="素材を読み込んでいます…" data-en="Loading assets…">素材を読み込んでいます…</p>
+    <section id="workbench" aria-label="Asset workbench">
+      <div class="preview-column">
+        <div class="preview-top"><div><span class="eyebrow" id="current-kind">ASSET PREVIEW</span><h2 id="current-name" tabindex="-1" data-ja="素材を選んでください" data-en="Choose an asset">素材を選んでください</h2></div><span id="health" class="badge pending">—</span></div>
+        <div class="preview" id="preview"><div id="anchor-labels" aria-hidden="true"></div><p id="webgl-message" hidden></p><div class="preview-mark">ORPHE / VS KIT</div><output id="render-stats" aria-label="Render statistics">—</output></div>
+        <div class="camera-toolbar" role="group" aria-label="Camera views"><button data-view="default" data-ja="全体" data-en="Frame">全体</button><button data-view="front" data-ja="正面" data-en="Front">正面</button><button data-view="side" data-ja="側面" data-en="Side">側面</button><button data-view="top" data-ja="上面" data-en="Top">上面</button><button id="zoom-in" aria-label="Zoom in">＋</button><button id="zoom-out" aria-label="Zoom out">−</button></div>
+        <p class="hint" data-ja="ドラッグで回転・ホイールで拡大。キーボードでは表示枠を選び、矢印キー / ＋ / − / Home を使えます。" data-en="Drag to orbit, scroll to zoom. Focus the canvas and use arrow keys / + / − / Home.">ドラッグで回転・ホイールで拡大。キーボードでは表示枠を選び、矢印キー / ＋ / − / Home を使えます。</p>
+        <div class="display-options">
+          <label><input type="checkbox" id="show-anchors"><span data-ja="配置点・関節" data-en="Anchors">配置点・関節</span></label>
+          <label><input type="checkbox" id="wireframe"><span data-ja="ワイヤー" data-en="Wireframe">ワイヤー</span></label>
+          <label><input type="checkbox" id="show-bounds"><span data-ja="外形" data-en="Bounds">外形</span></label>
+          <label><input type="checkbox" id="show-grid" checked><span data-ja="グリッド" data-en="Grid">グリッド</span></label>
+          <label><input type="checkbox" id="show-reference"><span data-ja="1.7 m 人形" data-en="1.7 m figure">1.7 m 人形</span></label>
+          <label class="light-label"><span data-ja="照明" data-en="Lighting">照明</span><select id="lighting"><option value="studio" data-ja="スタジオ" data-en="Studio">スタジオ</option><option value="asset" data-ja="素材の照明のみ" data-en="Asset lights only">素材の照明のみ</option><option value="day" data-ja="昼" data-en="Day">昼</option><option value="sunset" data-ja="夕方" data-en="Sunset">夕方</option><option value="night" data-ja="夜" data-en="Night">夜</option></select></label>
+        </div>
+      </div>
+      <aside class="inspector">
+        <div id="asset-panel">
+          <p class="eyebrow">CUSTOMISE / REUSE</p><p id="current-summary"></p>
+          <dl id="asset-stats" class="stat-pairs"></dl>
+          <details open><summary data-ja="素材の設定" data-en="Asset options">素材の設定</summary><div id="option-controls" class="controls"></div><button id="reset-options" class="text-button" data-ja="初期値に戻す" data-en="Reset options">初期値に戻す</button></details>
+          <div id="animation-controls" hidden><label><span data-ja="動き" data-en="Animation">動き</span><select id="animation"></select></label><div class="inline-controls"><button id="play" data-ja="再生" data-en="Play">再生</button><label><span data-ja="速度" data-en="Speed">速度</span><input id="speed" type="number" min="0.1" max="3" step="0.1" value="1"></label></div><label><span data-ja="時刻（秒）" data-en="Time (seconds)">時刻（秒）</span><input id="scrub" type="range" min="0" max="8" value="0" step="0.02"></label><small data-ja="時刻を戻すと素材を再生成します。" data-en="Seeking backward recreates the asset.">時刻を戻すと素材を再生成します。</small></div>
+          <div id="state-controls" hidden><p class="label" data-ja="状態を変更" data-en="Live state">状態を変更</p><div id="state-fields" class="controls"></div></div>
+          <details id="validation"><summary data-ja="検証結果・配置点" data-en="Validation & anchors">検証結果・配置点</summary><ul id="problems"></ul><ul id="anchor-list" class="mono"></ul></details>
+        </div>
+        <div id="composer-panel" hidden>
+          <p class="eyebrow">SCENE COMPOSER</p><p data-ja="会場を選び、配置点に素材を追加します。座標はメートルです。" data-en="Choose a venue and add assets at its anchors. Coordinates are in metres.">会場を選び、配置点に素材を追加します。座標はメートルです。</p>
+          <label><span data-ja="会場" data-en="Venue">会場</span><select id="scene-venue"></select></label>
+          <div class="two-cols"><label><span data-ja="空・背景" data-en="Sky / environment">空・背景</span><select id="scene-sky"></select></label><label><span data-ja="時間帯" data-en="Time">時間帯</span><select id="scene-time"><option value="night" data-ja="夜" data-en="Night">夜</option><option value="sunset" data-ja="夕方" data-en="Sunset">夕方</option><option value="day" data-ja="昼" data-en="Day">昼</option></select></label></div>
+          <label><span data-ja="追加する素材" data-en="Asset to add">追加する素材</span><select id="scene-add-asset"></select></label>
+          <label><span data-ja="配置点" data-en="Place at anchor">配置点</span><select id="scene-anchor"></select></label>
+          <button id="scene-add" data-ja="＋ シーンに追加" data-en="+ Add to scene">＋ シーンに追加</button>
+          <ol id="scene-items"></ol><button id="scene-play" data-ja="動きを再生" data-en="Play animations">動きを再生</button>
+          <p class="hint" data-ja="素材の設定は「素材を見る」で編集してから追加できます。会場を変えると追加素材の位置は保たれます。" data-en="Customise an asset in Explore before adding it. Changing venue keeps added objects at their current positions.">素材の設定は「素材を見る」で編集してから追加できます。会場を変えると追加素材の位置は保たれます。</p>
+        </div>
+        <div class="export-tools"><button id="copy-code" class="primary" data-ja="コードを使う ↗" data-en="Use this code ↗">コードを使う ↗</button><div class="two-cols"><button id="export-glb">↓ GLB</button><button id="export-png">↓ PNG</button></div><label class="check-label"><input id="transparent" type="checkbox"><span data-ja="PNGの背景を透明に" data-en="Transparent PNG">PNGの背景を透明に</span></label><button id="sensor-starter" class="text-button" data-ja="センサー接続付きスターター" data-en="Starter with sensor connections">センサー接続付きスターター</button><small data-ja="GLBは現在の形状・姿勢です。動きのロジックはコードで持ち出せます。" data-en="GLB captures geometry and the current pose. Export code to keep animation logic.">GLBは現在の形状・姿勢です。動きのロジックはコードで持ち出せます。</small></div>
+      </aside>
+    </section>
+    <section id="catalogue" class="catalogue" aria-labelledby="catalogue-heading">
+      <div class="section-heading"><div><p class="eyebrow">THE COLLECTION</p><h2 id="catalogue-heading" data-ja="使いたい素材を見つける" data-en="Find your building blocks">使いたい素材を見つける</h2></div><label class="search-label"><span data-ja="素材を検索" data-en="Search assets">素材を検索</span><input id="search" type="search" placeholder="名前 / タグ / ID" autocomplete="off"></label></div>
+      <div id="filters" class="filters" role="group" aria-label="Asset kind"></div><p id="result-count" class="hint" role="status"></p><div id="cards"></div>
+    </section>
+    <section id="docs" class="docs" aria-labelledby="docs-heading">
+      <p class="eyebrow">BUILD SOMETHING THAT MOVES</p><h2 id="docs-heading" data-ja="素材から、動くゲームへ。" data-en="From assets to a game in motion.">素材から、動くゲームへ。</h2>
+      <div class="doc-grid">
+        <article><span class="doc-number">01 / IMPORT</span><h3 data-ja="必要な素材だけ読み込む" data-en="Import just what you need">必要な素材だけ読み込む</h3><p data-ja="素材はJavaScriptで形をつくります。素材の「コードを使う」から読み込み例をコピーできます。シーン作成では、そのまま保存できるHTMLを出力します。" data-en="Each module builds its geometry in JavaScript. Use “Use this code” for an import example, or export a complete HTML page from the composer.">素材はJavaScriptで形をつくります。素材の「コードを使う」から読み込み例をコピーできます。シーン作成では、そのまま保存できるHTMLを出力します。</p><pre><code>const instance = asset.create(THREE, options);
+scene.add(instance.object);
+instance.update?.(dt, elapsedSeconds);
+// On teardown:
+scene.remove(instance.object);
+instance.dispose();</code></pre></article>
+        <article><span class="doc-number">02 / CONVENTIONS</span><h3 data-ja="位置と大きさをそろえる" data-en="One shared coordinate system">位置と大きさをそろえる</h3><p data-ja="単位はメートル、上向きはY軸、地面はy = 0です。キャラクターは約1.7 mで、足の間が原点、正面は+Zです。anchorsは関節や配置点の名前付き一覧です。" data-en="Units are metres, Y is up, and ground is y = 0. Characters are about 1.7 m tall, with the origin between their feet, facing +Z. Anchors name joints and useful placement points.">単位はメートル、上向きはY軸、地面はy = 0です。キャラクターは約1.7 mで、足の間が原点、正面は+Zです。anchorsは関節や配置点の名前付き一覧です。</p><p data-ja="同じseed（形や配置を決める番号）と設定で、同じ素材を再現できます。会場には照明と推奨カメラ位置が含まれます。" data-en="The same seed and options reproduce the same asset. Venues include lighting and a suggested camera position.">同じseed（形や配置を決める番号）と設定で、同じ素材を再現できます。会場には照明と推奨カメラ位置が含まれます。</p></article>
+        <article><span class="doc-number">03 / SENSOR INPUT</span><h3 data-ja="ORPHE COREの動きをつなぐ" data-en="Connect motion from ORPHE CORE">ORPHE COREの動きをつなぐ</h3><p data-ja="スターターは2台分の接続ボタンと加速度・角速度の受け口を用意します。取り付け方向と基準姿勢を合わせ、ゲームに必要な角度へ変換する部分は自分の用途に合わせて実装します。加速度をそのまま関節角度にはできません。" data-en="The starter provides two connection buttons and acceleration / angular velocity inputs. Calibrate mounting axes and a neutral pose, then implement the mapping for your game. Acceleration is not a joint angle.">スターターは2台分の接続ボタンと加速度・角速度の受け口を用意します。取り付け方向と基準姿勢を合わせ、ゲームに必要な角度へ変換する部分は自分の用途に合わせて実装します。加速度をそのまま関節角度にはできません。</p><pre><code>// Calibrated angles from your game, in radians.
+const euler = new THREE.Euler();
+euler.set(footPitch, 0, 0);
+character.setJoint?.('footL', euler);
+// Direct joint access: character.anchors.footL
+// Check the module's override / release API.</code></pre><p data-ja="センサー接続はChrome / Edge（PC・Android）、iOSではBluefyを使います。この素材ページの閲覧にWeb Bluetoothは不要です。" data-en="For sensors, use Chrome / Edge on desktop or Android, or Bluefy on iOS. Browsing this kit does not require Web Bluetooth.">センサー接続はChrome / Edge（PC・Android）、iOSではBluefyを使います。この素材ページの閲覧にWeb Bluetoothは不要です。</p></article>
+        <article><span class="doc-number">04 / CONTRIBUTE</span><h3 data-ja="次の人が使いやすい素材に" data-en="Make the next asset reusable">次の人が使いやすい素材に</h3><p data-ja="モジュールはthree.jsを直接読み込まず、create(THREE, options)で受け取ります。日英の説明、設定、object・anchors・bounds・stats・disposeを用意します。共有レジストリを使うと、種類やIDで素材を探せます。" data-en="Modules receive three.js in create(THREE, options), rather than importing it. Supply bilingual descriptions, options, object, anchors, bounds, stats and dispose. The shared registry supports lookup by ID and kind.">モジュールはthree.jsを直接読み込まず、create(THREE, options)で受け取ります。日英の説明、設定、object・anchors・bounds・stats・disposeを用意します。共有レジストリを使うと、種類やIDで素材を探せます。</p><table><caption data-ja="描画の目安（契約上限）" data-en="Rendering budgets">描画の目安（契約上限）</caption><thead><tr><th data-ja="種類" data-en="Kind">種類</th><th data-ja="三角形" data-en="Triangles">三角形</th><th data-ja="描画回数" data-en="Draw calls">描画回数</th></tr></thead><tbody><tr><td data-ja="キャラクター" data-en="Character">キャラクター</td><td>6,000</td><td>12</td></tr><tr><td data-ja="会場" data-en="Venue">会場</td><td>150,000</td><td>150</td></tr><tr><td data-ja="小道具" data-en="Prop">小道具</td><td>3,000</td><td>—</td></tr></tbody></table><p data-ja="生成は300 ms以内、画像は1024²以下を目標にします。検証済み表示はプログラム上の契約チェックで、実機動作の保証ではありません。" data-en="Target creation within 300 ms and textures no larger than 1024². A healthy badge means contract checks passed, not physical-device validation.">生成は300 ms以内、画像は1024²以下を目標にします。検証済み表示はプログラム上の契約チェックで、実機動作の保証ではありません。</p><a href="../assets/vs-kit/README.md" data-ja="開発ガイドを読む ↗" data-en="Read the development guide ↗">開発ガイドを読む ↗</a></article>
+      </div>
+      <p class="licence" data-ja="ライセンスは未定（リポジトリの方針に従います）" data-en="License undecided (subject to this repository’s policy).">ライセンスは未定（リポジトリの方針に従います）</p>
+    </section>
+    <footer><span>ORPHE / VIRTUAL SPORTS ASSET KIT</span><a href="?fixtures=1" data-ja="閲覧機能のセルフテスト" data-en="Viewer self-test">閲覧機能のセルフテスト</a></footer>
+  </main>
+  <dialog id="code-dialog" aria-labelledby="code-title"><div class="dialog-head"><h2 id="code-title" data-ja="あなたのゲームに持ち出す" data-en="Bring it into your game">あなたのゲームに持ち出す</h2><button id="close-code" aria-label="Close">×</button></div><p id="code-note"></p><textarea id="code-output" readonly spellcheck="false" aria-label="Generated code"></textarea><div class="dialog-actions"><button id="copy-output" class="primary" data-ja="クリップボードにコピー" data-en="Copy to clipboard">クリップボードにコピー</button><button id="download-code" data-ja="ファイルを保存" data-en="Save file">ファイルを保存</button></div><p id="copy-status" role="status"></p></dialog>
+  <noscript><p class="notice">素材の閲覧にはJavaScriptを有効にしてください。 / Enable JavaScript to browse the assets.</p></noscript>
+  <script type="module">import('./viewer.js').catch(() => { document.getElementById('notice').textContent = '読み込みを完了できませんでした。ネットワーク接続を確認して再読み込みしてください。 / Could not load the viewer. Check your connection and reload.'; });</script>
+</body>
+</html>
