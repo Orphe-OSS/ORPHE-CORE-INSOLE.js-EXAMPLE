@@ -91,6 +91,54 @@
       "device": "both"
     },
     {
+      "id": "motion-basics",
+      "title": "Motion Sensor 101",
+      "path": "motion-basics/",
+      "type": "web-app",
+      "status": "public",
+      "audience": [
+        "beginner",
+        "educator",
+        "workshop"
+      ],
+      "value": "A hands-on introduction to motion sensors: move a real ORPHE CORE through 14 short lessons to see what acceleration and angular velocity are, from 1 G at rest to quaternions and distance by integration. A 3D CORE follows the real one, with live charts and sound. Japanese / English. Runs without a device in demo mode. Shipped as a built bundle with the SDK inside.",
+      "topics": [
+        "introduction",
+        "acceleration",
+        "angular velocity",
+        "gyro",
+        "gravity",
+        "quaternion",
+        "sensor fusion",
+        "integration",
+        "education"
+      ],
+      "data": [
+        "convertedAcc",
+        "convertedGyro"
+      ],
+      "devices": 1,
+      "validation": [
+        "static-page-check",
+        "thumbnail-exists",
+        "needs-device-verification"
+      ],
+      "category": "sensor-basics",
+      "difficulty": "beginner",
+      "featured": false,
+      "thumbnail": "_thumbnails/motion-basics.png",
+      "sort_order": 35,
+      "links": {
+        "demo": "motion-basics/index.html",
+        "source": "motion-basics/"
+      },
+      "requires_device": false,
+      "device_count": 1,
+      "needs_real_device_validation": true,
+      "public_navigation": "listed",
+      "device": "core"
+    },
+    {
       "id": "visualize",
       "title": "VISUALIZE",
       "path": "VISUALIZE/",
