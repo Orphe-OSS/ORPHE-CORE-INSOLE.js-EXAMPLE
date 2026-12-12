@@ -19,9 +19,9 @@ ORPHE CORE / ORPHE INSOLE の BLE 通信を hex のまま確認するための�
 
 ## 使い方
 
-1. 上部のセレクトで `ORPHE CORE` / `ORPHE INSOLE` を選びます（変更するとページを再読込します。既定は INSOLE）。
+1. 上部のセレクトで `ORPHE CORE` / `ORPHE INSOLE` を選びます（変更するとページを再読込します。初回の既定は CORE、次回は前回の選択を使います）。
    URL クエリ `?slot0=core` / `?slot0=insole` でも指定できます。
-2. 接続オプションを選んで `Connect Device` を押します。
+2. 接続オプションを選んで、接続スイッチを入れます。選択をキャンセルした場合は、同じスイッチからやり直せます。
    - CORE: notification（`STEP_ANALYSIS` / `SENSOR_VALUES` / `STEP_ANALYSIS_AND_SENSOR_VALUES`）
    - INSOLE: streamingMode（1 / 3 / 4、既定 4）
 3. 各カードの機能

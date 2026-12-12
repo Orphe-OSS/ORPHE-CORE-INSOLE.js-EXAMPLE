@@ -103,11 +103,18 @@ const slot = buildDeviceSlot(document.getElementById('slot0'), 0, {
     coreNotification: 'STEP_ANALYSIS',
     coreToolkitOptions: { autoReconnect: false, useSharedBridge: false },
     insoleToolkitOptions: { streamingMode: 4, autoReconnect: false, useSharedBridge: false },
-    defaultKind: 'insole',
+    defaultKind: 'core',
 });
 const kind = slot.kind;
 const device = slot.device;
 const deviceLabel = DEVICE_LABELS[kind];
+slot.select.id = 'device-kind';
+const deviceKindLabel = document.createElement('label');
+deviceKindLabel.htmlFor = slot.select.id;
+deviceKindLabel.textContent = new URLSearchParams(location.search).get('lang') === 'en'
+    ? 'Device: CORE / INSOLE' : 'デバイス：CORE / INSOLE を選びます';
+slot.select.before(deviceKindLabel);
+slot.select.removeAttribute('aria-label');
 
 const diLog = createHexLog('di');
 const dtLog = createHexLog('dt');
@@ -212,12 +219,14 @@ device.onEvent('onStartNotify', () => {
     if (device.profile.device_information) renderInfoTable(device.profile.device_information);
 });
 
-device.onEvent('onError', () => {
+device.onEvent('onError', error => {
     // Raw read/write errors must not change the terminal's playback state.
     if (!connectionSwitch.disabled || !connectionSwitch.checked) return;
     is_connected = false;
     is_playing = false;
-    setConnectionUI('failed');
+    // A missing GATT service after selection is a failure, not chooser cancellation.
+    const cancelled = error?.name === 'NotFoundError' && !device.transport.device;
+    setConnectionUI(cancelled ? 'disconnected' : 'failed');
 });
 
 device.onEvent('onDisconnect', () => {

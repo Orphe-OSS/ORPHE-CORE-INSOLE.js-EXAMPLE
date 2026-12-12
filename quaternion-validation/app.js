@@ -19,6 +19,7 @@
       sensorDataMode: 'realtime',
       outputs: { sensorValues: true, stepAnalysis: false },
       autoReconnect: !simulatorMode,
+      useSharedBridge: false,
       forceDeviceSelection: true,
       fifo: false,
       gait: false,

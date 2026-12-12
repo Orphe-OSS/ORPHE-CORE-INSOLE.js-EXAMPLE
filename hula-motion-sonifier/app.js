@@ -1156,6 +1156,7 @@
         sensorDataMode: "realtime",
         outputs: { sensorValues: true, stepAnalysis: false },
         autoReconnect: false,
+        useSharedBridge: false,
         onStateChange(snapshot) {
           if (snapshot.transitioning) {
             if (!snapshot.connected) setDeviceStatus(index, "接続中... / Connecting");

@@ -17,3 +17,6 @@
 @media (prefers-reduced-motion: reduce) {
     .device-connection-button { transition: none; }
 }
+
+.device-slot > label { display: block; color: #c9d4ea; font-size: 13px; line-height: 1.6; margin-bottom: 6px; }
+.device-slot-kind { min-height: 44px; }
