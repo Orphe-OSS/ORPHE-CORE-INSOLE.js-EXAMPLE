@@ -27,7 +27,7 @@
       "ja": "画面の01と02は別々のセンサーに対応します。接続したセンサーと、動かした足の表示を見比べてください。",
       "en": "01 and 02 correspond to separate sensors. Compare the connected sensor with the display when you move that foot."
     },
-    "icon": "foot"
+    "icon": "shoe"
   },
   "steps": [
     {
@@ -71,7 +71,7 @@
         "ja": "センサーからプロネーションの値を受け取ると図が更新されます。",
         "en": "The diagram updates when a pronation value arrives from the sensor."
       },
-      "icon": "foot"
+      "icon": "step"
     }
   ],
   "numbers": [

@@ -59,3 +59,19 @@ canvas#gauge_ave {
 .pilot-pronation .card-header { overflow-wrap: anywhere; }
 
 .pilot-pronation .pilot-toolkit-labels { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 8px; }
+
+.pilot-pronation #ble-support-message { display: none !important; }
+.pilot-pronation .shell-section-head { margin-top: 16px; }
+.pilot-pronation .pilot-toolkit-labels { margin-top: 0; }
+.pilot-pronation .navbar { padding: 6px 16px; }
+.pilot-pronation .row.mt-4 { margin-top: 12px !important; }
+.pilot-pronation .container-sm.mt-4 { margin-top: 12px !important; }
+.pilot-pronation .shell-section-head:first-of-type { margin-top: 8px; }
+@media (min-width: 900px) {
+ .pilot-pronation .shell-intro { padding: 16px 0; }
+ .pilot-pronation .shell-intro h1 { font-size: 34px; }
+ .pilot-pronation .shell-section-head .shell-english { display: inline; margin-left: 12px; }
+ .pilot-pronation .shell-section-head { margin-top: 12px; margin-bottom: 4px; }
+ .pilot-pronation .shell-notices { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+ .pilot-pronation .shell-notices .shell-environment-copy { font-size: 11px; padding-top: 0; }
+}
