@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "100m Sprint VS",
+    "en": "100m Sprint VS"
+  },
+  "summary": {
+    "ja": "足踏みで加速する、2人対戦の100m走です。先にゴールした人が勝ちです。",
+    "en": "A two-player 100m sprint powered by stepping. The first finisher wins."
+  },
+  "placement": {
+    "ja": "2人・1人1台",
+    "en": "Two players · one device each"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台。大きな横長の画面をおすすめします。",
+      "en": "Two ORPHE CORE devices. A larger landscape screen is recommended."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "1人1台を靴につけます",
+      "en": "One CORE on each player’s shoe"
+    },
+    "text": {
+      "ja": "01は画面左、02は画面右です。別々のCOREを選びます。",
+      "en": "01 controls the left view; 02 controls the right. Select a different CORE for each player."
+    },
+    "icon": "shoe"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "2台を接続します",
+        "en": "Connect both devices"
+      },
+      "text": {
+        "ja": "各プレイヤーのスイッチからCOREを選びます。接続UIを確認し、数値が動くか確かめます。",
+        "en": "Select a CORE with each player’s switch. Check the connection UI and incoming values."
+      }
+    },
+    {
+      "title": {
+        "ja": "スタートを押します",
+        "en": "Press Start race"
+      },
+      "text": {
+        "ja": "3秒のカウントダウン後に始まります。音が出ます。",
+        "en": "The race begins after a three-second countdown, with sound."
+      }
+    },
+    {
+      "title": {
+        "ja": "足踏みで加速します",
+        "en": "Step to accelerate"
+      },
+      "text": {
+        "ja": "足の上下の動きで進みます。このゲームではジャンプしません。",
+        "en": "Move your foot up and down to run. This sprint has no jumps."
+      }
+    },
+    {
+      "title": {
+        "ja": "結果を見て、もう一度",
+        "en": "See the result and retry"
+      },
+      "text": {
+        "ja": "最初の人が100mを走り終えると結果を表示します。「もう一度」で準備に戻り、スタートを押します。",
+        "en": "The first finisher ends the race. Race again returns to ready; press Start race to begin."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "実機なしでは、左プレイヤーは←・→、右プレイヤーはW・Eを交互に押します。Escで準備に戻ります。",
+    "en": "Without devices, alternate Left/Right for player 1 and W/E for player 2. Escape returns to ready."
+  },
+  "controls": [
+    {
+      "title": {
+        "ja": "足踏みの反応を調整",
+        "en": "Adjust step response"
+      },
+      "text": {
+        "ja": "接続欄の詳細から、上昇・戻りを判定する加速度の境目を変えられます。",
+        "en": "Expand the details in each connection card to adjust the acceleration thresholds for rising and returning."
+      },
+      "icon": "step"
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "接続を取り消した・切れました",
+        "en": "Cancelled or disconnected"
+      },
+      "text": {
+        "ja": "スイッチを確認して接続し直します。接続し直すだけではレースはリセットされません。Escで準備に戻れます。",
+        "en": "Check the switch and reconnect. Reconnecting does not reset the race; use Escape to return to ready."
+      }
+    },
+    {
+      "title": {
+        "ja": "画面が小さくて見づらいです",
+        "en": "The race is too small"
+      },
+      "text": {
+        "ja": "左右2画面のため、パソコンなど大きな画面で開いてください。",
+        "en": "The game uses two side-by-side views. Open it on a larger display."
+      }
+    }
+  ],
+  "audio": true,
+  "sources": [
+    "README.md: Controls, Required Devices",
+    "index.html: Player.updateAccelZ, startGame, checkPlayerFinished, resetGame",
+    "../catalog.json: game-sprint-100m-vs"
+  ]
+}

@@ -33,6 +33,7 @@ jobs:
 
       - run: node scripts/check-links.mjs
       - run: node scripts/check-syntax.mjs
+      - run: node scripts/check-site-kit.mjs
 
       - name: _site を組み立てる
         run: |

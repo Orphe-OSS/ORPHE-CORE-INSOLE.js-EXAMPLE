@@ -17,8 +17,6 @@ const HISTORY = 160;           // チャートに表示するサンプル数
 const RENDER_INTERVAL_MS = 40; // 描画間隔（約25fps。チャート8枚+3DなのでShowcaseより控えめ）
 const LIVE_TIMEOUT_MS = 1500;  // ライブ受信がこの時間途絶えたらデモ再生に戻る
 const PRESSURE_GAUGE_MAX = 10000;
-const FOOT_LOCAL_X_RANGE = 0.58;
-const FOOT_LOCAL_Y_RANGE = 0.9;
 const FOOTMAP_ASPECT = 0.411;  // 足型画像の 幅/高さ（showcase の .insole-map と同じ）
 const STEP_AVG_WINDOW = 5;     // 「直近N歩の平均」のN
 const STEP_STALE_MS = 8000;    // これ以上新しい歩が来なければ淡色表示
@@ -109,22 +107,6 @@ class ChartFeed {
 //--------------------------------------------------
 // 圧力の集計（TOTAL PRESSURE ゲージ用）
 //--------------------------------------------------
-function computeFootPressureState(values, side) {
-    if (!Array.isArray(values)) return null;
-    const layout = OrpheCoreInsoleJS.OrpheInsoleUtils.SENSOR_LAYOUT_IMAGE;
-    let load = 0, x = 0, y = 0;
-    values.slice(0, 6).forEach((raw, index) => {
-        const value = Math.max(0, Number(raw) || 0);
-        const point = layout[index];
-        const imageX = side === 'R' ? 1 - point.x : point.x;
-        load += value;
-        x += (imageX - 0.5) * FOOT_LOCAL_X_RANGE * value;
-        y += (0.5 - point.y) * FOOT_LOCAL_Y_RANGE * value;
-    });
-    if (load <= 0) return { side, load: 0, cop: { x: 0, y: 0 } };
-    return { side, load, cop: { x: x / load, y: y / load } };
-}
-
 function createPressureGauge() {
     const dom = {
         totalValue: document.getElementById('pressure_total_value'),
@@ -302,6 +284,8 @@ function dispatchFrame(deviceId, frame, isLive) {
         lastLiveAtDev[deviceId] = lastLiveAt;
     }
 
+    const revision = isLive ? connectedInsoleRevision(insoles[deviceId]) : frame.hardwareRevision;
+    if (pressurePanels[deviceId].setRevision(revision)) latestPressure[deviceId] = null;
     pressurePanels[deviceId].push(frame);
     imuPanels[deviceId].push(frame);
     if (frame.press) latestPressure[deviceId] = frame.press.slice(0, 6);
@@ -492,6 +476,12 @@ window.onload = function () {
             {
                 streamingMode: 4,          // press + acc + gyro + quat（この画面は全部使う）
                 autoReconnect: true,
+                onStateChange({ connected }) {
+                    if (connected || lastLiveAtDev[id] === -Infinity) return;
+                    lastLiveAtDev[id] = -Infinity;
+                    latestPressure[id] = null;
+                    if (!pressurePanels[id].setRevision(null)) pressurePanels[id].clearPressure();
+                },
                 sensorDataMode: 'realtime',
                 // 接続はRawだけで確立し、Step Analysisは接続後に追加する
                 // （enableStepAnalysisWhenReady。最終形は realtime-full-step 相当）
@@ -557,6 +547,7 @@ window.onload = function () {
     applySwapPitchRoll(swapPitchRoll);
     swapToggle.addEventListener('change', function () {
         applySwapPitchRoll(this.checked);
+        try { window.OrpheSite && OrpheSite.track('mode-change', { mode: swapPitchRoll ? 'swapped' : 'default' }); } catch (_) {} // [site-kit]
     });
     document.getElementById('reset_attitude').addEventListener('click', () => AttitudeViz.reset());
 
@@ -627,7 +618,7 @@ function startRenderLoop() {
                 }
                 if (eulerFeeds[id].flush()) eulerFeeds[id].chart.update();
 
-                const foot = computeFootPressureState(latestPressure[id], sides[id]);
+                const foot = computeFootPressureState(latestPressure[id], sides[id], pressurePanels[id].getRevision());
                 if (foot && sides[id] === 'L') left = foot;
                 if (foot && sides[id] === 'R') right = foot;
             }

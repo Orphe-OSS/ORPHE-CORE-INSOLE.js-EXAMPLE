@@ -1,0 +1,67 @@
+{
+  "url": "p5.ORPHE.FSR_visualise_0327_submit/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "p5.orphe.fsr_visualise_0327_submit-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === 'complete' && document.querySelector('#switch_ble0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "({fsr,volume:osc_volume,total:[0,1].map(i=>document.getElementById('fsr_total'+i).textContent)})",
+      "at": [
+        1800,
+        5800
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "fsr[0].toe!==0 && fsr[1].right!==0",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    5800
+  ],
+  "notes": [
+    "Partial: page interprets quaternion w/x/y/z as legacy FSR left/toe/right/heel. Tilt only tests this mapping, not pressure/FW compatibility. Mock has no verified legacy FSR format. initSource sets window.name to ORPHE-CORE to enter the page-owned named-popup route without hiding body; no page function/callback is replaced. UI selectors #switch_ble0/#switch_ble1. Probe #fsr_total0/#fsr_total1, fsr, osc_volume. CLI dotted name initially blocked; see _notes-B.md."
+  ],
+  "status": "partial",
+  "initSource": "window.name = 'ORPHE-CORE';",
+  "reason": "Quaternion-to-FSR mapping is diagnostic only; legacy FSR firmware/packet semantics are unverified."
+}

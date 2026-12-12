@@ -65,11 +65,35 @@ renderSensorGrid(1);
 //--------------------------------------------------
 const slots = [0, 1].map(id => buildDeviceSlot(document.getElementById(`slot${id}`), id, {
     storageKey: 'sensor-dashboard',
-    toolkit: false,
-    defaultKind: 'insole',
+    title: `接続 / Connect ${id + 1}`,
+    toolkit: true,
+    coreNotification: 'STEP_ANALYSIS',
+    coreToolkitOptions: { autoReconnect: false, useSharedBridge: false },
+    insoleToolkitOptions: { streamingMode: 4, autoReconnect: false, useSharedBridge: false },
+    defaultKind: 'core',
 }));
 const devices = slots.map(slot => slot.device);
 const isConnected = [false, false];
+
+// Set the toolkit's connection mode before its switch change handler runs.
+slots.forEach(slot => {
+    slot.select.id = `device-kind-${slot.id}`;
+    const label = document.createElement('label');
+    label.htmlFor = slot.select.id;
+    label.textContent = new URLSearchParams(location.search).get('lang') === 'en'
+        ? `Device ${slot.id + 1}: CORE / INSOLE` : `デバイス ${slot.id + 1}：CORE / INSOLE を選びます`;
+    slot.select.before(label);
+    slot.select.removeAttribute('aria-label');
+    const control = document.getElementById(`switch_ble${slot.id}`);
+    control.setAttribute('aria-label', `接続 / Connect ${slot.kind === 'core' ? 'ORPHE CORE' : 'ORPHE INSOLE'} ${slot.id + 1}`);
+    slot.toolkitHost.querySelector('label').htmlFor = control.id;
+    control.disabled = !navigator.bluetooth;
+    if (slot.kind === 'core') {
+        control.addEventListener('change', () => {
+            control.setAttribute('notification', document.getElementById(`char${slot.id}`).value);
+        }, true);
+    }
+});
 
 // mount_position とデバイスインデックスのマッピング
 // mount_position bit0: 0=left, 1=right
@@ -95,12 +119,26 @@ function setupCallbacks(deviceIndex) {
     const device = devices[deviceIndex];
     const kind = slots[deviceIndex].kind;
     const sideOf = () => deviceToSideMapping[deviceIndex];
+    let measurementStarted = false;
 
-    device.onEvent('onConnect', () => {
+    // Device information has been read when notifications start.
+    device.onEvent('onStartNotify', () => {
+        // GATT service discovery alone does not mean the requested stream is ready.
         updateConnectionStatus(deviceIndex, true);
+        setupDeviceMapping(deviceIndex);
+        // Multiple characteristics may start during one toolkit connection.
+        if (!measurementStarted) {
+            measurementStarted = true;
+            try { window.OrpheSite && OrpheSite.track('measure-start', { mode: kind }); } catch (_) {} // [site-kit]
+        }
+    });
+    device.onEvent('onError', () => {
+        if (!measurementStarted || !device.isConnected()) updateConnectionStatus(deviceIndex, false);
     });
 
     device.onEvent('onDisconnect', () => {
+        measurementStarted = false;
+        document.getElementById(`switch_ble${deviceIndex}`).checked = false;
         updateConnectionStatus(deviceIndex, false);
         // マッピングをクリア
         const side = deviceToSideMapping[deviceIndex];
@@ -193,31 +231,6 @@ setupCallbacks(1);
 //--------------------------------------------------
 // 接続・切断
 //--------------------------------------------------
-function connectDevice(deviceIndex) {
-    const device = devices[deviceIndex];
-    const kind = slots[deviceIndex].kind;
-    if (isConnected[deviceIndex]) {
-        device.reset();
-        updateConnectionStatus(deviceIndex, false);
-        return;
-    }
-    // CORE は notification type を選べる。INSOLE は SENSOR_VALUES 固定
-    const begin = kind === 'core'
-        ? device.begin(document.getElementById(`char${deviceIndex}`).value)
-        : device.begin('SENSOR_VALUES');
-    begin
-        .then(() => {
-            const deviceName = device.transport.device ? device.transport.device.name : 'Unknown';
-            console.log(`Device ${deviceIndex + 1} connected: ${deviceName}`);
-            // begin() 実行後、profile.device_information を参照して左右を決める
-            setupDeviceMapping(deviceIndex);
-        })
-        .catch(error => {
-            console.error(`Device ${deviceIndex + 1} connection error:`, error);
-            alert(`Device ${deviceIndex + 1} connection failed: ` + error.message);
-        });
-}
-
 // CORE のみ: 姿勢（クォータニオン計算）をリセット
 function resetAttitude(deviceIndex) {
     if (slots[deviceIndex].kind !== 'core') return; // resetAttitude は CORE のコマンド
@@ -398,11 +411,13 @@ function formatTimestamp(timestamp) {
 //--------------------------------------------------
 // p5.js（WEBGL）: 靴モデルを quat で回転して表示
 //--------------------------------------------------
-let shoeModels = [null, null]; // [Left, Right]
+let shoeModels = [null, null]; // [Left Foot 用, Right Foot 用]
 function preload() {
+    // STL は VIEW のカメラ・rotateZ(PI) 前提で作られており、装着位置と左右反転のモデルを当てると
+    // 正しい向きで表示される（showcase/viz-3d.js と同じ）
     shoeModels = [
-        loadModel('../assets/models/orphe_shoeL3.stl'),
         loadModel('../assets/models/orphe_shoeR3.stl'),
+        loadModel('../assets/models/orphe_shoeL3.stl'),
     ];
 }
 
@@ -419,7 +434,7 @@ function setup() {
 
 function draw() {
     background(200);
-    // VIEW と同じ視点（上下反転のため x=-100 が画面右、x=+100 が画面左に見える）
+    // VIEW と同じ視点（+X が画面右に見える）
     camera(
         0, 400, 400,
         0, 0, 0,
@@ -429,11 +444,11 @@ function draw() {
         const quat = sideQuats[side];
         push();
         // Left Foot を画面左、Right Foot を画面右に置く
-        translate(side === 0 ? 100 : -100, 0, 0);
+        translate(side === 0 ? -100 : 100, 0, 0);
+        rotateZ(PI);
         if (quat) {
             const quatr = new toxi.geom.Quaternion(quat.z, -quat.x, quat.y, quat.w);
             const axisAngle = quatr.toAxisAngle();
-            rotateZ(PI);
             rotate(axisAngle[0], createVector(axisAngle[1], axisAngle[2], axisAngle[3]));
         }
         // 太陽光が手前上から当たる

@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "110m ハードル走",
+    "en": "110m Hurdle Game"
+  },
+  "summary": {
+    "ja": "両足の動きで加速し、つま先を上げてハードルを跳び越えます。110mのタイムに挑戦します。",
+    "en": "Accelerate with your feet and lift your toes to jump. Race against the clock over 110m."
+  },
+  "placement": {
+    "ja": "1人・両足に1台ずつ",
+    "en": "One player · one CORE per foot"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台を、左右の足に1台ずつ使います。",
+      "en": "Two ORPHE CORE devices, one on each foot."
+    },
+    {
+      "ja": "パソコンの画面をおすすめします。キーボードでも遊べます。",
+      "en": "A desktop screen is recommended. Keyboard play is also available."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "01が左足、02が右足です",
+      "en": "01 is the left foot; 02 is the right"
+    },
+    "text": {
+      "ja": "両足に CORE を装着します。接続後に片足ずつ動かし、センサー値の左・右の表示を確認してください。",
+      "en": "Attach a CORE to each foot. Move one foot at a time after connecting and check the left and right sensor readings."
+    },
+    "icon": "shoe"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "左右の CORE を接続します",
+        "en": "Connect both CORE devices"
+      },
+      "text": {
+        "ja": "01から左足、02から右足を選びます。接続状況と、足を動かしたときの受信値を確認します。",
+        "en": "Choose the left CORE with 01 and the right with 02. Check connection status and readings as you move."
+      }
+    },
+    {
+      "title": {
+        "ja": "レースを始めます",
+        "en": "Start the race"
+      },
+      "text": {
+        "ja": "開始ボタンで3秒のカウントダウンが始まります。足踏みで加速し、つま先を上げてジャンプします。",
+        "en": "Start race begins a three-second countdown. Step to accelerate and lift your toes to jump."
+      }
+    },
+    {
+      "title": {
+        "ja": "110mを走り切ります",
+        "en": "Complete 110m"
+      },
+      "text": {
+        "ja": "ハードルに当たると減速します。完走するとタイムと接触回数が表示されます。",
+        "en": "Hitting a hurdle slows you down. Finishing shows your time and hit count."
+      }
+    },
+    {
+      "title": {
+        "ja": "結果を残す・もう一度",
+        "en": "Save a result or retry"
+      },
+      "text": {
+        "ja": "完走後に名前の入力画面が出ます。入力するとこのブラウザのランキングに保存されます。「もう一度」で準備に戻ります。",
+        "en": "A name prompt appears after finishing. Enter a name to save to this browser’s ranking. Race again returns to ready."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "足踏み → 加速",
+        "en": "Step → accelerate"
+      },
+      "text": {
+        "ja": "加速度が基準を超えると加速します。スタミナが少ないと加速できず、加速していない間に回復します。",
+        "en": "Acceleration above the threshold accelerates the runner. Low stamina blocks acceleration; it recovers while not accelerating."
+      },
+      "icon": "stamp"
+    },
+    {
+      "title": {
+        "ja": "つま先を上げる → ジャンプ",
+        "en": "Toes up → jump"
+      },
+      "text": {
+        "ja": "CORE の前後の傾きが判定に使われます。反応は「センサー値・反応の調整」で確認できます。",
+        "en": "The CORE pitch controls jumping. Check its response under Sensor readings & sensitivity."
+      },
+      "icon": "tilt"
+    }
+  ],
+  "keyboard": {
+    "ja": "センサーなしでも遊べます。←で加速、→でジャンプ、Escで準備画面に戻ります。",
+    "en": "You can play without sensors. ← accelerates, → jumps, and Esc returns to ready."
+  },
+  "numbers": [
+    {
+      "title": {
+        "ja": "残り距離・接触・速度",
+        "en": "Distance, hits and speed"
+      },
+      "text": {
+        "ja": "残り距離はm、速度はm/sです。接触はハードルに当たった回数です。時計は秒です。",
+        "en": "Remaining distance is in m, speed in m/s, and the clock in seconds. Hits counts hurdle collisions."
+      }
+    },
+    {
+      "title": {
+        "ja": "反応の基準",
+        "en": "Sensitivity thresholds"
+      },
+      "text": {
+        "ja": "Gは加速度、radは角度の単位です。スライダーは動作を検出する基準を変えます。接続前の0は初期表示です。",
+        "en": "G is an acceleration unit and rad an angle unit. Sliders change detection thresholds. Zeros before connecting are initial values."
+      }
+    },
+    {
+      "title": {
+        "ja": "ランキング",
+        "en": "Ranking"
+      },
+      "text": {
+        "ja": "過去の記録データと、このブラウザで名前を付けて保存した記録を並べます。新しいオンライン順位表ではありません。",
+        "en": "The list combines a frozen snapshot of past scores with named records saved in this browser. It is not a live online leaderboard."
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "選択を取り消した・接続できません",
+        "en": "Cancelled or cannot connect"
+      },
+      "text": {
+        "ja": "接続スイッチからやり直します。対応ブラウザ、端末の Bluetooth、CORE の電源を確認してください。",
+        "en": "Try the connection switch again. Check your supported browser, Bluetooth and CORE power."
+      }
+    },
+    {
+      "title": {
+        "ja": "左右の表示が逆です",
+        "en": "Left and right are swapped"
+      },
+      "text": {
+        "ja": "01・02で選んだ CORE を確認します。センサー値の欄で片足ずつ反応を確認してください。",
+        "en": "Check which CORE was selected for 01 and 02. Move each foot separately and inspect the readings."
+      }
+    },
+    {
+      "title": {
+        "ja": "動かさなくても進みます",
+        "en": "It moves while standing still"
+      },
+      "text": {
+        "ja": "加速度の初期基準は0.3 Gです。重力を含む加速度で判定するため、静止中でも基準を超える場合があります。設定欄で受信値と基準を見比べてください。",
+        "en": "The default acceleration threshold is 0.3 G. The magnitude includes gravity, so it can exceed the threshold while still. Compare the readings and threshold in settings."
+      }
+    },
+    {
+      "title": {
+        "ja": "切断された・やり直したい",
+        "en": "Disconnected or want to reset"
+      },
+      "text": {
+        "ja": "Escで準備画面に戻し、接続を確認してから開始します。切断による自動停止はありません。",
+        "en": "Press Esc to return to ready, check the connection, then start again. Disconnection does not automatically pause the race."
+      }
+    }
+  ],
+  "metricLabels": {
+    "durationS": {
+      "ja": "タイム（秒）",
+      "en": "Time (s)"
+    },
+    "hits": {
+      "ja": "接触回数",
+      "en": "Hits"
+    }
+  },
+  "sources": [
+    "README.md: introduction, required CORE count",
+    "index.html: startGame, update, setupDataCallbacks, ranking functions, keyboard handlers",
+    "../catalog.json: game-hurdle",
+    "../gallery.js: game-hurdle Japanese title"
+  ]
+}

@@ -34,8 +34,8 @@
   </script>
   <!-- ORPHE CORE / INSOLE SDK（新 API）。cores（= bles）/ insoles と buildCoreToolkit() / buildInsoleToolkit() は
        orphe-core-insole-toolkit.js がグローバルに用意する。INSOLE も同じ 2 本で動くので追加読み込みは無い。 -->
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
   <!--
     Ranking is now driven by two sources:
@@ -70,7 +70,7 @@
   <!-- 感度の設定（保存値）を main.js より先に入れる -->
   <script src="sensor-settings.js?v=20261123a"></script>
   <script type="module" src="main.js?v=20261123a"></script>
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="GAME-SUPER-HURDLE" defer></script>
 </head>
 <body>
   <div id="stage">

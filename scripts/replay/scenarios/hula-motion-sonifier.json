@@ -1,0 +1,30 @@
+{
+  "duration": 5800,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "walk",
+      "params": {
+        "cadence": 120,
+        "steps": 6,
+        "stride": 0.65,
+        "height": 0.05,
+        "pronation": 0.08
+      }
+    },
+    {
+      "at": 0,
+      "device": 1,
+      "motion": "walk",
+      "params": {
+        "cadence": 120,
+        "steps": 6,
+        "phase": 0.5,
+        "stride": 0.45,
+        "height": 0.03,
+        "pronation": -0.12
+      }
+    }
+  ]
+}

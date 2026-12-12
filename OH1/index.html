@@ -1,21 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 
 <head>
   <meta charset="utf-8">
-  <title>Polar OH1 + ORPHE CORE Heart Rate</title>
+  <title>OH1 Heart Rate — ORPHE CORE</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <link href="../assets/css/custom.css" rel="stylesheet">
   <link href="../assets/css/orphe_custom.css" rel="stylesheet">
   <link href="./style.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="OH1" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <link rel="stylesheet" href="shell.css">
+  <script src="../assets/js/example-shell.js" data-example="OH1" data-layout="stack" defer></script>
 </head>
 
-<body class="text-black">
+<body class="text-black shell-theme oh1-page">
 
-  <div class="container">
+  <div class="container shell-page" role="main"><header class="oh1-intro"><span class="shell-eyebrow">HEART RATE / MOTION</span><h1>OH1 Heart Rate</h1><p><span data-shell-only="ja">心拍計をつけてCOREを動かし、心拍数と動きの値を見比べます。</span><span data-shell-only="en" lang="en">Wear your heart-rate sensor and move CORE to compare heart rate with motion.</span></p><p class="oh1-requirement"><span data-shell-only="ja">外部BLE心拍センサーが必要です。ORPHE COREは1〜2台使えます。</span><span data-shell-only="en" lang="en">Requires an external BLE heart-rate sensor and one or two ORPHE CORE devices.</span></p></header>
     <nav class="navbar bg-light" style="font-size:1.2em;">
       <div id='toolkit_placeholder' class="container-fluid justify-content-between" style="padding:0px;margin:0px;">
 
@@ -25,44 +29,37 @@
   </div>
 
     </nav>
+    <div class="shell-notices" data-shell-notices></div>
 
-    <div class="row mt-4">
-      <div class="col-4">
-        <h1>OH1</h1>
+    <div class="row mt-4 oh1-cards">
+      <div class="col-4 oh1-card">
+        <p class="oh1-step">01 <span data-shell-only="ja">心拍計を接続します</span><span data-shell-only="en" lang="en">Connect heart-rate sensor</span></p><h1 role="heading" aria-level="2"><span data-shell-only="ja">心拍数</span><span data-shell-only="en" lang="en">Heart rate</span></h1>
         <span id="status_oh1" class="bg-secondary text-white">OFFLINE</span><br>
-        <button id="startOH1" class="btn btn-outline-dark">OH1 Connect</button>
+        <div class="oh1-connect" data-shell-needs-bluetooth><button id="startOH1" class="btn btn-outline-dark"><span data-shell-only="ja">心拍計を接続</span><span data-shell-only="en" lang="en">Connect heart-rate sensor</span> <span aria-hidden="true">↗</span></button></div>
 
         <ul>
-          <li>BPM: <span id="bpm"></span></li>
+          <li><small><span data-shell-only="ja">1分あたりの心拍数</span><span data-shell-only="en" lang="en">Beats per minute</span></small><span id="bpm"></span><small>BPM</small></li>
         </ul>
       </div>
-      <div class="col-4">
-        <h1>CORE01</h1>
+      <div class="col-4 oh1-card">
+        <p class="oh1-step">02 <span data-shell-only="ja">CORE を接続します</span><span data-shell-only="en" lang="en">Connect CORE</span></p><h1 role="heading" aria-level="2">CORE 01</h1>
         <span id="status0" class="bg-secondary text-white">OFFILINE</span>
-        <div id='toolkit_placeholder00'></div>
+        <label class="oh1-switch-label" for="switch_ble0"><span data-shell-only="ja">CORE 01 のスイッチ</span><span data-shell-only="en" lang="en">CORE 01 switch</span></label><div id='toolkit_placeholder00'></div>
 
-        <ul>
-          <li>QUAT.w: <span id="quat0"></span></li>
-          <li>ACC.x: <span id="acc0"></span></li>
-          <li>STRIDE.x: <span id="stride0"></span></li>
-        </ul>
+        <details class="shell-details oh1-values" open><summary><span data-shell-only="ja">受信値を見ます</span><span data-shell-only="en" lang="en">Received values</span></summary><ul><li><div><strong>QUAT.w</strong><small><span data-shell-only="ja">姿勢のW成分</span><span data-shell-only="en" lang="en">Orientation W</span></small></div><span id="quat0"></span></li><li><div><strong>ACC.x</strong><small><span data-shell-only="ja">加速度のX成分</span><span data-shell-only="en" lang="en">Acceleration X</span></small></div><span id="acc0"></span></li><li><div><strong>STRIDE.x</strong><small><span data-shell-only="ja">歩幅のX成分</span><span data-shell-only="en" lang="en">Stride X</span></small></div><span id="stride0"></span></li></ul></details>
       </div>
-      <div class="col-4">
-        <h1>CORE02</h1>
+      <div class="col-4 oh1-card">
+        <p class="oh1-step"><span data-shell-only="ja">追加のCOREを接続します</span><span data-shell-only="en" lang="en">Connect an optional CORE</span></p><h1 role="heading" aria-level="2">CORE 02</h1>
         <span id="status1" class="bg-secondary text-white">OFFLINE</span>
-        <div id='toolkit_placeholder01'></div>
-        <ul>
-          <li>QUAT.w: <span id="quat1"></span></li>
-          <li>ACC.x: <span id="acc1"></span></li>
-          <li>STRIDE.x: <span id="stride1"></span></li>
-        </ul>
+        <label class="oh1-switch-label" for="switch_ble1"><span data-shell-only="ja">CORE 02 のスイッチ</span><span data-shell-only="en" lang="en">CORE 02 switch</span></label><div id='toolkit_placeholder01'></div>
+        <details class="shell-details oh1-values" open><summary><span data-shell-only="ja">受信値を見ます</span><span data-shell-only="en" lang="en">Received values</span></summary><ul><li><div><strong>QUAT.w</strong><small><span data-shell-only="ja">姿勢のW成分</span><span data-shell-only="en" lang="en">Orientation W</span></small></div><span id="quat1"></span></li><li><div><strong>ACC.x</strong><small><span data-shell-only="ja">加速度のX成分</span><span data-shell-only="en" lang="en">Acceleration X</span></small></div><span id="acc1"></span></li><li><div><strong>STRIDE.x</strong><small><span data-shell-only="ja">歩幅のX成分</span><span data-shell-only="en" lang="en">Stride X</span></small></div><span id="stride1"></span></li></ul></details>
       </div>
-    </div>
+    </div><p class="oh1-caption"><span data-shell-only="ja">空欄は未受信です。ONLINE は接続状態を表し、受信の確認とは別です。</span><span data-shell-only="en" lang="en">Empty fields mean no value received. ONLINE indicates connection, not confirmed data reception.</span></p><details class="shell-details oh1-help"><summary><span data-shell-only="ja">必要な機器と表示の読み方</span><span data-shell-only="en" lang="en">Requirements and reading the values</span></summary><p><span data-shell-only="ja">心拍計とCOREは別々に接続します。01と02はCOREの接続枠です。左右の指定ではありません。</span><span data-shell-only="en" lang="en">Connect the heart-rate sensor and CORE separately. 01 and 02 identify CORE slots; they do not assign left or right.</span></p><button class="shell-button" type="button" data-shell-guide><span data-shell-only="ja">詳しい使い方</span><span data-shell-only="en" lang="en">Open full guide</span></button></details>
   </div>
 
 
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="./bluejelly.js"></script>
 
   <script src="bootstrap.min.js" integrity="sha384-ODmDIVzN+pFdexxHEHFBQH3/9/vQ9uori45z4JjnFsRydbmQbmL5t1tQ0culUzyK"

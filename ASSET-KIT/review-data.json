@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "character-athlete",
+    "loads": true,
+    "stats": {
+      "triangles": 3662,
+      "drawCalls": 5
+    },
+    "measured": {
+      "triangles": 3662,
+      "drawCalls": 5
+    },
+    "ms": 6.700000017881393,
+    "problems": []
+  },
+  {
+    "id": "character-crowd-person",
+    "loads": true,
+    "stats": {
+      "triangles": 208,
+      "drawCalls": 12
+    },
+    "measured": {
+      "triangles": 208,
+      "drawCalls": 12
+    },
+    "ms": 0.800000011920929,
+    "problems": []
+  },
+  {
+    "id": "character-mascot",
+    "loads": true,
+    "stats": {
+      "triangles": 2574,
+      "drawCalls": 4
+    },
+    "measured": {
+      "triangles": 2574,
+      "drawCalls": 4
+    },
+    "ms": 2,
+    "problems": []
+  },
+  {
+    "id": "character-official",
+    "loads": true,
+    "stats": {
+      "triangles": 3324,
+      "drawCalls": 4
+    },
+    "measured": {
+      "triangles": 3324,
+      "drawCalls": 4
+    },
+    "ms": 5.0999999940395355,
+    "problems": []
+  },
+  {
+    "id": "character-rival-hologram",
+    "loads": true,
+    "stats": {
+      "triangles": 3944,
+      "drawCalls": 5
+    },
+    "measured": {
+      "triangles": 3944,
+      "drawCalls": 5
+    },
+    "ms": 6,
+    "problems": []
+  },
+  {
+    "id": "character-robot",
+    "loads": true,
+    "stats": {
+      "triangles": 3298,
+      "drawCalls": 4
+    },
+    "measured": {
+      "triangles": 3298,
+      "drawCalls": 4
+    },
+    "ms": 2.0999999940395355,
+    "problems": []
+  },
+  {
+    "id": "venue-athletics-stadium",
+    "loads": true,
+    "stats": {
+      "triangles": 120334,
+      "drawCalls": 130
+    },
+    "measured": {
+      "triangles": 120334,
+      "drawCalls": 130
+    },
+    "ms": 37.19999998807907,
+    "problems": []
+  },
+  {
+    "id": "venue-boxing-hall",
+    "loads": true,
+    "stats": {
+      "triangles": 32202,
+      "drawCalls": 70
+    },
+    "measured": {
+      "triangles": 32202,
+      "drawCalls": 70
+    },
+    "ms": 10,
+    "problems": []
+  },
+  {
+    "id": "venue-future-arena",
+    "loads": true,
+    "stats": {
+      "triangles": 92766,
+      "drawCalls": 92
+    },
+    "measured": {
+      "triangles": 92766,
+      "drawCalls": 92
+    },
+    "ms": 8.399999976158142,
+    "problems": []
+  },
+  {
+    "id": "venue-gymnasium",
+    "loads": true,
+    "stats": {
+      "triangles": 15512,
+      "drawCalls": 91
+    },
+    "measured": {
+      "triangles": 15512,
+      "drawCalls": 91
+    },
+    "ms": 2.4000000059604645,
+    "problems": []
+  },
+  {
+    "id": "venue-street-course",
+    "loads": true,
+    "stats": {
+      "triangles": 15384,
+      "drawCalls": 55
+    },
+    "measured": {
+      "triangles": 15384,
+      "drawCalls": 55
+    },
+    "ms": 14.699999988079071,
+    "problems": []
+  },
+  {
+    "id": "venue-training-room",
+    "loads": true,
+    "stats": {
+      "triangles": 3042,
+      "drawCalls": 29
+    },
+    "measured": {
+      "triangles": 3042,
+      "drawCalls": 29
+    },
+    "ms": 1.7000000178813934,
+    "problems": []
+  },
+  {
+    "id": "prop-agility-ladder",
+    "loads": true,
+    "stats": {
+      "triangles": 598,
+      "drawCalls": 4
+    },
+    "measured": {
+      "triangles": 598,
+      "drawCalls": 4
+    },
+    "ms": 2,
+    "problems": []
+  },
+  {
+    "id": "prop-balance-board",
+    "loads": true,
+    "stats": {
+      "triangles": 826,
+      "drawCalls": 6
+    },
+    "measured": {
+      "triangles": 826,
+      "drawCalls": 6
+    },
+    "ms": 1.800000011920929,
+    "problems": []
+  },
+  {
+    "id": "prop-banner",
+    "loads": true,
+    "stats": {
+      "triangles": 274,
+      "drawCalls": 4
+    },
+    "measured": {
+      "triangles": 274,
+      "drawCalls": 4
+    },
+    "ms": 0.7999999821186066,
+    "problems": []
+  },
+  {
+    "id": "prop-barrier-fence",
+    "loads": true,
+    "stats": {
+      "triangles": 530,
+      "drawCalls": 6
+    },
+    "measured": {
+      "triangles": 530,
+      "drawCalls": 6
+    },
+    "ms": 0.9000000059604645,
+    "problems": []
+  },
+  {
+    "id": "prop-basketball-hoop",
+    "loads": true,
+    "stats": {
+      "triangles": 1410,
+      "drawCalls": 23
+    },
+    "measured": {
+      "triangles": 1410,
+      "drawCalls": 23
+    },
+    "ms": 2.9000000059604645,
+    "problems": []
+  },
+  {
+    "id": "prop-basketball",
+    "loads": true,
+    "stats": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "measured": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "ms": 8.400000005960464,
+    "problems": []
+  },
+  {
+    "id": "prop-bench",
+    "loads": true,
+    "stats": {
+      "triangles": 650,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 650,
+      "drawCalls": 8
+    },
+    "ms": 4.5,
+    "problems": []
+  },
+  {
+    "id": "prop-camera-crane",
+    "loads": true,
+    "stats": {
+      "triangles": 1430,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 1430,
+      "drawCalls": 8
+    },
+    "ms": 1.699999988079071,
+    "problems": []
+  },
+  {
+    "id": "prop-camera-drone",
+    "loads": true,
+    "stats": {
+      "triangles": 1250,
+      "drawCalls": 18
+    },
+    "measured": {
+      "triangles": 1250,
+      "drawCalls": 18
+    },
+    "ms": 0.9000000059604645,
+    "problems": []
+  },
+  {
+    "id": "prop-checkpoint-ring",
+    "loads": true,
+    "stats": {
+      "triangles": 1316,
+      "drawCalls": 6
+    },
+    "measured": {
+      "triangles": 1316,
+      "drawCalls": 6
+    },
+    "ms": 1.0999999940395355,
+    "problems": []
+  },
+  {
+    "id": "prop-confetti-cannon",
+    "loads": true,
+    "stats": {
+      "triangles": 706,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 706,
+      "drawCalls": 8
+    },
+    "ms": 1.0999999940395355,
+    "problems": []
+  },
+  {
+    "id": "prop-core",
+    "loads": true,
+    "stats": {
+      "triangles": 389,
+      "drawCalls": 7
+    },
+    "measured": {
+      "triangles": 389,
+      "drawCalls": 7
+    },
+    "ms": 1.4000000059604645,
+    "problems": []
+  },
+  {
+    "id": "prop-countdown-lights",
+    "loads": true,
+    "stats": {
+      "triangles": 1042,
+      "drawCalls": 14
+    },
+    "measured": {
+      "triangles": 1042,
+      "drawCalls": 14
+    },
+    "ms": 1,
+    "problems": []
+  },
+  {
+    "id": "prop-distance-board",
+    "loads": true,
+    "stats": {
+      "triangles": 100,
+      "drawCalls": 5
+    },
+    "measured": {
+      "triangles": 100,
+      "drawCalls": 5
+    },
+    "ms": 0.7000000178813934,
+    "problems": []
+  },
+  {
+    "id": "prop-dumbbells",
+    "loads": true,
+    "stats": {
+      "triangles": 2626,
+      "drawCalls": 6
+    },
+    "measured": {
+      "triangles": 2626,
+      "drawCalls": 6
+    },
+    "ms": 1.2999999821186066,
+    "problems": []
+  },
+  {
+    "id": "prop-finish-tape",
+    "loads": true,
+    "stats": {
+      "triangles": 234,
+      "drawCalls": 5
+    },
+    "measured": {
+      "triangles": 234,
+      "drawCalls": 5
+    },
+    "ms": 1.2000000178813934,
+    "problems": []
+  },
+  {
+    "id": "prop-flag",
+    "loads": true,
+    "stats": {
+      "triangles": 366,
+      "drawCalls": 5
+    },
+    "measured": {
+      "triangles": 366,
+      "drawCalls": 5
+    },
+    "ms": 0.699999988079071,
+    "problems": []
+  },
+  {
+    "id": "prop-footprint-markers",
+    "loads": true,
+    "stats": {
+      "triangles": 798,
+      "drawCalls": 6
+    },
+    "measured": {
+      "triangles": 798,
+      "drawCalls": 6
+    },
+    "ms": 0.800000011920929,
+    "problems": []
+  },
+  {
+    "id": "prop-high-jump",
+    "loads": true,
+    "stats": {
+      "triangles": 1094,
+      "drawCalls": 10
+    },
+    "measured": {
+      "triangles": 1094,
+      "drawCalls": 10
+    },
+    "ms": 1.0999999940395355,
+    "problems": []
+  },
+  {
+    "id": "prop-hurdle",
+    "loads": true,
+    "stats": {
+      "triangles": 506,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 506,
+      "drawCalls": 8
+    },
+    "ms": 1,
+    "problems": []
+  },
+  {
+    "id": "prop-insole",
+    "loads": true,
+    "stats": {
+      "triangles": 1662,
+      "drawCalls": 9
+    },
+    "measured": {
+      "triangles": 1662,
+      "drawCalls": 9
+    },
+    "ms": 1,
+    "problems": []
+  },
+  {
+    "id": "prop-jump-rope",
+    "loads": true,
+    "stats": {
+      "triangles": 1378,
+      "drawCalls": 5
+    },
+    "measured": {
+      "triangles": 1378,
+      "drawCalls": 5
+    },
+    "ms": 1.5,
+    "problems": []
+  },
+  {
+    "id": "prop-lane-cones",
+    "loads": true,
+    "stats": {
+      "triangles": 888,
+      "drawCalls": 17
+    },
+    "measured": {
+      "triangles": 888,
+      "drawCalls": 17
+    },
+    "ms": 0.9000000059604645,
+    "problems": []
+  },
+  {
+    "id": "prop-led-screen",
+    "loads": true,
+    "stats": {
+      "triangles": 686,
+      "drawCalls": 11
+    },
+    "measured": {
+      "triangles": 686,
+      "drawCalls": 11
+    },
+    "ms": 0.7999999821186066,
+    "problems": []
+  },
+  {
+    "id": "prop-medal",
+    "loads": true,
+    "stats": {
+      "triangles": 628,
+      "drawCalls": 7
+    },
+    "measured": {
+      "triangles": 628,
+      "drawCalls": 7
+    },
+    "ms": 1.2999999821186066,
+    "problems": []
+  },
+  {
+    "id": "prop-paddle",
+    "loads": true,
+    "stats": {
+      "triangles": 942,
+      "drawCalls": 7
+    },
+    "measured": {
+      "triangles": 942,
+      "drawCalls": 7
+    },
+    "ms": 1.800000011920929,
+    "problems": []
+  },
+  {
+    "id": "prop-podium",
+    "loads": true,
+    "stats": {
+      "triangles": 248,
+      "drawCalls": 10
+    },
+    "measured": {
+      "triangles": 248,
+      "drawCalls": 10
+    },
+    "ms": 0.9000000059604645,
+    "problems": []
+  },
+  {
+    "id": "prop-punch-pads",
+    "loads": true,
+    "stats": {
+      "triangles": 1162,
+      "drawCalls": 6
+    },
+    "measured": {
+      "triangles": 1162,
+      "drawCalls": 6
+    },
+    "ms": 1.199999988079071,
+    "problems": []
+  },
+  {
+    "id": "prop-punching-bag",
+    "loads": true,
+    "stats": {
+      "triangles": 1664,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 1664,
+      "drawCalls": 8
+    },
+    "ms": 2.4000000059604645,
+    "problems": []
+  },
+  {
+    "id": "prop-racket",
+    "loads": true,
+    "stats": {
+      "triangles": 1940,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 1940,
+      "drawCalls": 8
+    },
+    "ms": 1.5,
+    "problems": []
+  },
+  {
+    "id": "prop-relay-baton",
+    "loads": true,
+    "stats": {
+      "triangles": 898,
+      "drawCalls": 5
+    },
+    "measured": {
+      "triangles": 898,
+      "drawCalls": 5
+    },
+    "ms": 0.699999988079071,
+    "problems": []
+  },
+  {
+    "id": "prop-scoreboard",
+    "loads": true,
+    "stats": {
+      "triangles": 518,
+      "drawCalls": 11
+    },
+    "measured": {
+      "triangles": 518,
+      "drawCalls": 11
+    },
+    "ms": 1.100000023841858,
+    "problems": []
+  },
+  {
+    "id": "prop-shoe-core",
+    "loads": true,
+    "stats": {
+      "triangles": 2357,
+      "drawCalls": 10
+    },
+    "measured": {
+      "triangles": 2357,
+      "drawCalls": 10
+    },
+    "ms": 3.2999999821186066,
+    "problems": []
+  },
+  {
+    "id": "prop-soccer-ball",
+    "loads": true,
+    "stats": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "measured": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "ms": 26.100000023841858,
+    "problems": []
+  },
+  {
+    "id": "prop-soccer-goal",
+    "loads": true,
+    "stats": {
+      "triangles": 306,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 306,
+      "drawCalls": 8
+    },
+    "ms": 1,
+    "problems": []
+  },
+  {
+    "id": "prop-speaker-stack",
+    "loads": true,
+    "stats": {
+      "triangles": 2450,
+      "drawCalls": 9
+    },
+    "measured": {
+      "triangles": 2450,
+      "drawCalls": 9
+    },
+    "ms": 1.199999988079071,
+    "problems": []
+  },
+  {
+    "id": "prop-speed-ball",
+    "loads": true,
+    "stats": {
+      "triangles": 878,
+      "drawCalls": 9
+    },
+    "measured": {
+      "triangles": 878,
+      "drawCalls": 9
+    },
+    "ms": 1.5,
+    "problems": []
+  },
+  {
+    "id": "prop-starting-blocks",
+    "loads": true,
+    "stats": {
+      "triangles": 526,
+      "drawCalls": 10
+    },
+    "measured": {
+      "triangles": 526,
+      "drawCalls": 10
+    },
+    "ms": 0.800000011920929,
+    "problems": []
+  },
+  {
+    "id": "prop-table-tennis-ball",
+    "loads": true,
+    "stats": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "measured": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "ms": 6.4000000059604645,
+    "problems": []
+  },
+  {
+    "id": "prop-table-tennis-table",
+    "loads": true,
+    "stats": {
+      "triangles": 532,
+      "drawCalls": 9
+    },
+    "measured": {
+      "triangles": 532,
+      "drawCalls": 9
+    },
+    "ms": 0.7999999821186066,
+    "problems": []
+  },
+  {
+    "id": "prop-takeoff-board",
+    "loads": true,
+    "stats": {
+      "triangles": 182,
+      "drawCalls": 5
+    },
+    "measured": {
+      "triangles": 182,
+      "drawCalls": 5
+    },
+    "ms": 1.300000011920929,
+    "problems": []
+  },
+  {
+    "id": "prop-target-panels",
+    "loads": true,
+    "stats": {
+      "triangles": 1276,
+      "drawCalls": 13
+    },
+    "measured": {
+      "triangles": 1276,
+      "drawCalls": 13
+    },
+    "ms": 0.699999988079071,
+    "problems": []
+  },
+  {
+    "id": "prop-tennis-ball",
+    "loads": true,
+    "stats": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "measured": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "ms": 12.399999976158142,
+    "problems": []
+  },
+  {
+    "id": "prop-tennis-net",
+    "loads": true,
+    "stats": {
+      "triangles": 550,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 550,
+      "drawCalls": 8
+    },
+    "ms": 1,
+    "problems": []
+  },
+  {
+    "id": "prop-timing-gate",
+    "loads": true,
+    "stats": {
+      "triangles": 542,
+      "drawCalls": 11
+    },
+    "measured": {
+      "triangles": 542,
+      "drawCalls": 11
+    },
+    "ms": 0.699999988079071,
+    "problems": []
+  },
+  {
+    "id": "prop-trophy",
+    "loads": true,
+    "stats": {
+      "triangles": 1080,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 1080,
+      "drawCalls": 8
+    },
+    "ms": 1,
+    "problems": []
+  },
+  {
+    "id": "prop-volleyball-net",
+    "loads": true,
+    "stats": {
+      "triangles": 906,
+      "drawCalls": 9
+    },
+    "measured": {
+      "triangles": 906,
+      "drawCalls": 9
+    },
+    "ms": 0.9000000059604645,
+    "problems": []
+  },
+  {
+    "id": "prop-volleyball",
+    "loads": true,
+    "stats": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "measured": {
+      "triangles": 1218,
+      "drawCalls": 2
+    },
+    "ms": 16.400000005960464,
+    "problems": []
+  },
+  {
+    "id": "prop-water-bottle",
+    "loads": true,
+    "stats": {
+      "triangles": 834,
+      "drawCalls": 6
+    },
+    "measured": {
+      "triangles": 834,
+      "drawCalls": 6
+    },
+    "ms": 1.699999988079071,
+    "problems": []
+  },
+  {
+    "id": "prop-yoga-mat",
+    "loads": true,
+    "stats": {
+      "triangles": 138,
+      "drawCalls": 3
+    },
+    "measured": {
+      "triangles": 138,
+      "drawCalls": 3
+    },
+    "ms": 3.0999999940395355,
+    "problems": []
+  },
+  {
+    "id": "env-camera-flashes",
+    "loads": true,
+    "stats": {
+      "triangles": 160,
+      "drawCalls": 1
+    },
+    "measured": {
+      "triangles": 160,
+      "drawCalls": 1
+    },
+    "ms": 0.10000002384185791,
+    "problems": []
+  },
+  {
+    "id": "env-crowd",
+    "loads": true,
+    "stats": {
+      "triangles": 132714,
+      "drawCalls": 8
+    },
+    "measured": {
+      "triangles": 132714,
+      "drawCalls": 8
+    },
+    "ms": 5.0999999940395355,
+    "problems": []
+  },
+  {
+    "id": "env-ground-fog",
+    "loads": true,
+    "stats": {
+      "triangles": 0,
+      "drawCalls": 1
+    },
+    "measured": {
+      "triangles": 0,
+      "drawCalls": 1
+    },
+    "ms": 0.5,
+    "problems": []
+  },
+  {
+    "id": "env-light-beams",
+    "loads": true,
+    "stats": {
+      "triangles": 6,
+      "drawCalls": 3
+    },
+    "measured": {
+      "triangles": 6,
+      "drawCalls": 3
+    },
+    "ms": 0.30000001192092896,
+    "problems": []
+  },
+  {
+    "id": "env-light-boxing",
+    "loads": true,
+    "stats": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "measured": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "ms": 0.09999999403953552,
+    "problems": []
+  },
+  {
+    "id": "env-light-future",
+    "loads": true,
+    "stats": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "measured": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "ms": 0,
+    "problems": []
+  },
+  {
+    "id": "env-light-gymnasium",
+    "loads": true,
+    "stats": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "measured": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "ms": 0.09999999403953552,
+    "problems": []
+  },
+  {
+    "id": "env-light-stadium",
+    "loads": true,
+    "stats": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "measured": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "ms": 0.10000002384185791,
+    "problems": []
+  },
+  {
+    "id": "env-light-street",
+    "loads": true,
+    "stats": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "measured": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "ms": 0,
+    "problems": []
+  },
+  {
+    "id": "env-light-training",
+    "loads": true,
+    "stats": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "measured": {
+      "triangles": 0,
+      "drawCalls": 0
+    },
+    "ms": 0,
+    "problems": []
+  },
+  {
+    "id": "env-particles",
+    "loads": true,
+    "stats": {
+      "triangles": 480,
+      "drawCalls": 1
+    },
+    "measured": {
+      "triangles": 480,
+      "drawCalls": 1
+    },
+    "ms": 0.29999998211860657,
+    "problems": []
+  },
+  {
+    "id": "env-sky",
+    "loads": true,
+    "stats": {
+      "triangles": 1216,
+      "drawCalls": 2
+    },
+    "measured": {
+      "triangles": 1216,
+      "drawCalls": 2
+    },
+    "ms": 0.4000000059604645,
+    "problems": []
+  },
+  {
+    "id": "env-weather",
+    "loads": true,
+    "stats": {
+      "triangles": 700,
+      "drawCalls": 1
+    },
+    "measured": {
+      "triangles": 700,
+      "drawCalls": 1
+    },
+    "ms": 0.30000001192092896,
+    "problems": []
+  }
+]

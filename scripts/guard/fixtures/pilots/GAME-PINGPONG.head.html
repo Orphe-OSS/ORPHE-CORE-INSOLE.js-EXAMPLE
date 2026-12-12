@@ -1,0 +1,177 @@
+<!doctype html>
+<html><head>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+<link rel="stylesheet" href="styles.css">
+<script src="../assets/js/site-analytics.js"></script>
+<link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/example-shell.css">
+<script src="../assets/js/example-shell.js" data-example="GAME-PINGPONG" data-layout="stack" defer></script>
+</head><body>
+<main class="shell-page"><img id="rogo" src="rogo.png" widht="500px" height="25px"><div id="p5Canvas"></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.1/p5.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/addons/p5.sound.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js"
+  integrity="sha384-IDwe1+LCz02ROU9k972gdyvl+AESN10+x7tBKgc9I5HFtuNz0wWnPclzo6p9vxnk"
+  crossorigin="anonymous"></script>
+<script>
+// bles（= cores）は orphe-core-insole-toolkit.js が提供する。再宣言すると Toolkit が接続する実体と別物になるため宣言しない
+    buildCoreToolkit(document.querySelector('#toolkit_placeholder1'), '01', 0, 'STEP_ANALYSIS_AND_SENSOR_VALUES');
+    buildCoreToolkit(document.querySelector('#toolkit_placeholder2'), '02', 1, 'STEP_ANALYSIS_AND_SENSOR_VALUES');
+    guardCoreToolkitBluetooth({
+      coreIds: [0, 1],
+      messageElement: '#ble-support-message'
+    });
+    var gamestage = 0;
+
+    var devices = {
+      0: {
+        quats: { w: 0, x: 0, y: 0, z: 0 },
+        eulers: { pitch: 0, roll: 0, yaw: 0 },
+        gaits: {
+          type: 0,
+          direction: 0,
+          calorie: 0,
+          distance: 0,
+          steps: 0,
+          standing_phase_duration: 0,
+          swing_phase_duration: 0,
+        },
+        strides: { x: 0, y: 0, z: 0 },
+        stride_length: [0, 0, 0, 0, 0],
+        ave_stride_length: 0,
+        foot_angles: 0,
+        pronations: { landing_impact: 0, x: 0, y: 0, z: 0 },
+        duration: [0, 0, 0, 0, 0],
+        cadence: [0, 0, 0, 0, 0],
+        pace: [0, 0, 0, 0, 0],
+        speed: [0, 0, 0, 0, 0],
+        ave_duration: 0,
+        ave_cadence: 0,
+        ave_pace: 0,
+        ave_speed: 0,
+      },
+      1: {
+        quats: { w: 0, x: 0, y: 0, z: 0 },
+        eulers: { pitch: 0, roll: 0, yaw: 0 },
+        gaits: {
+          type: 0,
+          direction: 0,
+          calorie: 0,
+          distance: 0,
+          steps: 0,
+          standing_phase_duration: 0,
+          swing_phase_duration: 0,
+        },
+        strides: { x: 0, y: 0, z: 0 },
+        stride_length: [0, 0, 0, 0, 0],
+        ave_stride_length: 0,
+        foot_angles: 0,
+        pronations: { landing_impact: 0, x: 0, y: 0, z: 0 },
+        duration: [0, 0, 0, 0, 0],
+        cadence: [0, 0, 0, 0, 0],
+        pace: [0, 0, 0, 0, 0],
+        speed: [0, 0, 0, 0, 0],
+        ave_duration: 0,
+        ave_cadence: 0,
+        ave_pace: 0,
+        ave_speed: 0,
+      }
+    };
+
+
+    // パドル操作に必要な Euler 値を受信したプレイヤー ID を保持する。
+    const readyDeviceIds = new Set();
+
+    // 両 CORE の Euler 受信がそろったら 1 回だけカウントダウンを始める。
+    function markDeviceReady(deviceId) {
+      readyDeviceIds.add(deviceId);
+
+      if (readyDeviceIds.size === bles.length && gamestage === 0) {
+        beginGameCountdown();
+      }
+    }
+
+    // センサー購読は初期化時に 1 回だけ登録する（on() は多重登録になるため）。
+    // 接続と通知開始は CoreToolkit が行う。
+    function mystart(ble_device) {
+      const id = ble_device.id;
+      ble_device.on('quat', function (_quat) {
+        devices[id].quats = _quat;
+      });
+      ble_device.on('euler', function (_euler) {
+        devices[id].eulers = _euler;
+        markDeviceReady(id);
+      });
+      ble_device.on('gait', function (_gait) {
+        devices[id].gaits = _gait;
+      });
+      ble_device.on('stride', function (_stride) {
+        devices[id].strides = _stride;
+      });
+      ble_device.on('foot_angle', function (_foot_angle) {
+        devices[id].foot_angles = _foot_angle.value;
+      });
+      ble_device.on('pronation', function (_pronation) {
+        devices[id].pronations = _pronation;
+      });
+    }
+
+    for (const ble of bles) {
+      mystart(ble);
+
+      // 切断されたらそのプレイヤーを未準備に戻し、ゲームを止めて接続待ちに戻す。
+      ble.onEvent('onDisconnect', function () {
+        readyDeviceIds.delete(ble.id);
+        stopGameForDisconnect();
+      });
+    }
+    
+    // スライダーの値変更イベントリスナー
+    document.getElementById('ballSpeed').addEventListener('input', function(e) {
+      document.getElementById('ballSpeedValue').textContent = e.target.value;
+      if (typeof updateBallSpeed === 'function') {
+        updateBallSpeed(parseFloat(e.target.value));
+      }
+    });
+    
+    document.getElementById('ballSize').addEventListener('input', function(e) {
+      document.getElementById('ballSizeValue').textContent = e.target.value;
+      if (typeof updateBallSize === 'function') {
+        updateBallSize(parseInt(e.target.value));
+      }
+    });
+    
+    document.getElementById('leftPaddleSize').addEventListener('input', function(e) {
+      document.getElementById('leftPaddleSizeValue').textContent = e.target.value;
+      if (typeof updateLeftPaddleSize === 'function') {
+        updateLeftPaddleSize(parseInt(e.target.value));
+      }
+    });
+    
+    document.getElementById('rightPaddleSize').addEventListener('input', function(e) {
+      document.getElementById('rightPaddleSizeValue').textContent = e.target.value;
+      if (typeof updateRightPaddleSize === 'function') {
+        updateRightPaddleSize(parseInt(e.target.value));
+      }
+    });
+    
+    document.getElementById('leftSensitivity').addEventListener('input', function(e) {
+      document.getElementById('leftSensitivityValue').textContent = parseFloat(e.target.value).toFixed(1);
+      if (typeof updateLeftSensitivity === 'function') {
+        updateLeftSensitivity(parseFloat(e.target.value));
+      }
+    });
+    
+    document.getElementById('rightSensitivity').addEventListener('input', function(e) {
+      document.getElementById('rightSensitivityValue').textContent = parseFloat(e.target.value).toFixed(1);
+      if (typeof updateRightSensitivity === 'function') {
+        updateRightSensitivity(parseFloat(e.target.value));
+      }
+    });
+</script>
+<script src="sketch.js"></script>
+<script src="../assets/js/home-button.js"></script>
+</body></html>

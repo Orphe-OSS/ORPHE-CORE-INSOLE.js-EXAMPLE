@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "FSR Visualise",
+    "en": "FSR Visualise"
+  },
+  "summary": {
+    "ja": "専用FSR入力を、足の図と音量に変える試作デモです。",
+    "en": "A prototype mapping dedicated FSR inputs to foot diagrams and sound levels."
+  },
+  "placement": {
+    "ja": "専用4ch入力・2枠",
+    "en": "Dedicated four-channel input; two slots"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "元の説明は ORPHE CORE 3.0 ボードと4chのFSR（圧力センサー）を前提にしています。通常のCORE・INSOLEとの適合は未確認です。",
+      "en": "The original description assumes an ORPHE CORE 3.0 board with four FSR pressure channels. Standard CORE/INSOLE compatibility is unverified."
+    },
+    {
+      "ja": "接続欄は2台分です。図は800×640の固定サイズです。",
+      "en": "Two connection slots are provided. The diagram has a fixed size of 800 × 640."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "専用機材で確認します",
+      "en": "Use the dedicated setup"
+    },
+    "text": {
+      "ja": "このページだけでは装着方法を確認できません。使用する専用機材の手順に従います。",
+      "en": "This page does not establish how to wear the setup. Follow the instructions for the dedicated hardware."
+    }
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "開いた別窓を使います",
+        "en": "Use the opened window"
+      },
+      "text": {
+        "ja": "元のページは名前付き別窓を開き、元のタブを隠します。別窓を広げて使います。",
+        "en": "The page opens a named window and hides the original tab. Enlarge the opened window."
+      }
+    },
+    {
+      "title": {
+        "ja": "01・02から接続します",
+        "en": "Connect through 01 and 02"
+      },
+      "text": {
+        "ja": "専用入力の機器を選びます。01は左の図、02は右の図に対応します。",
+        "en": "Select the dedicated input devices. 01 feeds the left diagram; 02 feeds the right."
+      }
+    },
+    {
+      "title": {
+        "ja": "入力を変えて見比べます",
+        "en": "Vary the input and compare"
+      },
+      "text": {
+        "ja": "FSRへの入力で円の大きさと音量が変わります。「受信した数値」で4つの値と合計を見られます。",
+        "en": "FSR input changes circle sizes and sound levels. Expand Received values to see four channels and their sum."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "圧力入力を変えます",
+        "en": "Vary the pressure input"
+      },
+      "text": {
+        "ja": "左部・つま先・右部・かかとの4chをそれぞれ表示します。",
+        "en": "The four displayed channels are left, toe, right and heel."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "4chと合計",
+        "en": "Four channels and total"
+      },
+      "text": {
+        "ja": "受信した quat の w/x/y/z をそれぞれ左部・つま先・右部・かかとの値として使います。値は1000倍して表示します。",
+        "en": "Received quat w/x/y/z are used as left, toe, right and heel inputs, scaled by 1000 for display."
+      }
+    },
+    {
+      "title": {
+        "ja": "物理単位は未確認です",
+        "en": "Physical units are unverified"
+      },
+      "text": {
+        "ja": "表示値をNやkgとしては読まないでください。この専用入力の値として比べます。",
+        "en": "Do not read the values as N or kg. Compare them as values from the dedicated input."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "TabとSpaceで接続スイッチを操作できます。図の枠は矢印キーで横にスクロールできます。圧力入力の代替キーはありません。",
+    "en": "Use Tab and Space for connection switches. Arrow keys scroll the focused diagram frame. There are no keys to simulate pressure."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "元のタブが空白です",
+        "en": "The original tab is blank"
+      },
+      "text": {
+        "ja": "元の実装がタブを隠しています。別窓が開いているか、ポップアップが止められていないか確認します。",
+        "en": "The original implementation hides that tab. Check for the opened window or a blocked popup."
+      }
+    },
+    {
+      "title": {
+        "ja": "円や数値が変わりません",
+        "en": "Circles or values do not change"
+      },
+      "text": {
+        "ja": "接続と専用入力の仕様を確認します。通常の姿勢データは圧力値の確認には使えません。",
+        "en": "Check the connection and dedicated input specification. Ordinary orientation data does not validate pressure."
+      }
+    },
+    {
+      "title": {
+        "ja": "音が出ません",
+        "en": "No sound"
+      },
+      "text": {
+        "ja": "端末の音量とブラウザの音声許可を確認します。音声開始の処理は元の実装のままです。",
+        "en": "Check device volume and browser audio permissions. Audio startup is unchanged."
+      }
+    }
+  ],
+  "sources": [
+    "index.html (baseline): CORE 3.0 board / FSR description",
+    "sketch.js: window.onload, quat subscription, setup, draw",
+    "README.md: Run",
+    "../catalog.json: fsr-visualise (needs-review)"
+  ]
+}

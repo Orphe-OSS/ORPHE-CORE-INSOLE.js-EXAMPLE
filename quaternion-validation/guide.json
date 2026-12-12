@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "title": {"ja": "INSOLE の姿勢データを確かめる", "en": "Check INSOLE orientation data"},
+  "summary": {"ja": "左右の姿勢データと受信状況を記録する検証用コンソールです。", "en": "A validation console for orientation data and reception from two insoles."},
+  "placement": {"ja": "ORPHE INSOLE ×2 · 検証ツール", "en": "2 ORPHE INSOLE sensors · Validation tool"},
+  "needs": [{"ja": "実機モードでは別々の INSOLE を2台選択します。?sim=1 は画面確認用です。", "en": "In hardware mode, select two distinct INSOLE devices. ?sim=1 is for checking the interface."}],
+  "steps": [
+    {"icon": "connect", "text": {"ja": "INSOLE 01 と 02 のスイッチを入れます。接続後は自動10秒チェックが始まります。", "en": "Turn on INSOLE 01 and 02. A ten-second check starts automatically after connection."}},
+    {"text": {"ja": "LIVE の表示と受信値を確かめ、静置・回転・周回歩行のテストを選びます。", "en": "Check LIVE and the received values, then choose a stationary, rotation or loop-walking test."}},
+    {"text": {"ja": "200Hz回帰は mode 3 に切り替えて試験し、mode 4 に戻ります。結果を JSON または Markdown で保存できます。", "en": "The 200 Hz regression test switches to mode 3 and returns to mode 4. Save results as JSON or Markdown."}}
+  ],
+  "controls": [{"text": {"ja": "テスト中は接続操作を止めます。テスト終了後に各スイッチを切ると切断します。", "en": "Connection controls are locked during a test. Turn each switch off after the test to disconnect."}}],
+  "keyboard": {"ja": "Tab でスイッチやテストを選び、Space または Enter で操作します。", "en": "Use Tab to reach switches and tests; activate them with Space or Enter."},
+  "troubleshooting": [
+    {"text": {"ja": "選択を取り消したらスイッチを入れ直します。受信が止まったらテストを終了し、接続し直してください。", "en": "If selection was cancelled, turn the switch on again. If reception stops, finish the test and reconnect."}},
+    {"text": {"ja": "シミュレータやリプレイの結果は、実機の検証結果として使わないでください。", "en": "Simulator or replay results are not hardware-validation results."}}
+  ],
+  "sources": ["quaternion-validation/README.md: 起動 / UI確認用シミュレータ", "quaternion-validation/app.js: startSmoke / runMode3Regression / renderLive / report export"]
+}

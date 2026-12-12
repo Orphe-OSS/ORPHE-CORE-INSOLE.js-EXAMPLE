@@ -1,0 +1,42 @@
+{
+  "ja": {
+    "ok": true,
+    "results": {
+      "front": {
+        "overflow": false,
+        "counts": "\u30ad\u30e3\u30e9\u30af\u30bf\u30fc 6 \u00b7 \u4f1a\u5834 6 \u00b7 \u5c0f\u9053\u5177 50 \u00b7 \u74b0\u5883 13",
+        "heroPaused": false,
+        "loaded": []
+      }
+    },
+    "shots": [
+      ".shots/polish-front-ja-desktop.png",
+      ".shots/polish-front-ja-full.jpg",
+      ".shots/polish-front-ja-mobile.png",
+      ".shots/polish-lineup-ja-mobile.png",
+      ".shots/polish-lineup-ja-desktop.png",
+      ".shots/polish-lineup-ja-full.jpg"
+    ],
+    "logs": []
+  },
+  "en": {
+    "ok": true,
+    "results": {
+      "front": {
+        "overflow": false,
+        "counts": "Characters 6 \u00b7 Venues 6 \u00b7 Props 50 \u00b7 Environment 13",
+        "heroPaused": false,
+        "loaded": []
+      }
+    },
+    "shots": [
+      ".shots/polish-front-en-desktop.png",
+      ".shots/polish-front-en-full.jpg",
+      ".shots/polish-front-en-mobile.png",
+      ".shots/polish-lineup-en-mobile.png",
+      ".shots/polish-lineup-en-desktop.png",
+      ".shots/polish-lineup-en-full.jpg"
+    ],
+    "logs": []
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "url": "GAME-PK/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "kick.json",
+  "setup": [
+    {
+      "waitFor": "document.querySelector(\"#switch_ble0\") && document.readyState === \"complete\"",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "eval": "document.querySelector(\"#start-btn\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "click": "#start-btn"
+    },
+    {
+      "advance": 4000
+    },
+    {
+      "until": "game.state.phase === \"waiting_kick\""
+    }
+  ],
+  "probes": [
+    {
+      "name": "kick",
+      "expr": "({shots:game.state.shotsTaken,score:game.state.goalsScored,phase:game.state.phase,acc:document.querySelector(\"#accel-display\").textContent})",
+      "at": [
+        1500,
+        5500
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "game.state.shotsTaken>0",
+      "message": "Sensor kick must take a shot"
+    }
+  ],
+  "screenshots": [
+    0,
+    5500
+  ]
+}

@@ -797,6 +797,7 @@
 
     gameOver() {
       this.state.phase = 'gameover';
+      try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-PK', outcome: 'finish', metrics: { score: this.state.goalsScored, shots: this.state.shotsTaken }, mode: '1p' }); } catch (_) {} // [site-kit]
       this.sound.playWhistle();
       const accuracy = (this.state.goalsScored / CFG.game.totalShots * 100).toFixed(0);
       document.getElementById('msg').textContent = `試合終了！${this.state.goalsScored}/${CFG.game.totalShots} ゴール (${accuracy}%) - もう一度プレイ`;

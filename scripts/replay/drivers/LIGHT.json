@@ -1,0 +1,73 @@
+{
+  "url": "LIGHT/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "stand.json",
+  "setup": [
+    {
+      "waitFor": "typeof bles !== \"undefined\""
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "label[for=btnradio3]"
+    },
+    {
+      "advance": 100
+    }
+  ],
+  "probes": [
+    {
+      "name": "led",
+      "expr": "__replay.writes.filter(w=>w.characteristic === \"info\" && w.bytes[0] === 2).map(w=>w.bytes)",
+      "at": [
+        2000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "__replay.writes.some(w=>w.bytes.join(\",\") === \"2,1,2\")",
+      "message": "LED pattern 2 must be written through the page"
+    }
+  ],
+  "screenshots": [
+    0,
+    2000
+  ],
+  "setupBase": [
+    {
+      "waitFor": "typeof bles !== \"undefined\""
+    },
+    {
+      "click": "input[type=checkbox][value=\"0\"]"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "label[for=btnradio3]"
+    },
+    {
+      "advance": 100
+    }
+  ]
+}

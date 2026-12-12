@@ -13,7 +13,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const EXPECTED_SDK_VERSION = 'v0.3.0';
+const EXPECTED_SDK_VERSION = 'v0.5.0';
 const errors = [];
 
 /** 同梱の第三者ライブラリ（互換 API の検出対象外） */
@@ -21,7 +21,8 @@ const THIRD_PARTY = /(^|\/)(p5(\.[\w]+)*\.js|chart(\.min)?\.js|gauge\.min\.js|bl
 
 function walk(dir, ext, out = []) {
   for (const name of readdirSync(dir)) {
-    if (['.git', '.tmp', 'node_modules', 'vendor', 'scripts', '_merge-src'].includes(name)) continue;
+    // 作業用の隠しフォルダ（.preview / .shots / .replay-* など、Git 管理外）は検査しない
+    if (name.startsWith('.') || ['node_modules', 'vendor', 'scripts', '_merge-src'].includes(name)) continue;
     const p = join(dir, name);
     if (statSync(p).isDirectory()) walk(p, ext, out);
     else if (name.endsWith(ext)) out.push(p);
@@ -72,10 +73,11 @@ for (const file of walk(ROOT, '.html')) {
     if (cdn && cdn[1] !== EXPECTED_SDK_VERSION) errors.push(`${rel}: SDK の CDN 版が ${cdn[1]}（期待値 ${EXPECTED_SDK_VERSION}）`);
     if (/(^|\/)vendor\/orphe-core-insole/.test(url)) errors.push(`${rel}: vendor/ を参照している（node scripts/toggle-cdn.mjs cdn で戻す）`);
     if (/^(?:[a-z]+:|\/\/|#|\$\{|data:|javascript:|mailto:)/i.test(url) || url.includes('${')) continue;
-    if (url.startsWith('../../')) errors.push(`${rel}: リポジトリ外を指す参照 ${url}`);
     const path = decodeURIComponent(url.split(/[?#]/)[0]);
     if (path === '') continue;
     const target = join(dirname(file), path);
+    // 深い階層のページ（ASSET-KIT/starters/* など）もあるので、文字列ではなく解決後のパスで判定する
+    if (relative(ROOT, target).startsWith('..')) { errors.push(`${rel}: リポジトリ外を指す参照 ${url}`); continue; }
     if (!existsSync(target)) errors.push(`${rel}: 見つからない ${url}`);
   }
   // inline script（src の無い <script>）。<pre> / <code> の説明用断片は対象外

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja" data-lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>このブラウザの記録 | ORPHE</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="site.css">
+  <script src="../assets/js/site-kit.js" data-page="stats" defer></script>
+  <script src="page.js" defer></script>
+</head>
+<body data-view="stats">
+  <header class="site-nav">
+    <a class="brand" href="../">ORPHE / RECORDS</a>
+    <nav aria-label="Main">
+      <a href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/#start-in-3-minutes" data-door="start"><span class="ja">はじめる</span><span class="en">Get started</span></a>
+      <a href="../" data-door="play"><span class="ja">あそぶ</span><span class="en">Play</span></a>
+      <a href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/#start-building" data-door="build"><span class="ja">つくる</span><span class="en">Build</span></a>
+      <button id="language" type="button" aria-label="English">EN</button>
+    </nav>
+  </header>
+  <main>
+    <div class="hero">
+      <p class="eyebrow">LOCAL RECORDS</p>
+      <h1><span class="ja">このブラウザの記録</span><span class="en">Your browser. Your records.</span></h1>
+      <p class="lead"><span class="ja">ここで遊んだ結果や、ページを開いた回数を見られます。展示の振り返りにも使えます。このブラウザに残っている記録だけを表示します。</span><span class="en">Review play results and page visits, including activity at your exhibition kiosk. These records come only from this browser.</span></p>
+      <div class="actions">
+        <button class="primary" id="export" type="button"><span class="ja">CSV を保存</span><span class="en">Export CSV</span></button>
+        <button id="clear" type="button"><span class="ja">このブラウザの記録を消す</span><span class="en">Clear this browser’s records</span></button>
+        <a class="button" href="../privacy/" ><span class="ja">計測の設定</span><span class="en">Measurement settings</span></a>
+      </div>
+      <p id="status" class="note" role="status"></p>
+    </div>
+    <div class="summary">
+      <div><span class="ja">ページ表示</span><span class="en">Page views</span><strong id="views">0</strong><span class="summary-note">VIEWS</span></div>
+      <div><span class="ja">保存したプレイ</span><span class="en">Saved plays</span><strong id="plays">0</strong><span class="summary-note">PLAYS</span></div>
+      <div><span class="ja">結果のあるゲーム</span><span class="en">Games with results</span><strong id="games">0</strong><span class="summary-note">GAMES</span></div>
+    </div>
+    <div id="empty" class="empty" hidden><h2><span class="ja">プレイの記録はこれからです。</span><span class="en">Your first result starts here.</span></h2><p><span class="ja">結果の保存に対応したゲームを遊ぶと、ここに表示されます。以前のゲームの記録は自動では取り込みません。</span><span class="en">Play a game that saves results with the site kit to see them here. Earlier game records are not imported automatically.</span></p><a class="button" href="../" data-door="play"><span class="ja">あそぶ</span><span class="en">Play</span></a></div>
+    <section><h2><span class="ja">ページと接続</span><span class="en">Pages & connections</span></h2><p class="note"><span class="ja">接続率は「デバイス選択が成功した回数 ÷ 選択を開いた回数」です。センサーデータの受信成功率ではありません。</span><span class="en">Connection rate means successful device selections / selection attempts. It does not measure successful sensor streaming.</span></p><div class="table-wrap" tabindex="0" aria-label="Page activity"><table id="page-table"></table></div></section>
+    <section><h2><span class="ja">ゲームごとの結果</span><span class="en">Results by game</span></h2><div class="table-wrap" tabindex="0" aria-label="Game results"><table id="game-table"></table></div></section>
+    <section><h2><span class="ja">点数・時間などの分布</span><span class="en">Score & time distributions</span></h2><p class="note"><span class="ja">「10–&lt;20」は10以上20未満です。数字を区間に分けて表示します。</span><span class="en">“10–&lt;20” means at least 10 and less than 20. Numeric results are grouped into ranges.</span></p><div class="table-wrap" tabindex="0" aria-label="Result distributions"><table id="bucket-table"></table></div></section>
+    <section><h2><span class="ja">最近のプレイ</span><span class="en">Recent plays</span></h2><div class="table-wrap" tabindex="0" aria-label="Recent plays"><table id="history-table"></table></div><p class="note"><span class="ja">結果は1ゲーム50件、合計500件まで保存します。計測の集計は最大500種類です。保存が無効なブラウザでは、このページを閉じると記録が失われます。別の端末やブラウザとは共有しません。</span><span class="en">Up to 50 results per game, 500 in total, and 500 activity counters are stored. If browser storage is unavailable, records are lost when the page closes. Other devices and browsers are separate.</span></p></section>
+  </main>
+  <footer><span>ORPHE-CORE-INSOLE.js</span><a href="../privacy/"><span class="ja">計測とプライバシー</span><span class="en">Measurement & privacy</span></a></footer>
+</body>
+</html>

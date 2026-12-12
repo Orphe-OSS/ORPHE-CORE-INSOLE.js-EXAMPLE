@@ -1,0 +1,72 @@
+{
+  "url": "GAME-MARIO/index.html",
+  "status": "ok",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "game-mario.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#switch_ble0\") && typeof player!==\"undefined\" && !!player",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "eval": "startButton.elt.focus(); window.__startHadFocus = document.activeElement === startButton.elt;"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "eval": "window.__keyboardStarted = __startHadFocus && gamestage === 1 && state === \"title\" && counter3 === 3;"
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 4000
+    }
+  ],
+  "probes": [
+    {
+      "name": "game",
+      "expr": "({state,gamestage,score,hiScore,clearTime,player:{x:player.x,y:player.y,vx:player.vx,vy:player.vy,ground:player.onGround,power:player.powerState},coins:coins.filter(c=>c.collected).length,alive:enemies.filter(e=>e.isAlive).length})",
+      "at": [
+        2000,
+        6000,
+        12000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "state===\"over\" || state===\"clear\"",
+      "message": "Reach a result after sensor movement"
+    },
+    {
+      "expr": "player.x!==200",
+      "message": "Sensor input must move the player"
+    },
+    {
+      "expr": "__keyboardStarted",
+      "message": "Focused START GAME must start with Enter before any Bluetooth connection"
+    }
+  ],
+  "screenshots": [
+    6000,
+    12000
+  ],
+  "notes": [
+    "Selectors: #switch_ble0 and native START GAME button; verify keyboard start before connecting, then run the original sensor scenario.",
+    "Positions are game-world state only. Scenario uses normalized acceleration through the actual SDK, no keyboard movement."
+  ]
+}

@@ -1,0 +1,13 @@
+/* Keep the terminal's existing controls; the toolkit supplies connection only. */
+.device-slot-toolkit [id^="ui"], [id^="settings_modal"] { display: none; }
+.device-slot-toolkit > div { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.device-slot-toolkit input[type="checkbox"] { width: 44px; height: 44px; margin: 0; accent-color: #22e3ff; cursor: pointer; }
+.device-slot-toolkit label { display: flex; align-items: center; min-height: 44px; color: #f4f7ff; cursor: pointer; }
+.device-slot-toolkit input:focus-visible { outline: 2px solid #22e3ff; outline-offset: 3px; }
+.connect-options select { max-width: 100%; min-height: 44px; }
+.connect-options label { max-width: 100%; flex-wrap: wrap; color: #c9d4ea; }
+#connectionStatus { color: #c9d4ea !important; }
+.connection-help { color: #c9d4ea; margin: 0 auto 16px; line-height: 1.7; }
+
+.device-slot > label { display: block; color: #c9d4ea; font-size: 13px; line-height: 1.6; margin-bottom: 6px; }
+.device-slot-kind { min-height: 44px; }

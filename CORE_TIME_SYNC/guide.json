@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "CORE の時刻を確かめる",
+    "en": "Check your CORE's clock"
+  },
+  "summary": {
+    "ja": "加速度の受信を確かめ、デバイスの時刻を読み取り、PC の時刻に合わせます。",
+    "en": "Check acceleration reception, read the device clock, and synchronize it to your computer."
+  },
+  "placement": {
+    "ja": "ORPHE CORE ×1 · 時刻の確認",
+    "en": "1 ORPHE CORE · Clock utility"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE が1台必要です。実機なしでは案内だけ読めます。",
+      "en": "One ORPHE CORE is required. Without it, you can read the guide."
+    }
+  ],
+  "wear": {
+    "icon": "hand",
+    "text": {
+      "ja": "装着は不要です。机上で接続し、受信確認では手で少し傾けます。",
+      "en": "No mounting is needed. Connect on a desk, then gently tilt it by hand to check reception."
+    }
+  },
+  "steps": [
+    {
+      "icon": "connect",
+      "title": {
+        "ja": "接続します",
+        "en": "Connect"
+      },
+      "text": {
+        "ja": "CORE 01 のスイッチを入れ、デバイスを選びます。加速度の数値が変わることを確かめます。",
+        "en": "Turn on the CORE 01 switch and select your device. Check that acceleration values change."
+      }
+    },
+    {
+      "title": {
+        "ja": "時刻を読み取ります",
+        "en": "Read the clock"
+      },
+      "text": {
+        "ja": "「時刻を取得する」を押します。デバイスから受信した7バイトが表示されます。",
+        "en": "Select Read device time. The seven bytes received from the device appear."
+      }
+    },
+    {
+      "title": {
+        "ja": "時刻を補正します",
+        "en": "Synchronize"
+      },
+      "text": {
+        "ja": "「時刻補正実行」を押すと、3回の読取りの往復時間を測り、PC 時刻と推定片道時間を使ってデバイスの時刻を書き換えます。",
+        "en": "Select Synchronize clock to measure three read round trips and write the computer time plus the estimated one-way delay to the device."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "text": {
+        "ja": "終わったら CORE 01 のスイッチを切って切断します。",
+        "en": "Turn off the CORE 01 switch to disconnect when finished."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "Tab で操作を選びます。スイッチは Space、ボタンは Enter で操作できます。",
+    "en": "Use Tab to reach controls, Space for the switch, and Enter for buttons."
+  },
+  "numbers": [
+    {
+      "title": {
+        "ja": "加速度 · G",
+        "en": "Acceleration · G"
+      },
+      "text": {
+        "ja": "x・y・z は SDK の converted_acc 値です。未受信表示はゼロの測定値ではありません。",
+        "en": "x, y and z are the SDK's converted_acc values. Waiting for data is not a zero measurement."
+      }
+    },
+    {
+      "title": {
+        "ja": "往復時間 · ms",
+        "en": "Round-trip time · ms"
+      },
+      "text": {
+        "ja": "読取りにかかった時間です。同期精度を保証する数値ではありません。",
+        "en": "Time spent reading the clock. This does not certify synchronization accuracy."
+      }
+    },
+    {
+      "title": {
+        "ja": "PC・CR 設定時刻 · epoch ms",
+        "en": "Computer / CR time · epoch ms"
+      },
+      "text": {
+        "ja": "1970年1月1日 UTC からのミリ秒で表示します。",
+        "en": "Displayed as milliseconds since January 1, 1970 UTC."
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "text": {
+        "ja": "選択を取り消した場合は、もう一度スイッチを入れて選びます。数値が動かない場合は、切断してから再接続します。",
+        "en": "If you cancel device selection, turn the switch on again. If values stop changing, disconnect and reconnect."
+      }
+    },
+    {
+      "text": {
+        "ja": "時刻の操作は、接続して加速度を受信してから行います。",
+        "en": "Read or synchronize time after connecting and receiving acceleration."
+      }
+    }
+  ],
+  "sources": [
+    "CORE_TIME_SYNC/README.md: What this example shows / Required devices",
+    "CORE_TIME_SYNC/index.html: converted_acc / getCoreTime / doAdjustCoreTime",
+    "SDK src/device/time-sync.ts: syncDeviceTime"
+  ]
+}

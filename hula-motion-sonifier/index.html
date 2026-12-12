@@ -508,11 +508,20 @@
       filter: drop-shadow(0 14px 22px rgba(13, 24, 30, 0.16));
     }
 
+    /* 写真はインソールのハードウェアの版で切り替える（data-revision は app.js が更新する） */
     .insole-map.is-left {
-      background-image: url("./assets/orphe-insole-left.png");
+      background-image: url("./assets/orphe-insole-left-insl1-1.png");
     }
 
     .insole-map.is-right {
+      background-image: url("./assets/orphe-insole-right-insl1-1.png");
+    }
+
+    .insole-map.is-left[data-revision="INSL1.0"] {
+      background-image: url("./assets/orphe-insole-left.png");
+    }
+
+    .insole-map.is-right[data-revision="INSL1.0"] {
       background-image: url("./assets/orphe-insole-right.png");
     }
 
@@ -1507,6 +1516,11 @@
       }
     }
   </style>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <link rel="stylesheet" href="toolkit.css">
+  <script src="../assets/js/example-shell.js" data-example="hula-motion-sonifier" data-layout="dock" defer></script>
+  <script src="../assets/js/site-kit.js" data-page="hula-motion-sonifier" defer></script>
 </head>
 
 <body>
@@ -1536,15 +1550,16 @@
         </div>
       </div>
       <div class="panel-body">
-        <div class="core-toolkit-grid" aria-label="ORPHE INSOLE接続">
+        <div class="core-toolkit-grid" id="toolkit_placeholder" aria-label="ORPHE INSOLE接続" data-shell-needs-bluetooth>
           <article class="core-toolkit" id="toolkit-card-0">
             <div class="toolkit-main">
-              <label class="toolkit-switch-row" for="connect-0">
-                <input id="connect-0" type="checkbox" role="switch" aria-describedby="device-status-0">
-                <span class="toolkit-switch" aria-hidden="true"></span>
+              <div class="hula-connection-row">
+              <div class="hula-sdk-slot" id="toolkit-slot-0"></div>
+              <label class="toolkit-switch-row" for="switch_ble0">
                 <span class="toolkit-number">01</span>
                 <span class="toolkit-title">ORPHE INSOLE</span>
               </label>
+              </div>
               <div class="toolkit-status" id="device-status-0">未接続</div>
               <div class="device-meta" id="device-meta-0">デバイス情報待ち</div>
               <div class="device-meta">割り当て: <strong id="device-side-0">未割当</strong></div>
@@ -1565,12 +1580,13 @@
 
           <article class="core-toolkit" id="toolkit-card-1">
             <div class="toolkit-main">
-              <label class="toolkit-switch-row" for="connect-1">
-                <input id="connect-1" type="checkbox" role="switch" aria-describedby="device-status-1">
-                <span class="toolkit-switch" aria-hidden="true"></span>
+              <div class="hula-connection-row">
+              <div class="hula-sdk-slot" id="toolkit-slot-1"></div>
+              <label class="toolkit-switch-row" for="switch_ble1">
                 <span class="toolkit-number">02</span>
                 <span class="toolkit-title">ORPHE INSOLE</span>
               </label>
+              </div>
               <div class="toolkit-status" id="device-status-1">未接続</div>
               <div class="device-meta" id="device-meta-1">デバイス情報待ち</div>
               <div class="device-meta">割り当て: <strong id="device-side-1">未割当</strong></div>
@@ -1590,6 +1606,7 @@
           </article>
         </div>
 
+        <div class="shell-notices" data-shell-notices></div>
         <div class="top-actions">
           <button id="enable-audio" type="button" class="warning attention" title="ブラウザの自動再生制限のため、クリックするまで音は鳴りません">🔊 ここを押して音を有効化</button>
           <label class="audio-master-control" for="master-volume">
@@ -1621,7 +1638,7 @@
               </div>
             </div>
             <div class="panel-body foot-body">
-              <div class="insole-map is-left" aria-label="左足の足裏圧マップ">
+              <div class="insole-map is-left" data-revision="INSL1.0" aria-label="左足の足裏圧マップ">
                 <span id="left-sensor-0" class="sensor-dot sensor-0">0</span>
                 <span id="left-sensor-1" class="sensor-dot sensor-1">0</span>
                 <span id="left-sensor-2" class="sensor-dot sensor-2">0</span>
@@ -1653,7 +1670,7 @@
               </div>
             </div>
             <div class="panel-body foot-body">
-              <div class="insole-map is-right" aria-label="右足の足裏圧マップ">
+              <div class="insole-map is-right" data-revision="INSL1.0" aria-label="右足の足裏圧マップ">
                 <span id="right-sensor-0" class="sensor-dot sensor-0">0</span>
                 <span id="right-sensor-1" class="sensor-dot sensor-1">0</span>
                 <span id="right-sensor-2" class="sensor-dot sensor-2">0</span>
@@ -1881,7 +1898,8 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="./hula-detector.js?v=three-gestures"></script>
   <script src="./app.js?v=steel-sixth"></script>
 <script src="../assets/js/home-button.js"></script>

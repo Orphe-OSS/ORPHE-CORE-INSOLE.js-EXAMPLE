@@ -1,0 +1,42 @@
+/* Scope the SDK's Bootstrap-shaped controls so the console keeps its existing design. */
+.device-connect { flex-wrap: wrap; }
+.toolkit-slot { width: 100%; min-width: 0; }
+.toolkit-slot > label { display: block; font-size: .84rem; color: var(--muted); }
+.toolkit-slot [id^="insole_toolkit"] { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; }
+.toolkit-slot input[role="switch"] { appearance: none; width: 48px; height: 28px; min-height: 28px; flex: 0 0 48px; padding: 3px; margin: 8px 0; border-radius: 20px; background: var(--border); cursor: pointer; }
+.toolkit-slot input[role="switch"]::before { content: ''; display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--text); }
+.toolkit-slot input[role="switch"]:checked { background: #16785c; border-color: var(--mint); }
+.toolkit-slot input[role="switch"]:checked::before { transform: translateX(18px); }
+.toolkit-slot input[role="switch"]:disabled { cursor: wait; }
+.toolkit-slot [id^="ui"] { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.toolkit-slot [id^="ui"][style*="hidden"] { display: none; }
+.toolkit-slot [id^="icon_"] { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.toolkit-slot .bi { font-style: normal; position: relative; }
+.toolkit-slot .bi-activity::before { content: '↝'; }
+.toolkit-slot .bi-battery::before, .toolkit-slot .bi-battery-half::before, .toolkit-slot .bi-battery-full::before { content: '▰'; }
+.toolkit-slot .bi-gear::before { content: '⚙'; }
+.toolkit-slot .bi-arrow-repeat::before { content: '↻'; }
+.toolkit-slot [id^="freq"] { display: inline-block; margin-left: 5px; font-size: 12px !important; }
+.toolkit-slot .badge { max-width: 100%; overflow-wrap: anywhere; font-size: 11px; }
+.toolkit-slot :focus-visible, [id^="settings_modal"] :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.toolkit-slot .form-check-label { min-height: 44px; display: inline-flex; align-items: center; }
+[id^="settings_modal"] { display: none; position: fixed; inset: 0; z-index: 1055; width: 100%; height: 100%; overflow: auto; padding: 24px; }
+[id^="settings_modal"] .modal-dialog { width: min(560px, 100%); margin: 24px auto; }
+[id^="settings_modal"] .modal-content { background: #101b19; color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+[id^="settings_modal"] .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+[id^="settings_modal"] .modal-title { margin: 0; font-size: 20px; }
+[id^="settings_modal"] .btn-close, [id^="settings_modal"] .btn { min-width: 44px; min-height: 44px; border: 1px solid var(--border); border-radius: 8px; color: var(--text); background: var(--panel-2); cursor: pointer; }
+[id^="settings_modal"] .btn-close::before { content: '×'; font-size: 24px; }
+[id^="settings_modal"] .form-floating, [id^="settings_modal"] fieldset, [id^="settings_modal"] .row { margin: 16px 0; }
+[id^="settings_modal"] fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+[id^="settings_modal"] .form-check { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+[id^="settings_modal"] .form-floating label { display: block; color: var(--muted); font-size: 13px; }
+[id^="settings_modal"] .small { font-size: 13px; }
+[id^="settings_modal"] .text-muted { color: var(--muted); }
+[id^="settings_modal"] .text-danger { color: #ff9494; }
+[id^="settings_modal"] .btn { padding: 10px 16px; margin-top: 12px; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 1050; background: rgba(0,0,0,.65); }
+body.modal-open { overflow: hidden; }
+#connection-environment { margin: 16px 0; }
+@media (max-width: 520px) { [id^="settings_modal"] { padding: 12px; } [id^="settings_modal"] .modal-content { padding: 16px; } }
+@media (prefers-reduced-motion: reduce) { .toolkit-slot *, [id^="settings_modal"] * { transition: none !important; animation: none !important; } }

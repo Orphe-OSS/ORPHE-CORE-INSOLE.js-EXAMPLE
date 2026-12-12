@@ -1,0 +1,16 @@
+{
+  "duration": 12000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "shake",
+      "params": {
+        "axis": "z",
+        "hz": 4,
+        "distance": 0.3,
+        "angle": 0
+      }
+    }
+  ]
+}

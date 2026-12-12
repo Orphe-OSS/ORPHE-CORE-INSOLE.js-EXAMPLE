@@ -1,0 +1,63 @@
+{
+  "url": "VISUALIZE/index.html?slot0=core&slot1=insole",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "insole",
+      "model": "CR-3",
+      "side": "right",
+      "firmwarePreset": "insole-test",
+      "revision": "INSL1.1"
+    }
+  ],
+  "scenario": "paired-walk.json",
+  "setup": [
+    {
+      "waitFor": "document.querySelector(\"#switch_ble0\") && document.readyState === \"complete\"",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "charts",
+      "expr": "feeds.map(f=>({count:f.acc.count,acc:f.acc.chart.data.datasets.map(d=>d.data.slice(-8)),pressure:f.press?.chart.data.datasets.map(d=>d.data.at(-1))||null}))",
+      "at": [
+        1800,
+        6000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "feeds.every(f=>f.acc.count>100) && feeds[1].press.count>100",
+      "message": "Both charts, including INSOLE pressure, must receive samples"
+    }
+  ],
+  "screenshots": [
+    0,
+    6000
+  ]
+}

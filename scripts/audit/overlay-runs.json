@@ -1,0 +1,423 @@
+{
+  "GAME-HURDLE-VS": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · GAME-HURDLE-VS",
+        "rows": 5,
+        "manual": "1台ずつ接続し、P1/P2の入力が独立しているOKNG－足踏みで加速し、止めると入力が止まる（基準版と比較）OKNG－つま先を上げると対応する走者だけが跳ぶOKNG－完走→結果→リトライで距離・タイマーがリセットするOKNG－片側を切断し、再接続後に入力が二重にならないOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · GAME-HURDLE-VS",
+        "rows": 5,
+        "manual": "1台ずつ接続し、P1/P2の入力が独立しているOKNG－足踏みで加速し、止めると入力が止まる（基準版と比較）OKNG－つま先を上げると対応する走者だけが跳ぶOKNG－完走→結果→リトライで距離・タイマーがリセットするOKNG－片側を切断し、再接続後に入力が二重にならないOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-GAME-HURDLE-VS-desktop.png",
+      ".shots/overlay-GAME-HURDLE-VS-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "GAME-SPRINT-100M-VS": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · GAME-SPRINT-100M-VS",
+        "rows": 3,
+        "manual": "P1/P2それぞれのZ値と足踏み回数が独立して変わるOKNG－上げる→戻すの1周期を数え、静止中に連続加算しないOKNG－100m完走→結果→リトライで記録をリセットできるOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · GAME-SPRINT-100M-VS",
+        "rows": 3,
+        "manual": "P1/P2それぞれのZ値と足踏み回数が独立して変わるOKNG－上げる→戻すの1周期を数え、静止中に連続加算しないOKNG－100m完走→結果→リトライで記録をリセットできるOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-GAME-SPRINT-100M-VS-desktop.png",
+      ".shots/overlay-GAME-SPRINT-100M-VS-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "CORETOOLKIT-STARTER": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · CORETOOLKIT-STARTER",
+        "rows": 5,
+        "manual": "01/02に別々のCOREを接続できるOKNG－各COREを回すと対応するquat/euler/gyro/acc表が変わるOKNG－両靴で歩くとgait/stride/foot_angle/pronation/landing_impact表に値が届くOKNG－deltaの受信可否を確認し、出ない場合は未確認とメモするOKNG－切断→再接続後に表の更新が戻るOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · CORETOOLKIT-STARTER",
+        "rows": 5,
+        "manual": "01/02に別々のCOREを接続できるOKNG－各COREを回すと対応するquat/euler/gyro/acc表が変わるOKNG－両靴で歩くとgait/stride/foot_angle/pronation/landing_impact表に値が届くOKNG－deltaの受信可否を確認し、出ない場合は未確認とメモするOKNG－切断→再接続後に表の更新が戻るOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-CORETOOLKIT-STARTER-desktop.png",
+      ".shots/overlay-CORETOOLKIT-STARTER-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "MOVEYOURFEET": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · MOVEYOURFEET",
+        "rows": 4,
+        "manual": "1台だけでは開始せず、2台の接続後に開始するOKNG－静止した10秒と動かした10秒で動き量・結果が区別されるOKNG－左右を別々に動かしたとき、両方の入力が反映されるOKNG－再試行でタイマーと集計がリセットされ、入力が二重にならないOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · MOVEYOURFEET",
+        "rows": 4,
+        "manual": "1台だけでは開始せず、2台の接続後に開始するOKNG－静止した10秒と動かした10秒で動き量・結果が区別されるOKNG－左右を別々に動かしたとき、両方の入力が反映されるOKNG－再試行でタイマーと集計がリセットされ、入力が二重にならないOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-MOVEYOURFEET-desktop.png",
+      ".shots/overlay-MOVEYOURFEET-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "GAME-PINGPONG": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · GAME-PINGPONG",
+        "rows": 4,
+        "manual": "2台のデータ受信がそろってからカウントダウンできるOKNG－各COREを前後に傾けると対応するパドルだけ動くOKNG－3点の結果が表示され、リトライで両得点が0になるOKNG－片方の切断で接続待ちへ戻り、再接続後に再開できるOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · GAME-PINGPONG",
+        "rows": 4,
+        "manual": "2台のデータ受信がそろってからカウントダウンできるOKNG－各COREを前後に傾けると対応するパドルだけ動くOKNG－3点の結果が表示され、リトライで両得点が0になるOKNG－片方の切断で接続待ちへ戻り、再接続後に再開できるOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-GAME-PINGPONG-desktop.png",
+      ".shots/overlay-GAME-PINGPONG-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "GAME-BOXING": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · GAME-BOXING",
+        "rows": 5,
+        "manual": "左右のCOREが接続済みで、無接続時の自動ダミー入力ではないOKNG－片手ずつのパンチが対応する左右の波形と判定だけに出るOKNG－静止中にパンチ数が増え続けないOKNG－初級の開始→判定→終了の結果を確認できるOKNG－リセット後に点数・コンボが戻り、接続したまま再開できるOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · GAME-BOXING",
+        "rows": 5,
+        "manual": "左右のCOREが接続済みで、無接続時の自動ダミー入力ではないOKNG－片手ずつのパンチが対応する左右の波形と判定だけに出るOKNG－静止中にパンチ数が増え続けないOKNG－初級の開始→判定→終了の結果を確認できるOKNG－リセット後に点数・コンボが戻り、接続したまま再開できるOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-GAME-BOXING-desktop.png",
+      ".shots/overlay-GAME-BOXING-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico",
+      "[log] パンチ効果音読み込み完了",
+      "[log] 背景音楽読み込み完了",
+      "[log] 音声システム初期化完了"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "GAME-DDR": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · GAME-DDR",
+        "rows": 4,
+        "manual": "両靴のLEFT/RIGHT設定を確認したOKNG－前後・内外のステップが表示された4方向の対応と一致するOKNG－曲中のステップで判定とスコア/コンボが更新されるOKNG－終了→結果→リトライ、途中終了をそれぞれ区別できるOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · GAME-DDR",
+        "rows": 4,
+        "manual": "両靴のLEFT/RIGHT設定を確認したOKNG－前後・内外のステップが表示された4方向の対応と一致するOKNG－曲中のステップで判定とスコア/コンボが更新されるOKNG－終了→結果→リトライ、途中終了をそれぞれ区別できるOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-GAME-DDR-desktop.png",
+      ".shots/overlay-GAME-DDR-mobile.png"
+    ],
+    "logs": [
+      "[log] 🎮 ORPHE devices initialized: Array(2)",
+      "[log] 🔧 Debug Helper loaded!",
+      "[log] 💡 Type debugHelper.help() for available commands",
+      "[log] 💡 Type debugHelper.checkAll() to check system status",
+      "[log] 🎮 Initializing ORPHE STEP BEAT...",
+      "[log] 📊 System Check:",
+      "[log]   - ORPHE-CORE-INSOLE.js loaded: true",
+      "[log]   - AudioManager loaded: true",
+      "[log]   - ChartManager loaded: true",
+      "[log]   - PlayerManager loaded: true",
+      "[log]   - GameRenderer loaded: true",
+      "[log] GameRenderer initialized",
+      "[log] ✅ Core systems initialized",
+      "[log] 🎨 Setting up UI...",
+      "[log]   ✅ Start button listener attached",
+      "[log]   ✅ Restart button listener attached",
+      "[log]   ✅ Quit button listener attached",
+      "[log]   ✅ Chart selector listener attached",
+      "[log]   ✅ Note speed slider listener attached",
+      "[log]   ✅ Judge window slider listener attached",
+      "[log]   ✅ Volume slider listener attached",
+      "[log]   ✅ Player input handler connected",
+      "[log] ✅ UI setup complete",
+      "[log] ✅ UI event listeners setup",
+      "[log] 🔌 Checking ORPHE CORE connection...",
+      "[log] ✅ ORPHE devices found: 2 devices",
+      "[log] 📱 Device 0: OrpheCoreInsole",
+      "[log] 📱 Device 1: OrpheCoreInsole",
+      "[log] ✅ ORPHE CORE setup complete",
+      "[log] ✅ ORPHE CORE setup initiated",
+      "[log] Chart loaded: sample Object",
+      "[log] ✅ Chart loaded successfully",
+      "[log] Game state: loading → ready",
+      "[log] ✅ Initial canvas rendered",
+      "[log] ✅ Game initialized successfully",
+      "[log] 🎮 Ready to play! Click START GAME button.",
+      "[log] 💡 Tip: Type window.game.diagnostics() in console for system info"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "ORPHE-PIANO": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · ORPHE-PIANO",
+        "rows": 5,
+        "manual": "Sound OnとLeft/Rightテストで音が出る（音量を確認）OKNG－実際の左右の足踏みで該当側の表示と進行値が変わるOKNG－続けると次シーンに進み、止めると進行値が減るOKNG－音に対応するCOREのLED反応を観察できるOKNG－再接続後も音が戻り、1動作で多重発音が増えないOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · ORPHE-PIANO",
+        "rows": 5,
+        "manual": "Sound OnとLeft/Rightテストで音が出る（音量を確認）OKNG－実際の左右の足踏みで該当側の表示と進行値が変わるOKNG－続けると次シーンに進み、止めると進行値が減るOKNG－音に対応するCOREのLED反応を観察できるOKNG－再接続後も音が戻り、1動作で多重発音が増えないOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-ORPHE-PIANO-desktop.png",
+      ".shots/overlay-ORPHE-PIANO-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "SENSOR-CALIBRATION": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · SENSOR-CALIBRATION",
+        "rows": 4,
+        "manual": "接続後、画面にあるレンジの変更が反映され、元の設定に戻せるOKNG－靴を静止・傾け・軽く踏み、acc/gyro/eulerと歩容値を観察できるOKNG－静止と足踏みを各1回記録し、カウントダウン→自動停止を確認したOKNG－JSONを書き出して、2記録にサンプルがあることを確認したOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · SENSOR-CALIBRATION",
+        "rows": 4,
+        "manual": "接続後、画面にあるレンジの変更が反映され、元の設定に戻せるOKNG－靴を静止・傾け・軽く踏み、acc/gyro/eulerと歩容値を観察できるOKNG－静止と足踏みを各1回記録し、カウントダウン→自動停止を確認したOKNG－JSONを書き出して、2記録にサンプルがあることを確認したOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-SENSOR-CALIBRATION-desktop.png",
+      ".shots/overlay-SENSOR-CALIBRATION-mobile.png"
+    ],
+    "logs": [
+      "[log] [Recorder] Ready. Use calibrationDebug for debugging.",
+      "[log] [Recorder] Initializing...",
+      "[log] [Recorder] User device config initialized: Object",
+      "[log] [Recorder] ORPHE callbacks registered",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "LIGHT": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · LIGHT",
+        "rows": 4,
+        "manual": "01/02に別のCOREを接続し、片側のLED操作が反対側に作用しないOKNG－OFF/01…05の各操作で実際のLED反応を観察したOKNG－Brightnessの実際の反応を確認した（反応なしはNGとFWをメモ）OKNG－接続キャンセル後のスイッチと操作有効状態を基準版と比較したOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · LIGHT",
+        "rows": 4,
+        "manual": "01/02に別のCOREを接続し、片側のLED操作が反対側に作用しないOKNG－OFF/01…05の各操作で実際のLED反応を観察したOKNG－Brightnessの実際の反応を確認した（反応なしはNGとFWをメモ）OKNG－接続キャンセル後のスイッチと操作有効状態を基準版と比較したOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-LIGHT-desktop.png",
+      ".shots/overlay-LIGHT-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "CORE_TIME_SYNC": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · CORE_TIME_SYNC",
+        "rows": 4,
+        "manual": "通知を有効化すると加速度値が表示されるOKNG－時刻を取得するとtimestampに生バイトが表示されるOKNG－時刻補正実行で3サンプルの結果が表示されるOKNG－補正後に時刻を再取得できる（精度保証とは別）OKNG－",
+        "visible": 362
+      },
+      "mobile": {
+        "page": "実機テスト · CORE_TIME_SYNC",
+        "rows": 4,
+        "manual": "通知を有効化すると加速度値が表示されるOKNG－時刻を取得するとtimestampに生バイトが表示されるOKNG－時刻補正実行で3サンプルの結果が表示されるOKNG－補正後に時刻を再取得できる（精度保証とは別）OKNG－",
+        "visible": 362
+      }
+    },
+    "shots": [
+      ".shots/overlay-CORE_TIME_SYNC-desktop.png",
+      ".shots/overlay-CORE_TIME_SYNC-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "POSE": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · POSE",
+        "rows": 4,
+        "manual": "カメラを許可した環境で映像と骨格が表示されるOKNG－カメラを拒否した場合の表示と再試行可否を記録したOKNG－両靴のCOREの姿勢・歩容値が表示されるOKNG－姿勢リセットとLED操作の結果を実物で確認したOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · POSE",
+        "rows": 4,
+        "manual": "カメラを許可した環境で映像と骨格が表示されるOKNG－カメラを拒否した場合の表示と再試行可否を記録したOKNG－両靴のCOREの姿勢・歩容値が表示されるOKNG－姿勢リセットとLED操作の結果を実物で確認したOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-POSE-desktop.png",
+      ".shots/overlay-POSE-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-guard/POSE/deps.js",
+      "[log] audioinput:  id = ",
+      "[log] videoinput:  id = ",
+      "[log] audiooutput:  id = ",
+      "[log] \n🌸 p5.js says: you have used a p5.js reserved variable \"VERSION\" make sure you change the variable name to something else.\n\n+ More info: https://p5js.org/reference/#/p5/VERSION",
+      "[log] \n🌸 p5.js says: p5 had problems creating the global function \"lerp\", possibly because your code is already using that name as a variable. You may want to rename your variable to something else. (http://p5js.org/reference/#/p5/lerp)",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico",
+      "[error] Failed to acquire camera feed: NotAllowedError: Permission denied",
+      "[warning] Audit suppressed blocking alert: Failed to acquire camera feed: NotAllowedError: Permission denied",
+      "[exception] Uncaught (in promise) NotAllowedError: Permission denied @http://127.0.0.1:4300/w/ex-guard/POSE/index.html:0",
+      "[log] NotAllowedError: Permission denied"
+    ],
+    "note": "No physical devices; no devtest save; window.alert = function(message) { console.warn('Audit suppressed blocking alert:', message); };"
+  },
+  "OH1": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · OH1",
+        "rows": 3,
+        "manual": "外部BLE心拍センサーを用意し、COREとは別に接続したOKNG－心拍値が更新され、切断/再接続後も戻るOKNG－2台のCOREのacc/quat/stride表示を個別に確認したOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · OH1",
+        "rows": 3,
+        "manual": "外部BLE心拍センサーを用意し、COREとは別に接続したOKNG－心拍値が更新され、切断/再接続後も戻るOKNG－2台のCOREのacc/quat/stride表示を個別に確認したOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-OH1-desktop.png",
+      ".shots/overlay-OH1-mobile.png"
+    ],
+    "logs": [
+      "[log] Execute : setUUID",
+      "[log] Object",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; no page initialization override"
+  },
+  "p5.ORPHE.FSR_visualise_0327_submit": {
+    "ok": true,
+    "results": {
+      "loaded": true,
+      "desktop": {
+        "page": "実機テスト · p5.ORPHE.FSR_visualise_0327_submit",
+        "rows": 3,
+        "manual": "専用FSR機材とquatの符号化仕様をオーナーに確認したOKNG－別窓が開き、接続と足図の表示を確認したOKNG－左右各4chの圧力と対応する円・音量が一致したOKNG－",
+        "visible": 360
+      },
+      "mobile": {
+        "page": "実機テスト · p5.ORPHE.FSR_visualise_0327_submit",
+        "rows": 3,
+        "manual": "専用FSR機材とquatの符号化仕様をオーナーに確認したOKNG－別窓が開き、接続と足図の表示を確認したOKNG－左右各4chの圧力と対応する円・音量が一致したOKNG－",
+        "visible": 360
+      }
+    },
+    "shots": [
+      ".shots/overlay-p5.ORPHE.FSR_visualise_0327_submit-desktop.png",
+      ".shots/overlay-p5.ORPHE.FSR_visualise_0327_submit-mobile.png"
+    ],
+    "logs": [
+      "[log] \n🌸 p5.js says: p5 had problems creating the global function \"midiToFreq\", possibly because your code is already using that name as a variable. You may want to rename your variable to something else. (http://p5js.org/reference/#/p5/midiToFreq)",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ],
+    "note": "No physical devices; no devtest save; window.name='ORPHE-CORE';"
+  }
+}

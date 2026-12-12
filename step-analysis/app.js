@@ -694,6 +694,7 @@
     }
     clearData({ preserveSource: true });
     state.demo.running = true;
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'demo' }); } catch (_) {} // [site-kit]
     state.demo.startedAt = nowMs();
     state.demo.nextStepAt = state.demo.startedAt + 280;
     state.demo.nextSide = "left";
@@ -761,6 +762,7 @@
     anchor.download = `orphe-step-analysis-${stamp}.csv`;
     document.body.appendChild(anchor);
     anchor.click();
+    try { window.OrpheSite && OrpheSite.track('export-csv', { count: state.allRows.length }); } catch (_) {} // [site-kit]
     anchor.remove();
     root.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }

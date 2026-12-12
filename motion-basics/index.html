@@ -8,8 +8,13 @@
   <meta name="robots" content="noindex">
   <title>はじめてのモーションセンサ — ORPHE CORE</title>
   <link rel="icon" href="data:,">
+  <script src="../assets/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="./toolkit-connection.js"></script>
   <script type="module" crossorigin src="./assets/motion-basics-CVcUN9jB.min.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-mkSiiy8G.css">
+  <link rel="stylesheet" href="./toolkit.css">
 </head>
 
 <body>
@@ -24,7 +29,10 @@
       <div class="conn" data-conn>
         <span class="conn-dot"></span>
         <span class="conn-label" data-conn-label></span>
-        <button type="button" class="primary" data-connect></button>
+        <div class="motion-toolkit" data-shell-needs-bluetooth>
+          <label for="switch_ble0" data-toolkit-label></label>
+          <div id="toolkit_placeholder"></div>
+        </div>
         <button type="button" data-demo></button>
       </div>
       <button type="button" class="ghost" data-motion-sound></button>
@@ -54,7 +62,7 @@
       <p class="caution" data-caution hidden></p>
 
       <div class="connect-box" data-connect-box hidden>
-        <button type="button" class="primary large" data-connect></button>
+
         <button type="button" class="large" data-demo></button>
       </div>
       <p class="notice" data-notice hidden></p>
@@ -120,7 +128,7 @@
     <form method="dialog"><button class="primary">OK</button></form>
   </dialog>
 
-  <script src="../assets/js/site-analytics.js"></script>
+  <script src="../assets/js/site-kit.js" data-page="motion-basics" defer></script>
   <script src="../assets/js/home-button.js"></script>
 </body>
 

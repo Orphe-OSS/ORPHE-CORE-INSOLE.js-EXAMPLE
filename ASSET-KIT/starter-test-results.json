@@ -1,0 +1,102 @@
+{
+  "sprint": {
+    "ok": true,
+    "results": {
+      "result": {
+        "distance": 60,
+        "speed": 9.670000000000002,
+        "stamps": 34,
+        "time": 6.816699999999984,
+        "active": false,
+        "results": [
+          {
+            "game": "ASSET-KIT-SPRINT",
+            "outcome": "win",
+            "metrics": {
+              "durationS": 6.82,
+              "distanceM": 60,
+              "steps": 34
+            },
+            "mode": "keyboard"
+          }
+        ]
+      },
+      "mobile": {
+        "overflow": false,
+        "connections": [
+          true,
+          true
+        ],
+        "status": "Keyboard play is ready. Sensors need Chrome / Edge (desktop or Android), or Bluefy on iOS."
+      }
+    },
+    "logs": []
+  },
+  "gym-jump": {
+    "ok": true,
+    "results": {
+      "result": {
+        "takeoff": 3.0832999999999973,
+        "height": 1.3524000000000016,
+        "replay": -1,
+        "time": 4.433299999999993,
+        "active": false,
+        "results": [
+          {
+            "game": "ASSET-KIT-GYM-JUMP",
+            "outcome": "finish",
+            "metrics": {
+              "heightM": 1.35,
+              "reactionS": 0.083,
+              "durationS": 4.43
+            },
+            "mode": "keyboard"
+          }
+        ]
+      },
+      "mobile": {
+        "overflow": false,
+        "connections": [
+          true,
+          true
+        ],
+        "status": "Keyboard play is ready. Sensors need Chrome / Edge (desktop or Android), or Bluefy on iOS."
+      }
+    },
+    "logs": []
+  },
+  "future-step": {
+    "ok": true,
+    "results": {
+      "result": {
+        "combo": 24,
+        "best": 24,
+        "hits": 24,
+        "next": 24,
+        "time": 17.2566999999999,
+        "active": false,
+        "results": [
+          {
+            "game": "ASSET-KIT-FUTURE-STEP",
+            "outcome": "finish",
+            "metrics": {
+              "score": 24,
+              "maxCombo": 24,
+              "durationS": 17.26
+            },
+            "mode": "keyboard"
+          }
+        ]
+      },
+      "mobile": {
+        "overflow": false,
+        "connections": [
+          true,
+          true
+        ],
+        "status": "Keyboard play is ready. Sensors need Chrome / Edge (desktop or Android), or Bluefy on iOS."
+      }
+    },
+    "logs": []
+  }
+}

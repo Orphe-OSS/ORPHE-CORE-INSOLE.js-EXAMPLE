@@ -1,0 +1,81 @@
+{
+  "url": "GAME-RHYTHM/index.html",
+  "status": "ok",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "game-rhythm.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && typeof playerX!==\"undefined\" && !!document.querySelector(\"canvas\")",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "rhythm",
+      "expr": "({state:game_state,score,combo,maxCombo,lane:Math.floor(playerX/LANE_WIDTH),notes:notes.length})",
+      "at": [
+        4000,
+        12000,
+        32000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "game_state===state.GAME_CLEAR && score>0",
+      "message": "Sensor roll must score and complete the 30-second round"
+    }
+  ],
+  "screenshots": [
+    4000,
+    32000
+  ],
+  "notes": [
+    "Selectors: button[onclick=\"ble.begin('SENSOR_VALUES');\"], canvas; START hit area is canvas fraction (0.5, 0.85) from mousePressed().",
+    "Canvas START uses a DOM pointer gesture, not a game function call. Sensor roll alone scores; the acc listener is empty although help text mentions stepping.",
+    "Connection-only setupBase selects the old button; current setup selects toolkit switch 01. Sensor scenario and probes are identical."
+  ],
+  "actions": [
+    {
+      "at": 100,
+      "canvasClick": {
+        "selector": "canvas",
+        "x": 0.5,
+        "y": 0.85
+      }
+    }
+  ],
+  "setupBase": [
+    {
+      "waitFor": "document.readyState === \"complete\" && typeof playerX!==\"undefined\" && !!document.querySelector(\"canvas\")",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "button[onclick=\"ble.begin('SENSOR_VALUES');\"]"
+    },
+    {
+      "advance": 1000
+    }
+  ]
+}

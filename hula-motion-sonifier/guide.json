@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "フラの足の動きを見て、音にします",
+    "en": "See and hear hula foot movement"
+  },
+  "summary": {
+    "ja": "2台のORPHE INSOLEで足裏の圧力と動きを表示し、判定と音、JSON収録を試すプロトタイプです。",
+    "en": "A prototype showing pressure and movement from two ORPHE INSOLE devices, with gesture detection, synthesized sound and JSON capture."
+  },
+  "needs": [
+    {
+      "ja": "ORPHE INSOLE 2台。実測にはセンサーの接続が必要です。",
+      "en": "Two ORPHE INSOLE devices. Live measurement requires connected sensors."
+    }
+  ],
+  "steps": [
+    {
+      "text": {
+        "ja": "01と02のスイッチから、それぞれのインソールを選びます。LEFT/RIGHTで左右の割り当てを確認します。",
+        "en": "Select each insole with switch 01 or 02. Check the LEFT/RIGHT assignment."
+      }
+    },
+    {
+      "text": {
+        "ja": "「ここを押して音を有効化」を押してから動きます。画面の足裏圧と加速度が左右の動きに反応するか確認します。",
+        "en": "Press the yellow enable-audio button before moving. Check that pressure and acceleration respond on the correct side."
+      }
+    },
+    {
+      "text": {
+        "ja": "記録する場合は「連続収録開始」を押し、区間ボタンで動きを指定します。「収録停止」で終え、必要ならJSONを保存します。",
+        "en": "For a dataset, press Start continuous capture, label segments with the gesture buttons, then Stop capture. Save JSON if needed."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "スイッチ、音、収録の操作はTabキーで移動できます。実測値をキーボードで入力する機能はありません。",
+    "en": "Use Tab for switches, audio and recording controls. Keyboard input does not replace measured sensor values."
+  },
+  "troubleshooting": [
+    {
+      "text": {
+        "ja": "接続できない場合は、対応ブラウザとインソールの電源を確認します。切断は同じスイッチをオフにします。",
+        "en": "If connection fails, check the supported browser and insole power. Turn off the same switch to disconnect."
+      }
+    }
+  ],
+  "audio": true,
+  "sources": [
+    "README.md: Current requirements and Dataset recording",
+    "app.js: setupDevices, setupDeviceSide, capture recording and audio controls"
+  ]
+}

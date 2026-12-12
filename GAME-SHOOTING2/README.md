@@ -39,13 +39,13 @@ ORPHE COREの傾きで移動し、足の動きでショットを撃つ3Dシュ�
 ## 起動方法
 
 1. ローカルサーバを起動します。
-2. ブラウザで `examples/GAME-SHOOTING2/` を開きます。
+2. ブラウザで `GAME-SHOOTING2/` を開きます。
 3. 画面右上のCoreToolkit UIからORPHE COREへ接続します。
 4. 接続前はキーボードでも操作を確認できます。
 
 GitHub Pagesでも試せます。
 
-<https://orphe-oss.github.io/ORPHE-CORE.js/examples/GAME-SHOOTING2/>
+<https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/GAME-SHOOTING2/>
 
 ## 操作の考え方
 
@@ -70,3 +70,12 @@ GitHub Pagesでも試せます。
 
 - [`examples/GAME-PK/`](../GAME-PK/README.md) — Penalty Kick Game
 - [`examples/GAME-SHOOTING/`](../GAME-SHOOTING/README.md) — Shooting Game
+
+## 画面の使い方 / Page guide
+
+- 「あそびかたを見る」で接続・キー操作を確認できます。`?lang=en` で新しい案内を英語に切り替えます。
+- ゲームはページを開くと自動で進みます。設定・ガイドを開いても一時停止しません。
+- スマートフォンにはタッチで移動・射撃する機能がありません。大きな画面でのプレイをおすすめします。
+- 終了時の得点を、このブラウザの結果履歴に記録します。
+
+Open **How to play** for connection and controls; use `?lang=en` for English guidance. Play starts automatically and continues while the guide or settings are open. A larger display is recommended; there are no touch steering or firing controls. The score at game over is saved in this browser's results history.

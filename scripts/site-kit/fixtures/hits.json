@@ -1,0 +1,22 @@
+[
+  {"hits":[
+    {"path_id":1,"path":"/examples/gallery","count":40},
+    {"path_id":2,"path":"door/gallery/play","count":12},
+    {"path_id":3,"path":"ble/game-pingpong/attempt","count":10},
+    {"path_id":4,"path":"ble/game-pingpong/ok","count":6},
+    {"path_id":5,"path":"ble/game-pingpong/cancel","count":3},
+    {"path_id":6,"path":"ble/game-pingpong/fail/networkerror","count":1},
+    {"path_id":7,"path":"result/game-pingpong/win","count":4},
+    {"path_id":8,"path":"result/game-pingpong/lose","count":2}
+  ],"more":true,"total":78},
+  {"hits":[
+    {"path_id":8,"path":"result/game-pingpong/lose","count":2},
+    {"path_id":9,"path":"result/game-pingpong/score/10-lt-20","count":5},
+    {"path_id":10,"path":"result/game-pingpong/score/20-lt-50","count":1},
+    {"path_id":11,"path":"feedback/game-pingpong/open","count":2},
+    {"path_id":12,"path":"/sdk/sdk-start","count":20},
+    {"path_id":13,"path":"ble/sdk-start/unsupported","count":8},
+    {"path_id":14,"path":"/old/index.html?private=ignored","count":99},
+    {"path_id":15,"path":"err/game-pingpong","count":1}
+  ],"more":false,"total":138}
+]

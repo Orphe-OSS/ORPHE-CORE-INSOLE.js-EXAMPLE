@@ -389,6 +389,7 @@ function resetPresentation() {
   landedBody = null; through = null; measure = null; replay = null;
 }
 function toTitle() {
+  try { window.OrpheSite && comp && !comp.final && OrpheSite.result({ game: 'GAME-SUPER-JUMP', outcome: 'quit', metrics: {}, mode: comp.event }); } catch (_) {} // [site-kit]
   if (rec.active) rec.cancel();
   comp = null; sim = null;
   resetPresentation();
@@ -741,6 +742,7 @@ function beginFinal() {
   if (newBest) store.set(bestKey(comp.event), legalBest);
   comp.final = { legalBest, place: me.best == null ? 8 : me.place, best: me.best, bestWind: br ? br.wind : 0, windAided: !!(br && br.windAided), newBest, rows, tech: br ? technique(br, comp.event) : null, bestResult: br };
   if (comp.name) registerScore(comp.name);
+  try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-JUMP', outcome: comp.final.best == null ? 'lose' : 'finish', metrics: comp.final.best == null ? {} : { distanceM: comp.final.best, rank: comp.final.place }, mode: comp.event }); } catch (_) {} // [site-kit]
   setScreen('finish');
   chrome.setCinema(true);
   view.fp = false; view.shot = 0; view.shotT = 0;

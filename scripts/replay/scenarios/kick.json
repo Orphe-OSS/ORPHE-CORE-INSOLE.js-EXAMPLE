@@ -1,0 +1,21 @@
+{
+  "duration": 5500,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "stand",
+      "params": {}
+    },
+    {
+      "at": 1000,
+      "device": 0,
+      "motion": "kick",
+      "params": {
+        "duration": 0.4,
+        "distance": 0.5,
+        "angle": 1
+      }
+    }
+  ]
+}

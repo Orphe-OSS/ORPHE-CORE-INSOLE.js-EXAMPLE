@@ -1,0 +1,44 @@
+{
+  "duration": 10500,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "stand",
+      "params": {}
+    },
+    {
+      "at": 0,
+      "device": 1,
+      "motion": "stand",
+      "params": {}
+    }
+  ],
+  "steps": [
+    {
+      "at": 2000,
+      "device": 1,
+      "direction": 4
+    },
+    {
+      "at": 4000,
+      "device": 1,
+      "direction": 4
+    },
+    {
+      "at": 6000,
+      "device": 0,
+      "direction": 4
+    },
+    {
+      "at": 8000,
+      "device": 1,
+      "direction": 4
+    },
+    {
+      "at": 10000,
+      "device": 0,
+      "direction": 1
+    }
+  ]
+}

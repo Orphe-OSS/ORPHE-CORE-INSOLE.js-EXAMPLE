@@ -1,0 +1,89 @@
+{
+  "url": "motion-basics/index.html?lang=ja&step=a1",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "motion-basics.json",
+  "setup": [
+    {
+      "waitFor": "!!window.__motionBasics",
+      "timeout": 60000
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1200
+    }
+  ],
+  "actions": [
+    {
+      "at": 2000,
+      "click": ".step-dot:nth-child(4)"
+    },
+    {
+      "at": 4400,
+      "click": "button[data-example]"
+    },
+    {
+      "at": 5400,
+      "click": "button[data-example]"
+    }
+  ],
+  "probes": [
+    {
+      "name": "lesson",
+      "expr": "({example:{visible:!document.querySelector(\"button[data-example]\").hidden,label:document.querySelector(\"button[data-example]\").textContent,active:__motionBasics.state.exampleLeft>0},source:__motionBasics.state.source,step:__motionBasics.state.stepIndex,done:[...__motionBasics.state.done],title:document.querySelector(\"[data-title]\").textContent,mission:document.querySelector(\"[data-mission]\").className,progress:document.querySelector(\"[data-mission-fill]\").style.width,learned:!document.querySelector(\"[data-learned]\").hidden,values:[...document.querySelectorAll(\"[data-chart] .key b\")].map(e=>e.textContent),instrument:document.querySelector(\"[data-instrument]\").innerText,frame:__motionBasics.live.frame && {acc:__motionBasics.live.frame.acc,gyro:__motionBasics.live.frame.gyro,accMag:__motionBasics.live.frame.accMag,still:__motionBasics.live.frame.still,q:__motionBasics.live.frame.q}})",
+      "at": [
+        1800,
+        4200,
+        4800,
+        6000
+      ]
+    },
+    {
+      "name": "example",
+      "expr": "({active:__motionBasics.state.exampleLeft>0,frame:__motionBasics.shown.frame && {acc:__motionBasics.shown.frame.acc,gyro:__motionBasics.shown.frame.gyro},banner:document.querySelector(\"[data-banner]\").textContent})",
+      "at": [
+        4800
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "__motionBasics.state.source === \"core\" && __motionBasics.state.done.has(\"a1\") && __motionBasics.state.done.has(\"a3\")",
+      "message": "Real SDK sensor input must complete both rest and shake missions"
+    },
+    {
+      "expr": "__replay.state.devices[0].notifications === 300 && !!__motionBasics.live.frame",
+      "message": "CORE must stream all six seconds through the real sensor consumer"
+    },
+    {
+      "expr": "document.querySelector(\"button[data-example]\").textContent.length > 0 && __motionBasics.state.exampleLeft === 0",
+      "message": "Existing example control must retain its label and stop its animation"
+    }
+  ],
+  "screenshots": [
+    1800,
+    4200
+  ],
+  "setupBase": [
+    {
+      "waitFor": "!!window.__motionBasics",
+      "timeout": 60000
+    },
+    {
+      "click": ".top [data-connect]"
+    },
+    {
+      "advance": 1200
+    }
+  ]
+}

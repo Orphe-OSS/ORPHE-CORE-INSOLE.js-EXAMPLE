@@ -150,7 +150,7 @@ ORPHE CORE との比較表は掲載しない（決定済み）。
 ### 7. データ記録（CSV）
 
 - 記録開始/停止、行数・経過時間表示、CSVダウンロード（接続中の全デバイスを1ファイルに記録）
-- 列: `device, timestamp, serial_number, press0..5, acc_x/y/z [G], gyro_x/y/z [dps], quat_w/x/y/z, euler_pitch/roll/yaw [rad]`（モードにより欠ける列は空欄、device 列の無い旧形式CSVも読込可）
+- 列: `device, timestamp, serial_number, press0..5, acc_x/y/z [G], gyro_x/y/z [dps], quat_w/x/y/z, euler_pitch/roll/yaw [rad], hardware_revision`（モードにより欠ける列は空欄。旧形式CSVも読み込め、版の記録がない場合は INSL1.0 で表示）
 - 行の確定タイミング: モード3/4は各サンプルの最後に届く `on('press')`、モード1は `on('euler')`（SDKのコールバック順に基づく）
 - 記録したCSVをファイル入力から読み込み、デモモードとしてループ再生できる（収録データの確認とデモデータ差し替えの動線）
 
@@ -180,7 +180,8 @@ examples/showcase/
 ├── viz-3d.js         # p5.js + STL 姿勢表示（VIEW移植）
 ├── demo-data.js      # 合成歩行データ生成 + CSVパーサ
 ├── assets/
-│   ├── orphe-insole-left.png / -right.png   # hula-motion-sonifier から流用
+│   ├── orphe-insole-left-insl1-1.png / -right-insl1-1.png   # INSL1.1 の十字印入り写真
+│   ├── orphe-insole-left.png / -right.png   # INSL1.0 の写真（hula-motion-sonifier から流用）
 │   └── models/orphe_shoeL3.stl / orphe_shoeR3.stl  # ORPHE-CORE.js から流用
 ├── SPEC.md           # 本書
 └── README.md         # 起動方法

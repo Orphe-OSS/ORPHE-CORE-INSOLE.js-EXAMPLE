@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex">
-  <title>ORPHE PENALTY KICK - ペナルティキックゲーム</title>
+  <title>Penalty Kick Game — ORPHE CORE</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
   <style>
@@ -246,54 +246,62 @@
   
   <!-- ORPHE CORE ライブラリと依存関係 -->
   
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="GAME-PK" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <script src="../assets/js/example-shell.js" data-example="GAME-PK" data-layout="stack" defer></script>
+  <link rel="stylesheet" href="shell.css">
 </head>
-<body>
-  <h1>⚽ ORPHE PENALTY KICK ⚽</h1>
+<body data-feedback="off" class="shell-theme shell-compact pk-page">
+<main class="pk-workspace">
+<aside class="pk-sidebar">
+<header class="pk-intro"><span class="shell-eyebrow">CORE × 1 / KICK</span>
+  <h1>Penalty Kick Game</h1>
+<p data-shell-only="ja">足を振って、5本のシュートを決めます。</p>
+<p data-shell-only="en" lang="en">Swing your foot and aim for five goals.</p>
+<button type="button" class="shell-button" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to play</span> ↗</button>
+</header>
   
   <!-- CoreToolkit connection UI -->
-  <div class="my-4" style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+  <div class="my-4 pk-connect shell-card" style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+    <label class="pk-step" for="switch_ble0"><span data-shell-only="ja">01 CORE を接続します</span><span data-shell-only="en" lang="en">01 Connect your CORE</span></label><p data-shell-only="ja">足につけた CORE を選びます。</p><p data-shell-only="en" lang="en">Choose the CORE worn on your foot.</p>
     <div id="toolkit_placeholder" style="max-width: 600px;"></div>
     <div id="ble-support-message" class="alert alert-warning my-3" style="display:none;">
       Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
     </div>
   </div>
   
-  <!-- Game description -->
   <div class="description">
-    <div class="description-ja">
-      ORPHE COREを使ったペナルティキックゲームです（マウス操作も可能）。<br>
-      カウントダウン後に足を振ってキック！センサーの動きでシュートの威力と方向が決まります！
-    </div>
-    <div class="description-en">
-      Penalty kick game using ORPHE CORE (mouse control also available).<br>
-      Swing your foot after countdown! Sensor motion determines shot power and direction!
-    </div>
+    <div class="description-ja" data-shell-only="ja"><strong>02 スタートを押します</strong><p>GO! の表示が終わったら足を振ります。</p></div>
+    <div class="description-en" data-shell-only="en" lang="en"><strong>02 Press Start</strong><p>Swing your foot after the GO! display finishes.</p></div>
   </div>
-  
+  <div class="shell-notices" data-shell-notices></div>
+  <p class="pk-mouse-note" data-shell-only="ja">実機なしでは、マウスでドラッグして狙い、離してシュートします。</p>
+  <p class="pk-mouse-note" data-shell-only="en" lang="en">Without a device, drag with a mouse to aim, then release to shoot.</p>
   <!-- Sensor status display -->
   <div id="sensor-status">
-    <p>センサー状態 / Sensor Status: <span id="connection-status" style="color: #ff9800;">未接続 / Disconnected</span></p>
+    <p><span data-shell-only="ja">センサー状態：</span><span data-shell-only="en" lang="en">Sensor status:</span> <span id="connection-status" style="color: #ff9800;">未接続 / Disconnected</span></p>
     <p id="sensor-ready" style="display: none; color: #4caf50;">✓ シュート準備完了！/ Ready to Shoot!</p>
   </div>
   
+</aside>
   <!-- Game canvas container -->
-  <div id="game-container">
+  <div id="game-container" role="region" aria-label="Penalty Kick Game">
     <canvas id="game"></canvas>
     
     <!-- HUD Overlay -->
-    <div style="position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10;">
+    <div class="pk-hud" style="position: absolute; top: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10;">
       <div style="background: rgba(0,0,0,0.7); padding: 15px 25px; border-radius: 10px; font-size: 20px; font-weight: bold;">
-        <span style="color: #aaa;">残り / Shots:</span> <span id="shots" style="color: #ffd700;">5</span>
+        <span style="color: #aaa;"><span data-shell-only="ja">残り</span><span data-shell-only="en" lang="en">Shots</span></span> <span id="shots" style="color: #ffd700;">5</span>
       </div>
       <div style="background: rgba(0,0,0,0.7); padding: 15px 25px; border-radius: 10px; font-size: 20px; font-weight: bold;">
-        <span style="color: #aaa;">スコア / Score:</span> <span id="score" style="color: #4caf50;">0</span>
+        <span style="color: #aaa;"><span data-shell-only="ja">得点</span><span data-shell-only="en" lang="en">Score</span></span> <span id="score" style="color: #4caf50;">0</span>
       </div>
       <div style="background: rgba(0,0,0,0.7); padding: 15px 25px; border-radius: 10px; font-size: 20px; font-weight: bold;">
-        <span style="color: #aaa;">精度 / Accuracy:</span> <span id="accuracy" style="color: #00bcd4;">0%</span>
+        <span style="color: #aaa;"><span data-shell-only="ja">成功率</span><span data-shell-only="en" lang="en">Accuracy</span></span> <span id="accuracy" style="color: #00bcd4;">0%</span>
       </div>
     </div>
     
@@ -305,17 +313,11 @@
     <!-- Start overlay -->
     <div class="overlay" id="start-overlay">
       <div class="card">
-        <h2>ORPHE PENALTY KICK</h2>
-        <p>🎯 5本のシュートでゴールを決めよう！</p>
-        <p>⚽ Try to score 5 penalty kicks!</p>
-        <p style="font-size: 14px; color: #aaa; margin-top: 20px;">
-          マウス操作: ドラッグして狙い、離してキック<br>
-          Mouse: Drag to aim, release to kick<br>
-          <br>
-          ORPHE CORE: カウント後に足を振る<br>
-          ORPHE CORE: Swing foot after countdown
-        </p>
-        <button class="btn" id="start-btn">スタート / START</button>
+        <span class="shell-eyebrow">FIVE SHOTS</span>
+        <h2><span data-shell-only="ja">ゴールを狙います。</span><span data-shell-only="en" lang="en">Aim for the goal.</span></h2>
+        <p data-shell-only="ja">CORE はカウントダウン後に足を振ります。<br>マウスはドラッグして離します。</p>
+        <p data-shell-only="en" lang="en">With CORE, swing after the countdown.<br>With a mouse, drag and release.</p>
+        <button class="btn" id="start-btn"><span data-shell-only="ja">スタート</span><span data-shell-only="en" lang="en">Start</span></button>
       </div>
     </div>
     
@@ -327,49 +329,45 @@
     <!-- Result overlay -->
     <div class="overlay" id="result-overlay" style="display: none;">
       <div class="card">
-        <h2 id="result-title">ゲーム終了！</h2>
+        <h2 id="result-title"><span data-shell-only="ja">結果</span><span data-shell-only="en" lang="en">Result</span></h2>
         <p style="font-size: 24px; margin: 20px 0;">
-          スコア / Score: <span id="final-score" style="color: #ffd700; font-size: 48px; font-weight: 900;">0/5</span>
+          <span data-shell-only="ja">得点</span><span data-shell-only="en" lang="en">Score</span> <span id="final-score" style="color: #ffd700; font-size: 48px; font-weight: 900;">0/5</span>
         </p>
         <p style="font-size: 18px;">
-          精度 / Accuracy: <span id="final-accuracy" style="color: #00ff00;">0%</span>
+          <span data-shell-only="ja">成功率</span><span data-shell-only="en" lang="en">Accuracy</span> <span id="final-accuracy" style="color: #00ff00;">0%</span>
         </p>
-        <button class="btn" id="restart-btn">もう一度 / RESTART</button>
+        <button class="btn" id="restart-btn"><span data-shell-only="ja">もう一度</span><span data-shell-only="en" lang="en">Play again</span></button>
       </div>
     </div>
   </div>
   
+</main>
+<details class="shell-details pk-secondary" open>
+<summary><span data-shell-only="ja">受信値とセンサー設定</span><span data-shell-only="en" lang="en">Sensor readings and settings</span></summary>
   <!-- Sensor configuration panel -->
   <div id="config-panel">
-    <h3>📊 センサー値モニター / Sensor Monitor</h3>
-    <p style="text-align: center; font-size: 12px; color: #aaa; margin: -10px 0 15px 0;">
-      このゲームをセンサーでプレイするには<a href="https://orphe.io/core" target="_blank" style="color: #00bcd4;">ORPHE CORE</a>が1個必要です。ブラウザはGoogle Chromeをご使用ください。<br>
-      このプログラムはオープンソースの<a href="https://orphe-oss.github.io/ORPHE-CORE.js/" target="_blank" style="color: #00bcd4;">ORPHE-CORE.js</a>を利用しています。<br>
-      <span style="font-size: 11px; color: #999; margin-top: 5px; display: inline-block;">
-        To play with sensors, you need one <a href="https://orphe.io/core" target="_blank" style="color: #00bcd4;">ORPHE CORE</a> device. Please use Google Chrome browser.<br>
-        This program uses open-source <a href="https://orphe-oss.github.io/ORPHE-CORE.js/" target="_blank" style="color: #00bcd4;">ORPHE-CORE.js</a>.
-      </span>
-    </p>
-    
+    <h3><span data-shell-only="ja">受信値</span><span data-shell-only="en" lang="en">Sensor readings</span></h3>
+    <p class="pk-monitor-note" data-shell-only="ja">0 は接続前の初期値です。受信後は加速度の大きさ（G）と向き（rad）を表示します。</p>
+    <p class="pk-monitor-note" data-shell-only="en" lang="en">Zero is the initial value before connection. Received values show acceleration magnitude (G) and angles (rad).</p>
     <div class="sensor-monitor">
       <div class="sensor-box">
-        <h5>リアルタイムセンサー値 / Real-time Sensor Values</h5>
+        <h5><span data-shell-only="ja">動きの変化</span><span data-shell-only="en" lang="en">Live motion</span></h5>
         <div style="margin: 10px 0;">
-          <span style="color: #aaa; display: inline-block; width: 120px;">加速度 / Accel:</span>
+          <span style="color: #aaa; display: inline-block; width: 120px;"><span data-shell-only="ja">加速度：</span><span data-shell-only="en" lang="en">Acceleration:</span></span>
           <span id="accel-display" style="color: #fff; font-family: monospace;">--</span>
           <div class="sensor-graph">
             <canvas id="accel-graph"></canvas>
           </div>
         </div>
         <div style="margin: 10px 0;">
-          <span style="color: #aaa; display: inline-block; width: 120px;">ジャイロ Yaw (Euler):</span>
+          <span style="color: #aaa; display: inline-block; width: 120px;"><span data-shell-only="ja">左右の向き：</span><span data-shell-only="en" lang="en">Yaw angle:</span></span>
           <span id="gyro-yaw-display" style="color: #fff; font-family: monospace;">--</span>
           <div class="sensor-graph">
             <canvas id="gyro-yaw-graph"></canvas>
           </div>
         </div>
         <div style="margin: 10px 0;">
-          <span style="color: #aaa; display: inline-block; width: 120px;">ジャイロ Pitch (Euler):</span>
+          <span style="color: #aaa; display: inline-block; width: 120px;"><span data-shell-only="ja">前後の傾き：</span><span data-shell-only="en" lang="en">Pitch angle:</span></span>
           <span id="gyro-pitch-display" style="color: #fff; font-family: monospace;">--</span>
           <div class="sensor-graph">
             <canvas id="gyro-pitch-graph"></canvas>
@@ -378,51 +376,38 @@
       </div>
       
       <div style="margin-top: 20px; text-align: center;">
-        <p style="color: #aaa; margin: 10px 0;">現在の動作 / Current Action</p>
+        <p style="color: #aaa; margin: 10px 0;"><span data-shell-only="ja">現在の動作</span><span data-shell-only="en" lang="en">Current action</span></p>
         <p id="action-status" style="font-size: 24px; font-weight: bold; margin: 10px 0; color: #4caf50;">待機中 / Waiting</p>
       </div>
     </div>
     
     <hr style="margin: 20px 0; border-color: #555;">
     
-    <h3>⚙️ センサー設定 / Sensor Settings</h3>
+    <h3><span data-shell-only="ja">センサー設定</span><span data-shell-only="en" lang="en">Sensor settings</span></h3>
     
-    <h4>⚡ キック検出設定 / Kick Detection Settings</h4>
+    <h4><span data-shell-only="ja">キックを検出する強さ</span><span data-shell-only="en" lang="en">Kick detection</span></h4>
     <div class="config-item">
-      <label for="kickThreshold">キック閾値 / Kick Threshold:</label>
+      <label for="kickThreshold"><span data-shell-only="ja">検出する加速度</span><span data-shell-only="en" lang="en">Acceleration threshold</span></label>
       <input type="range" id="kickThreshold" min="1.0" max="10.0" value="3.0" step="0.5">
       <span id="kickThresholdValue">3.0 G</span>
     </div>
     
-    <h4>🎯 方向感度設定 / Direction Sensitivity Settings</h4>
+    <h4><span data-shell-only="ja">方向の感度</span><span data-shell-only="en" lang="en">Direction sensitivity</span></h4>
     <div class="config-item">
-      <label for="yawSensitivity">左右感度 / Horizontal Sensitivity (Yaw):</label>
+      <label for="yawSensitivity"><span data-shell-only="ja">左右の感度</span><span data-shell-only="en" lang="en">Horizontal sensitivity</span></label>
       <input type="range" id="yawSensitivity" min="0.5" max="3.0" value="1.5" step="0.1">
       <span id="yawSensitivityValue">1.5</span>
     </div>
     <div class="config-item">
-      <label for="pitchSensitivity">上下感度 / Vertical Sensitivity (Pitch):</label>
+      <label for="pitchSensitivity"><span data-shell-only="ja">上下の感度</span><span data-shell-only="en" lang="en">Vertical sensitivity</span></label>
       <input type="range" id="pitchSensitivity" min="0.5" max="3.0" value="1.5" step="0.1">
       <span id="pitchSensitivityValue">1.5</span>
     </div>
     
-    <p style="font-size: 14px; color: #aaa; margin-top: 10px;">
-      ※ Yaw/Pitchはオイラー角から計算されます。振る方向と角度変化でシュートの方向が決まります。<br>
-      ※ Yaw/Pitch are calculated from Euler angles. Direction and angle changes determine shot direction.
-    </p>
-    
-    <div style="margin-top: 20px; padding: 15px; background-color: #1a1a2e; border-radius: 10px;">
-      <p style="margin: 5px 0; color: #fff;">🎮 操作方法 / Controls:</p>
-      <p style="margin: 5px 0; color: #ccc;">• カウントダウン（3-2-1-GO!）</p>
-      <p style="margin: 5px 0; color: #ccc;">• GO後に足を強く振る（加速度 > 3.0G）</p>
-      <p style="margin: 5px 0; color: #ccc;">• 振る方向でシュートの方向が決まる</p>
-      <p style="margin: 5px 0; color: #aaa; font-size: 14px;">• Countdown (3-2-1-GO!)</p>
-      <p style="margin: 5px 0; color: #aaa; font-size: 14px;">• Swing foot strongly after GO (Accel > 3.0G)</p>
-      <p style="margin: 5px 0; color: #aaa; font-size: 14px;">• Direction of swing determines shot direction</p>
-      
-    </div>
+    <p class="pk-monitor-note" data-shell-only="ja">検出する加速度は初期設定で 3.0 G です。左右・上下の感度は、受信した角度からシュート方向を計算するときの倍率です。</p>
+    <p class="pk-monitor-note" data-shell-only="en" lang="en">The initial acceleration threshold is 3.0 G. Direction sensitivity multiplies the received angles when calculating shot direction.</p>
   </div>
-  
+</details>
   <!-- Load game engine -->
   <script src="game_3d.js"></script>
   
@@ -1041,6 +1026,7 @@
     };
   </script>
   
+<details class="shell-details pk-credits"><summary><span data-shell-only="ja">このページについて</span><span data-shell-only="en" lang="en">About this page</span></summary>
   <!-- Footer -->
   <footer style="text-align: center; padding: 20px; margin-top: 40px; border-top: 1px solid #333; color: #aaa;">
     <p style="margin: 10px 0;">
@@ -1050,6 +1036,7 @@
       Visit us at <a href="https://orphe.io/" target="_blank" style="color: #00bcd4; text-decoration: none;">https://orphe.io/</a>
     </p>
   </footer>
+</details>
 <script src="../assets/js/home-button.js"></script>
 </body>
 </html>

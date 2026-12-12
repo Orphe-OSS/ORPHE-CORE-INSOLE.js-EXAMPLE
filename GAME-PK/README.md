@@ -33,16 +33,23 @@
 
 - 1 台
 
-## 起動方法
+## あそびかた / How to play
 
-1. ローカルサーバを起動します。
-2. ブラウザで `examples/GAME-PK/` を開きます。
-3. 画面上部のCoreToolkit UIからORPHE COREへ接続します。
-4. STARTを押し、カウントダウン後に足を振ってキックします。
+1. HTTPS または localhost でこのページを開きます。接続にはパソコン・Android の Chrome / Edge、iOS の Bluefy を使います。
+2. 足につけた ORPHE CORE を、01 のスイッチから選びます。実機なしで試す場合は接続を省略します。
+3. 「スタート」を押します。CORE 接続時は、カウントダウン表示が終わってから足を振ってキックします。実機なしではマウスでドラッグして狙い、離してシュートします。
+4. 1本の結果が出たら Space キーかゲーム画面のクリックで次へ進みます。5本で試合終了です。
+5. 結果画面の「もう一度」で再開します。R キーはリセットです。キーボードだけでの照準操作はありません。
 
-GitHub Pagesでも試せます。
+Open over HTTPS or localhost. For Bluetooth, use Chrome / Edge on desktop or Android, or Bluefy on iOS. Connect the CORE on your foot with 01, then press Start. Swing after the countdown finishes. Without a device, drag with a mouse to aim and release to shoot. Press Space or click the field after each shot to continue. After five shots, use Play again. R resets; keyboard-only aiming is not available.
 
-<https://orphe-oss.github.io/ORPHE-CORE.js/examples/GAME-PK/>
+「受信値とセンサー設定」は開いた状態で表示します。接続前の 0 は初期値です。加速度は G、角度は rad（ラジアン）で表示します。設定を変える前に、足の動きで値が変わるか確認してください。
+
+Sensor readings and settings starts expanded to preserve the graphs' initial dimensions. Zero before connection is an initial value. Acceleration is shown in G and angles in radians.
+
+出典: `index.html` の接続・開始処理、`processKick`、`game_3d.js` の `setupInput` / `nextShot` / `gameOver`。画面のガイドは `guide.json` にあります。
+
+[公開ページ](https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/GAME-PK/)
 
 ## 実機確認
 

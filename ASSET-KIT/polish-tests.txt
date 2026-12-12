@@ -1,0 +1,475 @@
+Budget sweep: 5408 variants; peak 5616 triangles.
+┌─────────┬────────────┬──────────────┬────────┬────────┬────────────────┬─────────┬─────────┬──────────┬───────────┬──────────────────┬───────────────────┐
+│ (index) │ build      │ presentation │ H      │ heads  │ shoulder/waist │ hip/H   │ span/H  │ trap deg │ neck/head │ deltoid/acromion │ chest/waist depth │
+├─────────┼────────────┼──────────────┼────────┼────────┼────────────────┼─────────┼─────────┼──────────┼───────────┼──────────────────┼───────────────────┤
+│ 0       │ 'sprinter' │ 'male'       │ '1.80' │ '7.87' │ '1.654'        │ '0.530' │ '1.120' │ '20.0'   │ '0.735'   │ '1.250'          │ '1.701'           │
+│ 1       │ 'sprinter' │ 'female'     │ '1.70' │ '7.87' │ '1.589'        │ '0.530' │ '1.102' │ '20.0'   │ '0.735'   │ '1.248'          │ '1.699'           │
+│ 2       │ 'distance' │ 'male'       │ '1.76' │ '7.87' │ '1.679'        │ '0.535' │ '1.087' │ '13.0'   │ '0.690'   │ '1.182'          │ '1.717'           │
+│ 3       │ 'distance' │ 'female'     │ '1.63' │ '7.87' │ '1.594'        │ '0.535' │ '1.072' │ '13.0'   │ '0.690'   │ '1.179'          │ '1.715'           │
+│ 4       │ 'jumper'   │ 'male'       │ '1.94' │ '7.87' │ '1.685'        │ '0.540' │ '1.120' │ '18.0'   │ '0.713'   │ '1.203'          │ '1.711'           │
+│ 5       │ 'jumper'   │ 'female'     │ '1.83' │ '7.87' │ '1.620'        │ '0.540' │ '1.104' │ '18.0'   │ '0.713'   │ '1.199'          │ '1.710'           │
+│ 6       │ 'thrower'  │ 'male'       │ '1.96' │ '7.87' │ '1.549'        │ '0.520' │ '1.147' │ '24.0'   │ '0.846'   │ '1.281'          │ '1.698'           │
+│ 7       │ 'thrower'  │ 'female'     │ '1.83' │ '7.87' │ '1.483'        │ '0.520' │ '1.126' │ '24.0'   │ '0.846'   │ '1.280'          │ '1.698'           │
+│ 8       │ 'swimmer'  │ 'male'       │ '1.91' │ '7.87' │ '1.841'        │ '0.515' │ '1.174' │ '17.0'   │ '0.735'   │ '1.209'          │ '1.701'           │
+│ 9       │ 'swimmer'  │ 'female'     │ '1.78' │ '7.87' │ '1.747'        │ '0.515' │ '1.151' │ '17.0'   │ '0.735'   │ '1.210'          │ '1.700'           │
+│ 10      │ 'gymnast'  │ 'male'       │ '1.64' │ '7.50' │ '1.665'        │ '0.505' │ '1.089' │ '22.0'   │ '0.780'   │ '1.257'          │ '1.703'           │
+│ 11      │ 'gymnast'  │ 'female'     │ '1.54' │ '7.50' │ '1.620'        │ '0.505' │ '1.069' │ '22.0'   │ '0.780'   │ '1.256'          │ '1.702'           │
+│ 12      │ 'fighter'  │ 'male'       │ '1.80' │ '7.87' │ '1.698'        │ '0.530' │ '1.127' │ '24.0'   │ '0.802'   │ '1.218'          │ '1.708'           │
+│ 13      │ 'fighter'  │ 'female'     │ '1.68' │ '7.87' │ '1.632'        │ '0.530' │ '1.109' │ '24.0'   │ '0.802'   │ '1.216'          │ '1.706'           │
+│ 14      │ 'court'    │ 'male'       │ '2.03' │ '7.87' │ '1.673'        │ '0.540' │ '1.143' │ '18.0'   │ '0.713'   │ '1.213'          │ '1.709'           │
+│ 15      │ 'court'    │ 'female'     │ '1.91' │ '7.87' │ '1.614'        │ '0.540' │ '1.126' │ '18.0'   │ '0.713'   │ '1.210'          │ '1.708'           │
+└─────────┴────────────┴──────────────┴────────┴────────┴────────────────┴─────────┴─────────┴──────────┴───────────┴──────────────────┴───────────────────┘
+✔ all build × presentation × kit × hair combinations fit budgets, including all accessories (29177.725625ms)
+✔ same seed has identical geometry; curly hair varies with its seed (15.866667ms)
+✔ every listed animation updates real bones without NaN; required anchors exist (64.171959ms)
+✔ hand and foot IK reach targets, clamp unreachable targets and reject invalid inputs (5.512375ms)
+✔ stance stays fixed in world space with pelvis sway, rotation, scale and translation (13.700833ms)
+✔ disposal frees every geometry, material, texture and skeleton exactly once (17.072875ms)
+✔ 500 spectators use 12 instanced draws and the pose writer updates one slot (2.691625ms)
+✔ play starts a cross-fade without a joint jump; one-shots finish and cadence zero holds phase (5.883709ms)
+✔ rig metadata, finite buffers and normalized skin weights survive 0–140 degree bends (70.464125ms)
+✔ crowd colours are seeded, variable, and retained when only a pose changes (0.595041ms)
+✔ actual geometry ratios: every event physique × presentation is within its authored range (54.0225ms)
+✔ surface is one watertight connected component; seam positions and weights stay coincident at 0–140° (101.251042ms)
+✔ sixteen presets cover every build in both presentations and legacy options remain aliases (22.473708ms)
+✔ official bounds are metres; hologram mirrors any athlete physique, clothes and accessories (10.406292ms)
+✔ camera radius includes a racket with the arm fully extended (14.484459ms)
+✔ legacy height scales resolve once, including short female and gymnast builds (219.885542ms)
+✔ shoulder skin distributes arm rotation locally and the neck remains a stable column (55.9685ms)
+Maximum planted-foot world drift: 7.646e-14 m
+STANCE_SPEED_REPORT [{"build":"sprinter","requested":1,"effective":1,"cadence":180,"stride":0.6667,"mean":1.4259449864891843e-13,"peak":4.32986979603811e-13,"samples":1022},{"build":"sprinter","requested":2,"effective":2,"cadence":180,"stride":1.3333,"mean":1.9050859774506512e-13,"peak":7.304727555988313e-13,"samples":1022},{"build":"sprinter","requested":3,"effective":3,"cadence":180,"stride":2,"mean":1.59094953519936e-13,"peak":7.081099581852423e-13,"samples":1022},{"build":"thrower","requested":1,"effective":1,"cadence":153.37,"stride":0.7824,"mean":1.505866338560592e-13,"peak":5.08677245302278e-13,"samples":1024},{"build":"thrower","requested":2,"effective":2,"cadence":153.37,"stride":1.5648,"mean":2.1305310833605995e-13,"peak":8.273210349046303e-13,"samples":1024},{"build":"thrower","requested":3,"effective":3,"cadence":153.37,"stride":2.3473,"mean":2.3993964528729773e-13,"peak":1.1383204163606615e-12,"samples":1024},{"build":"court","requested":1,"effective":1,"cadence":157.73,"stride":0.7608,"mean":1.5028190821940294e-13,"peak":5.08677245302278e-13,"samples":1038},{"build":"court","requested":2,"effective":2,"cadence":157.73,"stride":1.5216,"mean":2.0132619811652864e-13,"peak":7.081589132102367e-13,"samples":1038},{"build":"court","requested":3,"effective":3,"cadence":157.73,"stride":2.2824,"mean":2.435365425446664e-13,"peak":7.081099581852423e-13,"samples":1038}]
+BLOCKS_REPORT [{"build":"sprinter","front":90.00000000000001,"rear":120.00000000000001,"wrist":0.018773999999999846},{"build":"distance","front":89.99999999999999,"rear":120.00000000000001,"wrist":0.01823359999999996},{"build":"jumper","front":90.00000000000001,"rear":120.00000000000001,"wrist":0.020505800000000185},{"build":"thrower","front":89.99999999999999,"rear":120.00000000000001,"wrist":0.020442800000000094},{"build":"swimmer","front":90.00000000000001,"rear":120.00000000000004,"wrist":0.02099089999999998},{"build":"gymnast","front":90,"rear":120.00000000000001,"wrist":0.016900823079234517},{"build":"fighter","front":90.00000000000001,"rear":120.00000000000004,"wrist":0.01927799999999985},{"build":"court","front":90.00000000000001,"rear":120.00000000000001,"wrist":0.022025500000000142}]
+✔ rig names and ordering remain compatible; proportions are read from the skeleton (0.746125ms)
+✔ every clip stays finite at 401 phases, parameter limits and a changed rig (122.762208ms)
+✔ loop endpoints and first derivatives meet; clips have no interior pose discontinuity (28.680042ms)
+✔ stance targets cancel travel for the whole contact phase at several speeds (7.437584ms)
+✔ speed blend is continuous across walk/jog/run/sprint thresholds (0.188542ms)
+✔ jump absorbs landing; hurdle lead can be mirrored; recovery starts where knockdown ends (0.123333ms)
+✔ punch timing snaps and recoils, with the opposite hand kept in guard (0.176708ms)
+✔ seeds, options and bilingual descriptors remain usable (0.303959ms)
+✔ real bones remain finite at every sampled clip phase (52.077375ms)
+✔ world stance drift stays under 0.1 mm across cycles, scale, yaw and speed (223.877292ms)
+✔ IK reaches both limbs, clamps to actual lengths and preserves bend direction (1.164458ms)
+✔ sensor overrides and additive layers leave the other limbs animating (0.847917ms)
+✔ one shots return to the previous loop; holding, events, pause and cadence zero are explicit (0.725959ms)
+✔ footstrike/contact events cross boundaries exactly once and unsubscribe (3.651458ms)
+✔ controller hot paths do not construct vectors, quaternions or Euler objects (17.215333ms)
+✔ controller measures altered limb offsets and keeps toe pivots fixed as punching heels rise (12.191791ms)
+✔ additive sensor layers do not get applied twice when a clip cross-fades (0.58775ms)
+✔ arms counter the thigh cycle across all forward gaits, including sprint recovery (1.338416ms)
+✔ all event builds and both presentations use their actual bones at every clip phase (586.769833ms)
+✔ stance speed is measured across three builds and three world speeds (147.442083ms)
+✔ all builds keep flat support across low, medium and high speed settings (99.183584ms)
+✔ longer legs cover more ground at a common speed; explicit cadence remains authoritative (0.379833ms)
+✔ idle is asymmetric and relaxed; distance style lowers recovery and legacy styles alias (0.205833ms)
+✔ set position puts hips above shoulders with a 90 degree front and 120 degree rear knee (0.87875ms)
+✔ returning one-shots preserve the exact final transforms before fading (0.464875ms)
+✔ one-shot phase boundaries are continuous, including hands leaving the start line (145.639791ms)
+✔ sprint arm tracks stay on their own side and head forward direction stays stable (13.789083ms)
+✔ straight punches aim forward at face height and keep sensor-controlled arms authoritative (0.575291ms)
+{
+  "test": "fake-THREE structure only; use the browser for real geometry/budgets",
+  "modules": 77,
+  "failures": 0,
+  "report": [
+    {
+      "id": "character-athlete",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "character-crowd-person",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "character-mascot",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "character-official",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "character-rival-hologram",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "character-robot",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "venue-athletics-stadium",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "venue-boxing-hall",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "venue-future-arena",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "venue-gymnasium",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "venue-street-course",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "venue-training-room",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-agility-ladder",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-balance-board",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-banner",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-barrier-fence",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-basketball-hoop",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-basketball",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-bench",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-camera-crane",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-camera-drone",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-checkpoint-ring",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-confetti-cannon",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-core",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-countdown-lights",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-distance-board",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-dumbbells",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-finish-tape",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-flag",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-footprint-markers",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-high-jump",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-hurdle",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-insole",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-jump-rope",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-lane-cones",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-led-screen",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-medal",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-paddle",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-podium",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-punch-pads",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-punching-bag",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-racket",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-relay-baton",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-scoreboard",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-shoe-core",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-soccer-ball",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-soccer-goal",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-speaker-stack",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-speed-ball",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-starting-blocks",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-table-tennis-ball",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-table-tennis-table",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-takeoff-board",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-target-panels",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-tennis-ball",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-tennis-net",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-timing-gate",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-trophy",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-volleyball-net",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-volleyball",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-water-bottle",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "prop-yoga-mat",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-camera-flashes",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-crowd",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-ground-fog",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-light-beams",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-light-boxing",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-light-future",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-light-gymnasium",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-light-stadium",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-light-street",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-light-training",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-particles",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-sky",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "env-weather",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "character-fixture",
+      "created": true,
+      "problems": []
+    },
+    {
+      "id": "venue-fixture",
+      "created": true,
+      "problems": []
+    }
+  ]
+}
+✔ assets/vs-kit/core/contract.test.mjs (320.021ms)
+✔ 69 unique, bilingual descriptors with documented option defaults (0.966583ms)
+✔ seeded placement is reproducible and does not mutate Math.random (0.694709ms)
+✔ public option ranges are bounded, text is limited and unknown settings are preserved (0.162708ms)
+✔ render modules do not fetch assets, import three.js or collect sensor data (28.119542ms)
+✔ r160 browser: real geometry budgets, all option variants, deterministic construction and complete disposal (18713.261ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 29946.733292

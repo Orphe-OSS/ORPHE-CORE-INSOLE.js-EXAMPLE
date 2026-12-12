@@ -33,7 +33,10 @@ function onResults(results) {
   grid.updateLandmarks(results.poseWorldLandmarks);
 }
 
-const MEDIAPIPE_POSE_ASSET_BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/';
+// wasm / graph / model は同梱の pose.js と同じビルドでないと推論が返らず、骨格が止まる。
+// 範囲指定（@0.5）にすると CDN の新しいビルドに解決されるので、版を固定する
+const MEDIAPIPE_POSE_VERSION = '0.5.1635988162';
+const MEDIAPIPE_POSE_ASSET_BASE = `https://cdn.jsdelivr.net/npm/@mediapipe/pose@${MEDIAPIPE_POSE_VERSION}/`;
 const pose = new Pose({
   locateFile: (file) => `${MEDIAPIPE_POSE_ASSET_BASE}${file}`
 });
@@ -74,7 +77,12 @@ function setup() {
 
   const camera = new Camera(videoElement, {
     onFrame: async () => {
-      await pose.send({ image: videoElement });
+      // camera_utils は onFrame が失敗すると次のフレームを予約しないので、ここで握りつぶして続ける
+      try {
+        await pose.send({ image: videoElement });
+      } catch (error) {
+        console.error('pose.send failed', error);
+      }
     },
     width: 1280,
     height: 720
@@ -295,104 +303,10 @@ function windowResized() {
 }
 
 
-const { OrpheCoreInsole, coreProfile } = OrpheCoreInsoleJS;
-
-// ORPHE CORE を生成する（chooser の条件は名前が 'CR-' で始まるデバイス）
-function createCore(id) {
-  return new OrpheCoreInsole({
-    profile: coreProfile({ namePrefix: 'CR-' }),
-    id,
-    events: {
-      onDisconnect() {
-        // スイッチを OFF にして自分で切断したときは、通知も再接続もしない
-        const userInitiated = !document.querySelector(`#switch_ble${id}`).checked;
-        document.querySelector(`#icon_bluetooth${id}`).classList = 'text-muted';
-        document.querySelector(`#icon_battery${id}`).innerHTML = '<i class="bi bi-battery"></i>';
-        document.querySelector(`#icon_battery${id}`).classList = 'text-muted';
-        document.querySelector(`#icon_reset${id}`).classList = 'text-muted';
-        document.querySelector(`#icon_brightness${id}`).classList = 'text-muted';
-        if (userInitiated) return;
-        document.querySelector(`#switch_ble${id}`).checked = false;
-        bles[id].reset();
-        alert('接続が切れました');
-        bles[id].begin().catch(console.error);
-      },
-      onError(error) {
-        console.error(error);
-      },
-    },
-  });
-}
-
-var bles = [createCore(0), createCore(1)];
-
-async function toggleCoreModule(dom) {
-  let checked = dom.checked;
-  let number = dom.value;
-  let ble = bles[number];
-
-  if (checked == true) {
-    let ret = await ble.begin('STEP_ANALYSIS');
-    console.log(number);
-    setTimeout(async function () {
-      var obj = await ble.commands.readDeviceInformation();
-      console.log(obj);
-      let str_battery_status;
-      if (obj.battery == 0) str_battery_status = 'empty';
-      else if (obj.battery == 1) str_battery_status = 'normal';
-      else if (obj.battery == 2) str_battery_status = 'full';
-      document.querySelector(`#icon_battery${number}`).setAttribute('title', `${str_battery_status}`);
-
-      if (obj.battery == '0') {
-        document.querySelector(`#icon_battery${number}`).innerHTML = '<i class="bi bi-battery"></i>';
-        document.querySelector(`#icon_battery${number}`).classList = 'text-warning';
-      }
-      else if (obj.battery == '1') {
-        document.querySelector(`#icon_battery${number}`).innerHTML = '<i class="bi bi-battery-half"></i>';
-        document.querySelector(`#icon_battery${number}`).classList = 'text-primary';
-      }
-      else if (obj.battery == '2') {
-        document.querySelector(`#icon_battery${number}`).innerHTML = '<i class="bi bi-battery-full"></i>';
-        document.querySelector(`#icon_battery${number}`).classList = 'text-primary';
-      }
-    }, 500);
-    document.querySelector(`#icon_bluetooth${number}`).classList = 'text-primary';
-    document.querySelector(`#icon_reset${number}`).classList = 'text-primary';
-    document.querySelector(`#icon_brightness${number}`).classList = 'text-primary';
-  }
-  else {
-    ble.reset();
-    document.querySelector(`#icon_bluetooth${number}`).classList = 'text-muted';
-    document.querySelector(`#icon_battery${number}`).innerHTML = '<i class="bi bi-battery"></i>';
-    document.querySelector(`#icon_battery${number}`).classList = 'text-muted';
-    document.querySelector(`#icon_reset${number}`).classList = 'text-muted';
-    document.querySelector(`#icon_brightness${number}`).classList = 'text-muted';
-  }
-}
-
-function resetCoreModule(dom) {
-  let id = dom.getAttribute("value");
-  bles[id].commands.resetAttitude().catch(console.error);
-  bles[id].commands.resetAnalysisLogs().catch(console.error);
-}
-
-function toggleBrightness(dom) {
-  let number = dom.getAttribute('number');
-  let id = dom.getAttribute('value');
-  console.log(id);
-  number++;
-  if (number > 5) number = -1;
-  document.querySelector(`#led_number${id}`).innerText = number + 1;
-
-  if (number == -1) {
-    bles[id].commands.setLED(0, 0).catch(console.error);
-    document.querySelector(`#icon_brightness${id}`).classList = 'text-muted';
-  } else {
-    bles[id].commands.setLED(1, number).catch(console.error);
-    document.querySelector(`#icon_brightness${id}`).classList = 'text-primary';
-  }
-  dom.setAttribute('number', number);
-}
+// Reuse the toolkit devices; camera, drawing and sensor subscriptions stay independent.
+var bles = cores;
+buildCoreToolkit(document.getElementById('toolkit_slot0'), 'CORE 01', 0, 'STEP_ANALYSIS', { autoReconnect: true, useSharedBridge: false });
+buildCoreToolkit(document.getElementById('toolkit_slot1'), 'CORE 02', 1, 'STEP_ANALYSIS', { autoReconnect: true, useSharedBridge: false });
 
 let acc_count = 0;
 window.onload = function () {

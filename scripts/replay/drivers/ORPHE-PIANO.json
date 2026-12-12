@@ -1,0 +1,73 @@
+{
+  "url": "ORPHE-PIANO/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "orphe-piano-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === 'complete' && document.querySelector('#switch_ble0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#soundToggle"
+    },
+    {
+      "waitFor": "document.querySelector('#sampleStatus').textContent.includes('samples loaded')",
+      "timeout": 60000
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "({progress:document.querySelector('#stepReadout').textContent,scene:document.querySelector('#sceneReadout').textContent,notes:[0,1].map(i=>({note:document.getElementById('note'+i).textContent,motion:document.getElementById('motion'+i).textContent})),led:__replay.writes.filter(w=>w.characteristic==='info' && w.bytes[0]===2).map(w=>({device:w.device,bytes:w.bytes}))})",
+      "at": [
+        2000,
+        6000,
+        10000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "Number(document.querySelector('#stepReadout').textContent)>5 && __replay.writes.filter(w=>w.characteristic==='info' && w.bytes[0]===2).length>3",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    10000
+  ],
+  "notes": [
+    "UI selectors #switch_ble0/#switch_ble1/#soundToggle. Readiness #sampleStatus (real audio fetch/decode). Probes #stepReadout/#sceneReadout/#note0/#note1/#motion0/#motion1 and actual LED commands. No test-note buttons or direct page functions are used; sound quality and Web Audio scheduling are not gated."
+  ],
+  "status": "ok"
+}

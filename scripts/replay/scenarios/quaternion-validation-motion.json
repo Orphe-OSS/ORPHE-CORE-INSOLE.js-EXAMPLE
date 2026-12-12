@@ -1,0 +1,27 @@
+{
+  "seed": 42,
+  "duration": 34000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "tilt",
+      "params": {
+        "axis": "yaw",
+        "amplitude": 1.4,
+        "period": 8
+      }
+    },
+    {
+      "at": 0,
+      "device": 1,
+      "motion": "tilt",
+      "params": {
+        "axis": "yaw",
+        "amplitude": 0.8,
+        "period": 6,
+        "phase": 0.2
+      }
+    }
+  ]
+}

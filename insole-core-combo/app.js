@@ -23,9 +23,7 @@ function insoleToolkitOptions(id) {
       // 収録中は Realtime 配信が止まるため、FIFOサンプルでライブ表示を継続する
       onSamples(deviceId, samples) {
         for (const s of samples) {
-          const values = s.press.values.slice(0, 6);
-          latest.press[deviceId] = values;
-          pressurePanels[deviceId].push({ press: values });
+          showInsolePressure(deviceId, s.press.values);
         }
       },
       onDataLoss(info) {
@@ -226,12 +224,7 @@ window.onload = function () {
   // INSOLE 2台（Realtime時のライブ表示。FIFO収録中は toolkit options の fifo.onSamples が代替）
   for (let i = 0; i < 2; i++) {
     insoles[i].on('press', (press) => {
-      const values = press.values.slice(0, 6);
-      latest.press[i] = values;
-      pressurePanels[i].push({ press: values });
-    });
-    insoles[i].onEvent('onDisconnect', () => {
-      latest.press[i] = null;
+      showInsolePressure(i, press.values);
     });
   }
 
@@ -332,6 +325,7 @@ window.onload = function () {
     results.forEach((ok, i) => { if (ok) Recorder.fifoActiveIds.push(ids[i]); });
 
     Recorder.recording = true;  // ここからCORE行の収集開始
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'fifo-core' }); } catch (_) {} // [site-kit]
     Recorder.startedAt = performance.now();
     Recorder.windowStartMs = Date.now();
     Recorder.svAtStart = notifyDebug.SENSOR_VALUES || 0;  // 収録窓内のSV受信数計測用
@@ -352,6 +346,7 @@ window.onload = function () {
       recordAutoStopTimer = null;
     }
     Recorder.recording = false;  // CORE行の収集停止
+    try { window.OrpheSite && OrpheSite.track('measure-done', { mode: 'fifo-core' }); } catch (_) {} // [site-kit]
     Recorder.windowStopMs = Date.now();
     {
       // CORE受信の切り分け: 収録窓内に SV notify が何回来て、行が何行できたか。
@@ -445,6 +440,10 @@ function render(now) {
 
   // INSOLE 圧力（足型ヒートマップ + CoP + 6ch チャート）。window.onload 前は未初期化
   for (let i = 0; i < pressurePanels.length; i++) {
+    if (latest.press[i] && !insoles[i].isConnected() && !getInsoleToolkitSession(i).snapshot().connected) {
+      if (!pressurePanels[i].setRevision(null)) pressurePanels[i].clearPressure();
+      latest.press[i] = null;
+    }
     pressurePanels[i].render();
     if (latest.press[i]) updateSideBadge(i);
   }
@@ -508,6 +507,13 @@ function insoleSide(i) {
   const info = insoles[i].profile.device_information;
   if (!info || typeof info.mount_position === 'undefined') return null;
   return (info.mount_position & 0b1) === 1 ? 'R' : 'L';
+}
+
+function showInsolePressure(id, pressure) {
+  const values = pressure.slice(0, 6);
+  pressurePanels[id].setRevision(insoleRevisionOf(insoles[id]));
+  latest.press[id] = values;
+  pressurePanels[id].push({ press: values });
 }
 
 function updateSideBadge(i) {

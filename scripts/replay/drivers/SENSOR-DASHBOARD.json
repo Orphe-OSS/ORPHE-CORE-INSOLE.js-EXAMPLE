@@ -1,0 +1,143 @@
+{
+  "url": "SENSOR-DASHBOARD/index.html?slot0=core&slot1=insole&lang=ja",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "insole",
+      "side": "right"
+    }
+  ],
+  "scenario": {
+    "duration": 2400,
+    "timeline": [
+      {
+        "at": 0,
+        "device": 0,
+        "motion": "walk",
+        "params": {
+          "cadence": 120,
+          "steps": 3
+        }
+      },
+      {
+        "at": 0,
+        "device": 1,
+        "motion": "walk",
+        "params": {
+          "cadence": 120,
+          "steps": 3,
+          "phase": 0.5
+        }
+      }
+    ]
+  },
+  "setup": [
+    {
+      "waitFor": "typeof devices !== 'undefined' && document.querySelector('#canvas_placeholder canvas')",
+      "timeout": 60000
+    },
+    {
+      "eval": "document.querySelector('#char0').value='STEP_ANALYSIS_AND_SENSOR_VALUES'"
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "waitFor": "deviceToSideMapping[0] === 0 && deviceToSideMapping[1] === 1"
+    }
+  ],
+  "actions": [
+    {
+      "at": 1800,
+      "click": "#reset_button0"
+    }
+  ],
+  "probes": [
+    {
+      "name": "display",
+      "expr": "Object.fromEntries([...document.querySelectorAll('.value-number, .meta-info span, .info-value')].map(n=>[n.id,n.textContent]))",
+      "at": [
+        800,
+        1600,
+        2400
+      ]
+    },
+    {
+      "name": "orientation",
+      "expr": "sideQuats",
+      "at": [
+        800,
+        1600,
+        2400
+      ]
+    },
+    {
+      "name": "mapping",
+      "expr": "deviceToSideMapping"
+    },
+    {
+      "name": "reset",
+      "expr": "__replay.writes.filter(w=>w.characteristic==='info' && w.bytes[0]===3).map(w=>w.bytes)"
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "sideQuats.every(q=>q && Number.isFinite(q.w)) && sideQuats.some(q=>q.y !== 0)",
+      "message": "Both orientations must arrive and walking must rotate a shoe"
+    },
+    {
+      "expr": "Number(document.querySelector('#press-0-1').textContent)>0 && Number(document.querySelector('#gait-3-0').textContent)>0",
+      "message": "INSOLE pressure and CORE gait must both update"
+    },
+    {
+      "expr": "__replay.writes.some(w=>w.characteristic==='info' && w.bytes[0]===3)",
+      "message": "Reset Attitude must send its command"
+    }
+  ],
+  "screenshots": [
+    0,
+    1600,
+    2400
+  ],
+  "setupBase": [
+    {
+      "waitFor": "typeof devices !== 'undefined' && document.querySelector('#canvas_placeholder canvas')",
+      "timeout": 60000
+    },
+    {
+      "eval": "document.querySelector('#char0').value='STEP_ANALYSIS_AND_SENSOR_VALUES'"
+    },
+    {
+      "click": "#connect-btn-0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#connect-btn-1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "waitFor": "deviceToSideMapping[0] === 0 && deviceToSideMapping[1] === 1"
+    }
+  ]
+}

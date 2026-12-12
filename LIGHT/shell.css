@@ -1,0 +1,25 @@
+.pilot-light .pilot-legacy-brand { display: none; }
+.pilot-light .light-controls { max-width: none; padding: 0; }
+.pilot-light .light-device { flex: 1 1 440px; }
+.pilot-light .card-title { font-family: var(--display); margin: 0 20px 0 0; }
+.pilot-light .input-group { gap: 12px; }
+.pilot-light .light-connect { display: flex; }
+.pilot-light .light-connect label { font-size: 14px; }
+.pilot-light .btn-group { display: flex; width: 100%; margin-top: 24px !important; }
+.pilot-light .btn-group .btn { flex: 1; padding: 10px 5px; }
+.pilot-light .shell-note { margin-top: 24px; }
+.pilot-light footer { color: var(--mute); }
+@media (max-width: 640px) { .pilot-light .card-title { font-size: 30px; } .pilot-light .light-connect { flex-basis: 100%; } }
+
+.pilot-light .light-connect label { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+
+.pilot-light .light-connect { flex-wrap: wrap; align-items: center; gap: 12px; }
+.pilot-light .light-connect > div { min-width: 0; }
+.pilot-light .light-connect .form-switch { margin: 0; }
+.pilot-light .light-connect .form-check-input { flex-shrink: 0; }
+.pilot-light input:focus-visible + label { outline: 2px solid var(--lime); outline-offset: 3px; }
+
+.pilot-light .light-connect { padding-left: 0; }
+
+/* The stack header already provides the single feedback entry point. */
+.shell-footer-links > button { display: none; }

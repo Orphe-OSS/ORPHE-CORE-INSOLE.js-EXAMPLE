@@ -2,12 +2,16 @@
 <html lang="ja">
 
 <head>
+    <link rel="icon" href="data:,">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>ORPHE TERMINAL — ORPHE CORE / INSOLE</title>
     <link rel="stylesheet" href="../assets/css/orphe_insole.css">
-    <script src="../assets/js/site-analytics.js"></script>
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <link rel="stylesheet" href="toolkit.css">
+    <script src="../assets/js/example-shell.js" data-example="TERMINAL" data-layout="dock" defer></script>
+    <script src="../assets/js/site-kit.js" data-page="TERMINAL" defer></script>
     <style>
         .back-link {
             display: inline-block;
@@ -98,6 +102,7 @@
 
         <!-- 接続セクション: デバイス種別（device-slot）と begin のオプション -->
         <div class="connect-section" style="text-align: center; margin: 40px 0;">
+            <p class="connection-help" data-shell-notices></p>
             <div class="connect-options">
                 <div id="slot0"></div>
                 <label id="coreNotificationLabel" hidden>
@@ -117,10 +122,6 @@
                     </select>
                 </label>
             </div>
-            <button id="connectButton" onclick="connectDevice();"
-                style="font-size: 16px; padding: 15px 30px; min-width: 200px;">
-                Connect Device
-            </button>
             <div id="connectionStatus" style="margin-top: 15px; font-size: 14px; color: #666;">
                 Not Connected
             </div>
@@ -213,7 +214,8 @@
         </footer>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
     <script src="../assets/js/device-slot.js"></script>
     <script src="./index.js"></script>
 <script src="../assets/js/home-button.js"></script>

@@ -12,32 +12,45 @@
   <link href="../assets/css/orphe_custom.css" rel="stylesheet">
   <link href="./style.css?v=20260613-arpeggio" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
-  <script src="../assets/js/site-analytics.js"></script>
+  <script src="../assets/js/site-kit.js" data-page="ORPHE-PIANO" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <link rel="stylesheet" href="shell.css">
+  <script src="../assets/js/example-shell.js" data-example="ORPHE-PIANO" data-layout="dock" defer></script>
 </head>
 
-<body>
+<body class="piano-page shell-surface">
   <main class="piano-app">
     <nav class="topbar" aria-label="ORPHE Piano controls">
       <a class="brand" href="../index.html">
         <img src="../assets/images/orphe.svg" alt="ORPHE" height="24">
         <span>Orphe Piano</span>
       </a>
-      <div id="toolkit_placeholder" class="toolkit"></div>
+      <div class="piano-connect">
+        <div class="piano-device-labels">
+          <label for="switch_ble0"><b data-shell-only="ja">01 左足</b><b data-shell-only="en" lang="en">01 Left foot</b></label>
+          <label for="switch_ble1"><b data-shell-only="ja">02 右足</b><b data-shell-only="en" lang="en">02 Right foot</b></label>
+        </div>
+        <div id="toolkit_placeholder" class="toolkit"></div>
+      </div>
     </nav>
 
     <div id="ble-support-message" class="ble-alert" role="status" style="display:none;">
-      Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
+      <b data-shell-only="ja">CORE の接続には、パソコン・Android の Chrome / Edge、iOS の Bluefy を使ってください。音のテストボタンはこの下にあります。</b><b data-shell-only="en" lang="en">To connect CORE, use Chrome / Edge on desktop or Android, or Bluefy on iOS. Sound test buttons are below.</b>
     </div>
 
     <section class="instrument" aria-label="Orphe Piano instrument">
       <canvas id="pianoCanvas" width="1280" height="720"></canvas>
 
       <aside class="control-panel" aria-label="Piano controls">
-        <div>
-          <p class="kicker">Motion Instrument</p>
+        <div class="piano-intro">
+          <p class="kicker"><b data-shell-only="ja">足で奏でる楽器</b><b data-shell-only="en" lang="en">MOTION INSTRUMENT</b></p>
           <h1>Orphe Piano</h1>
+          <p class="piano-lead"><b data-shell-only="ja">歩いたり足を傾けたりして、ピアノの音と波紋を奏でます。</b><b data-shell-only="en" lang="en">Walk and tilt your feet to create piano notes and ripples.</b></p>
+          <p class="piano-step"><b data-shell-only="ja">01　両足に1台ずつ。上のスイッチで接続します。</b><b data-shell-only="en" lang="en">01　Wear one CORE on each foot and connect above.</b></p>
         </div>
 
+        <p class="piano-step"><b data-shell-only="ja">02　Sound On で音を有効にします。</b><b data-shell-only="en" lang="en">02　Enable audio with Sound On.</b></p>
         <div class="transport">
           <button id="soundToggle" type="button" class="icon-button primary" title="Enable sound">
             <i class="bi bi-volume-up"></i>
@@ -45,16 +58,18 @@
           </button>
           <button id="leftTest" type="button" class="icon-button" title="Play left note">
             <i class="bi bi-arrow-left-circle"></i>
-            <span>Left</span>
+            <span><b data-shell-only="ja">左を試す</b><b data-shell-only="en" lang="en">Test left</b></span>
           </button>
           <button id="rightTest" type="button" class="icon-button" title="Play right note">
             <i class="bi bi-arrow-right-circle"></i>
-            <span>Right</span>
+            <span><b data-shell-only="ja">右を試す</b><b data-shell-only="en" lang="en">Test right</b></span>
           </button>
         </div>
 
+        <p class="piano-help"><b data-shell-only="ja">「左を試す」「右を試す」で音を試せます。Sound Off で消音します。</b><b data-shell-only="en" lang="en">Use Test left / Test right to try a note. Sound Off mutes the instrument.</b></p>
+        <details class="shell-details piano-settings"><summary><b data-shell-only="ja">音色・音量・反応を調整する</b><b data-shell-only="en" lang="en">Scene, volume and response</b></summary>
         <label class="field">
-          <span>Scene</span>
+          <span><b data-shell-only="ja">Scene（音の組み合わせ）</b><b data-shell-only="en" lang="en">Scene (note palette)</b></span>
           <select id="sceneSelect">
             <option value="auto">Auto by walking</option>
             <option value="1">Scene 1</option>
@@ -71,20 +86,23 @@
         </label>
 
         <label class="field">
-          <span>Volume</span>
+          <span><b data-shell-only="ja">音量</b><b data-shell-only="en" lang="en">Volume</b></span>
           <input id="volumeRange" type="range" min="0" max="100" value="78">
         </label>
 
         <label class="field">
-          <span>Sustain</span>
+          <span><b data-shell-only="ja">音と波紋の長さ</b><b data-shell-only="en" lang="en">Sustain</b></span>
           <input id="sustainRange" type="range" min="20" max="100" value="58">
         </label>
 
         <label class="field">
-          <span>Sensitivity</span>
+          <span><b data-shell-only="ja">動きへの感度</b><b data-shell-only="en" lang="en">Sensitivity</b></span>
           <input id="sensitivityRange" type="range" min="20" max="100" value="52">
         </label>
 
+        <p class="piano-help"><b data-shell-only="ja">Auto by walking は動きに合わせて音色が変わります。Scene 1〜10を選ぶと固定できます。</b><b data-shell-only="en" lang="en">Auto by walking changes scenes with movement. Choose Scene 1–10 to hold one scene.</b></p></details>
+        <details class="shell-details piano-monitor"><summary><b data-shell-only="ja">音源・進み具合・左右の状態</b><b data-shell-only="en" lang="en">Samples, progress and foot status</b></summary>
+        <p class="piano-help"><b data-shell-only="ja">Progress は動きによる進み具合です。歩数そのものではなく、止まると少しずつ戻ります。</b><b data-shell-only="en" lang="en">Progress measures musical activity, not a step count. It gradually falls when you stop.</b></p>
         <div class="foot-readouts" aria-live="polite">
           <section class="scene-readout">
             <div>
@@ -119,7 +137,9 @@
               <span id="motion1">waiting</span>
             </div>
           </section>
-        </div>
+        </div></details>
+        <div class="piano-guide-row"><a href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/play/" data-door="play"><b data-shell-only="ja">← あそぶ</b><b data-shell-only="en" lang="en">← Play</b></a><button type="button" class="shell-button" data-shell-guide><b data-shell-only="ja">使い方・言語</b><b data-shell-only="en" lang="en">Guide / language</b></button></div>
+        <div class="shell-notices" data-shell-notices></div>
       </aside>
     </section>
 
@@ -128,8 +148,8 @@
     </section>
   </main>
 
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="./sketch.js?v=20260613-arpeggio"></script>
 <script src="../assets/js/home-button.js"></script>
 </body>

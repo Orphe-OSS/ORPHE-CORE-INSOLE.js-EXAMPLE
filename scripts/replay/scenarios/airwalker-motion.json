@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "duration": 8000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "walk",
+      "params": {
+        "cadence": 140,
+        "steps": 10,
+        "stride": 0.7,
+        "angle": 0.7
+      }
+    }
+  ]
+}

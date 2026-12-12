@@ -1,0 +1,71 @@
+{
+  "url": "drum_test/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "drum_test-motion.json",
+  "setup": [
+    {
+      "waitFor": "typeof sounds !== 'undefined' && sounds.length===17 && sounds.every(s=>s.isLoaded())",
+      "timeout": 60000
+    },
+    {
+      "waitFor": "document.readyState === 'complete' && document.querySelector('#switch_ble0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "({stage:gamepar,gesture,acc:acc_rms,euler:euler_rms,lastGestureTime,notes:window.__replayDrumNotes})",
+      "at": [
+        2000,
+        6000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "gamepar===5 && window.__replayDrumNotes.length>=4 && euler_rms.some(v=>v.pitch>0.1)",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    6000
+  ],
+  "notes": [
+    "UI selectors #switch_ble0/#switch_ble1. Readiness requires sounds.every(s=>s.isLoaded()). Sensor-driven gestures and RMS are checked, not FFT canvas pixels or audio wall-clock state. Different x/pitch versus roll input distinguishes devices.",
+    "initSource observes p5.SoundFile.play calls (sample index and virtual timestamp), forwarding the original receiver/arguments/result unchanged. This proves multiple audio triggers; it does not simulate Web Audio or hash audio-dependent pixels."
+  ],
+  "initSource": "window.__replayDrumNotes=[]; document.addEventListener('DOMContentLoaded',()=>{ const play=p5.SoundFile.prototype.play; p5.SoundFile.prototype.play=function(...args){ window.__replayDrumNotes.push({sample:sounds.indexOf(this),at:performance.now()}); return Reflect.apply(play,this,args); }; },{once:true});",
+  "status": "ok"
+}

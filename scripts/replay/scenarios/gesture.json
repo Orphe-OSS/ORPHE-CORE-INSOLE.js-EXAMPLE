@@ -1,0 +1,35 @@
+{
+  "duration": 4000,
+  "timeline": [
+    {
+      "at": 500,
+      "device": 0,
+      "motion": "tap",
+      "params": {
+        "duration": 0.3,
+        "distance": 0.04,
+        "angle": 0.3
+      }
+    },
+    {
+      "at": 1500,
+      "device": 0,
+      "motion": "tap",
+      "params": {
+        "duration": 0.3,
+        "distance": 0.04,
+        "angle": -0.2
+      }
+    },
+    {
+      "at": 2500,
+      "device": 0,
+      "motion": "tap",
+      "params": {
+        "duration": 0.3,
+        "distance": 0.04,
+        "angle": 0
+      }
+    }
+  ]
+}

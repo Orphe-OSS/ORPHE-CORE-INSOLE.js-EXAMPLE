@@ -97,6 +97,7 @@ function startRec() {
   state.label = label;
   $('current_label').textContent = label;
   state.recording = true;
+  try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'lab' }); } catch (_) {} // [site-kit]
   state.takeStart = performance.now();
   state.currentRows = [];
   $('rec_btn').classList.add('recording');
@@ -124,6 +125,7 @@ function stopRec() {
     devices: [...devices].map((d) => `D${d}(${state.sides[+d]})`).join(' '),
   });
   state.currentRows = [];
+  try { window.OrpheSite && OrpheSite.track('record-saved', { count: state.takes.length }); } catch (_) {} // [site-kit]
   renderTakes();
 }
 
@@ -160,6 +162,7 @@ function downloadCSV(filename, rows) {
   a.href = URL.createObjectURL(blob);
   a.download = filename;
   a.click();
+  try { window.OrpheSite && OrpheSite.track('export-csv', { count: rows.length }); } catch (_) {} // [site-kit]
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 

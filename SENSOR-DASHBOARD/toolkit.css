@@ -1,0 +1,22 @@
+/* Keep the dashboard controls; this host exposes only the toolkit connection switch. */
+.device-slot-toolkit [id^="ui"] { display: none; }
+.device-slot-toolkit > div { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.device-slot-toolkit input[type="checkbox"] { width: 44px; height: 44px; margin: 0; accent-color: #22e3ff; cursor: pointer; }
+.device-slot-toolkit label { display: flex; align-items: center; min-height: 44px; color: #f4f7ff; cursor: pointer; }
+.device-slot-toolkit input:focus-visible { outline: 2px solid #22e3ff; outline-offset: 3px; }
+.device-connection-button { cursor: default; }
+.slot-panel { max-width: 100%; }
+.slot-panel .side-selector { max-width: 100%; min-height: 44px; }
+.slot-panel .slot-row { max-width: 100%; }
+.connection-help { max-width: 640px; margin: 0 auto 20px; color: #c9d4ea; text-align: center; line-height: 1.7; }
+/* InsoleToolkit appends its optional settings modal to body. */
+[id^="settings_modal"] { display: none; }
+.device-connection-button { box-sizing: border-box; height: auto; min-height: 60px; padding: 8px 12px; }
+.device-connection-button .connection-status-text,
+.device-connection-button .device-position-info { color: #f4f7ff; }
+@media (prefers-reduced-motion: reduce) {
+    .device-connection-button { transition: none; }
+}
+
+.device-slot > label { display: block; color: #c9d4ea; font-size: 13px; line-height: 1.6; margin-bottom: 6px; }
+.device-slot-kind { min-height: 44px; }

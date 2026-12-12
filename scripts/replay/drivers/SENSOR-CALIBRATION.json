@@ -1,0 +1,73 @@
+{
+  "url": "SENSOR-CALIBRATION/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "sensor-calibration-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === 'complete' && document.querySelector('#switch_ble0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "({recordings:JSON.parse(localStorage.getItem('orphe_calibration_recordings')||'[]').map(r=>({gesture:r.gesture,duration:r.duration,sampleCount:r.sampleCount,types:r.data.reduce((a,s)=>(a[s.type]=(a[s.type]||0)+1,a),{}),acc:r.data.filter(s=>s.type==='acc').slice(0,6).map(s=>({x:s.data.x,y:s.data.y,z:s.data.z})),maxAcc:Math.max(...r.data.filter(s=>s.type==='acc').map(s=>Math.hypot(s.data.x,s.data.y,s.data.z)))})),total:document.querySelector('#total-recordings').textContent,summary:document.querySelector('#recording-status').textContent.replace(/\\s+/g,' ').trim()})",
+      "at": [
+        2400,
+        6800,
+        7200
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "JSON.parse(localStorage.getItem('orphe_calibration_recordings')||'[]').length===2 && JSON.parse(localStorage.getItem('orphe_calibration_recordings')) .every(r=>r.data.some(s=>s.type==='acc' && Math.hypot(s.data.x,s.data.y,s.data.z)>2))",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    2400,
+    6800
+  ],
+  "notes": [
+    "UI selectors #switch_ble0, [data-gesture=\"walk\"], [data-gesture=\"kick_low\"]. Scroll only uses eval; recording starts via real click, countdown and auto-stop. Probe IDs #total-recordings, #recording-status; localStorage key orphe_calibration_recordings. Records two trials with default duration. No exported user data."
+  ],
+  "actions": [
+    {
+      "at": 0,
+      "eval": "document.querySelector('[data-gesture=\"walk\"]').scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "at": 0,
+      "click": "[data-gesture=\"walk\"]"
+    },
+    {
+      "at": 4400,
+      "eval": "document.querySelector('[data-gesture=\"kick_low\"]').scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "at": 4400,
+      "click": "[data-gesture=\"kick_low\"]"
+    }
+  ],
+  "status": "ok"
+}

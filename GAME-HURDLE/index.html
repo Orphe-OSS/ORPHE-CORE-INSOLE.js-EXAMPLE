@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex">
-  <title>世界バーチャルハードル走　110m</title>
+  <title>110m Hurdle Game | ORPHE</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
   <style>
@@ -399,8 +399,8 @@
     }
   </style>
   <!-- ORPHE CORE ライブラリと依存関係 -->
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
   <!--
     Ranking is now driven by two sources:
@@ -778,6 +778,7 @@
     function startGame() {
       if (state !== 'ready') return;
       
+      try { window.OrpheShell && window.OrpheShell.play(true); } catch (_) {} // [shell]
       // Initialize audio and 3D scene first
       initAudio();
       
@@ -1052,6 +1053,7 @@
     function resetGame() {
       // Reset game state
       state = 'ready';
+      try { window.OrpheShell && window.OrpheShell.play(false); } catch (_) {} // [shell]
       countdownValue = 0;
       clock = new THREE.Clock();
       runTime = 0;
@@ -1231,6 +1233,8 @@
       // Finish line
       if (camera.position.z <= -COURSE_LEN_M) {
         state = 'finish';
+        try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-HURDLE', outcome: 'finish', metrics: { durationS: runTime, hits }, mode: 'solo' }); } catch (_) {} // [site-kit]
+        try { window.OrpheShell && window.OrpheShell.play(false); } catch (_) {} // [shell]
         if ($final) $final.textContent = fmt(runTime, 2) + ' s';
         if ($finalHits) $finalHits.textContent = String(hits);
         if ($finish) $finish.style.display = 'grid';
@@ -1280,40 +1284,38 @@
       accelPressedOrphe = pressed;
     };
   </script>
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="GAME-HURDLE" data-feedback-position="bottom-left" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <link rel="stylesheet" href="shell.css">
+  <script src="../assets/js/example-shell.js" data-example="GAME-HURDLE" data-layout="stack" defer></script>
 </head>
-<body>
-  <h1>🏃 世界バーチャルハードル走　110m 🏃</h1>
-  
+<body class="shell-theme shell-compact solo-page">
+  <div class="solo-top">
+    <header class="solo-intro"><div>
+      <h1><span data-shell-only="ja">110m ハードル走</span><span data-shell-only="en" lang="en">110m Hurdle Game</span></h1>
+      <div class="description"><div class="description-ja" data-shell-only="ja">足踏みで加速し、つま先を上げて跳び越えます。</div><div class="description-en" data-shell-only="en" lang="en">Step to accelerate. Lift your toes to clear the hurdles.</div></div>
+    </div><button type="button" class="shell-button" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to play</span> ↗</button></header>
   <!-- CoreToolkit connection UI -->
-  <div class="my-4" style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
-    <div id="toolkit_placeholder1" style="max-width: 600px;"></div>
-    <div id="toolkit_placeholder2" style="max-width: 600px;"></div>
+  <div class="my-4 solo-connect" style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+    <h2><span data-shell-only="ja">01　両足の CORE を<br>接続します</span><span data-shell-only="en" lang="en">01　Connect both<br>CORE devices</span></h2>
+    <div><label for="switch_ble0"><span data-shell-only="ja">01　左足</span><span data-shell-only="en" lang="en">01　Left foot</span></label><div id="toolkit_placeholder1" style="max-width: 600px;"></div></div>
+    <div><label for="switch_ble1"><span data-shell-only="ja">02　右足</span><span data-shell-only="en" lang="en">02　Right foot</span></label><div id="toolkit_placeholder2" style="max-width: 600px;"></div></div>
     <div id="ble-support-message" class="alert alert-warning my-3" style="display:none;">
       Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
     </div>
   </div>
   
-  <!-- Game description -->
-  <div class="description">
-    <div class="description-ja">
-      ORPHE COREを使った110mハードル走ゲームです（キーボードでも操作可）。<br>
-      足踏みで加速、足を上げてジャンプ！10個のハードルを越えてゴールを目指そう！
-    </div>
-    <div class="description-en">
-      110m hurdles game using ORPHE CORE (keyboard controls also available).<br>
-      Stamp your feet to accelerate, lift your foot to jump! Clear 10 hurdles and reach the goal!
-    </div>
+    <p class="solo-mobile-note"><span data-shell-only="ja">コースを見渡せるパソコンの画面をおすすめします。</span><span data-shell-only="en" lang="en">A desktop screen is recommended for a clear view of the course.</span></p>
   </div>
-  
   <!-- Game canvas container -->
   <div id="game-container">
     <canvas id="game-canvas"></canvas>
     <div id="ui">
       <div class="hud">
-        <div class="row">距離 / Distance: <span id="dist">110.0</span>&nbsp;m</div>
-        <div class="row">ハードル接触 / Hits: <span id="hcount">0</span></div>
-        <div class="row">速度 / Speed: <span id="speed">0.0</span>&nbsp;m/s</div>
+        <div class="row"><span data-shell-only="ja">残り</span><span data-shell-only="en" lang="en">Remaining</span> <span id="dist">110.0</span>&nbsp;m</div>
+        <div class="row"><span data-shell-only="ja">接触</span><span data-shell-only="en" lang="en">Hits</span> <span id="hcount">0</span></div>
+        <div class="row"><span data-shell-only="ja">速度</span><span data-shell-only="en" lang="en">Speed</span> <span id="speed">0.0</span>&nbsp;m/s</div>
       </div>
       <div id="staminaWrap">
         <div id="staminaBar"></div>
@@ -1325,12 +1327,12 @@
       <!-- Start overlay -->
       <div class="center" id="start-layer">
         <div class="card">
-          <h1 style="color: #ffffff !important;">ORPHE 110m ハードル走</h1>
-          <p>→キーでジャンプ / Press → to Jump</p>
-          <p>←キーで加速（スタミナ消費） / Press ← to Accelerate</p>
-          <p>ORPHE COREで足の動きで操作 / Control with ORPHE CORE</p>
-          <div class="btn" id="start-btn">スタート / START</div>
-          <div class="btn" id="btn-ranking" style="margin: 15px auto 0 auto; padding: 8px 16px; border-radius: 10px; font-size: 14px; width: 240px; background: linear-gradient(45deg, #11cce9, #0039d4); color: #fff; font-weight: 500; cursor: pointer; border: none; transition: transform 0.2s;">ランキング / RANKING</div>
+          <h1 style="color: #ffffff !important;"><span data-shell-only="ja">02　110mに挑戦します</span><span data-shell-only="en" lang="en">02　Take on 110m</span></h1>
+          <p><span data-shell-only="ja">つま先を上げると、ジャンプします。</span><span data-shell-only="en" lang="en">Lift your toes to jump.</span></p>
+          <p><span data-shell-only="ja">足踏みすると、加速します。</span><span data-shell-only="en" lang="en">Step to accelerate.</span></p>
+          <p><span data-shell-only="ja">キーボード：← 加速・→ ジャンプ</span><span data-shell-only="en" lang="en">Keyboard: ← accelerate · → jump</span></p>
+          <div class="btn" id="start-btn"><button type="button" class="race-primary"><span data-shell-only="ja">レースを始める →</span><span data-shell-only="en" lang="en">Start race →</span></button></div>
+          <div class="btn" id="btn-ranking" style="margin: 15px auto 0 auto; padding: 8px 16px; border-radius: 10px; font-size: 14px; width: 240px; background: linear-gradient(45deg, #11cce9, #0039d4); color: #fff; font-weight: 500; cursor: pointer; border: none; transition: transform 0.2s;"><button type="button" class="race-secondary"><span data-shell-only="ja">ランキングを見る</span><span data-shell-only="en" lang="en">View ranking</span></button></div>
         </div>
       </div>
       <!-- Countdown overlay -->
@@ -1342,20 +1344,20 @@
       <div class="center" id="finish-layer" style="display:none;">
         <div class="card">
           <h1>FINISH!</h1>
-          <p>公式タイム / Official Time: <b id="final-time">—</b></p>
-          <p>ハードル接触 / Hurdle Hits: <b id="final-hits">0</b> 回</p>
-          <div class="btn" id="retry">もう一度 / RETRY</div>
-          <div class="btn" id="btn-ranking-finish" style="margin: 15px auto 0 auto; padding: 8px 16px; border-radius: 10px; font-size: 14px; width: 240px; background: linear-gradient(45deg, #11cce9, #0039d4); color: #fff; font-weight: 500; cursor: pointer; border: none; transition: transform 0.2s;">ランキング / RANKING</div>
+          <p><span data-shell-only="ja">タイム</span><span data-shell-only="en" lang="en">Time</span><b id="final-time">—</b></p>
+          <p><span data-shell-only="ja">接触回数：</span><span data-shell-only="en" lang="en">Hits: </span><b id="final-hits">0</b></p>
+          <div class="btn" id="retry"><button type="button" class="race-primary"><span data-shell-only="ja">もう一度</span><span data-shell-only="en" lang="en">Race again</span></button></div>
+          <div class="btn" id="btn-ranking-finish" style="margin: 15px auto 0 auto; padding: 8px 16px; border-radius: 10px; font-size: 14px; width: 240px; background: linear-gradient(45deg, #11cce9, #0039d4); color: #fff; font-weight: 500; cursor: pointer; border: none; transition: transform 0.2s;"><button type="button" class="race-secondary"><span data-shell-only="ja">ランキングを見る</span><span data-shell-only="en" lang="en">View ranking</span></button></div>
         </div>
       </div>
       <!-- Ranking overlay -->
       <div class="center" id="ranking-layer" style="display:none;">
         <div class="ranking-container">
           <div class="back-button" id="back-btn" title="戻る / Back">
-            <i class="bi bi-arrow-left" style="font-size: 1.2rem; color: #fff;"></i>
+            <button type="button" aria-label="戻る / Back"><i class="bi bi-arrow-left" style="font-size: 1.2rem; color: #fff;"></i></button>
           </div>
-          <h2>🏆 ランキング / RANKING</h2>
-          <div class="ranking-list" id="ranking-list">
+          <h2><span data-shell-only="ja">ランキング</span><span data-shell-only="en" lang="en">Ranking</span></h2>
+          <div class="ranking-list" id="ranking-list" tabindex="0" role="region" aria-label="ランキング / Ranking">
             <div class="loading-message">読み込み中... / Loading...</div>
           </div>
         </div>
@@ -1364,24 +1366,19 @@
     </div>
   </div>
   
+  <div class="solo-below">
+  <p class="solo-keyboard"><span data-shell-only="ja">センサーなしでも遊べます。← 加速・→ ジャンプ・Esc やり直し</span><span data-shell-only="en" lang="en">No sensors? ← accelerates · → jumps · Esc resets</span></p>
+  <div class="shell-notices" data-shell-notices></div>
+  <details class="shell-details"><summary><span data-shell-only="ja">センサー値・反応の調整</span><span data-shell-only="en" lang="en">Sensor readings & sensitivity</span></summary>
   <!-- Sensor configuration panel -->
   <div id="config-panel">
-    <h3 style="color: #ffffff;">📊 センサー値モニター / Sensor Monitor</h3>
-    <p style="text-align: center; font-size: 12px; color: #aaa; margin: -10px 0 15px 0;">
-      このゲームをセンサーでプレイするには<a href="https://orphe.io/core" target="_blank" style="color: #00bcd4;">ORPHE CORE </a>が2個必要です。またブラウザはGoogle Chromeをご使用ください。<br>
-      このプログラムはオープンソースの<a href="https://orphe-oss.github.io/ORPHE-CORE.js/" target="_blank" style="color: #00bcd4;">ORPHE-CORE.js</a>を利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。<br>
-      <span style="font-size: 11px; color: #999; margin-top: 5px; display: inline-block;">
-        To play with sensors, you need two <a href="https://orphe.io/core" target="_blank" style="color: #00bcd4;">ORPHE CORE</a> devices. Please use Google Chrome browser.<br>
-        This program is built using the open-source <a href="https://orphe-oss.github.io/ORPHE-CORE.js/" target="_blank" style="color: #00bcd4;">ORPHE-CORE.js</a>. Anyone can use it to create their own exercise games.
-      </span>
-    </p>
-    
+    <h3 style="color: #ffffff;"><span data-shell-only="ja">センサーの反応を確認します</span><span data-shell-only="en" lang="en">Check sensor response</span></h3>
     <div class="sensor-monitor">
       <div style="display: flex; gap: 20px;">
         <div class="sensor-box">
-          <h5>左足 / Left (Device 0)</h5>
+          <h5><span data-shell-only="ja">左足（01）</span><span data-shell-only="en" lang="en">Left foot (01)</span></h5>
           <div style="margin: 10px 0;">
-            <span style="color: #aaa; display: inline-block; width: 80px;">Pitch:</span>
+            <span style="color: #aaa; display: inline-block; width: 80px;"><span data-shell-only="ja">前後の傾き：</span><span data-shell-only="en" lang="en">Pitch:</span></span>
             <span id="pitch0" style="color: #fff; font-family: monospace;">--</span>
             <div class="progress-bar" style="margin-top: 5px;">
               <div id="pitchBar0" class="bar" style="width: 2px; left: 50%;"></div>
@@ -1389,7 +1386,7 @@
             </div>
           </div>
           <div style="margin: 10px 0;">
-            <span style="color: #aaa; display: inline-block; width: 80px;">Accel:</span>
+            <span style="color: #aaa; display: inline-block; width: 80px;"><span data-shell-only="ja">加速度：</span><span data-shell-only="en" lang="en">Acceleration:</span></span>
             <span id="acc0" style="color: #fff; font-family: monospace;">--</span>
             <div class="progress-bar" style="margin-top: 5px;">
               <div id="accBar0" class="bar"></div>
@@ -1399,9 +1396,9 @@
         </div>
         
         <div class="sensor-box">
-          <h5>右足 / Right (Device 1)</h5>
+          <h5><span data-shell-only="ja">右足（02）</span><span data-shell-only="en" lang="en">Right foot (02)</span></h5>
           <div style="margin: 10px 0;">
-            <span style="color: #aaa; display: inline-block; width: 80px;">Pitch:</span>
+            <span style="color: #aaa; display: inline-block; width: 80px;"><span data-shell-only="ja">前後の傾き：</span><span data-shell-only="en" lang="en">Pitch:</span></span>
             <span id="pitch1" style="color: #fff; font-family: monospace;">--</span>
             <div class="progress-bar" style="margin-top: 5px;">
               <div id="pitchBar1" class="bar" style="width: 2px; left: 50%;"></div>
@@ -1409,7 +1406,7 @@
             </div>
           </div>
           <div style="margin: 10px 0;">
-            <span style="color: #aaa; display: inline-block; width: 80px;">Accel:</span>
+            <span style="color: #aaa; display: inline-block; width: 80px;"><span data-shell-only="ja">加速度：</span><span data-shell-only="en" lang="en">Acceleration:</span></span>
             <span id="acc1" style="color: #fff; font-family: monospace;">--</span>
             <div class="progress-bar" style="margin-top: 5px;">
               <div id="accBar1" class="bar"></div>
@@ -1421,7 +1418,7 @@
       
       <div style="margin-top: 20px;">
         <div style="flex: 1; padding: 10px; background-color: #2a2a3e; border-radius: 8px; text-align: center;">
-          <p style="margin: 10px 0; color: #aaa;">現在の動作 / Current Action</p>
+          <p style="margin: 10px 0; color: #aaa;"><span data-shell-only="ja">現在の動作</span><span data-shell-only="en" lang="en">Current action</span></p>
           <p id="actionStatus" style="font-size: 18px; font-weight: bold; margin: 10px 0;">待機中 / Waiting</p>
         </div>
       </div>
@@ -1429,31 +1426,43 @@
     
     <hr style="margin: 20px 0; border-color: #555;">
     
-    <h3>⚙️ センサー設定 / Sensor Settings</h3>
+    <h3><span data-shell-only="ja">反応を調整します</span><span data-shell-only="en" lang="en">Adjust sensitivity</span></h3>
     
-    <h4>⚡ 加速設定 / Acceleration Settings</h4>
+    <h4><span data-shell-only="ja">加速の反応</span><span data-shell-only="en" lang="en">Acceleration</span></h4>
     <div class="config-item">
-      <label for="accelThreshold">加速度閾値 / Acceleration Threshold:</label>
+      <label for="accelThreshold"><span data-shell-only="ja">加速する基準（G）</span><span data-shell-only="en" lang="en">Acceleration threshold (G)</span></label>
       <input type="range" id="accelThreshold" min="0.1" max="5.1" value="0.3" step="0.2">
       <span id="accelThresholdValue" style="background: #2a2a3e; padding: 5px 10px; border-radius: 5px; border: 1px solid #00bcd4;">0.3 G</span>
     </div>
     
-    <h4>⬆️ ジャンプ設定 / Jump Settings</h4>
+    <h4><span data-shell-only="ja">ジャンプの反応</span><span data-shell-only="en" lang="en">Jumping</span></h4>
     <div class="config-item">
-      <label for="jumpPitchThreshold">ジャンプPITCH閾値 / Jump Pitch Threshold:</label>
+      <label for="jumpPitchThreshold"><span data-shell-only="ja">跳ぶ傾きの基準（rad）</span><span data-shell-only="en" lang="en">Jump pitch threshold (rad)</span></label>
       <input type="range" id="jumpPitchThreshold" min="0.05" max="0.5" value="0.1" step="0.05">
       <span id="jumpPitchThresholdValue" style="background: #2a2a3e; padding: 5px 10px; border-radius: 5px; border: 1px solid #00bcd4;">0.10 rad</span>
     </div>
     
     <div style="margin-top: 20px; padding: 15px; background-color: #1a1a2e; border-radius: 10px;">
-      <p style="margin: 5px 0; color: #fff;">🎮 操作方法 / Controls:</p>
-      <p style="margin: 5px 0; color: #ccc;">• 足踏み（加速度 > 0.3G） → 前進加速</p>
-      <p style="margin: 5px 0; color: #ccc;">• つま先を上げる（PITCH < -0.1 rad） → ジャンプ</p>
-      <p style="margin: 5px 0; color: #aaa; font-size: 14px;">• Stamp feet (Accel > 0.3G) → Accelerate forward</p>
-      <p style="margin: 5px 0; color: #aaa; font-size: 14px;">• Lift toe up (Pitch < -0.1 rad) → Jump</p>
+      <p style="margin: 5px 0; color: #fff;"><span data-shell-only="ja">動かし方</span><span data-shell-only="en" lang="en">Controls</span></p>
+      <p style="margin: 5px 0; color: #ccc;" data-shell-only="ja">• 足踏み（加速度 > 0.3G） → 前進加速</p>
+      <p style="margin: 5px 0; color: #ccc;" data-shell-only="ja">• つま先を上げる（PITCH < -0.1 rad） → ジャンプ</p>
+      <p style="margin: 5px 0; color: #aaa; font-size: 14px;" data-shell-only="en">• Stamp feet (Accel > 0.3G) → Accelerate forward</p>
+      <p style="margin: 5px 0; color: #aaa; font-size: 14px;" data-shell-only="en">• Lift toe up (Pitch < -0.1 rad) → Jump</p>
     </div>
   </div>
   
+  </details>
+  <details class="shell-details solo-about"><summary><span data-shell-only="ja">このゲーム・記録について</span><span data-shell-only="en" lang="en">About this game and its records</span></summary>    <p style="text-align: center; font-size: 12px; color: #aaa; margin: -10px 0 15px 0;"><span data-shell-only="ja">
+      このゲームをセンサーでプレイするには<a href="https://orphe.io/core" target="_blank" style="color: #00bcd4;">ORPHE CORE </a>が2個必要です。またブラウザはGoogle Chromeをご使用ください。<br>
+      このプログラムはオープンソースの<a href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/" target="_blank" style="color: #00bcd4;">ORPHE-CORE-INSOLE.js</a>を利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。<br>
+      </span><span data-shell-only="en" lang="en" style="font-size: 11px; color: #999; margin-top: 5px; display: inline-block;">
+        To play with sensors, you need two <a href="https://orphe.io/core" target="_blank" style="color: #00bcd4;">ORPHE CORE</a> devices. Please use Google Chrome browser.<br>
+        This program is built using the open-source <a href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/" target="_blank" style="color: #00bcd4;">ORPHE-CORE-INSOLE.js</a>. Anyone can use it to create their own exercise games.
+      </span>
+    </p>
+
+<p><span data-shell-only="ja">ランキングには過去の記録と、このブラウザで保存した記録が並びます。</span><span data-shell-only="en" lang="en">Rankings combine past records with runs saved in this browser.</span></p></details>
+  </div>
   <script>
     // Initialize ORPHE CORE devices
     // bles（= cores）は orphe-core-insole-toolkit.js が提供する。再宣言すると Toolkit が接続する実体と別物になるため宣言しない

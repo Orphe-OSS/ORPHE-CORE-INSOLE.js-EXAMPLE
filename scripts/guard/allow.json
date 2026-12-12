@@ -1,0 +1,134 @@
+[
+  {
+    "example": "SENSOR-CALIBRATION",
+    "file": "SENSOR-CALIBRATION/index.html",
+    "reason": "recorder.js:567 の動的セレクタ [data-gesture=\"${gesture}\"] は属性だけで要素を引く。data-gesture を持つ 18 個のボタンは base と head でタグ・属性・順序が完全一致（照合済み）。構造の変更は折りたたみ（details）とカード枠の追加だけで、ボタン自体と id は保持。",
+    "hash-of-diff": "ffd74a5c3b7eca197f0a204928fa8f26a604aec7c5d2bca472ed98bda73c8a8a"
+  },
+  {
+    "example": "AIRWALKER",
+    "file": "AIRWALKER/index.html",
+    "reason": "sketch.js:134 の resetParameters(dom_id, value) は呼び出し側が渡す id セレクタ（#threshold / #interval / #cal_per_step / #km_per_step）だけで要素を引く。4 つの呼び出しと 4 つの input（type・class・value・id・onchange）は base と head で一致（照合済み）。構造の変更はカード枠と折りたたみ（details）の追加だけ。",
+    "hash-of-diff": "08c2f7db1b9206a14b6234ed001089d7d4c443330287d7db088251018bd15117"
+  },
+  {
+    "example": "GAME-HURDLE-2D-VS",
+    "file": "GAME-HURDLE-2D-VS/index.html",
+    "reason": "オーナーの指示（2026-12-12）による不具合修正。JUMP_V0 5.0→6.5（最高点 0.78 m がバー 0.84 m に届かず越えられなかった）、checkHurdleCollision をハードル 1 台につき 1 回の判定に変更（毎フレーム接触を数えて減速し続けていた）、Player.reset() に judgedHurdles の初期化を追加、描画の縮尺 PIXELS_PER_METER 10→30 と JUMP_PIXEL_SCALE 30→50/0.84（見た目と判定を一致させる）。入力処理・接続・結果フックは変更なし。キーボード自動試験で接触 0 回の完走と接触 10 回の完走、センサー再生で両者完走を確認。",
+    "hash-of-diff": "a2cb5582929b7ff598add7698f01305a82b3cc9c8ce9248aeec4d183819d4183"
+  },
+  {
+    "example": "GAME-SPRINT-100M-VS",
+    "file": "GAME-SPRINT-100M-VS/index.html",
+    "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分を確認し、未定義this.playStep()とそのコメントだけを削除・説明コメントに置換。既存シナリオの歩数・距離・終了時刻・BLE writesは一致し、SDK捕捉エラー126件が0件。足音の新設、入力閾値・速度・判定変更はない。",
+    "hash-of-diff": "948f6d836cfcedca7d5888a30b717fdb75245397e1b60118ca0ce42461f71577"
+  },
+  {
+    "example": "GAME-MARIO",
+    "file": "GAME-MARIO/sketch.js",
+    "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分はSTART GAMEとREGAMEのmousedown専用登録をnative clickに置換した2箇所と理由コメントだけ。Enter/Spaceによる開始と再開を両方確認。既存の開始関数・3秒カウントダウン・移動・センサー処理は保持。",
+    "hash-of-diff": "8a46080e843f181a994eece63fc3ad941c401ffc53029f721c8c44bcef8431d9"
+  },
+  {
+    "example": "GAME-SHOOTING",
+    "file": "GAME-SHOOTING/sketch.js",
+    "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分はacc通知の冒頭でisGameOver時だけreturnする1条件と理由コメント。プレイ中の発射閾値・描画は保持。既存30秒シナリオの終了後も届く通知による弾配列の増加を止め、終了後の弾数・座標・描画回数が変わらないことを検証。",
+    "hash-of-diff": "baf4e4fab5bff3d933fcebae371b5308a9e21b03b4b06d1c6e044fe4ece06b17"
+  },
+  {
+    "example": "GAME-SHOOTING2",
+    "file": "GAME-SHOOTING2/main.js",
+    "reason": "基準0217566からの全文差分は2つの不具合修正。(1) Task Bの明示指示: 得点更新2箇所に!isGameOverを追加した条件と理由コメント。衝突で結果確定後、同じフレームの生存点や撃破点を加算しない。既存シナリオで内部305/表示304の不一致を解消し、内部・表示・保存結果すべて304。プレイ中の配点・物理・入力・タイミングは保持。(2) 実機で報告された発射不能への対策。正規化accの1.5（16Gレンジなら24G超）からconverted_accの1.5Gへ単位を修正し、短い入力をラッチして次の描画フレームで発射。150ms発射間隔・移動・得点規則は保持。合成2.2G手振りfixtureへreplayを変更。",
+    "hash-of-diff": "f1784c0ddd06d8e7c8f74aeb2b9a08ed2c97c6b76ddc1378f72b45b13991d92e"
+  },
+  {
+    "example": "CORE_TIME_SYNC",
+    "file": "CORE_TIME_SYNC/index.html",
+    "reason": "通知開始ボタンと直接生成・beginだけをCoreToolkitへ置換し、時刻操作を通知開始まで無効化。acc/timestamp/resultと加速度・時刻読取り・3回同期の本体は保持。v0.5.0 toolkit、既存custom.css/Bootstrap bundle、日英シェルの追加を確認。画面内スクロール修正後のリプレイで全表示値と3書込みが完全一致。 接続検証で加速度の来ないSTEP_ANALYSISのみの選択肢を除去。SENSOR_VALUESと併用モード、表示・時刻同期処理は保持。hashはorigin/developとの差分。",
+    "hash-of-diff": "787178508ae81e19c5487d4cfa433fb2ca70bc1c1f5bff000c7bc6c89c0fb096"
+  },
+  {
+    "example": "CORE_TIME_SYNC",
+    "file": "assets/js/bootstrap.bundle.min.js",
+    "reason": "CORE_TIME_SYNCのtoolkit設定モーダルから新規参照される既存Bootstrap bundle。origin/developとのファイル差分が空であることを確認。依存追加・共有ファイル変更なし。",
+    "hash-of-diff": "ef9cbd6e35807ae80b5e0f97db5e1d4a2927f6457a440cdea68fca59d0745e43"
+  },
+  {
+    "example": "LIGHT",
+    "file": "LIGHT/index.html",
+    "reason": "旧toggleConnectチェックボックス2個だけをtoolkit枠へ置換し、v0.5.0 toolkitと日英シェルを追加。btnradio0〜11、slider0/1、LED送信ハンドラ・値を保持。LEDパターン2の書込みを含むリプレイ一致を確認。",
+    "hash-of-diff": "043c72763cfd4c0053bee698d4184ed328d39c02ed8c79d72f5675d564f3f0e2"
+  },
+  {
+    "example": "LIGHT",
+    "file": "LIGHT/sketch.js",
+    "reason": "createCore/toggleConnectを公開coresと2個のSTEP_ANALYSIS toolkitへ置換。接続後の操作有効化・切断後の無効化を通知イベントへ移動。sendLEDMessageと明るさ変更処理は変更なし。共有ブリッジ・自動再接続を無効にし、既存LED書込みのリプレイ一致を確認。",
+    "hash-of-diff": "bf75ffa8eb1670c3f5513d7319c96708c6e9b8f4fdeee2744d1a116a0bac4b2d"
+  },
+  {
+    "example": "POSE",
+    "file": "POSE/index.html",
+    "reason": "2組の独自接続・状態・姿勢リセット・LED操作（12個の旧IDと24個のDOM契約）をtoolkit生成UIへ置換。カメラ/グラフID、既存依存、描画寸法を保持し、日英シェルとv0.5.0 toolkitだけを追加。センサー値・canvas寸法・書込みは一致。カメラ未模擬のためpartialであり全機能PASSとはしない。",
+    "hash-of-diff": "382a6d603f6f9249951da813295bc3ce9a2fdd22ac1128b324a2eeedd03c0450"
+  },
+  {
+    "example": "POSE",
+    "file": "POSE/sketch.js",
+    "reason": "createCore/toggleCoreModule/resetCoreModule/toggleBrightnessの接続UI処理だけをcoresと2個のSTEP_ANALYSIS toolkitへ置換。カメラ・draw・resize側とセンサー/チャート購読側は同一。共有ブリッジ無効、再接続はtoolkitに移管。センサーリプレイ一致、カメラはpartialのまま。",
+    "hash-of-diff": "5825e671979c15f3efcff4fb9939f1c7c8ebba5c6b275adfbb0367a9aaf48dd9"
+  },
+  {
+    "example": "GAME-BOXING",
+    "file": "GAME-BOXING/index.html",
+    "reason": "connectLeft/connectRightのボタンと参照だけを2個のtoolkit枠へ置換し、v0.5.0 toolkitと日英シェルを追加。動的セレクタのleft-lane/right-laneを含むnotesArea内部は変更なし。Start/Pause/Resetの移動と設定のdetails化はID・属性を保持。左右入力・スコアのリプレイ一致を確認。",
+    "hash-of-diff": "fa7dcdacdb6cb38a852a7b84769671310c1b78233651c9f47c05b4af9f75e8eb"
+  },
+  {
+    "example": "GAME-BOXING",
+    "file": "GAME-BOXING/js/game.js",
+    "reason": "独自connectDevice/disconnectDeviceをtoolkit初期化と公開イベント購読へ置換。左右別のCORE選択、SENSOR_VALUES、センサー購読、ゲーム入力・採点処理を保持。接続完了は通知開始で判定。既存終了処理のsite-kit結果フックは数値指標だけを送ることを確認し、リプレイ表示値と書込みが一致。 実機で報告された遅延への対策。全サンプルのバッファ・閾値・パンチ判定・採点は保持し、グラフとセンサー値の表示だけをrequestAnimationFrameで集約。Chart.jsの監視する配列を入力バッファから分離。",
+    "hash-of-diff": "5df6e4773101476dae1a738bd4bd66fe82267615e3474439585530854269f5a8"
+  },
+  {
+    "example": "GAME-RHYTHM",
+    "file": "GAME-RHYTHM/index.html",
+    "reason": "ble.beginを呼ぶ旧ボタンだけをtoolkit枠に置換。v0.5.0 toolkitと日英シェルを追加し、既存p5・sketch・ゲーム描画領域を保持。固定サイズcanvasは枠内スクロール。入力・得点のリプレイ一致を確認。",
+    "hash-of-diff": "b8ae687dd6657fc7e1cd76c617829233879eec040e7a5da665358353b508d45f"
+  },
+  {
+    "example": "GAME-RHYTHM",
+    "file": "GAME-RHYTHM/sketch.js",
+    "reason": "独自生成をcores[0]とSENSOR_VALUES toolkitへ置換し、共有ブリッジ・自動再接続を無効化して乱数消費を保持。傾き入力・当たり判定・30秒終了処理は保持。終了時のsite-kitフックはscore/maxCombo/durationSの数値のみ。全リプレイ観測値と書込みの一致を確認。",
+    "hash-of-diff": "2a4d24a34e839cd39053ed2105a538355f5e5e3353b3e055c0f0e7489207aef8"
+  },
+  {
+    "example": "SENSOR-DASHBOARD",
+    "file": "SENSOR-DASHBOARD/sketch.js",
+    "reason": "既存toolkit移行の接続生成・begin/reset移管に加え、初回CORE、種別ラベル、通知開始後の接続済み表示と開始失敗時の解除を適用。値の購読・描画・割当本体は保持。通知開始失敗の前後、両CORE形式の全モード、2回再接続の回数、最終self-check一致を確認。hashはorigin/developとの差分。",
+    "hash-of-diff": "a74fcbbba10ca0c22ece1a79aa7bdf8102dfff0cabb32786117c0500390fd2ef"
+  },
+  {
+    "example": "TERMINAL",
+    "file": "TERMINAL/index.js",
+    "reason": "既存toolkit移行の接続・モード設定・状態購読に加え、初回CORE、種別ラベル、chooser取消と選択後GATT失敗の区別を適用。hex/CSV/コマンド本体は保持。両CORE形式の全モード、INSOLE 1/3/4、取消の前後、最終self-check一致を確認。hashはorigin/developとの差分。",
+    "hash-of-diff": "c342640d116499deae2d7d17e8237072b337c790500213c09ba20925a2b6d106"
+  },
+  {
+    "example": "motion-basics",
+    "file": "motion-basics/toolkit-connection.js",
+    "reason": "既存toolkit接続アダプタ。元のwildcard入力・単位・rate計算を教材へ渡し、接続をtoolkitへ統一。今回、加速度とgyroが届かないSTEP_ANALYSIS単独だけを設定から除去。CORE 2/3形式で残る2モード、2回再接続、self-check一致を確認。hashはorigin/developとの差分。",
+    "hash-of-diff": "a4a805cdb6cd80cb6991c36409e633c96fdb66867b6d3a978d692fc7326d8615"
+  },
+  {
+    "example": "hula-motion-sonifier",
+    "file": "hula-motion-sonifier/app.js",
+    "reason": "既存toolkit移行の接続UI・状態イベントを保持し、今回useSharedBridge:falseを明示。圧力・IMU・録音と音の処理は変更なし。INSOLE mode4、同名別ID、取消、2回再接続で同じパケット回数、self-check一致を確認。実機や共有タブの解消を認定するものではない。hashはorigin/developとの差分。",
+    "hash-of-diff": "acbcd52e836229d98fc9f8566263c369d825b5ee91f45641dc8b5ff4ecc8e669"
+  },
+  {
+    "example": "quaternion-validation",
+    "file": "quaternion-validation/app.js",
+    "reason": "既存InsoleToolkit移行とpublic sessionによる接続・モード設定を保持し、今回useSharedBridge:falseを明示。蓄積・判定・export・simulator処理は変更なし。1/3/4の入力、10秒自動試験終了後の2回再接続、self-check一致を確認。実機未確認。hashはorigin/developとの差分。",
+    "hash-of-diff": "d66975d3c3a562a37ac63a6c0aa70d5a70559fadcb81439542237ad9af04de31"
+  }
+]

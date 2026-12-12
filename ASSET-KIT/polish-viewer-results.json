@@ -1,0 +1,141 @@
+{
+  "ok": true,
+  "results": {
+    "height-1.5": {
+      "height": 1.5,
+      "bounds": {
+        "radius": 1.02,
+        "height": 1.5825
+      },
+      "builds": [
+        "sprinter",
+        "distance",
+        "jumper",
+        "thrower",
+        "swimmer",
+        "gymnast",
+        "fighter",
+        "court"
+      ]
+    },
+    "height-2.08": {
+      "height": 2.08,
+      "bounds": {
+        "radius": 1.4144,
+        "height": 2.1944
+      },
+      "builds": [
+        "sprinter",
+        "distance",
+        "jumper",
+        "thrower",
+        "swimmer",
+        "gymnast",
+        "fighter",
+        "court"
+      ]
+    },
+    "athletics-stadium": {
+      "height": 2.08,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        40.77,
+        0,
+        -39
+      ]
+    },
+    "boxing-hall": {
+      "height": 2.08,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        0,
+        0,
+        -2.1
+      ]
+    },
+    "future-arena": {
+      "height": 2.08,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        0,
+        0,
+        -8
+      ]
+    },
+    "gymnasium": {
+      "height": 2.08,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        0,
+        0,
+        -9
+      ]
+    },
+    "street-course": {
+      "height": 2.08,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        0,
+        0,
+        -37
+      ]
+    },
+    "training-room": {
+      "height": 2.08,
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "position": [
+        0,
+        0,
+        -2.3
+      ]
+    },
+    "final": {
+      "overflow": false,
+      "count": "75",
+      "errors": []
+    }
+  },
+  "shots": [
+    ".shots/polish-viewer-height-1.5-desktop.png",
+    ".shots/polish-viewer-height-1.5-mobile.png",
+    ".shots/polish-viewer-height-2.08-desktop.png",
+    ".shots/polish-viewer-height-2.08-mobile.png",
+    ".shots/polish-viewer-in-athletics-stadium-desktop.png",
+    ".shots/polish-viewer-in-athletics-stadium-mobile.png",
+    ".shots/polish-viewer-in-boxing-hall-desktop.png",
+    ".shots/polish-viewer-in-boxing-hall-mobile.png",
+    ".shots/polish-viewer-in-future-arena-desktop.png",
+    ".shots/polish-viewer-in-future-arena-mobile.png",
+    ".shots/polish-viewer-in-gymnasium-desktop.png",
+    ".shots/polish-viewer-in-gymnasium-mobile.png",
+    ".shots/polish-viewer-in-street-course-desktop.png",
+    ".shots/polish-viewer-in-street-course-mobile.png",
+    ".shots/polish-viewer-in-training-room-desktop.png",
+    ".shots/polish-viewer-in-training-room-mobile.png"
+  ],
+  "logs": []
+}

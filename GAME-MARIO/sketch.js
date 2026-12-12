@@ -122,7 +122,8 @@ function setup() {
   
   // リゲームボタン
   button = createButton('REGAME');
-  button.mousePressed(reGame);
+  // Native click also handles Enter/Space activation of this button.
+  button.elt.addEventListener('click', reGame);
   button.style('position', 'absolute');
   button.style('transform', 'translate(-50%, -50%)');
   button.style('background-color', '#4CAF50');
@@ -136,7 +137,8 @@ function setup() {
   
   // スタートボタン
   startButton = createButton('START GAME');
-  startButton.mousePressed(startGameWithoutDevice);
+  // Native click also handles Enter/Space activation of this button.
+  startButton.elt.addEventListener('click', startGameWithoutDevice);
   startButton.style('position', 'absolute');
   startButton.style('transform', 'translate(-50%, -50%)');
   startButton.style('background-color', '#2196F3');
@@ -776,6 +778,7 @@ function collectCoins() {
         bgmA.stop();
         victorySound.play();
         score += 500;
+        try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-MARIO', outcome: 'win', metrics: { score, durationS: clearTime }, mode: 'solo' }); } catch (_) {} // [site-kit]
         if (score > hiScore) {
           hiScore = score;
           localStorage.setItem("orphe_2d_action_hi", hiScore);
@@ -1174,6 +1177,7 @@ function gameOver() {
   bgmA.stop();
   damageSound.play();
   gamestage = 2;
+  try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-MARIO', outcome: 'lose', metrics: { score }, mode: 'solo' }); } catch (_) {} // [site-kit]
 }
 
 // カウントダウン関連

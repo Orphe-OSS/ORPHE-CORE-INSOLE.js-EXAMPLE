@@ -1,0 +1,1645 @@
+{
+  "LIGHT": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "ORPHE-CORE.js LIGHT",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 18,
+        "canvas": [],
+        "text": "LIGHT: Version 1.0\n01 ORPHE CORE     \nconnect\nOFF\n01\n02\n03\n04\n05\nBrightness:\n02 ORPHE CORE     \nconnect\nOFF\n01\n02\n03\n04\n05\nBrightness:\n© 2022 Tetsuaki BABA\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 844,
+        "title": "ORPHE-CORE.js LIGHT",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 18,
+        "canvas": [],
+        "text": "LIGHT: Version 1.0\n01 ORPHE CORE     \nconnect\nOFF\n01\n02\n03\n04\n05\nBrightness:\n02 ORPHE CORE     \nconnect\nOFF\n01\n02\n03\n04\n05\nBrightness:\n© 2022 Tetsuaki BABA\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-LIGHT-desktop.png",
+      ".shots/audit-LIGHT-full.jpg",
+      ".shots/audit-LIGHT-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "VISUALIZE": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1779,
+        "title": "Sensor Visualize — ORPHE CORE / INSOLE",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 6,
+        "canvas": [
+          {
+            "id": "chart0_press",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          },
+          {
+            "id": "chart0_acc",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          },
+          {
+            "id": "chart0_gyro",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          },
+          {
+            "id": "chart0_quat",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          },
+          {
+            "id": "chart0_euler",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          },
+          {
+            "id": "chart1_press",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          },
+          {
+            "id": "chart1_acc",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          },
+          {
+            "id": "chart1_gyro",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          },
+          {
+            "id": "chart1_quat",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          },
+          {
+            "id": "chart1_euler",
+            "width": 568,
+            "height": 284,
+            "displayWidth": 568
+          }
+        ],
+        "text": "VISUALIZE\nVersion 2.0\nORPHE CORE\nORPHE INSOLE\n01\nORPHE CORE\nORPHE INSOLE\n02\n© 2026 ORPHE Inc.\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 2222,
+        "title": "Sensor Visualize — ORPHE CORE / INSOLE",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 6,
+        "canvas": [
+          {
+            "id": "chart0_press",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          },
+          {
+            "id": "chart0_acc",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          },
+          {
+            "id": "chart0_gyro",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          },
+          {
+            "id": "chart0_quat",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          },
+          {
+            "id": "chart0_euler",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          },
+          {
+            "id": "chart1_press",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          },
+          {
+            "id": "chart1_acc",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          },
+          {
+            "id": "chart1_gyro",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          },
+          {
+            "id": "chart1_quat",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          },
+          {
+            "id": "chart1_euler",
+            "width": 360,
+            "height": 180,
+            "displayWidth": 360
+          }
+        ],
+        "text": "VISUALIZE\nVersion 2.0\nORPHE CORE\nORPHE INSOLE\n01\nORPHE CORE\nORPHE INSOLE\n02\n© 2026 ORPHE Inc.\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-VISUALIZE-desktop.png",
+      ".shots/audit-VISUALIZE-full.jpg",
+      ".shots/audit-VISUALIZE-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "AIRWALKER": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "Air Walker — Step + Activity Dashboard (ORPHE CORE)",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 12,
+        "canvas": [
+          {
+            "id": "gauge",
+            "width": 272,
+            "height": 136,
+            "displayWidth": 272
+          }
+        ],
+        "text": " AirWalker last modified: 2023/02/22 00:16:19\n01\nActivity\n\nSteps/Cycles\n\n0\n\nThreshold\n%\nInterval\nms\nCalorie [cal]\n\n0\n\ncalorie/step\nDistance [km]\n\n0\n\nkm/step\nWorkout\n\nDate\tSteps\tCalories\tDistance\tTime\n20261212\t0\t0\t0\t00:00:00\n\nHistory\n\n©2022 Tetsuaki BABA\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 396,
+        "scrollWidth": 396,
+        "height": 1347,
+        "title": "Air Walker — Step + Activity Dashboard (ORPHE CORE)",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 12,
+        "canvas": [
+          {
+            "id": "gauge",
+            "width": 272,
+            "height": 136,
+            "displayWidth": 332
+          }
+        ],
+        "text": " AirWalker last modified: 2023/02/22 00:16:19\n01\nActivity\n\nSteps/Cycles\n\n0\n\nThreshold\n%\nInterval\nms\nCalorie [cal]\n\n0\n\ncalorie/step\nDistance [km]\n\n0\n\nkm/step\nWorkout\n\nDate\tSteps\tCalories\tDistance\tTime\n20261212\t0\t0\t0\t00:00:00\n\nHistory\n\n©2022 Tetsuaki BABA\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-AIRWALKER-desktop.png",
+      ".shots/audit-AIRWALKER-full.jpg",
+      ".shots/audit-AIRWALKER-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "POSE": {
+    "ok": true,
+    "results": {},
+    "shots": [
+      ".shots/audit-POSE-desktop.png",
+      ".shots/audit-POSE-full.jpg",
+      ".shots/audit-POSE-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-guard/POSE/deps.js"
+    ],
+    "firstAttempt": {
+      "ok": false,
+      "results": {},
+      "shots": [],
+      "logs": [
+        "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/w/ex-guard/POSE/deps.js",
+        "[log] audioinput:  id = ",
+        "[log] videoinput:  id = ",
+        "[log] audiooutput:  id = ",
+        "[log] \n🌸 p5.js says: you have used a p5.js reserved variable \"VERSION\" make sure you change the variable name to something else.\n\n+ More info: https://p5js.org/reference/#/p5/VERSION",
+        "[log] \n🌸 p5.js says: p5 had problems creating the global function \"lerp\", possibly because your code is already using that name as a variable. You may want to rename your variable to something else. (http://p5js.org/reference/#/p5/lerp)",
+        "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico",
+        "[error] Failed to acquire camera feed: NotAllowedError: Permission denied"
+      ],
+      "error": "Runtime.evaluate got no answer in 45 s"
+    },
+    "captureNote": "Blocking camera alert suppressed by initSource only for screenshot capture; no page source modified."
+  },
+  "OH1": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "Polar OH1 + ORPHE CORE Heart Rate",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 4,
+        "canvas": [],
+        "text": "OH1\nOFFLINE\nOH1 Connect\nBPM:\nCORE01\nOFFILINE\nCORE 01\nQUAT.w:\nACC.x:\nSTRIDE.x:\nCORE02\nOFFLINE\nCORE 02\nQUAT.w:\nACC.x:\nSTRIDE.x:\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 844,
+        "title": "Polar OH1 + ORPHE CORE Heart Rate",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 3,
+        "canvas": [],
+        "text": "OH1\nOFFLINE\nOH1 Connect\nBPM:\nCORE01\nOFFILINE\nCORE 01\nQUAT.w:\nACC.x:\nSTRIDE.x:\nCORE02\nOFFLINE\nCORE 02\nQUAT.w:\nACC.x:\nSTRIDE.x:\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-OH1-desktop.png",
+      ".shots/audit-OH1-full.jpg",
+      ".shots/audit-OH1-mobile.png"
+    ],
+    "logs": [
+      "[log] Execute : setUUID",
+      "[log] Object",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "CORETOOLKIT-STARTER": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1483,
+        "title": "CoreToolkit Starter — ORPHE CORE",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 3,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 1272,
+            "height": 715,
+            "displayWidth": 1272
+          }
+        ],
+        "text": "01\n02\nSENSING FEET, CHANGING EVERYTHING.\n\nAnalyze every step. Life becomes art. This template project is the base program for everyone to hack ORPHE at will. More information on this project can be found at https://orphe-oss.github.io/ORPHE-CORE.js.\n\nDevice Name: ( )\n\tW\tX\tY\tZ\nQuat\t\t\t\t\nEuler\t\t\t\t\n\t\tX\tY\tZ\nGyro\t\t\t\t\nAcc\t\t\t\t\n\t\tX\tY\tZ\nDelta\t\t\t\t\n\ttype\tdirec\tcals\tdist\nGait\t\t\t\t\n\tFoot Angle\tX\tY\tZ\nStride\t\t\t\t\n\tLanding Impact\tX\tY\tZ\nPronation\t\t\t\t\nDevice Name: ( )\n\tW\tX\tY\tZ\nQuat\t\t\t\t\nEuler\t\t\t\t\n\t\tX\tY\tZ\nGyro\t\t\t\t\nAcc\t\t\t\t\n\t\tX\tY\tZ\nDelta\t\t\t\t\n\ttype\tdirec\tcals\tdist\nGait\t\t\t\t\n\tFoot Angle\tX\tY\tZ\nStride\t\t\t\t\n\tLanding Impact\tX\tY\tZ\nPronation\t\t\t\t\n© 2022 Tetsuaki BABA\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 1086,
+        "title": "CoreToolkit Starter — ORPHE CORE",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 3,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 342,
+            "height": 192,
+            "displayWidth": 342
+          }
+        ],
+        "text": "01\n02\nSENSING FEET, CHANGING EVERYTHING.\n\nAnalyze every step. Life becomes art. This template project is the base program for everyone to hack ORPHE at will. More information on this project can be found at https://orphe-oss.github.io/ORPHE-CORE.js.\n\nDevice Name: ( )\n\tW\tX\tY\tZ\nQuat\t\t\t\t\nEuler\t\t\t\t\n\t\tX\tY\tZ\nGyro\t\t\t\t\nAcc\t\t\t\t\n\t\tX\tY\tZ\nDelta\t\t\t\t\n\ttype\tdirec\tcals\tdist\nGait\t\t\t\t\n\tFoot Angle\tX\tY\tZ\nStride\t\t\t\t\n\tLanding Impact\tX\tY\tZ\nPronation\t\t\t\t\nDevice Name: ( )\n\tW\tX\tY\tZ\nQuat\t\t\t\t\nEuler\t\t\t\t\n\t\tX\tY\tZ\nGyro\t\t\t\t\nAcc\t\t\t\t\n\t\tX\tY\tZ\nDelta\t\t\t\t\n\ttype\tdirec\tcals\tdist\nGait\t\t\t\t\n\tFoot Angle\tX\tY\tZ\nStride\t\t\t\t\n\tLanding Impact\tX\tY\tZ\nPronation\t\t\t\t\n© 2022 Tetsuaki BABA\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-CORETOOLKIT-STARTER-desktop.png",
+      ".shots/audit-CORETOOLKIT-STARTER-full.jpg",
+      ".shots/audit-CORETOOLKIT-STARTER-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "PRONATION": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1157,
+        "title": "Pronation Visualizer — ORPHE CORE",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 4,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 1296,
+            "height": 364,
+            "displayWidth": 1296
+          }
+        ],
+        "text": "01\n02\nPRONATION\n\nPronation is the angle of the foot's fall during landing. ORPHE CORE calculates the coronal plane angle that changes between the Initial Contact phase and the FootFlat phase as the pronation value for convenience (0° for midfoot landings). More information on this topic can be found at https://media.orphe.io/keyword/pronation.\nIn this example, overpronation is defined as 20° or more and oversupination as -20° or less, but this range can be changed depending on the application.\n\nDevice Name: ( )\n\tW\tX\tY\tZ\nQuat\t\t\t\t\nEuler\t\t\t\t\n\t\tX\tY\tZ\nGyro\t\t\t\t\nAcc\t\t\t\t\n\t\tX\tY\tZ\nDelta\t\t\t\t\n\ttype\tdirec\tcals\tdist\nGait\t\t\t\t\n\tFoot Angle\tX\tY\tZ\nStride\t\t\t\t\n\tLanding Impact\tX\tY\tZ\nPronation\t\t\t\t\nDevice Name: ( )\n\tW\tX\tY\tZ\nQuat\t\t\t\t\nEuler\t\t\t\t\n\t\tX\tY\tZ\nGyro\t\t\t\t\nAcc\t\t\t\t\n\t\tX\tY\tZ\nDelta\t\t\t\t\n\ttype\tdirec\tcals\tdist\nGait\t\t\t\t\n\tFoot Angle\tX\tY\tZ\nStride\t\t\t\t\n\tLanding Impact\tX\tY\tZ\nPronation\t\t\t\t\n© 2022 Yuya Kikukawa\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 1245,
+        "title": "Pronation Visualizer — ORPHE CORE",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 4,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 366,
+            "height": 205,
+            "displayWidth": 366
+          }
+        ],
+        "text": "01\n02\nPRONATION\n\nPronation is the angle of the foot's fall during landing. ORPHE CORE calculates the coronal plane angle that changes between the Initial Contact phase and the FootFlat phase as the pronation value for convenience (0° for midfoot landings). More information on this topic can be found at https://media.orphe.io/keyword/pronation.\nIn this example, overpronation is defined as 20° or more and oversupination as -20° or less, but this range can be changed depending on the application.\n\nDevice Name: ( )\n\tW\tX\tY\tZ\nQuat\t\t\t\t\nEuler\t\t\t\t\n\t\tX\tY\tZ\nGyro\t\t\t\t\nAcc\t\t\t\t\n\t\tX\tY\tZ\nDelta\t\t\t\t\n\ttype\tdirec\tcals\tdist\nGait\t\t\t\t\n\tFoot Angle\tX\tY\tZ\nStride\t\t\t\t\n\tLanding Impact\tX\tY\tZ\nPronation\t\t\t\t\nDevice Name: ( )\n\tW\tX\tY\tZ\nQuat\t\t\t\t\nEuler\t\t\t\t\n\t\tX\tY\tZ\nGyro\t\t\t\t\nAcc\t\t\t\t\n\t\tX\tY\tZ\nDelta\t\t\t\t\n\ttype\tdirec\tcals\tdist\nGait\t\t\t\t\n\tFoot Angle\tX\tY\tZ\nStride\t\t\t\t\n\tLanding Impact\tX\tY\tZ\nPronation\t\t\t\t\n© 2022 Yuya Kikukawa\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-PRONATION-desktop.png",
+      ".shots/audit-PRONATION-full.jpg",
+      ".shots/audit-PRONATION-mobile.png"
+    ],
+    "logs": [
+      "[log] \n🌸 p5.js says: p5 had problems creating the global function \"millis\", possibly because your code is already using that name as a variable. You may want to rename your variable to something else. (http://p5js.org/reference/#/p5/millis)",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "MOVEYOURFEET": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1163,
+        "title": "足を動かしてエクササイズしよう",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 3,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 1440,
+            "height": 450,
+            "displayWidth": 1440
+          }
+        ],
+        "text": "足を動かしてエクササイズしよう\nMove your feet and exercise!\n01\n \n02\n\nORPHE COREと一緒に足を10秒間動かしましょう\n\nMove your feet with ORPHE CORE for 10 secondss\n\nClick the button and connect ORPHE CORE on both feet\n\nClick start and flutter your feet vigorously\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 3117,
+        "title": "足を動かしてエクササイズしよう",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 3,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 1440,
+            "height": 450,
+            "displayWidth": 1440
+          }
+        ],
+        "text": "足を動かしてエクササイズしよう\nMove your feet and exercise!\n01\n \n02\n\nORPHE COREと一緒に足を10秒間動かしましょう\n\nMove your feet with ORPHE CORE for 10 secondss\n\nClick the button and connect ORPHE CORE on both feet\n\nClick start and flutter your feet vigorously\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-MOVEYOURFEET-desktop.png",
+      ".shots/audit-MOVEYOURFEET-full.jpg",
+      ".shots/audit-MOVEYOURFEET-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "WORKSHOP_07": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "Workshop #7/#8 — DFT/FFT (ORPHE CORE)",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 2,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 400,
+            "height": 400,
+            "displayWidth": 400
+          }
+        ],
+        "text": "Hello, CoreToolkit.js\n01\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 980,
+        "scrollWidth": 980,
+        "height": 2121,
+        "title": "Workshop #7/#8 — DFT/FFT (ORPHE CORE)",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 2,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 400,
+            "height": 400,
+            "displayWidth": 400
+          }
+        ],
+        "text": "Hello, CoreToolkit.js\n01\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-WORKSHOP_07-desktop.png",
+      ".shots/audit-WORKSHOP_07-full.jpg",
+      ".shots/audit-WORKSHOP_07-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-PINGPONG": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1353,
+        "title": "ORPHE Ping Pong (2P)",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 9,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 1152,
+            "height": 450,
+            "displayWidth": 1152
+          }
+        ],
+        "text": "ping pong game\n01\n \n02\n\nORPHE COREを使った3点制のピンポンゲームです。\n\nThis is a 3-point ping pong game using ORPHE CORE.\n\n左右2人に分かれてORPHE COREを接続します。ORPHE COREを回転させてプレイヤーを操作し、相手自陣にボールを入れましょう。\n\nDivide into two people on the left and right and connect the ORPHE CORE. Rotate the ORPHE CORE to control the player and send the ball into the opponent's own territory.\n\nゲーム設定 / Game Settings\nボール速度 / Ball Speed:  4\nボールサイズ / Ball Size:  20\n左プレイヤー設定 / Left Player Settings\n左パドルサイズ / Left Paddle:  60\n左センサー感度 / Left Sensitivity:  1.0\n右プレイヤー設定 / Right Player Settings\n右パドルサイズ / Right Paddle:  60\n右センサー感度 / Right Sensitivity:  1.0\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 1182,
+        "scrollWidth": 1182,
+        "height": 2558,
+        "title": "ORPHE Ping Pong (2P)",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 9,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 1152,
+            "height": 450,
+            "displayWidth": 1152
+          }
+        ],
+        "text": "ping pong game\n01\n \n02\n\nORPHE COREを使った3点制のピンポンゲームです。\n\nThis is a 3-point ping pong game using ORPHE CORE.\n\n左右2人に分かれてORPHE COREを接続します。ORPHE COREを回転させてプレイヤーを操作し、相手自陣にボールを入れましょう。\n\nDivide into two people on the left and right and connect the ORPHE CORE. Rotate the ORPHE CORE to control the player and send the ball into the opponent's own territory.\n\nゲーム設定 / Game Settings\nボール速度 / Ball Speed:  4\nボールサイズ / Ball Size:  20\n左プレイヤー設定 / Left Player Settings\n左パドルサイズ / Left Paddle:  60\n左センサー感度 / Left Sensitivity:  1.0\n右プレイヤー設定 / Right Player Settings\n右パドルサイズ / Right Paddle:  60\n右センサー感度 / Right Sensitivity:  1.0\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-PINGPONG-desktop.png",
+      ".shots/audit-GAME-PINGPONG-full.jpg",
+      ".shots/audit-GAME-PINGPONG-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "p5.ORPHE.FSR_visualise_0327_submit": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "ORPHE FSR / INSOLE Visualiser (p5.js)",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 0,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 800,
+            "height": 640,
+            "displayWidth": 0
+          }
+        ],
+        "text": "\n    \n      \n        01\n        \n        \n      \n          0\n        \n       CORE00 Settings\n        \n    \n      STEP_ANALYSIS\n      SENSOR_VALUES\n      STEP_ANALYSIS_AND_SENSOR_VALUES\n    \n    Realtime data protocol[not available]\n  \n  \n    \n      2\n      4\n      8\n      16\n    \n    Accelerometer Range [g]\n  \n  \n    \n      250\n      500\n      1000\n      2000\n    \n    Gryorscope Range [g]\n  \n  \n    \n      LEFT instep\n      RIGHT instep\n      LEFT plantar\n      RIGHT plantar\n    \n    LEFT/RIGHT\n  \n  \n    LED Brightness\n    \n  \n  \n  Reset\n    Attitude & Gait Analysis\n  Select another CORE\n\t02\n        \n        \n      \n          0\n        \n       CORE01 Settings\n        \n    \n      STEP_ANALYSIS\n      SENSOR_VALUES\n      STEP_ANALYSIS_AND_SENSOR_VALUES\n    \n    Realtime data protocol[not available]\n  \n  \n    \n      2\n      4\n      8\n      16\n    \n    Accelerometer Range [g]\n  \n  \n    \n      250\n      500\n      1000\n      2000\n    \n    Gryorscope Range [g]\n  \n  \n    \n      LEFT instep\n      RIGHT instep\n      LEFT plantar\n      RIGHT plantar\n    \n    LEFT/RIGHT\n  \n  \n    LED Brightness\n    \n  \n  \n  Reset\n    Attitude & Gait Analysis\n  Select another CORE\n\t\n        \n    Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.\n  \n\n      \n\n      \n        \n          ORPHE INSOLE TEST PROGRAM Ver.1.0\n          \n            This is a demonstration program using an ORPHE CORE 3.0 board and a pressure sensor FSR, applying the ORPHE CORE js program to divert the quaternion values (w,x,y,z) to the four FSR values, respectively.\n          \n        \n      \n\n      \n        \n          CORE01\n          OFFILINE\n          \n            FSR LEFT: \n            FSR TOE: \n            FSR RIGHT: \n            FSR HEEL: \n            FSR TOTAL: \n          \n        \n        \n          CORE02\n          OFFLINE\n          \n            FSR LEFT: \n            FSR TOE: \n            FSR RIGHT: \n            FSR HEEL: \n            FSR TOTAL: \n          \n        \n      \n      \n      \n        \n          \n        \n      \n    \n\n    \n  \n    \n\n    \n    \n  \n\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 980,
+        "scrollWidth": 980,
+        "height": 2121,
+        "title": "ORPHE FSR / INSOLE Visualiser (p5.js)",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 0,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 800,
+            "height": 640,
+            "displayWidth": 0
+          }
+        ],
+        "text": "\n    \n      \n        01\n        \n        \n      \n          0\n        \n       CORE00 Settings\n        \n    \n      STEP_ANALYSIS\n      SENSOR_VALUES\n      STEP_ANALYSIS_AND_SENSOR_VALUES\n    \n    Realtime data protocol[not available]\n  \n  \n    \n      2\n      4\n      8\n      16\n    \n    Accelerometer Range [g]\n  \n  \n    \n      250\n      500\n      1000\n      2000\n    \n    Gryorscope Range [g]\n  \n  \n    \n      LEFT instep\n      RIGHT instep\n      LEFT plantar\n      RIGHT plantar\n    \n    LEFT/RIGHT\n  \n  \n    LED Brightness\n    \n  \n  \n  Reset\n    Attitude & Gait Analysis\n  Select another CORE\n\t02\n        \n        \n      \n          0\n        \n       CORE01 Settings\n        \n    \n      STEP_ANALYSIS\n      SENSOR_VALUES\n      STEP_ANALYSIS_AND_SENSOR_VALUES\n    \n    Realtime data protocol[not available]\n  \n  \n    \n      2\n      4\n      8\n      16\n    \n    Accelerometer Range [g]\n  \n  \n    \n      250\n      500\n      1000\n      2000\n    \n    Gryorscope Range [g]\n  \n  \n    \n      LEFT instep\n      RIGHT instep\n      LEFT plantar\n      RIGHT plantar\n    \n    LEFT/RIGHT\n  \n  \n    LED Brightness\n    \n  \n  \n  Reset\n    Attitude & Gait Analysis\n  Select another CORE\n\t\n        \n    Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.\n  \n\n      \n\n      \n        \n          ORPHE INSOLE TEST PROGRAM Ver.1.0\n          \n            This is a demonstration program using an ORPHE CORE 3.0 board and a pressure sensor FSR, applying the ORPHE CORE js program to divert the quaternion values (w,x,y,z) to the four FSR values, respectively.\n          \n        \n      \n\n      \n        \n          CORE01\n          OFFILINE\n          \n            FSR LEFT: \n            FSR TOE: \n            FSR RIGHT: \n            FSR HEEL: \n            FSR TOTAL: \n          \n        \n        \n          CORE02\n          OFFLINE\n          \n            FSR LEFT: \n            FSR TOE: \n            FSR RIGHT: \n            FSR HEEL: \n            FSR TOTAL: \n          \n        \n      \n      \n      \n        \n          \n        \n      \n    \n\n    \n  \n    \n\n    \n    \n  \n\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-p5.ORPHE.FSR_visualise_0327_submit-desktop.png",
+      ".shots/audit-p5.ORPHE.FSR_visualise_0327_submit-full.jpg",
+      ".shots/audit-p5.ORPHE.FSR_visualise_0327_submit-mobile.png"
+    ],
+    "logs": [
+      "[log] \n🌸 p5.js says: p5 had problems creating the global function \"midiToFreq\", possibly because your code is already using that name as a variable. You may want to rename your variable to something else. (http://p5js.org/reference/#/p5/midiToFreq)",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "drum_test": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "Dynamic Sound Waveform Visualizer",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 3,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 1440,
+            "height": 900,
+            "displayWidth": 1440
+          }
+        ],
+        "text": "ORPHE CORE Gesture Drum\n01\n02\n\nThis interactive application lets you play drum sounds using two ORPHE CORE devices and your own gestures.\nThe app detects acceleration and Euler angles to trigger various sounds and visualizations, creating a unique musical experience.\n[How gestures trigger sounds]\n- Swing your feet or hands in the \"forward/backward\", \"left/right\", or \"up/down\" directions. The app analyzes the acceleration and angles (pitch, roll, yaw) to play different drum sounds:\n - Large movement on the X axis (forward/backward): Depending on the pitch angle, different sounds (e.g., snare, high tom) are played.\n - Large movement on the Y axis (left/right): Depending on the roll angle, different sounds (e.g., hi-hat, crash) are played.\n - Large movement on the Z axis (up/down): Depending on the yaw angle, different sounds (e.g., bass drum, floor tom) are played.\n- The sound changes according to the timing and angle of your gesture.\nConnect your devices as instructed on the screen and enjoy making rhythms with your movements!\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 980,
+        "scrollWidth": 980,
+        "height": 2121,
+        "title": "Dynamic Sound Waveform Visualizer",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 3,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 1440,
+            "height": 900,
+            "displayWidth": 1440
+          }
+        ],
+        "text": "ORPHE CORE Gesture Drum\n01\n02\n\nThis interactive application lets you play drum sounds using two ORPHE CORE devices and your own gestures.\nThe app detects acceleration and Euler angles to trigger various sounds and visualizations, creating a unique musical experience.\n[How gestures trigger sounds]\n- Swing your feet or hands in the \"forward/backward\", \"left/right\", or \"up/down\" directions. The app analyzes the acceleration and angles (pitch, roll, yaw) to play different drum sounds:\n - Large movement on the X axis (forward/backward): Depending on the pitch angle, different sounds (e.g., snare, high tom) are played.\n - Large movement on the Y axis (left/right): Depending on the roll angle, different sounds (e.g., hi-hat, crash) are played.\n - Large movement on the Z axis (up/down): Depending on the yaw angle, different sounds (e.g., bass drum, floor tom) are played.\n- The sound changes according to the timing and angle of your gesture.\nConnect your devices as instructed on the screen and enjoy making rhythms with your movements!\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-drum_test-desktop.png",
+      ".shots/audit-drum_test-full.jpg",
+      ".shots/audit-drum_test-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "CORE_TIME_SYNC": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "Core Time Sync — ORPHE CORE",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 4,
+        "canvas": [],
+        "text": "Core Time Sync\n\nORPHE COREのDateTimeを読み取り、PC時刻を基準に時刻補正を試すためのデバッグ用Exampleです。\n\n通知を有効化 COREから加速度センサの値を取得します\n\n\n結果:\n\n\n時刻を取得する COREモジュールからDateTimeを利用して時刻を取得します\n\n\n結果：\n\n\n時刻補正実行 COREから時刻を取得して，データを読み出して完了するまでの時間の半分だけCOREの時刻を進めます\n\n\n結果:\n\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 980,
+        "scrollWidth": 980,
+        "height": 2121,
+        "title": "Core Time Sync — ORPHE CORE",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 4,
+        "canvas": [],
+        "text": "Core Time Sync\n\nORPHE COREのDateTimeを読み取り、PC時刻を基準に時刻補正を試すためのデバッグ用Exampleです。\n\n通知を有効化 COREから加速度センサの値を取得します\n\n\n結果:\n\n\n時刻を取得する COREモジュールからDateTimeを利用して時刻を取得します\n\n\n結果：\n\n\n時刻補正実行 COREから時刻を取得して，データを読み出して完了するまでの時間の半分だけCOREの時刻を進めます\n\n\n結果:\n\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-CORE_TIME_SYNC-desktop.png",
+      ".shots/audit-CORE_TIME_SYNC-full.jpg",
+      ".shots/audit-CORE_TIME_SYNC-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-HURDLE": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1783,
+        "title": "世界バーチャルハードル走　110m",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 10,
+        "canvas": [
+          {
+            "id": "game-canvas",
+            "width": 1440,
+            "height": 400,
+            "displayWidth": 1440
+          }
+        ],
+        "text": "🏃 世界バーチャルハードル走　110m 🏃\n01\n02\nORPHE COREを使った110mハードル走ゲームです（キーボードでも操作可）。\n足踏みで加速、足を上げてジャンプ！10個のハードルを越えてゴールを目指そう！\n110m hurdles game using ORPHE CORE (keyboard controls also available).\nStamp your feet to accelerate, lift your foot to jump! Clear 10 hurdles and reach the goal!\n距離 / Distance:\n110.0\n m\nハードル接触 / Hits:\n0\n速度 / Speed:\n0.0\n m/s\n100%\nSTAMINA\nORPHE 110m ハードル走\n\n→キーでジャンプ / Press → to Jump\n\n←キーで加速（スタミナ消費） / Press ← to Accelerate\n\nORPHE COREで足の動きで操作 / Control with ORPHE CORE\n\nスタート / START\nランキング / RANKING\n0.00\n📊 センサー値モニター / Sensor Monitor\n\nこのゲームをセンサーでプレイするにはORPHE CORE が2個必要です。またブラウザはGoogle Chromeをご使用ください。\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n左足 / Left (Device 0)\nPitch: 0.000 rad\nAccel: 0.00 G\n右足 / Right (Device 1)\nPitch: 0.000 rad\nAccel: 0.00 G\n\n現在の動作 / Current Action\n\n待機中 / Waiting\n\n⚙️ センサー設定 / Sensor Settings\n⚡ 加速設定 / Acceleration Settings\n加速度閾値 / Acceleration Threshold:\n0.3 G\n⬆️ ジャンプ設定 / Jump Settings\nジャンプPITCH閾値 / Jump Pitch Threshold:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 0.3G） → 前進加速\n\n• つま先を上げる（PITCH < -0.1 rad） → ジャンプ\n\n• Stamp feet (Accel > 0.3G) → Accelerate forward\n\n• Lift toe up (Pitch < -0.1 rad) → Jump\n\n© 2024 ORPHE Inc. All rights reserved. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 2199,
+        "title": "世界バーチャルハードル走　110m",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 10,
+        "canvas": [
+          {
+            "id": "game-canvas",
+            "width": 390,
+            "height": 400,
+            "displayWidth": 390
+          }
+        ],
+        "text": "🏃 世界バーチャルハードル走　110m 🏃\n01\n02\nORPHE COREを使った110mハードル走ゲームです（キーボードでも操作可）。\n足踏みで加速、足を上げてジャンプ！10個のハードルを越えてゴールを目指そう！\n110m hurdles game using ORPHE CORE (keyboard controls also available).\nStamp your feet to accelerate, lift your foot to jump! Clear 10 hurdles and reach the goal!\n距離 / Distance:\n110.0\n m\nハードル接触 / Hits:\n0\n速度 / Speed:\n0.0\n m/s\n100%\nSTAMINA\nORPHE 110m ハードル走\n\n→キーでジャンプ / Press → to Jump\n\n←キーで加速（スタミナ消費） / Press ← to Accelerate\n\nORPHE COREで足の動きで操作 / Control with ORPHE CORE\n\nスタート / START\nランキング / RANKING\n0.00\n📊 センサー値モニター / Sensor Monitor\n\nこのゲームをセンサーでプレイするにはORPHE CORE が2個必要です。またブラウザはGoogle Chromeをご使用ください。\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n左足 / Left (Device 0)\nPitch: 0.000 rad\nAccel: 0.00 G\n右足 / Right (Device 1)\nPitch: 0.000 rad\nAccel: 0.00 G\n\n現在の動作 / Current Action\n\n待機中 / Waiting\n\n⚙️ センサー設定 / Sensor Settings\n⚡ 加速設定 / Acceleration Settings\n加速度閾値 / Acceleration Threshold:\n0.3 G\n⬆️ ジャンプ設定 / Jump Settings\nジャンプPITCH閾値 / Jump Pitch Threshold:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 0.3G） → 前進加速\n\n• つま先を上げる（PITCH < -0.1 rad） → ジャンプ\n\n• Stamp feet (Accel > 0.3G) → Accelerate forward\n\n• Lift toe up (Pitch < -0.1 rad) → Jump\n\n© 2024 ORPHE Inc. All rights reserved. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-HURDLE-desktop.png",
+      ".shots/audit-GAME-HURDLE-full.jpg",
+      ".shots/audit-GAME-HURDLE-mobile.png"
+    ],
+    "logs": [
+      "[log] [HURDLE] Loaded 12 frozen ranking entries.",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-HURDLE-VS": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1442,
+        "height": 2675,
+        "title": "世界バーチャルハードル走　110m VS",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 12,
+        "canvas": [
+          {
+            "id": "game-canvas-1",
+            "width": 720,
+            "height": 630,
+            "displayWidth": 720
+          },
+          {
+            "id": "game-canvas-2",
+            "width": 720,
+            "height": 630,
+            "displayWidth": 720
+          }
+        ],
+        "text": "🏃 世界バーチャルハードル走　110m VS 🏃\n2人対戦の110mハードル走ゲームです。先にゴールした方が勝利！\nPlayer 1: ↑でジャンプ、→で加速 (またはORPHE CORE Device 0) | Player 2: Wでジャンプ、Dで加速 (またはORPHE CORE Device 1)\n2-player versus 110m hurdles race. First to finish wins!\nPlayer 1: ↑ to jump, → to accelerate (or ORPHE CORE Device 0) | Player 2: W to jump, D to accelerate (or ORPHE CORE Device 1)\n📱 ORPHE CORE 接続 / Device Connection\n\n2人対戦には2台のORPHE COREが必要です（各プレイヤー1台）\nTwo players need 2 ORPHE CORE devices (1 device per player)\n\n👤 Player 1\nPlayer 1\n👤 Player 2\nPlayer 2\nPlayer 1\n距離:\n110.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\nPlayer 2\n距離:\n110.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\n🏁 スタート / START 🏁\n\nゲームを開始する前にORPHE COREを接続してください\nPlease connect ORPHE CORE devices before starting the game\n\n📊 センサー値モニター / Sensor Monitor\n👤 Player 1 (Device 0)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 1 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n👤 Player 2 (Device 1)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 2 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 閾値） → 前進加速\n\n• つま先を上げる（PITCH < -閾値） → ジャンプ\n\n• Stamp feet (Accel > threshold) → Accelerate forward\n\n• Lift toe up (Pitch < -threshold) → Jump\n\nこのゲームをセンサーでプレイするにはORPHE COREが2個必要です。またブラウザはGoogle Chromeをご使用ください。\n\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\n\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n© 2024 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 392,
+        "scrollWidth": 392,
+        "height": 3310,
+        "title": "世界バーチャルハードル走　110m VS",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 12,
+        "canvas": [
+          {
+            "id": "game-canvas-1",
+            "width": 195,
+            "height": 600,
+            "displayWidth": 195
+          },
+          {
+            "id": "game-canvas-2",
+            "width": 195,
+            "height": 600,
+            "displayWidth": 195
+          }
+        ],
+        "text": "🏃 世界バーチャルハードル走　110m VS 🏃\n2人対戦の110mハードル走ゲームです。先にゴールした方が勝利！\nPlayer 1: ↑でジャンプ、→で加速 (またはORPHE CORE Device 0) | Player 2: Wでジャンプ、Dで加速 (またはORPHE CORE Device 1)\n2-player versus 110m hurdles race. First to finish wins!\nPlayer 1: ↑ to jump, → to accelerate (or ORPHE CORE Device 0) | Player 2: W to jump, D to accelerate (or ORPHE CORE Device 1)\n📱 ORPHE CORE 接続 / Device Connection\n\n2人対戦には2台のORPHE COREが必要です（各プレイヤー1台）\nTwo players need 2 ORPHE CORE devices (1 device per player)\n\n👤 Player 1\nPlayer 1\n👤 Player 2\nPlayer 2\nPlayer 1\n距離:\n110.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\nPlayer 2\n距離:\n110.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\n🏁 スタート / START 🏁\n\nゲームを開始する前にORPHE COREを接続してください\nPlease connect ORPHE CORE devices before starting the game\n\n📊 センサー値モニター / Sensor Monitor\n👤 Player 1 (Device 0)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 1 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n👤 Player 2 (Device 1)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 2 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 閾値） → 前進加速\n\n• つま先を上げる（PITCH < -閾値） → ジャンプ\n\n• Stamp feet (Accel > threshold) → Accelerate forward\n\n• Lift toe up (Pitch < -threshold) → Jump\n\nこのゲームをセンサーでプレイするにはORPHE COREが2個必要です。またブラウザはGoogle Chromeをご使用ください。\n\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\n\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n© 2024 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-HURDLE-VS-desktop.png",
+      ".shots/audit-GAME-HURDLE-VS-full.jpg",
+      ".shots/audit-GAME-HURDLE-VS-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-DDR": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 2096,
+        "title": "ORPHE STEP BEAT",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 6,
+        "canvas": [
+          {
+            "id": "gameCanvas",
+            "width": 600,
+            "height": 800,
+            "displayWidth": 602
+          }
+        ],
+        "text": "ORPHE STEP BEAT\n\nORPHE COREを使ったリズムゲームです。流れてくる矢印のタイミングに合わせてステップしましょう！\n\nA rhythm game using ORPHE CORE. Step to the beat of falling arrows!\n\n01\n02\n難易度 / Difficulty\nEasy\nNormal\nHard\nSTART GAME\nSCORE\n0\nCOMBO\n0\nPERFECT\n0\nGREAT\n0\nGOOD\n0\nMISS\n0\n操作方法 / Controls\nキーボード / Keyboard\n← 左 / Left\n↑ 上 / Up\n↓ 下 / Down\n→ 右 / Right\nORPHE CORE\n前へステップ: ↑\n後ろへステップ: ↓\n左へステップ: ←\n右へステップ: →\n左右は CORE の LEFT/RIGHT 設定で判定します\nコツ: 足を大きく広げず、小さくステップすると判定されやすくなります\n\n※ 流れてくる矢印が、判定位置の枠にぴったり重なるタイミングで入力してください。ノーツがないときの入力はミスにならず、枠が薄く光るだけです\n\n* Step when the arrow exactly covers its outline in the step zone. Inputs with no note nearby are not a miss.\n\nゲーム設定 / Game Settings\nノート速度 / Note Speed:\n400\n判定の厳しさ / Judge Window:\n150ms\n音量 / Volume:\n70%\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 980,
+        "scrollWidth": 980,
+        "height": 2121,
+        "title": "ORPHE STEP BEAT",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 6,
+        "canvas": [
+          {
+            "id": "gameCanvas",
+            "width": 600,
+            "height": 800,
+            "displayWidth": 602
+          }
+        ],
+        "text": "ORPHE STEP BEAT\n\nORPHE COREを使ったリズムゲームです。流れてくる矢印のタイミングに合わせてステップしましょう！\n\nA rhythm game using ORPHE CORE. Step to the beat of falling arrows!\n\n01\n02\n難易度 / Difficulty\nEasy\nNormal\nHard\nSTART GAME\nSCORE\n0\nCOMBO\n0\nPERFECT\n0\nGREAT\n0\nGOOD\n0\nMISS\n0\n操作方法 / Controls\nキーボード / Keyboard\n← 左 / Left\n↑ 上 / Up\n↓ 下 / Down\n→ 右 / Right\nORPHE CORE\n前へステップ: ↑\n後ろへステップ: ↓\n左へステップ: ←\n右へステップ: →\n左右は CORE の LEFT/RIGHT 設定で判定します\nコツ: 足を大きく広げず、小さくステップすると判定されやすくなります\n\n※ 流れてくる矢印が、判定位置の枠にぴったり重なるタイミングで入力してください。ノーツがないときの入力はミスにならず、枠が薄く光るだけです\n\n* Step when the arrow exactly covers its outline in the step zone. Inputs with no note nearby are not a miss.\n\nゲーム設定 / Game Settings\nノート速度 / Note Speed:\n400\n判定の厳しさ / Judge Window:\n150ms\n音量 / Volume:\n70%\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-DDR-desktop.png",
+      ".shots/audit-GAME-DDR-full.jpg",
+      ".shots/audit-GAME-DDR-mobile.png"
+    ],
+    "logs": [
+      "[log] 🎮 ORPHE devices initialized: Array(2)",
+      "[log] 🔧 Debug Helper loaded!",
+      "[log] 💡 Type debugHelper.help() for available commands",
+      "[log] 💡 Type debugHelper.checkAll() to check system status",
+      "[log] 🎮 Initializing ORPHE STEP BEAT...",
+      "[log] 📊 System Check:",
+      "[log]   - ORPHE-CORE-INSOLE.js loaded: true",
+      "[log]   - AudioManager loaded: true",
+      "[log]   - ChartManager loaded: true",
+      "[log]   - PlayerManager loaded: true",
+      "[log]   - GameRenderer loaded: true",
+      "[log] GameRenderer initialized",
+      "[log] ✅ Core systems initialized",
+      "[log] 🎨 Setting up UI...",
+      "[log]   ✅ Start button listener attached",
+      "[log]   ✅ Restart button listener attached",
+      "[log]   ✅ Quit button listener attached",
+      "[log]   ✅ Chart selector listener attached",
+      "[log]   ✅ Note speed slider listener attached",
+      "[log]   ✅ Judge window slider listener attached",
+      "[log]   ✅ Volume slider listener attached",
+      "[log]   ✅ Player input handler connected",
+      "[log] ✅ UI setup complete",
+      "[log] ✅ UI event listeners setup",
+      "[log] 🔌 Checking ORPHE CORE connection...",
+      "[log] ✅ ORPHE devices found: 2 devices",
+      "[log] 📱 Device 0: OrpheCoreInsole",
+      "[log] 📱 Device 1: OrpheCoreInsole",
+      "[log] ✅ ORPHE CORE setup complete",
+      "[log] ✅ ORPHE CORE setup initiated",
+      "[log] Chart loaded: sample Object",
+      "[log] ✅ Chart loaded successfully",
+      "[log] Game state: loading → ready",
+      "[log] ✅ Initial canvas rendered",
+      "[log] ✅ Game initialized successfully",
+      "[log] 🎮 Ready to play! Click START GAME button.",
+      "[log] 💡 Tip: Type window.game.diagnostics() in console for system info"
+    ]
+  },
+  "GAME-PK": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 2794,
+        "title": "ORPHE PENALTY KICK - ペナルティキックゲーム",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 10,
+        "canvas": [
+          {
+            "id": "game",
+            "width": 1140,
+            "height": 760,
+            "displayWidth": 1140
+          },
+          {
+            "id": "accel-graph",
+            "width": 788,
+            "height": 100,
+            "displayWidth": 788
+          },
+          {
+            "id": "gyro-yaw-graph",
+            "width": 788,
+            "height": 100,
+            "displayWidth": 788
+          },
+          {
+            "id": "gyro-pitch-graph",
+            "width": 788,
+            "height": 100,
+            "displayWidth": 788
+          }
+        ],
+        "text": "⚽ ORPHE PENALTY KICK ⚽\n01\nORPHE COREを使ったペナルティキックゲームです（マウス操作も可能）。\nカウントダウン後に足を振ってキック！センサーの動きでシュートの威力と方向が決まります！\nPenalty kick game using ORPHE CORE (mouse control also available).\nSwing your foot after countdown! Sensor motion determines shot power and direction!\n\nセンサー状態 / Sensor Status: 未接続 / Disconnected\n\n残り / Shots: 5\nスコア / Score: 0\n精度 / Accuracy: 0%\nドラッグして狙い、離してキック！\nORPHE PENALTY KICK\n\n🎯 5本のシュートでゴールを決めよう！\n\n⚽ Try to score 5 penalty kicks!\n\nマウス操作: ドラッグして狙い、離してキック\nMouse: Drag to aim, release to kick\n\nORPHE CORE: カウント後に足を振る\nORPHE CORE: Swing foot after countdown\n\nスタート / START\n📊 センサー値モニター / Sensor Monitor\n\nこのゲームをセンサーでプレイするにはORPHE COREが1個必要です。ブラウザはGoogle Chromeをご使用ください。\nこのプログラムはオープンソースのORPHE-CORE.jsを利用しています。\nTo play with sensors, you need one ORPHE CORE device. Please use Google Chrome browser.\nThis program uses open-source ORPHE-CORE.js.\n\nリアルタイムセンサー値 / Real-time Sensor Values\n加速度 / Accel: 0.00 G\nジャイロ Yaw (Euler): 0.000 rad\nジャイロ Pitch (Euler): 0.000 rad\n\n現在の動作 / Current Action\n\n待機中 / Waiting\n\n⚙️ センサー設定 / Sensor Settings\n⚡ キック検出設定 / Kick Detection Settings\nキック閾値 / Kick Threshold:\n3.0 G\n🎯 方向感度設定 / Direction Sensitivity Settings\n左右感度 / Horizontal Sensitivity (Yaw):\n1.5\n上下感度 / Vertical Sensitivity (Pitch):\n1.5\n\n※ Yaw/Pitchはオイラー角から計算されます。振る方向と角度変化でシュートの方向が決まります。\n※ Yaw/Pitch are calculated from Euler angles. Direction and angle changes determine shot direction.\n\n🎮 操作方法 / Controls:\n\n• カウントダウン（3-2-1-GO!）\n\n• GO後に足を強く振る（加速度 > 3.0G）\n\n• 振る方向でシュートの方向が決まる\n\n• Countdown (3-2-1-GO!)\n\n• Swing foot strongly after GO (Accel > 3.0G)\n\n• Direction of swing determines shot direction\n\n© 2024 ORPHE Inc. All rights reserved. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 1160,
+        "scrollWidth": 1160,
+        "height": 3394,
+        "title": "ORPHE PENALTY KICK - ペナルティキックゲーム",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 10,
+        "canvas": [
+          {
+            "id": "game",
+            "width": 1160,
+            "height": 773,
+            "displayWidth": 1160
+          },
+          {
+            "id": "accel-graph",
+            "width": 788,
+            "height": 100,
+            "displayWidth": 278
+          },
+          {
+            "id": "gyro-yaw-graph",
+            "width": 788,
+            "height": 100,
+            "displayWidth": 278
+          },
+          {
+            "id": "gyro-pitch-graph",
+            "width": 788,
+            "height": 100,
+            "displayWidth": 278
+          }
+        ],
+        "text": "⚽ ORPHE PENALTY KICK ⚽\n01\nORPHE COREを使ったペナルティキックゲームです（マウス操作も可能）。\nカウントダウン後に足を振ってキック！センサーの動きでシュートの威力と方向が決まります！\nPenalty kick game using ORPHE CORE (mouse control also available).\nSwing your foot after countdown! Sensor motion determines shot power and direction!\n\nセンサー状態 / Sensor Status: 未接続 / Disconnected\n\n残り / Shots: 5\nスコア / Score: 0\n精度 / Accuracy: 0%\nドラッグして狙い、離してキック！\nORPHE PENALTY KICK\n\n🎯 5本のシュートでゴールを決めよう！\n\n⚽ Try to score 5 penalty kicks!\n\nマウス操作: ドラッグして狙い、離してキック\nMouse: Drag to aim, release to kick\n\nORPHE CORE: カウント後に足を振る\nORPHE CORE: Swing foot after countdown\n\nスタート / START\n📊 センサー値モニター / Sensor Monitor\n\nこのゲームをセンサーでプレイするにはORPHE COREが1個必要です。ブラウザはGoogle Chromeをご使用ください。\nこのプログラムはオープンソースのORPHE-CORE.jsを利用しています。\nTo play with sensors, you need one ORPHE CORE device. Please use Google Chrome browser.\nThis program uses open-source ORPHE-CORE.js.\n\nリアルタイムセンサー値 / Real-time Sensor Values\n加速度 / Accel: 0.00 G\nジャイロ Yaw (Euler): 0.000 rad\nジャイロ Pitch (Euler): 0.000 rad\n\n現在の動作 / Current Action\n\n待機中 / Waiting\n\n⚙️ センサー設定 / Sensor Settings\n⚡ キック検出設定 / Kick Detection Settings\nキック閾値 / Kick Threshold:\n3.0 G\n🎯 方向感度設定 / Direction Sensitivity Settings\n左右感度 / Horizontal Sensitivity (Yaw):\n1.5\n上下感度 / Vertical Sensitivity (Pitch):\n1.5\n\n※ Yaw/Pitchはオイラー角から計算されます。振る方向と角度変化でシュートの方向が決まります。\n※ Yaw/Pitch are calculated from Euler angles. Direction and angle changes determine shot direction.\n\n🎮 操作方法 / Controls:\n\n• カウントダウン（3-2-1-GO!）\n\n• GO後に足を強く振る（加速度 > 3.0G）\n\n• 振る方向でシュートの方向が決まる\n\n• Countdown (3-2-1-GO!)\n\n• Swing foot strongly after GO (Accel > 3.0G)\n\n• Direction of swing determines shot direction\n\n© 2024 ORPHE Inc. All rights reserved. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-PK-desktop.png",
+      ".shots/audit-GAME-PK-full.jpg",
+      ".shots/audit-GAME-PK-mobile.png"
+    ],
+    "logs": [
+      "[log] %c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ color: #00bcd4; font-weight: bold",
+      "[log] %c🔍 DEBUG MODE ACTIVE color: #ffd700; font-weight: bold; font-size: 16px",
+      "[log] %c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ color: #00bcd4; font-weight: bold",
+      "[log] %c📱 BLE接続手順 / BLE Connection Steps: color: #4caf50; font-weight: bold",
+      "[log]   1. デバイスの電源を入れる / Turn on device",
+      "[log]   2. 「BLE接続」ボタンをクリック / Click \"BLE接続\" button",
+      "[log]   3. ポップアップからデバイスを選択 / Select device from popup",
+      "[log]   4. ペアリング / Pair",
+      "[log] %c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ color: #00bcd4; font-weight: bold",
+      "[log] ",
+      "[log] %c⚙️ 現在の設定 / Current Settings: color: #ff9800; font-weight: bold",
+      "[log]   • DEBUG_MODE: false",
+      "[log]   • キック閾値 / Kick Threshold: 3G",
+      "[log]   • 左右感度 / Yaw Sensitivity: 1.5",
+      "[log]   • 上下感度 / Pitch Sensitivity: 1.5",
+      "[log] ",
+      "[log] %c💡 ログカテゴリ / Log Categories: color: #9c27b0; font-weight: bold",
+      "[log]   [INIT]      - 初期化 / Initialization",
+      "[log]   [BLE]       - Bluetooth接続 / Bluetooth connection",
+      "[log]   [SENSOR]    - センサーデータ / Sensor data",
+      "[log]   [BUFFER]    - データバッファ / Data buffer",
+      "[log]   [KICK]      - キック検出 / Kick detection",
+      "[log]   [RECORDING] - 記録状態 / Recording state",
+      "[log]   [UI]        - UIイベント / UI events",
+      "[log]   [CHECK]     - 状態確認 / State check",
+      "[log] %c━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ color: #00bcd4; font-weight: bold",
+      "[log] [GAME-PK 3D] Game reset",
+      "[log] [GAME-PK 3D] Initialized successfully",
+      "[log] [GAME-PK 3D] Game started",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-SHOOTING2": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "ORPHE CORE 3D Shooting",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 2,
+        "canvas": [
+          {
+            "id": "",
+            "width": 1440,
+            "height": 900,
+            "displayWidth": 1440
+          }
+        ],
+        "text": "SCORE: 220\n01\n\nORPHE CORE: Tilt to Move, Tap to Shoot, C to Calibrate | Keyboard: Arrows to Move, Space to Shoot\n\n⚙️ SETTINGS\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 3117,
+        "title": "ORPHE CORE 3D Shooting",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 2,
+        "canvas": [
+          {
+            "id": "",
+            "width": 1440,
+            "height": 3117,
+            "displayWidth": 1440
+          }
+        ],
+        "text": "SCORE: 290\n01\n\nORPHE CORE: Tilt to Move, Tap to Shoot, C to Calibrate | Keyboard: Arrows to Move, Space to Shoot\n\n⚙️ SETTINGS\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-SHOOTING2-desktop.png",
+      ".shots/audit-GAME-SHOOTING2-full.jpg",
+      ".shots/audit-GAME-SHOOTING2-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-HURDLE-2D-VS": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1082,
+        "title": "🏃 ハイパーハードル 110m VS 🏃",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 3,
+        "canvas": [
+          {
+            "id": "game-canvas",
+            "width": 1200,
+            "height": 600,
+            "displayWidth": 1192
+          }
+        ],
+        "text": "🏃 ハイパーハードル 110m VS 🏃\n2人対戦の110mハードル走ゲーム！ハイパーオリンピック風の2Dグラフィック\nPlayer 1: ↑でジャンプ、→で加速 | Player 2: Wでジャンプ、Dで加速\n(またはORPHE COREデバイスで操作)\n📱 ORPHE CORE 接続\n👤 Player 1\nPlayer 1\n👤 Player 2\nPlayer 2\n🏁 スタート / START 🏁\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 844,
+        "title": "🏃 ハイパーハードル 110m VS 🏃",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 3,
+        "canvas": [
+          {
+            "id": "game-canvas",
+            "width": 1200,
+            "height": 600,
+            "displayWidth": 382
+          }
+        ],
+        "text": "🏃 ハイパーハードル 110m VS 🏃\n2人対戦の110mハードル走ゲーム！ハイパーオリンピック風の2Dグラフィック\nPlayer 1: ↑でジャンプ、→で加速 | Player 2: Wでジャンプ、Dで加速\n(またはORPHE COREデバイスで操作)\n📱 ORPHE CORE 接続\n👤 Player 1\nPlayer 1\n👤 Player 2\nPlayer 2\n🏁 スタート / START 🏁\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-HURDLE-2D-VS-desktop.png",
+      ".shots/audit-GAME-HURDLE-2D-VS-full.jpg",
+      ".shots/audit-GAME-HURDLE-2D-VS-mobile.png"
+    ],
+    "logs": [
+      "[log] 2D Hurdle Game initialized!",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-HURDLE-400M-VS": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1442,
+        "height": 2718,
+        "title": "世界バーチャル400mハードル走　VS",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 12,
+        "canvas": [
+          {
+            "id": "game-canvas-1",
+            "width": 720,
+            "height": 630,
+            "displayWidth": 720
+          },
+          {
+            "id": "game-canvas-2",
+            "width": 720,
+            "height": 630,
+            "displayWidth": 720
+          }
+        ],
+        "text": "🏃 世界バーチャル400mハードル走　VS 🏃\n2人対戦の400mハードル走ゲームです。先にゴールした方が勝利！\nPlayer 1: ↑でジャンプ、→で加速 (またはORPHE CORE Device 0) | Player 2: Wでジャンプ、Dで加速 (またはORPHE CORE Device 1)\n2-player versus 400m hurdles race. First to finish wins!\nPlayer 1: ↑ to jump, → to accelerate (or ORPHE CORE Device 0) | Player 2: W to jump, D to accelerate (or ORPHE CORE Device 1)\n📱 ORPHE CORE 接続 / Device Connection\n\n2人対戦には2台のORPHE COREが必要です（各プレイヤー1台）\nTwo players need 2 ORPHE CORE devices (1 device per player)\n\nPlayer 1とPlayer 2では別々のORPHE COREを選択してください。\nSelect a different ORPHE CORE for Player 1 and Player 2.\n\n👤 Player 1\nPlayer 1\n👤 Player 2\nPlayer 2\nPlayer 1\n距離:\n400.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\nPlayer 2\n距離:\n400.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\n🏁 スタート / START 🏁\n\nゲームを開始する前にORPHE COREを接続してください\nPlease connect ORPHE CORE devices before starting the game\n\n📊 センサー値モニター / Sensor Monitor\n👤 Player 1 (Device 0)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 1 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n👤 Player 2 (Device 1)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 2 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 閾値） → 前進加速\n\n• つま先を上げる（PITCH < -閾値） → ジャンプ\n\n• Stamp feet (Accel > threshold) → Accelerate forward\n\n• Lift toe up (Pitch < -threshold) → Jump\n\nこのゲームをセンサーでプレイするにはORPHE COREが2個必要です。またブラウザはGoogle Chromeをご使用ください。\n\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\n\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n© 2024 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 392,
+        "scrollWidth": 392,
+        "height": 3369,
+        "title": "世界バーチャル400mハードル走　VS",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 12,
+        "canvas": [
+          {
+            "id": "game-canvas-1",
+            "width": 195,
+            "height": 600,
+            "displayWidth": 195
+          },
+          {
+            "id": "game-canvas-2",
+            "width": 195,
+            "height": 600,
+            "displayWidth": 195
+          }
+        ],
+        "text": "🏃 世界バーチャル400mハードル走　VS 🏃\n2人対戦の400mハードル走ゲームです。先にゴールした方が勝利！\nPlayer 1: ↑でジャンプ、→で加速 (またはORPHE CORE Device 0) | Player 2: Wでジャンプ、Dで加速 (またはORPHE CORE Device 1)\n2-player versus 400m hurdles race. First to finish wins!\nPlayer 1: ↑ to jump, → to accelerate (or ORPHE CORE Device 0) | Player 2: W to jump, D to accelerate (or ORPHE CORE Device 1)\n📱 ORPHE CORE 接続 / Device Connection\n\n2人対戦には2台のORPHE COREが必要です（各プレイヤー1台）\nTwo players need 2 ORPHE CORE devices (1 device per player)\n\nPlayer 1とPlayer 2では別々のORPHE COREを選択してください。\nSelect a different ORPHE CORE for Player 1 and Player 2.\n\n👤 Player 1\nPlayer 1\n👤 Player 2\nPlayer 2\nPlayer 1\n距離:\n400.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\nPlayer 2\n距離:\n400.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\n🏁 スタート / START 🏁\n\nゲームを開始する前にORPHE COREを接続してください\nPlease connect ORPHE CORE devices before starting the game\n\n📊 センサー値モニター / Sensor Monitor\n👤 Player 1 (Device 0)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 1 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n👤 Player 2 (Device 1)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 2 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 閾値） → 前進加速\n\n• つま先を上げる（PITCH < -閾値） → ジャンプ\n\n• Stamp feet (Accel > threshold) → Accelerate forward\n\n• Lift toe up (Pitch < -threshold) → Jump\n\nこのゲームをセンサーでプレイするにはORPHE COREが2個必要です。またブラウザはGoogle Chromeをご使用ください。\n\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\n\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n© 2024 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-HURDLE-400M-VS-desktop.png",
+      ".shots/audit-GAME-HURDLE-400M-VS-full.jpg",
+      ".shots/audit-GAME-HURDLE-400M-VS-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-HURDLE-VS-advance": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 2675,
+        "title": "世界バーチャルハードル走　110m VS",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 12,
+        "canvas": [
+          {
+            "id": "game-canvas-1",
+            "width": 719,
+            "height": 628,
+            "displayWidth": 719
+          },
+          {
+            "id": "game-canvas-2",
+            "width": 719,
+            "height": 628,
+            "displayWidth": 719
+          }
+        ],
+        "text": "🏃 世界バーチャルハードル走　110m VS 🏃\n2人対戦の110mハードル走ゲームです。先にゴールした方が勝利！\nPlayer 1: ↑でジャンプ、→で加速 (またはORPHE CORE Device 0) | Player 2: Wでジャンプ、Dで加速 (またはORPHE CORE Device 1)\n2-player versus 110m hurdles race. First to finish wins!\nPlayer 1: ↑ to jump, → to accelerate (or ORPHE CORE Device 0) | Player 2: W to jump, D to accelerate (or ORPHE CORE Device 1)\n📱 ORPHE CORE 接続 / Device Connection\n\n2人対戦には2台のORPHE COREが必要です（各プレイヤー1台）\nTwo players need 2 ORPHE CORE devices (1 device per player)\n\n👤 Player 1\nPlayer 1\n👤 Player 2\nPlayer 2\nPlayer 1\n距離:\n110.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\nPlayer 2\n距離:\n110.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\n🏁 スタート / START 🏁\n\nゲームを開始する前にORPHE COREを接続してください\nPlease connect ORPHE CORE devices before starting the game\n\n📊 センサー値モニター / Sensor Monitor\n👤 Player 1 (Device 0)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 1 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n👤 Player 2 (Device 1)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 2 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 閾値） → 前進加速\n\n• つま先を上げる（PITCH < -閾値） → ジャンプ\n\n• Stamp feet (Accel > threshold) → Accelerate forward\n\n• Lift toe up (Pitch < -threshold) → Jump\n\nこのゲームをセンサーでプレイするにはORPHE COREが2個必要です。またブラウザはGoogle Chromeをご使用ください。\n\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\n\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n© 2024 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 3310,
+        "title": "世界バーチャルハードル走　110m VS",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 12,
+        "canvas": [
+          {
+            "id": "game-canvas-1",
+            "width": 194,
+            "height": 598,
+            "displayWidth": 194
+          },
+          {
+            "id": "game-canvas-2",
+            "width": 194,
+            "height": 598,
+            "displayWidth": 194
+          }
+        ],
+        "text": "🏃 世界バーチャルハードル走　110m VS 🏃\n2人対戦の110mハードル走ゲームです。先にゴールした方が勝利！\nPlayer 1: ↑でジャンプ、→で加速 (またはORPHE CORE Device 0) | Player 2: Wでジャンプ、Dで加速 (またはORPHE CORE Device 1)\n2-player versus 110m hurdles race. First to finish wins!\nPlayer 1: ↑ to jump, → to accelerate (or ORPHE CORE Device 0) | Player 2: W to jump, D to accelerate (or ORPHE CORE Device 1)\n📱 ORPHE CORE 接続 / Device Connection\n\n2人対戦には2台のORPHE COREが必要です（各プレイヤー1台）\nTwo players need 2 ORPHE CORE devices (1 device per player)\n\n👤 Player 1\nPlayer 1\n👤 Player 2\nPlayer 2\nPlayer 1\n距離:\n110.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\nPlayer 2\n距離:\n110.0\nm\nヒット:\n0\n速度:\n0.0\nm/s\nSTAMINA\n0.00\n🏁 スタート / START 🏁\n\nゲームを開始する前にORPHE COREを接続してください\nPlease connect ORPHE CORE devices before starting the game\n\n📊 センサー値モニター / Sensor Monitor\n👤 Player 1 (Device 0)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 1 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n👤 Player 2 (Device 1)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 2 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 閾値） → 前進加速\n\n• つま先を上げる（PITCH < -閾値） → ジャンプ\n\n• Stamp feet (Accel > threshold) → Accelerate forward\n\n• Lift toe up (Pitch < -threshold) → Jump\n\nこのゲームをセンサーでプレイするにはORPHE COREが2個必要です。またブラウザはGoogle Chromeをご使用ください。\n\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\n\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n© 2024 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-HURDLE-VS-advance-desktop.png",
+      ".shots/audit-GAME-HURDLE-VS-advance-full.jpg",
+      ".shots/audit-GAME-HURDLE-VS-advance-mobile.png"
+    ],
+    "logs": []
+  },
+  "GAME-MARIO": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 2084,
+        "title": "ORPHE CORE 2D ACTION!",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 9,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 900,
+            "height": 540,
+            "displayWidth": 900
+          }
+        ],
+        "text": "ORPHE CORE 2D ACTION!\n01\n\nORPHE COREを使った2Dアクションゲームです。\n\nThis is a 2D action game using ORPHE CORE.\n\nORPHE COREを足に装着し、前傾+振動で前進、後傾+振動でジャンプ、大きく後傾で後退！敵を倒してゴールを目指そう！\n\nAttach one ORPHE CORE to your foot. Lean forward + shake to move forward, lean back + shake to jump, keep leaning back to move backward! Defeat enemies and reach the goal!\n\n📊 センサー値モニター / Sensor Monitor\nORPHE CORE (Device 0)\nPitch: 0.000 rad\nAccel: 0.00\n\n📈 入力値 / Input\n\nPitch: --\nAccel: --\n⚙️ センサー設定 / Sensor Settings\n🏃 前進設定 / Forward Movement\n前進PITCH閾値 / Forward Pitch Threshold (rad):  0.00\n前進加速度閾値 / Forward Accel Threshold:  0.20\n⬆️ ジャンプ設定 / Jump Settings\nジャンプPITCH閾値 / Jump Pitch Threshold (rad):  0.00\nジャンプ加速度閾値 / Jump Accel Threshold:  0.50\n⬅️ 後退設定 / Backward Movement\n後退PITCH閾値 / Backward Pitch Threshold (rad):  -0.80\n🔊 音量設定 / Volume Settings\nBGM音量 / BGM Volume:  20%\n効果音音量 / SFX Volume:  20%\n\n🎮 操作方法 / Controls:\n\n• 前傾（PITCH≥0.0）＋ 足を振る（加速度>0.2） → 前進\n\n• 後傾（PITCH≤-0.4）＋ 足を振る（加速度>0.5） → ジャンプ\n\n• 大きく後傾（PITCH≤-0.8）を維持 → 後退\n\n• Lean forward + Shake → Move forward\n\n• Lean back + Shake → Jump\n\n• Keep leaning back → Move backward\n\n◀ 一覧\nSTART GAME"
+      },
+      "mobile": {
+        "width": 980,
+        "scrollWidth": 980,
+        "height": 2121,
+        "title": "ORPHE CORE 2D ACTION!",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 9,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 900,
+            "height": 540,
+            "displayWidth": 900
+          }
+        ],
+        "text": "ORPHE CORE 2D ACTION!\n01\n\nORPHE COREを使った2Dアクションゲームです。\n\nThis is a 2D action game using ORPHE CORE.\n\nORPHE COREを足に装着し、前傾+振動で前進、後傾+振動でジャンプ、大きく後傾で後退！敵を倒してゴールを目指そう！\n\nAttach one ORPHE CORE to your foot. Lean forward + shake to move forward, lean back + shake to jump, keep leaning back to move backward! Defeat enemies and reach the goal!\n\n📊 センサー値モニター / Sensor Monitor\nORPHE CORE (Device 0)\nPitch: 0.000 rad\nAccel: 0.00\n\n📈 入力値 / Input\n\nPitch: --\nAccel: --\n⚙️ センサー設定 / Sensor Settings\n🏃 前進設定 / Forward Movement\n前進PITCH閾値 / Forward Pitch Threshold (rad):  0.00\n前進加速度閾値 / Forward Accel Threshold:  0.20\n⬆️ ジャンプ設定 / Jump Settings\nジャンプPITCH閾値 / Jump Pitch Threshold (rad):  0.00\nジャンプ加速度閾値 / Jump Accel Threshold:  0.50\n⬅️ 後退設定 / Backward Movement\n後退PITCH閾値 / Backward Pitch Threshold (rad):  -0.80\n🔊 音量設定 / Volume Settings\nBGM音量 / BGM Volume:  20%\n効果音音量 / SFX Volume:  20%\n\n🎮 操作方法 / Controls:\n\n• 前傾（PITCH≥0.0）＋ 足を振る（加速度>0.2） → 前進\n\n• 後傾（PITCH≤-0.4）＋ 足を振る（加速度>0.5） → ジャンプ\n\n• 大きく後傾（PITCH≤-0.8）を維持 → 後退\n\n• Lean forward + Shake → Move forward\n\n• Lean back + Shake → Jump\n\n• Keep leaning back → Move backward\n\n◀ 一覧\nSTART GAME"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-MARIO-desktop.png",
+      ".shots/audit-GAME-MARIO-full.jpg",
+      ".shots/audit-GAME-MARIO-mobile.png"
+    ],
+    "logs": [
+      "[log] \n🌸 p5.js says: you have used a p5.js reserved function \"camera\" make sure you change the function name to something else.\n\n+ More info: https://p5js.org/reference/#/p5/camera",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-SHOOTING": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 971,
+        "title": "ORPHE CORE Shooting Game",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 2,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 400,
+            "height": 600,
+            "displayWidth": 400
+          }
+        ],
+        "text": "ORPHE CORE Shooting Game\n\nORPHE COREをコントローラーにして、左右の傾きで自機を動かし、振動でミサイルを発射！\n敵を撃ち落とし、ハイスコアを目指そう！\n※キーボードの左右矢印や「m」キーでも操作できます。\n\n01\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 1064,
+        "title": "ORPHE CORE Shooting Game",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 2,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 400,
+            "height": 600,
+            "displayWidth": 358
+          }
+        ],
+        "text": "ORPHE CORE Shooting Game\n\nORPHE COREをコントローラーにして、左右の傾きで自機を動かし、振動でミサイルを発射！\n敵を撃ち落とし、ハイスコアを目指そう！\n※キーボードの左右矢印や「m」キーでも操作できます。\n\n01\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-SHOOTING-desktop.png",
+      ".shots/audit-GAME-SHOOTING-full.jpg",
+      ".shots/audit-GAME-SHOOTING-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-SPRINT-100M-VS": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1442,
+        "height": 3127,
+        "title": "世界バーチャル100m走　VS",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 16,
+        "canvas": [
+          {
+            "id": "game-canvas-1",
+            "width": 720,
+            "height": 630,
+            "displayWidth": 720
+          },
+          {
+            "id": "game-canvas-2",
+            "width": 720,
+            "height": 630,
+            "displayWidth": 720
+          }
+        ],
+        "text": "🏃 世界バーチャル100m走　VS 🏃\n2人対戦の100m走ゲームです。先にゴールした方が勝利！\nPlayer 1: ←→を交互に連打して走る (またはORPHE CORE Device 0で足踏み) | Player 2: WとEを交互に連打して走る (またはORPHE CORE Device 1で足踏み)\n2-player versus 100m sprint race. First to finish wins!\nPlayer 1: Alternate ←→ rapidly to run (or foot-stepping with ORPHE CORE Device 0) | Player 2: Alternate W/E rapidly to run (or foot-stepping with ORPHE CORE Device 1)\n📱 ORPHE CORE 接続 / Device Connection\n\n2人対戦には2台のORPHE COREが必要です（各プレイヤー1台）\nTwo players need 2 ORPHE CORE devices (1 device per player)\n\nPlayer 1とPlayer 2では別々のORPHE COREを選択してください。\nSelect a different ORPHE CORE for Player 1 and Player 2.\n\n👤 Player 1\nPlayer 1\n🔍 モーション検出状態 / Motion Detection\n状態 State:\nIDLE\nZ軸加速度 Z-Accel: 0.00 G\n⚙️ 閾値設定 Thresholds:\n上昇 Up:\n0.40\n戻り Down:\n0.00\n※ 上昇→戻りを繰り返すと足踏み検出\n足踏み検出回数: 0\n👤 Player 2\nPlayer 2\n🔍 モーション検出状態 / Motion Detection\n状態 State:\nIDLE\nZ軸加速度 Z-Accel: 0.00 G\n⚙️ 閾値設定 Thresholds:\n上昇 Up:\n0.40\n戻り Down:\n0.00\n※ 上昇→戻りを繰り返すと足踏み検出\n足踏み検出回数: 0\nPlayer 1\n距離:\n100.0\nm\n速度:\n0.0\nm/s\n0.00\nPlayer 2\n距離:\n100.0\nm\n速度:\n0.0\nm/s\n0.00\n🏁 スタート / START 🏁\n\nゲームを開始する前にORPHE COREを接続してください\nPlease connect ORPHE CORE devices before starting the game\n\n📊 センサー値モニター / Sensor Monitor\n👤 Player 1 (Device 0)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 1 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n👤 Player 2 (Device 1)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 2 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 閾値） → 前進加速\n\n• つま先を上げる（PITCH < -閾値） → ジャンプ\n\n• Stamp feet (Accel > threshold) → Accelerate forward\n\n• Lift toe up (Pitch < -threshold) → Jump\n\nこのゲームをセンサーでプレイするにはORPHE COREが2個必要です。またブラウザはGoogle Chromeをご使用ください。\n\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\n\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n© 2024 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 566,
+        "scrollWidth": 566,
+        "height": 3756,
+        "title": "世界バーチャル100m走　VS",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 16,
+        "canvas": [
+          {
+            "id": "game-canvas-1",
+            "width": 195,
+            "height": 600,
+            "displayWidth": 195
+          },
+          {
+            "id": "game-canvas-2",
+            "width": 195,
+            "height": 600,
+            "displayWidth": 195
+          }
+        ],
+        "text": "🏃 世界バーチャル100m走　VS 🏃\n2人対戦の100m走ゲームです。先にゴールした方が勝利！\nPlayer 1: ←→を交互に連打して走る (またはORPHE CORE Device 0で足踏み) | Player 2: WとEを交互に連打して走る (またはORPHE CORE Device 1で足踏み)\n2-player versus 100m sprint race. First to finish wins!\nPlayer 1: Alternate ←→ rapidly to run (or foot-stepping with ORPHE CORE Device 0) | Player 2: Alternate W/E rapidly to run (or foot-stepping with ORPHE CORE Device 1)\n📱 ORPHE CORE 接続 / Device Connection\n\n2人対戦には2台のORPHE COREが必要です（各プレイヤー1台）\nTwo players need 2 ORPHE CORE devices (1 device per player)\n\nPlayer 1とPlayer 2では別々のORPHE COREを選択してください。\nSelect a different ORPHE CORE for Player 1 and Player 2.\n\n👤 Player 1\nPlayer 1\n🔍 モーション検出状態 / Motion Detection\n状態 State:\nIDLE\nZ軸加速度 Z-Accel: 0.00 G\n⚙️ 閾値設定 Thresholds:\n上昇 Up:\n0.40\n戻り Down:\n0.00\n※ 上昇→戻りを繰り返すと足踏み検出\n足踏み検出回数: 0\n👤 Player 2\nPlayer 2\n🔍 モーション検出状態 / Motion Detection\n状態 State:\nIDLE\nZ軸加速度 Z-Accel: 0.00 G\n⚙️ 閾値設定 Thresholds:\n上昇 Up:\n0.40\n戻り Down:\n0.00\n※ 上昇→戻りを繰り返すと足踏み検出\n足踏み検出回数: 0\nPlayer 1\n距離:\n100.0\nm\n速度:\n0.0\nm/s\n0.00\nPlayer 2\n距離:\n100.0\nm\n速度:\n0.0\nm/s\n0.00\n🏁 スタート / START 🏁\n\nゲームを開始する前にORPHE COREを接続してください\nPlease connect ORPHE CORE devices before starting the game\n\n📊 センサー値モニター / Sensor Monitor\n👤 Player 1 (Device 0)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 1 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n👤 Player 2 (Device 1)\nPitch (傾き)\n0.000 rad\nAccel (加速度)\n0.00 G\n\n動作状態\n\n待機中\n\n⚙️ Player 2 設定\n加速度閾値 / Accel Threshold:\n0.3 G\nジャンプPitch閾値 / Jump Pitch:\n0.10 rad\n\n🎮 操作方法 / Controls:\n\n• 足踏み（加速度 > 閾値） → 前進加速\n\n• つま先を上げる（PITCH < -閾値） → ジャンプ\n\n• Stamp feet (Accel > threshold) → Accelerate forward\n\n• Lift toe up (Pitch < -threshold) → Jump\n\nこのゲームをセンサーでプレイするにはORPHE COREが2個必要です。またブラウザはGoogle Chromeをご使用ください。\n\nこのプログラムはオープンソースのORPHE-CORE.jsを利用して作成されています。誰でも利用して自作の運動ゲームを作ることができます。\n\nTo play with sensors, you need two ORPHE CORE devices. Please use Google Chrome browser.\nThis program is built using the open-source ORPHE-CORE.js. Anyone can use it to create their own exercise games.\n\n© 2024 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.\n\nVisit us at https://orphe.io/\n\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-SPRINT-100M-VS-desktop.png",
+      ".shots/audit-GAME-SPRINT-100M-VS-full.jpg",
+      ".shots/audit-GAME-SPRINT-100M-VS-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GESTURE-DEMO": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1217,
+        "title": "ORPHE CORE - Gesture Demo",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 11,
+        "canvas": [],
+        "text": " Gesture Demo\n\nORPHE COREで足のジェスチャーをリアルタイム検出\n\nORPHE CORE\nConnection\nDisconnected\nData Rate\n0 Hz\nDetections\n0\nSound ON\nIDLE\nCOREを接続してください\nSensor Values\nAcc Magnitude\n0.00 G\nPitch (足の傾き)\n0.0°\nDetection Zone\n-\nRecent Gestures\nNo gestures detected yet\nWaiting for sensor data...\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 1329,
+        "title": "ORPHE CORE - Gesture Demo",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 10,
+        "canvas": [],
+        "text": " Gesture Demo\n\nORPHE COREで足のジェスチャーをリアルタイム検出\n\nORPHE CORE\nConnection\nDisconnected\nData Rate\n0 Hz\nDetections\n0\nSound ON\nIDLE\nCOREを接続してください\nSensor Values\nAcc Magnitude\n0.00 G\nPitch (足の傾き)\n0.0°\nDetection Zone\n-\nRecent Gestures\nNo gestures detected yet\nWaiting for sensor data...\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GESTURE-DEMO-desktop.png",
+      ".shots/audit-GESTURE-DEMO-full.jpg",
+      ".shots/audit-GESTURE-DEMO-mobile.png"
+    ],
+    "logs": [
+      "[log] [GestureDemo] Initializing...",
+      "[log] [GestureDemo] Callbacks registered",
+      "[log] [GestureDemo] Ready",
+      "[log] [GestureDemo] Thresholds: Object",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "SENSOR-CALIBRATION": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 2612,
+        "title": "ORPHE CORE Sensor Calibration Tool",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 8,
+        "canvas": [
+          {
+            "id": "accGraph",
+            "width": 1170,
+            "height": 300,
+            "displayWidth": 585.265625
+          },
+          {
+            "id": "gyroGraph",
+            "width": 1170,
+            "height": 300,
+            "displayWidth": 585.265625
+          }
+        ],
+        "text": "ORPHE CORE Sensor Calibration Tool\nORPHE CORE\n 使い方\nORPHE COREを接続\n記録したいジェスチャーボタンをクリック\n3秒間のカウントダウン後、ジェスチャーを実行\n自動的に記録が停止\n複数回記録してJSONエクスポート\n Device Configuration\nCORE Version / バージョン\nCORE 2.0\nCORE 3.0\nMount Position / 装着位置\n左足背部 / Left Instep\n右足背部 / Right Instep\n左足底部 / Left Plantar\n右足底部 / Right Plantar\n手持ち / Handheld\nNotification Type / 通知タイプ\nSTEP_ANALYSIS_AND_SENSOR_VALUES（歩行解析＋センサー値）\nSENSOR_VALUES（センサー値のみ・高速）\nSTEP_ANALYSIS（歩行解析のみ）\nAccelerometer Range / 加速度レンジ\n±2G（高精度・低動作）\n±4G\n±8G\n±16G（キック・ジャンプ向き）\nGyroscope Range / ジャイロレンジ\n±250°/s（低速回転）\n±500°/s\n±1000°/s\n±2000°/s（高速回転向き）\nRecording Duration / 録音時間\n0.5秒\n1秒\n2秒\n3秒\n5秒\n 設定を変更すると自動的にデバイスに反映されます。記録前に正しい設定を選択してください。\n Device Information (Auto-detected)\nDetected Core\n--\nNotification Type\n--\nAcc Range\n--\nGyro Range\n--\nDetected Mount\n--\nBattery\n--\n Record Gestures\n🧍 基本動作 / Basic\n🧍\n静止 / Idle\n0\n🚶\n歩行 / Walk\n0\n🏃\nランニング / Run\n0\n🧭 ステップ方向 / Directions\n⬆️\n前ステップ / Forward\n0\n⬇️\n後ステップ / Backward\n0\n⬅️\n左ステップ / Left\n0\n➡️\n右ステップ / Right\n0\n🔄\n足踏み / In Place\n0\n👟 着地パターン / Landing\n🩰\nつま先トン / Toe Tap\n0\n🦶\n踵トン / Heel Tap\n0\n💥\n踏みつけ / Stomp\n0\n🦵 キック / Kicks\n🦵\nローキック / Low\n0\n🦿\nミドルキック / Mid\n0\n🥋\nハイキック / High\n0\n🦘 ジャンプ / Jumps\n🦘\nジャンプ / Jump\n0\n🐇\n軽いホップ / Hop\n0\n⤴️\n前ジャンプ / Fwd Jump\n0\n✨ カスタム / Custom\n✨\nカスタム入力 / Custom\n0\n Export Data\n Export All (JSON)\n Export for AI (Markdown)\n Clear All\n Real-time Sensor Data\nAcceleration (G)\nX: 0.00, Y: 0.00, Z: 0.00\nAcc Magnitude\n0.00 G\nGyroscope (deg/s)\nX: 0.0, Y: 0.0, Z: 0.0\nEuler (deg)\nP: 0.0°, R: 0.0°, Y: 0.0°\nQuaternion\nW: 1.00, X: 0.00, Y: 0.00, Z: 0.00\nGait\nDir: --, Steps: 0, Type: None\nLanding Impact\n0.00\nAcceleration Magnitude\nGyroscope Magnitude\n Recordings (0)\nNo recordings yet. Click a gesture button to start recording.\nDisconnected\n0 Hz\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 990,
+        "scrollWidth": 990,
+        "height": 2876,
+        "title": "ORPHE CORE Sensor Calibration Tool",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 8,
+        "canvas": [
+          {
+            "id": "accGraph",
+            "width": 1170,
+            "height": 300,
+            "displayWidth": 408
+          },
+          {
+            "id": "gyroGraph",
+            "width": 1170,
+            "height": 300,
+            "displayWidth": 408
+          }
+        ],
+        "text": "ORPHE CORE Sensor Calibration Tool\nORPHE CORE\n 使い方\nORPHE COREを接続\n記録したいジェスチャーボタンをクリック\n3秒間のカウントダウン後、ジェスチャーを実行\n自動的に記録が停止\n複数回記録してJSONエクスポート\n Device Configuration\nCORE Version / バージョン\nCORE 2.0\nCORE 3.0\nMount Position / 装着位置\n左足背部 / Left Instep\n右足背部 / Right Instep\n左足底部 / Left Plantar\n右足底部 / Right Plantar\n手持ち / Handheld\nNotification Type / 通知タイプ\nSTEP_ANALYSIS_AND_SENSOR_VALUES（歩行解析＋センサー値）\nSENSOR_VALUES（センサー値のみ・高速）\nSTEP_ANALYSIS（歩行解析のみ）\nAccelerometer Range / 加速度レンジ\n±2G（高精度・低動作）\n±4G\n±8G\n±16G（キック・ジャンプ向き）\nGyroscope Range / ジャイロレンジ\n±250°/s（低速回転）\n±500°/s\n±1000°/s\n±2000°/s（高速回転向き）\nRecording Duration / 録音時間\n0.5秒\n1秒\n2秒\n3秒\n5秒\n 設定を変更すると自動的にデバイスに反映されます。記録前に正しい設定を選択してください。\n Device Information (Auto-detected)\nDetected Core\n--\nNotification Type\n--\nAcc Range\n--\nGyro Range\n--\nDetected Mount\n--\nBattery\n--\n Record Gestures\n🧍 基本動作 / Basic\n🧍\n静止 / Idle\n0\n🚶\n歩行 / Walk\n0\n🏃\nランニング / Run\n0\n🧭 ステップ方向 / Directions\n⬆️\n前ステップ / Forward\n0\n⬇️\n後ステップ / Backward\n0\n⬅️\n左ステップ / Left\n0\n➡️\n右ステップ / Right\n0\n🔄\n足踏み / In Place\n0\n👟 着地パターン / Landing\n🩰\nつま先トン / Toe Tap\n0\n🦶\n踵トン / Heel Tap\n0\n💥\n踏みつけ / Stomp\n0\n🦵 キック / Kicks\n🦵\nローキック / Low\n0\n🦿\nミドルキック / Mid\n0\n🥋\nハイキック / High\n0\n🦘 ジャンプ / Jumps\n🦘\nジャンプ / Jump\n0\n🐇\n軽いホップ / Hop\n0\n⤴️\n前ジャンプ / Fwd Jump\n0\n✨ カスタム / Custom\n✨\nカスタム入力 / Custom\n0\n Export Data\n Export All (JSON)\n Export for AI (Markdown)\n Clear All\n Real-time Sensor Data\nAcceleration (G)\nX: 0.00, Y: 0.00, Z: 0.00\nAcc Magnitude\n0.00 G\nGyroscope (deg/s)\nX: 0.0, Y: 0.0, Z: 0.0\nEuler (deg)\nP: 0.0°, R: 0.0°, Y: 0.0°\nQuaternion\nW: 1.00, X: 0.00, Y: 0.00, Z: 0.00\nGait\nDir: --, Steps: 0, Type: None\nLanding Impact\n0.00\nAcceleration Magnitude\nGyroscope Magnitude\n Recordings (0)\nNo recordings yet. Click a gesture button to start recording.\nDisconnected\n0 Hz\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-SENSOR-CALIBRATION-desktop.png",
+      ".shots/audit-SENSOR-CALIBRATION-full.jpg",
+      ".shots/audit-SENSOR-CALIBRATION-mobile.png"
+    ],
+    "logs": [
+      "[log] [Recorder] Ready. Use calibrationDebug for debugging.",
+      "[log] [Recorder] Initializing...",
+      "[log] [Recorder] User device config initialized: Object",
+      "[log] [Recorder] ORPHE callbacks registered",
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "GAME-BOXING": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 1880,
+        "title": "ORPHE FIGHT CORE",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 10,
+        "canvas": [
+          {
+            "id": "leftChart",
+            "width": 610,
+            "height": 180,
+            "displayWidth": 610
+          },
+          {
+            "id": "rightChart",
+            "width": 610,
+            "height": 180,
+            "displayWidth": 610
+          }
+        ],
+        "text": "ORPHE FIGHT CORE 🥊\n左手:\n未接続\n接続\n右手:\n未接続\n接続\nスコア: 0\nコンボ: 0\nパンチ力\n0\n進行状況\n0 / 20\nコンビネーション\n0 / 20\n達成率\n0.0%\nパンチ回数\n0\n成功回数\n0\n成功率\n0%\n平均パンチ力\n0\n左手センサーデータ\n加速度: - m/s²\nジャイロ: - °/s\n合成加速度: - m/s²\n右手センサーデータ\n加速度: - m/s²\nジャイロ: - °/s\n合成加速度: - m/s²\nキャリブレーション\n最大速度測定\n基準値: 未測定\n測定状況: 待機中\nゲームコントロール\nゲーム開始 一時停止 リセット\n設定\n難易度:\n初級（1個）\n中級（2個）\n上級（3個）\nコンビネーション間隔:\n600\nms\n下限閾値:\n2\nm/s²\n上限閾値:\n15\nm/s²\n楽曲ノーツ数:\n20\n個\n判定窓:\n2\n(Good判定)\nノーツ落下速度:\n3\n秒\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 680,
+        "scrollWidth": 680,
+        "height": 2897,
+        "title": "ORPHE FIGHT CORE",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 10,
+        "canvas": [
+          {
+            "id": "leftChart",
+            "width": 610,
+            "height": 180,
+            "displayWidth": 610
+          },
+          {
+            "id": "rightChart",
+            "width": 610,
+            "height": 180,
+            "displayWidth": 610
+          }
+        ],
+        "text": "ORPHE FIGHT CORE 🥊\n左手:\n未接続\n接続\n右手:\n未接続\n接続\nスコア: 0\nコンボ: 0\nパンチ力\n0\n進行状況\n0 / 20\nコンビネーション\n0 / 20\n達成率\n0.0%\nパンチ回数\n0\n成功回数\n0\n成功率\n0%\n平均パンチ力\n0\n左手センサーデータ\n加速度: - m/s²\nジャイロ: - °/s\n合成加速度: - m/s²\n右手センサーデータ\n加速度: - m/s²\nジャイロ: - °/s\n合成加速度: - m/s²\nキャリブレーション\n最大速度測定\n基準値: 未測定\n測定状況: 待機中\nゲームコントロール\nゲーム開始 一時停止 リセット\n設定\n難易度:\n初級（1個）\n中級（2個）\n上級（3個）\nコンビネーション間隔:\n600\nms\n下限閾値:\n2\nm/s²\n上限閾値:\n15\nm/s²\n楽曲ノーツ数:\n20\n個\n判定窓:\n2\n(Good判定)\nノーツ落下速度:\n3\n秒\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-BOXING-desktop.png",
+      ".shots/audit-GAME-BOXING-full.jpg",
+      ".shots/audit-GAME-BOXING-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico",
+      "[log] パンチ効果音読み込み完了",
+      "[log] 背景音楽読み込み完了",
+      "[log] 音声システム初期化完了"
+    ]
+  },
+  "GAME-RHYTHM": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "ORPHE Rhythm Game",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 2,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 400,
+            "height": 600,
+            "displayWidth": 400
+          }
+        ],
+        "text": "Hello, ORPHE!\nconnect\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 980,
+        "scrollWidth": 980,
+        "height": 2121,
+        "title": "ORPHE Rhythm Game",
+        "lang": "en",
+        "bluetooth": true,
+        "smallControls": 2,
+        "canvas": [
+          {
+            "id": "defaultCanvas0",
+            "width": 400,
+            "height": 600,
+            "displayWidth": 400
+          }
+        ],
+        "text": "Hello, ORPHE!\nconnect\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-GAME-RHYTHM-desktop.png",
+      ".shots/audit-GAME-RHYTHM-full.jpg",
+      ".shots/audit-GAME-RHYTHM-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  },
+  "ORPHE-PIANO": {
+    "ok": true,
+    "results": {
+      "desktop": {
+        "width": 1440,
+        "scrollWidth": 1440,
+        "height": 900,
+        "title": "Orphe Piano — ORPHE CORE",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 8,
+        "canvas": [
+          {
+            "id": "pianoCanvas",
+            "width": 1036,
+            "height": 738,
+            "displayWidth": 1036
+          }
+        ],
+        "text": "Orphe Piano\n01\n02\n\nMOTION INSTRUMENT\n\nOrphe Piano\nSound On\nLeft\nRight\nScene\nAuto by walking\nScene 1\nScene 2\nScene 3\nScene 4\nScene 5\nScene 6\nScene 7\nScene 8\nScene 9\nScene 10\nVolume\nSustain\nSensitivity\nScene 1 auto\nsamples not loaded\n0\nProgress\n0.0/8 to Scene 2\nidle\nL\n--\nwaiting\nR\n--\nwaiting\nA4\npiano69\nB4\npiano71\nD5\npiano74\nE5\npiano76\nG5\npiano79\nA5\npiano81\n◀ 一覧"
+      },
+      "mobile": {
+        "width": 390,
+        "scrollWidth": 390,
+        "height": 1301,
+        "title": "Orphe Piano — ORPHE CORE",
+        "lang": "ja",
+        "bluetooth": true,
+        "smallControls": 11,
+        "canvas": [
+          {
+            "id": "pianoCanvas",
+            "width": 372,
+            "height": 360,
+            "displayWidth": 372
+          }
+        ],
+        "text": "Orphe Piano\n01\n02\n\nMOTION INSTRUMENT\n\nOrphe Piano\nSound On\nLeft\nRight\nScene\nAuto by walking\nScene 1\nScene 2\nScene 3\nScene 4\nScene 5\nScene 6\nScene 7\nScene 8\nScene 9\nScene 10\nVolume\nSustain\nSensitivity\nScene 1 auto\nsamples not loaded\n0\nProgress\n0.0/8 to Scene 2\nidle\nL\n--\nwaiting\nR\n--\nwaiting\nA4\npiano69\nB4\npiano71\nD5\npiano74\nE5\npiano76\nG5\npiano79\nA5\npiano81\n◀ 一覧"
+      }
+    },
+    "shots": [
+      ".shots/audit-ORPHE-PIANO-desktop.png",
+      ".shots/audit-ORPHE-PIANO-full.jpg",
+      ".shots/audit-ORPHE-PIANO-mobile.png"
+    ],
+    "logs": [
+      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
+    ]
+  }
+}

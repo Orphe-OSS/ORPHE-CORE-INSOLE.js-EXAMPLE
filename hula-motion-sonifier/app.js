@@ -4,9 +4,22 @@
     HulaSessionRecorder,
     DEFAULT_OPTIONS,
     DEFAULT_SENSOR_MAP,
-    SENSOR_LAYOUT,
+    DEFAULT_HARDWARE_REVISION,
+    sensorLayoutFor,
     getSensorPosition,
   } = window.HulaMotion;
+
+  // センサー位置の日本語名（SDK の pressureSensorLabelsFor(rev) の ja と同じ）。ch4・ch5 は版で変わる
+  const SENSOR_REGION_LABELS = {
+    "toe-medial": "つま先内側",
+    "ball-medial": "母趾球",
+    "toe-lateral": "つま先外側",
+    "ball-lateral": "小趾球",
+    "lateral-arch": "土踏まず外側",
+    "ball-center": "中足部中央",
+    "lateral-midfoot": "中足部外側",
+    heel: "踵",
+  };
 
   const SIDE_LABEL = {
     left: "左",
@@ -422,6 +435,11 @@
     sensorMaps: {
       left: DEFAULT_SENSOR_MAP.slice(),
       right: DEFAULT_SENSOR_MAP.slice(),
+    },
+    // 足ごとのインソールのハードウェアの版（接続後の profile.hardware_revision。未接続・不明は INSL1.0）
+    hardwareRevision: {
+      left: DEFAULT_HARDWARE_REVISION,
+      right: DEFAULT_HARDWARE_REVISION,
     },
     eventLog: [],
     signalHistory: [],
@@ -1124,95 +1142,60 @@
 
   function setupDevices() {
     debugLog("setupDevices() start");
-    if (typeof window.OrpheCoreInsoleJS === "undefined") {
-      debugLog("setupDevices() failed: OrpheCoreInsoleJS is undefined");
-      setGlobalStatus("orphe-core-insole.jsを読み込めませんでした。scriptのパスを確認してください。", true);
+    if (typeof window.buildInsoleToolkit !== "function" || !Array.isArray(window.insoles)) {
+      debugLog("setupDevices() failed: InsoleToolkit is unavailable");
+      setGlobalStatus("接続ツールを読み込めませんでした。ページを再読み込みしてください。 / Connection tools did not load. Reload this page.", true);
       return;
     }
 
-    const { OrpheCoreInsole, insoleProfile } = window.OrpheCoreInsoleJS;
-    state.devices = [0, 1].map((index) => new OrpheCoreInsole({
-      profile: insoleProfile(),
-      id: index,
-      events: {
-        onScan: (deviceName) => debugLog("onScan", { index, deviceName }),
-        // 旧 onConnectGATT は onConnect に統合された（characteristic ごとに uuid 付きで呼ばれる）
-        onConnect: (uuid) => {
-          debugLog("onConnect", { index, uuid });
-          updateConnectionStatus(index, true);
-        },
-        onDisconnect: () => {
-          debugLog("onDisconnect", { index });
-          updateConnectionStatus(index, false);
-          delete state.deviceToSide[index];
-          setDeviceStatus(index, "未接続");
-        },
-        onError: (error) => debugError("device.onError", error, { index }),
-        onWrite: (uuid) => debugLog("onWrite", { index, uuid }),
-        onStartNotify: (uuid) => debugLog("onStartNotify", { index, uuid }),
-      },
-    }));
+    // Keep all data consumers on the toolkit-owned devices.
+    state.devices = window.insoles;
     state.devices.forEach((device, index) => {
-      debugLog("device setup complete", { index, uuidKeys: Object.keys(device.profile.characteristics()) });
+      buildInsoleToolkit($(`toolkit-slot-${index}`), `INSOLE 0${index + 1}`, index, {
+        streamingMode: 4,
+        sensorDataMode: "realtime",
+        outputs: { sensorValues: true, stepAnalysis: false },
+        autoReconnect: false,
+        useSharedBridge: false,
+        onStateChange(snapshot) {
+          if (snapshot.transitioning) {
+            if (!snapshot.connected) setDeviceStatus(index, "接続中... / Connecting");
+            return;
+          }
+          if (snapshot.lastError) {
+            updateConnectionStatus(index, false);
+            if (isBluetoothChooserCancel(snapshot.lastError)) {
+              setDeviceStatus(index, "未接続 / Not connected");
+              setGlobalStatus(`デバイス${index + 1}のBluetooth選択をキャンセルしました。`);
+            } else {
+              setDeviceStatus(index, `接続失敗: ${snapshot.lastError.message}`);
+              setGlobalStatus(`デバイス${index + 1}の接続に失敗しました: ${snapshot.lastError.message}`, true);
+            }
+            return;
+          }
+          if (snapshot.connected) {
+            // Firmware information and pressure calibration are ready only after begin completes.
+            setupDeviceSide(index);
+            updateConnectionStatus(index, true);
+            const name = device.transport.device ? device.transport.device.name : `デバイス${index + 1}`;
+            setDeviceStatus(index, `接続済み: ${name}`);
+            setGlobalStatus("SENSOR_VALUESを受信中です。まずはゆっくり動き、次に1つのステップをはっきり試してください。");
+          } else {
+            updateConnectionStatus(index, false);
+            setDeviceStatus(index, "未接続 / Not connected");
+            setGlobalStatus(`デバイス${index + 1}を切断しました。`);
+          }
+        },
+        onError: (error) => debugError("toolkit.onError", error, { index }),
+      });
+      device.onEvent("onDisconnect", () => {
+        updateConnectionStatus(index, false);
+        setDeviceStatus(index, "未接続 / Not connected");
+      });
       device.on("press", (press) => handlePressure(index, press));
       device.on("converted_acc", (acc) => handleMotion(index, "acc", acc));
       device.on("converted_gyro", (gyro) => handleMotion(index, "gyro", gyro));
     });
-  }
-
-  async function connectDevice(index) {
-    const device = state.devices[index];
-    debugLog("connectDevice() entered", {
-      index,
-      hasDeviceInstance: !!device,
-      connected: state.connected[index],
-      bluetoothDeviceName: device && device.transport.device && device.transport.device.name,
-      gattConnected: !!(device && device.transport.device && device.transport.device.gatt && device.transport.device.gatt.connected),
-    });
-    if (!device) {
-      debugLog("connectDevice() aborted: no device instance", { index });
-      return;
-    }
-
-    if (state.connected[index]) {
-      debugLog("connectDevice() disconnect branch", { index });
-      device.stop();
-      updateConnectionStatus(index, false);
-      setGlobalStatus(`デバイス${index + 1}を切断しました。`);
-      return;
-    }
-
-    if (!navigator.bluetooth) {
-      debugLog("connectDevice() aborted: navigator.bluetooth missing", { index });
-      setGlobalStatus("Web Bluetoothを利用できません。実機テストはデスクトップ版ChromeまたはEdgeで行ってください。", true);
-      return;
-    }
-
-    setDeviceStatus(index, "接続中...");
-    try {
-      debugLog("connectDevice() before begin()", { index, streamingMode: 4 });
-      await device.begin("SENSOR_VALUES", { streamingMode: 4 });
-      debugLog("connectDevice() begin() resolved", {
-        index,
-        bluetoothDeviceName: device.transport.device && device.transport.device.name,
-      });
-      setupDeviceSide(index);
-      const name = device.transport.device ? device.transport.device.name : `デバイス${index + 1}`;
-      setDeviceStatus(index, `接続済み: ${name}`);
-      setGlobalStatus("SENSOR_VALUESを受信中です。まずはゆっくり動き、次に1つのステップをはっきり試してください。");
-    } catch (error) {
-      if (isBluetoothChooserCancel(error)) {
-        debugLog("connectDevice() cancelled by user", { index });
-        updateConnectionStatus(index, false);
-        setDeviceStatus(index, "未接続");
-        setGlobalStatus(`デバイス${index + 1}のBluetooth選択をキャンセルしました。`);
-        return;
-      }
-      debugError("connectDevice() failed", error, { index });
-      updateConnectionStatus(index, false);
-      setDeviceStatus(index, `接続失敗: ${error.message}`);
-      setGlobalStatus(`デバイス${index + 1}の接続に失敗しました: ${error.message}`, true);
-    }
   }
 
   function setupDeviceSide(index) {
@@ -1221,21 +1204,60 @@
     state.deviceToSide[index] = side;
     const selector = $(`side-${index}`);
     if (selector) selector.value = side;
+    setSideHardwareRevision(side, deviceHardwareRevision(index));
     renderDeviceInfo(index, info, side);
   }
 
   function setManualSide(index, side) {
     state.manualSide[index] = side;
     if (state.connected[index]) {
+      const previousSide = state.deviceToSide[index];
       state.deviceToSide[index] = side;
+      refreshSideHardwareRevision(previousSide);
+      setSideHardwareRevision(side, deviceHardwareRevision(index));
       renderDeviceInfo(index, state.devices[index].profile.device_information || {}, side);
     }
+  }
+
+  function refreshSideHardwareRevision(side) {
+    if (!side) return;
+    const index = state.connected.findIndex((connected, id) => connected && state.deviceToSide[id] === side);
+    setSideHardwareRevision(side, index < 0 ? null : deviceHardwareRevision(index));
+  }
+
+  /** 接続したインソールの版（begin() 前・不明は null） */
+  function deviceHardwareRevision(index) {
+    const device = state.devices[index];
+    return (device && device.profile && device.profile.hardware_revision) || null;
+  }
+
+  /** 足ごとのセンサー配置（点の位置・写真・チャネル割り当て・部位分け）を版に合わせる */
+  function setSideHardwareRevision(side, revision) {
+    const next = detector.setHardwareRevision(side, revision ?? DEFAULT_HARDWARE_REVISION);
+    const changed = state.hardwareRevision[side] !== next;
+    state.hardwareRevision[side] = next;
+    applyInsoleMapRevision(side);
+    if (!changed) return;
+    state.latest[side].pressure.fill(0);
+    layoutSensorDots();
+    renderSensorMaps();
+    const result = detector.updatePressure(side, state.latest[side].pressure, Date.now(), state.sensorMaps[side]);
+    state.latest.left.features = result.frame.feet.left;
+    state.latest.right.features = result.frame.feet.right;
+    renderFrame(result);
+  }
+
+  /** 写真（INSL1.0 / INSL1.1）は .insole-map の data-revision で CSS が切り替える */
+  function applyInsoleMapRevision(side) {
+    const map = document.querySelector(`.insole-map.is-${side}`);
+    if (map) map.dataset.revision = state.hardwareRevision[side];
   }
 
   function renderDeviceInfo(index, info, side) {
     $(`device-side-${index}`).textContent = SIDE_LABEL[side] || "未割当";
     const mount = Number.isFinite(info.mount_position) ? `${info.mount_position} (${SIDE_LABEL[side] || side})` : "不明";
-    $(`device-meta-${index}`).textContent = `mount_position: ${mount}`;
+    const revision = deviceHardwareRevision(index) || `不明（${DEFAULT_HARDWARE_REVISION} として表示）`;
+    $(`device-meta-${index}`).textContent = `mount_position: ${mount} / hardware_revision: ${revision}`;
     const battery = $(`battery-icon-${index}`);
     if (battery) {
       const batteryValue = Number(info.battery);
@@ -1249,16 +1271,16 @@
 
   function updateConnectionStatus(index, connected) {
     state.connected[index] = connected;
-    const switchInput = $(`connect-${index}`);
+    if (!connected) {
+      const side = state.deviceToSide[index];
+      delete state.deviceToSide[index];
+      refreshSideHardwareRevision(side);
+    }
     const toolkit = $(`toolkit-card-${index}`);
     const toolkitUi = $(`toolkit-ui-${index}`);
     const light = $(`device-light-${index}`);
     const activity = $(`activity-icon-${index}`);
     const stream = $(`stream-icon-${index}`);
-    if (switchInput) {
-      switchInput.checked = connected;
-      switchInput.setAttribute("aria-checked", connected ? "true" : "false");
-    }
     if (toolkit) toolkit.classList.toggle("is-connected", connected);
     if (toolkitUi) toolkitUi.classList.toggle("is-visible", connected);
     if (light) {
@@ -1828,6 +1850,7 @@
 
   function startRecording() {
     recorder.start();
+    try { window.OrpheSite && OrpheSite.track('measure-start', {}); } catch (_) {} // [site-kit]
     state.eventLog = [];
     renderEventLog();
     $("recording-state").textContent = "記録中";
@@ -1836,6 +1859,7 @@
   }
 
   function stopRecording() {
+    try { window.OrpheSite && recorder.isRecording && OrpheSite.track('measure-done', { count: recorder.samples.length }); } catch (_) {} // [site-kit]
     recorder.stop();
     $("recording-state").textContent = "停止中";
     $("recording-state").classList.remove("is-on");
@@ -1868,7 +1892,13 @@
   function buildSessionPayload() {
     const payload = recorder.toJSON();
     payload.sensorMaps = state.sensorMaps;
-    payload.sensorLayout = SENSOR_LAYOUT;
+    // hardwareRevision が無い旧セッションは INSL1.0 の配置で記録されたものとして読む
+    payload.hardwareRevision = { ...state.hardwareRevision };
+    payload.sensorLayout = sensorLayoutFor(state.hardwareRevision.right);
+    payload.sensorLayouts = {
+      left: sensorLayoutFor(state.hardwareRevision.left),
+      right: sensorLayoutFor(state.hardwareRevision.right),
+    };
     payload.sonification = getAudioSettings();
     payload.enabledSteps = { ...detector.options.enabledSteps };
     payload.debugSession = {
@@ -2133,7 +2163,12 @@
         left: state.sensorMaps.left.slice(),
         right: state.sensorMaps.right.slice(),
       },
-      sensorLayout: SENSOR_LAYOUT,
+      hardwareRevision: { ...state.hardwareRevision },
+      sensorLayout: sensorLayoutFor(state.hardwareRevision.right),
+      sensorLayouts: {
+        left: sensorLayoutFor(state.hardwareRevision.left),
+        right: sensorLayoutFor(state.hardwareRevision.right),
+      },
       detectorOptions: { ...detector.options },
       capturePlan: {
         gestures: ["kaholo", "hela", "ami"],
@@ -2202,6 +2237,7 @@
       forefootRatio: foot.forefootRatio,
       nonHeelRatio: foot.nonHeelRatio,
       sensorMap: foot.sensorMap,
+      hardwareRevision: foot.hardwareRevision,
     };
   }
 
@@ -2317,6 +2353,7 @@
   async function enableAudio() {
     try {
       await audio.enable();
+    try { window.OrpheSite && OrpheSite.track('audio-start', {}); } catch (_) {} // [site-kit]
       updateAudioControls();
       $("audio-state").textContent = "音声オン";
       $("audio-state").classList.add("is-on");
@@ -2413,7 +2450,7 @@
       const container = $(`sensor-map-${side}`);
       if (!container) return;
       container.innerHTML = "";
-      SENSOR_LAYOUT.forEach((sensor, index) => {
+      sensorLayoutFor(state.hardwareRevision[side]).forEach((sensor, index) => {
         const label = document.createElement("label");
         label.className = "map-select";
         const options = DEFAULT_SENSOR_MAP.map((rawIndex) => {
@@ -2421,7 +2458,7 @@
           return `<option value="${rawIndex}" ${selected}>信号${rawIndex + 1}</option>`;
         }).join("");
         label.innerHTML = `
-          <span>図の${sensor.label}</span>
+          <span>図の${sensor.label}（${SENSOR_REGION_LABELS[sensor.region] || sensor.region}）</span>
           <select data-map-side="${side}" data-physical-index="${index}">
             ${options}
           </select>
@@ -2445,7 +2482,7 @@
     const warning = $(`sensor-map-warning-${side}`);
     if (!warning) return;
     const unique = new Set(state.sensorMaps[side]);
-    if (unique.size !== SENSOR_LAYOUT.length) {
+    if (unique.size !== DEFAULT_SENSOR_MAP.length) {
       warning.textContent = "同じ信号が複数の図番号に割り当てられています。実機確認用には一意にしてください。";
       warning.classList.add("is-error");
     } else {
@@ -2456,10 +2493,13 @@
 
   function layoutSensorDots() {
     ["left", "right"].forEach((side) => {
-      SENSOR_LAYOUT.forEach((sensor, index) => {
+      const revision = state.hardwareRevision[side];
+      applyInsoleMapRevision(side);
+      sensorLayoutFor(revision).forEach((sensor, index) => {
         const dot = $(`${side}-sensor-${index}`);
         if (!dot) return;
-        const position = getSensorPosition(index, side);
+        dot.title = `${sensor.label}: ${SENSOR_REGION_LABELS[sensor.region] || sensor.region}`;
+        const position = getSensorPosition(index, side, revision);
         dot.style.left = `${position.x * 100}%`;
         dot.style.top = `${position.y * 100}%`;
         dot.innerHTML = `<span class="sensor-label">${sensor.label}</span><span class="sensor-value">0</span>`;
@@ -2494,26 +2534,6 @@
       if (element) element.addEventListener(eventName, handler);
     };
     [0, 1].forEach((index) => {
-      const connectSwitch = $(`connect-${index}`);
-      debugLog("binding connect switch", { index, found: !!connectSwitch });
-      if (!connectSwitch) return;
-      connectSwitch.addEventListener("pointerdown", (event) => {
-        debugLog("connect switch pointerdown", {
-          index,
-          isTrusted: event.isTrusted,
-          pointerType: event.pointerType,
-          button: event.button,
-        });
-      });
-      connectSwitch.addEventListener("click", (event) => {
-        debugLog("connect switch click", {
-          index,
-          isTrusted: event.isTrusted,
-          button: event.button,
-          checked: event.currentTarget.checked,
-        });
-        connectDevice(index);
-      });
       bind(`side-${index}`, "change", (event) => setManualSide(index, event.target.value));
     });
     bind("enable-audio", "click", enableAudio);

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <!--
   ORPHE CORE Workshop #7 と #8 の共通サンプルプログラム
   - Workshop #7: フーリエ変換をORPHE COREで実装しよう (https://youtu.be/QZf1BP99_b0)
@@ -15,23 +15,84 @@
 -->
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>Workshop #7/#8 — DFT/FFT (ORPHE CORE)</title>
+    <title>Fourier / DFT Workshop — ORPHE CORE</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-Zenh87qX5JnK2Jl0vWa8Ck2rdkQ2Bzep5IDxbcnCeuOxjzrPF/et3URy9Bv1WTRi" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.2/font/bootstrap-icons.css">
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="WORKSHOP-07" defer></script>
+    <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <script src="../assets/js/example-shell.js" data-example="WORKSHOP_07" data-layout="stack" defer></script>
+    <link rel="stylesheet" href="shell.css">
 </head>
 
-<body>
-    <h1>Hello, CoreToolkit.js</h1>
-    <div id="toolkit_placeholder"></div>
+<body data-feedback="off" class="shell-theme shell-compact workshop-page">
+  <div class="shell-page">
+    <header class="shell-intro">
+      <div>
+        <span class="shell-eyebrow">WORKSHOP 07 / 08 · ORPHE CORE</span>
+        <h1>Fourier / DFT Workshop</h1>
+        <p data-shell-only="ja">CORE を繰り返し動かして、動きの波形と周期の成分を見ます。</p>
+        <p data-shell-only="en" lang="en">Move your CORE repeatedly to see a waveform and its frequency components.</p>
+      </div>
+      <button type="button" class="shell-button" data-shell-guide><span data-shell-only="ja">使い方を見る</span><span data-shell-only="en" lang="en">How to use</span><span aria-hidden="true">↗</span></button>
+    </header>
+    <div class="workshop-workspace">
+      <section class="shell-card workshop-connect" aria-labelledby="workshop-connect-title">
+        <div class="workshop-step-head"><span class="workshop-number" aria-hidden="true">1</span><h2 id="workshop-connect-title"><span data-shell-only="ja">CORE をつなぎます</span><span data-shell-only="en" lang="en">Connect your CORE</span></h2></div>
+        <p class="workshop-requirement" data-shell-only="ja">ORPHE CORE を1台使います。</p>
+        <p class="workshop-requirement" data-shell-only="en" lang="en">You need one ORPHE CORE.</p>
+        <label class="workshop-connect-label" for="switch_ble0"><span data-shell-only="ja">01 を接続します</span><span data-shell-only="en" lang="en">Connect 01</span></label>
+        <div id="toolkit_placeholder"></div>
     <div id="ble-support-message" class="alert alert-warning my-3" style="display:none;">
       Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
     </div>
-    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole.js"></script>
-  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.3.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+        <div class="shell-notices" data-shell-notices></div>
+        <ol class="workshop-instructions">
+          <li><strong data-shell-only="ja">同じ動きを繰り返します</strong><strong data-shell-only="en" lang="en">Repeat a movement</strong><p data-shell-only="ja">動かす速さを変えて、波形の変化を見比べます。</p><p data-shell-only="en" lang="en">Change your pace and compare the waveforms.</p></li>
+          <li><strong data-shell-only="ja">終わったら接続を切ります</strong><strong data-shell-only="en" lang="en">Disconnect when finished</strong><p data-shell-only="ja">01 のスイッチで接続を切れます。</p><p data-shell-only="en" lang="en">Turn off the 01 switch to disconnect.</p></li>
+        </ol>
+      </section>
+      <section class="workshop-observe" aria-labelledby="workshop-observe-title">
+        <div class="workshop-step-head"><span class="workshop-number" aria-hidden="true">2</span><h2 id="workshop-observe-title"><span data-shell-only="ja">動きを波形で見ます</span><span data-shell-only="en" lang="en">Watch the waveform</span></h2></div>
+        <p class="workshop-ready-note" data-shell-only="ja">データが400個そろうと描画します。未受信のときは灰色のままです。</p>
+        <p class="workshop-ready-note" data-shell-only="en" lang="en">Drawing starts after 400 samples arrive. Without data, the chart stays grey.</p>
+        <div class="workshop-chart-layout">
+          <div class="workshop-chart">
+            <main class="shell-canvas-frame shell-light-surface workshop-canvas" tabindex="0" aria-label="Waveform" aria-describedby="workshop-chart-help"></main>
+            <p id="workshop-chart-help" class="shell-note"><span data-shell-only="ja">図は400×400です。小さい画面では、図の中を横にスクロールできます。</span><span data-shell-only="en" lang="en">The chart is 400×400. Scroll within it on a small screen.</span></p>
+          </div>
+          <div class="workshop-legend">
+            <h3><span data-shell-only="ja">3本の線の読み方</span><span data-shell-only="en" lang="en">Read the three lines</span></h3>
+            <dl>
+              <div><dt><i class="workshop-swatch signal" aria-hidden="true"></i><span data-shell-only="ja">黒：動きの波形</span><span data-shell-only="en" lang="en">Black: motion signal</span></dt><dd data-shell-only="ja">加速度の x 成分です。</dd><dd data-shell-only="en" lang="en">The x component of acceleration.</dd></div>
+              <div><dt><i class="workshop-swatch components" aria-hidden="true"></i><span data-shell-only="ja">赤：周期との比較</span><span data-shell-only="en" lang="en">Red: sine comparison</span></dt><dd data-shell-only="ja">1〜10 Hz（1秒に1〜10回）の正弦波（なめらかな波）と比較した値です。</dd><dd data-shell-only="en" lang="en">Compared with smooth sine waves at 1–10 cycles per second.</dd></div>
+              <div><dt><i class="workshop-swatch spectrum" aria-hidden="true"></i><span data-shell-only="ja">緑：DFT の結果</span><span data-shell-only="en" lang="en">Green: DFT result</span></dt><dd data-shell-only="ja">DFT は波形を周期ごとの成分に分ける計算です。</dd><dd data-shell-only="en" lang="en">DFT separates the signal into frequency components.</dd></div>
+            </dl>
+            <p class="shell-note" data-shell-only="ja">線ごとに表示の倍率が異なります。計算の設定は下で確認できます。</p>
+            <p class="shell-note" data-shell-only="en" lang="en">Each line uses a different scale. See the calculation notes below.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <details class="shell-details workshop-notes"><summary><span data-shell-only="ja">計算の設定・教材について</span><span data-shell-only="en" lang="en">Calculation notes and lessons</span></summary>
+      <p data-shell-only="ja">この教材は加速度の x 成分を400個保存して使います。計算上の設定は 200 samples/s（1秒あたり200個）、2秒です。実際の受信速度を測った値ではありません。</p>
+      <p data-shell-only="en" lang="en">The example keeps 400 x-acceleration samples. Its calculation assumes 200 samples per second and a two-second window; it does not measure the actual incoming sample rate.</p>
+      <p data-shell-only="ja">赤い線は正弦波と掛け合わせた合計を二乗した値、緑の線は DFT の前半200成分です。画面には軸や数値の目盛りはありません。</p>
+      <p data-shell-only="en" lang="en">The red line plots squared sums of products with sine waves. The green line shows the first 200 DFT components. This chart has no axis labels or numeric ticks.</p>
+      <p data-shell-only="ja">ORPHE CORE ワークショップ #7・#8 の教材です。動画とソースコードを見比べて学べます。</p>
+      <p data-shell-only="en" lang="en">This is material from ORPHE CORE workshops #7 and #8. Follow the lessons alongside the source code.</p>
+      <div class="shell-actions">
+        <a class="shell-button" href="https://youtu.be/QZf1BP99_b0"><span data-shell-only="ja">#7 フーリエ変換の動画 ↗</span><span data-shell-only="en" lang="en">#7 Fourier transform lesson ↗</span></a>
+        <a class="shell-button" href="https://youtu.be/Tz9xtM9e-UA"><span data-shell-only="ja">#8 DFT の動画 ↗</span><span data-shell-only="en" lang="en">#8 DFT lesson ↗</span></a>
+      </div>
+    </details>
+  </div>
+    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js"
         integrity="sha384-IDwe1+LCz02ROU9k972gdyvl+AESN10+x7tBKgc9I5HFtuNz0wWnPclzo6p9vxnk"
         crossorigin="anonymous"></script>
