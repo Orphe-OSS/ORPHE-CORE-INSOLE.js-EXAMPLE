@@ -1,0 +1,17 @@
+{
+  "duration": 2000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "stand",
+      "params": {}
+    },
+    {
+      "at": 0,
+      "device": 1,
+      "motion": "stand",
+      "params": {}
+    }
+  ]
+}

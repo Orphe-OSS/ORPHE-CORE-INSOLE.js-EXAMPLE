@@ -1,0 +1,24 @@
+{
+  "duration": 6000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "walk",
+      "params": {
+        "cadence": 120,
+        "steps": 6
+      }
+    },
+    {
+      "at": 0,
+      "device": 1,
+      "motion": "walk",
+      "params": {
+        "cadence": 120,
+        "steps": 6,
+        "phase": 0.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "seed": 42,
+  "duration": 6000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "tilt",
+      "params": {
+        "axis": "pitch",
+        "period": 2,
+        "amplitude": 0.9
+      }
+    }
+  ]
+}
