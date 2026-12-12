@@ -738,7 +738,8 @@ function updateEnemies() {
 
                 // Score based on type
                 const points = e.userData.type === 4 ? 1000 : (e.userData.type === 5 ? 800 : (e.userData.type === 3 ? 300 : 100));
-                score += points;
+                // A collision may already have finalized the result in this frame.
+                if (!isGameOver) score += points;
                 document.getElementById('score').innerText = `SCORE: ${score}`;
                 break;
             }
@@ -879,7 +880,8 @@ function animate() {
         updateParticles();
 
         // Survival Score
-        score++;
+        // Collision handlers above may have finalized the result during this frame.
+        if (!isGameOver) score++;
         if (score % 10 === 0) {
             document.getElementById('score').innerText = `SCORE: ${score}`;
         }

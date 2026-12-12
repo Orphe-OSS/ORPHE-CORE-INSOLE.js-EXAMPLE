@@ -21,6 +21,15 @@
       "advance": 100
     },
     {
+      "eval": "startButton.elt.focus(); window.__startHadFocus = document.activeElement === startButton.elt;"
+    },
+    {
+      "key": "Enter"
+    },
+    {
+      "eval": "window.__keyboardStarted = __startHadFocus && gamestage === 1 && state === \"title\" && counter3 === 3;"
+    },
+    {
       "click": "#switch_ble0"
     },
     {
@@ -46,6 +55,10 @@
     {
       "expr": "player.x!==200",
       "message": "Sensor input must move the player"
+    },
+    {
+      "expr": "__keyboardStarted",
+      "message": "Focused START GAME must start with Enter before any Bluetooth connection"
     }
   ],
   "screenshots": [
@@ -53,7 +66,7 @@
     12000
   ],
   "notes": [
-    "Selector: #switch_ble0; connection starts countdown automatically.",
+    "Selectors: #switch_ble0 and native START GAME button; verify keyboard start before connecting, then run the original sensor scenario.",
     "Positions are game-world state only. Scenario uses normalized acceleration through the actual SDK, no keyboard movement."
   ]
 }

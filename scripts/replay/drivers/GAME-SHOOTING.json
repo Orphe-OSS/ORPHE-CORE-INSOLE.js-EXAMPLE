@@ -21,6 +21,9 @@
       "advance": 100
     },
     {
+      "eval": "window.__missilesAtGameOver = null; window.__missileDrawsAfterOver = 0; const originalGameOver = gameOver; gameOver = function () { originalGameOver(); __missilesAtGameOver = JSON.stringify(missiles); }; const originalMissileDisplay = Missile.prototype.display; Missile.prototype.display = function () { if (isGameOver) __missileDrawsAfterOver++; return originalMissileDisplay.call(this); };"
+    },
+    {
       "click": "#switch_ble0"
     },
     {
@@ -37,6 +40,13 @@
         8000,
         30000
       ]
+    },
+    {
+      "name": "ended-missiles",
+      "expr": "({atGameOver:__missilesAtGameOver === null ? null : JSON.parse(__missilesAtGameOver).length,remaining:missiles.length,drawsAfterOver:__missileDrawsAfterOver})",
+      "at": [
+        30000
+      ]
     }
   ],
   "assertions": [
@@ -45,8 +55,12 @@
       "message": "Reach game-over result after sensor play"
     },
     {
-      "expr": "missiles.length>0",
+      "expr": "__firedDuringPlay",
       "message": "Sensor acceleration must create missiles"
+    },
+    {
+      "expr": "__missilesAtGameOver !== null && JSON.stringify(missiles) === __missilesAtGameOver && __missileDrawsAfterOver === 0",
+      "message": "Continued sensor packets must neither add, move nor draw missiles after game over"
     }
   ],
   "screenshots": [
@@ -55,6 +69,13 @@
   ],
   "notes": [
     "Selector: #switch_ble0; the game starts on page load.",
-    "Game-world x is observed as sensor-driven movement, not canvas/layout geometry. No canvas hash."
+    "Game-world x is observed as sensor-driven movement, not canvas/layout geometry. No canvas hash.",
+    "Observe missiles at the natural game-over boundary; keep the original 30-second sensor scenario running afterward."
+  ],
+  "actions": [
+    {
+      "at": 8000,
+      "eval": "window.__firedDuringPlay = !isGameOver && missiles.length > 0;"
+    }
   ]
 }
