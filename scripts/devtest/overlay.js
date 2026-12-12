@@ -17,7 +17,13 @@
   var LEGACY = !SDK && !!LegacyOrphe;
   var ALIAS = { 'GAME-UDON': 'UDON' };
   var STORE_KEY = 'devtest.v1.' + PAGE + (LEGACY ? '.legacy' : '');
-  var t0 = Date.now();
+  var boot = window.__devtestBoot;
+  var t0 = boot ? boot.start : Date.now();
+  var SESSION = boot ? boot.session : Date.now().toString(36) + Math.random().toString(36).slice(2);
+  var sequence = 0, leavingPage = false;
+  var observedResults = [], resultCounts = Object.create(null);
+  var config = window.__devtestConfig || {};
+  function stored(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 
   // ---------------------------------------------------------------- devices
   var devices = [];   // { ble, slot, kind, name, fw, fwName, state, connects, disconnects, reconnects, lost, samples, hz, history, errors, beginType, mode }
@@ -25,11 +31,42 @@
     for (var i = 0; i < devices.length; i++) if (devices[i].ble === ble) return devices[i];
     return null;
   }
-  function kindOf(ble) {
-    var k = ble && ble.profile && ble.profile.kind;
-    if (k === 'core' || k === 'insole') return k;
-    var name = ble && ble.transport && ble.transport.device && ble.transport.device.name;
-    return name && /^INS/.test(name) ? 'insole' : (name ? 'core' : '?');
+  function kindOfName(name) {
+    if (/^INS/i.test(name || '')) return 'insole';
+    if (/^CR-[23]/i.test(name || '')) return 'core';
+    return '?';
+  }
+  var remoteMetadata = {}, metadataChannel;
+  function directMetadata(ble) {
+    var dev = ble.transport && ble.transport.device;
+    if (!dev || !dev.name || ble.sharedBridgeRole === 'secondary') return null;
+    return { slot: ble.id, name: dev.name, firmware: ble.firmware || null, mode: ble.profile && ble.profile.streaming_mode,
+      connected: ble.connectionState === 'connected', at: Date.now(), source: SESSION };
+  }
+  function publishMetadata() {
+    if (!metadataChannel) return;
+    devices.forEach(function (r) {
+      var meta = directMetadata(r.ble);
+      if (meta && r.ble.sharedBridgeRole === 'primary') metadataChannel.postMessage({ meta: meta });
+    });
+  }
+  try {
+    metadataChannel = new BroadcastChannel('orphe-devtest-metadata-v1');
+    metadataChannel.onmessage = function (event) {
+      var msg = event.data || {};
+      if (msg.request) publishMetadata();
+      if (msg.meta && msg.meta.source !== SESSION) remoteMetadata[msg.meta.slot] = msg.meta;
+    };
+    metadataChannel.postMessage({ request: true });
+    setInterval(publishMetadata, 2000);
+  } catch (e) { /* Direct devices remain observable without cross-tab metadata. */ }
+  function metadataFor(ble) {
+    var direct = directMetadata(ble);
+    if (direct) return direct;
+    if (ble.sharedBridgeRole !== 'secondary') return null;
+    var primary = devices.find(function (r) { return r.ble.id === ble.id && r.ble.sharedBridgeRole === 'primary'; });
+    var meta = primary ? directMetadata(primary.ble) : remoteMetadata[ble.id];
+    return meta && meta.connected && Date.now() - meta.at < 15000 ? meta : null;
   }
   function track(ble, type, options) {
     var r = recordOf(ble);
@@ -71,19 +108,24 @@
       if (r.state === 'disconnected' && !r.awaitReconnect && r.samples > 0) { r.disconnects++; r.awaitReconnect = true; }
       return refreshRates(r);
     }
-    r.kind = kindOf(ble);
-    var dev = ble.transport && ble.transport.device;
-    if (dev && dev.name) r.name = dev.name;
-    var fw = ble.firmware;
+    var meta = metadataFor(ble);
+    r.role = ble.sharedBridgeRole || 'direct';
+    r.metadataSource = meta ? (ble.sharedBridgeRole === 'secondary' ? (meta.source === SESSION ? 'local-primary' : 'devtest-primary') : 'direct') : 'unavailable';
+    if (meta) r.metadataObservedAt = meta.at;
+    if (meta && meta.name) r.name = meta.name;
+    r.kind = kindOfName(r.name);
+    var fw = meta && meta.firmware;
+    if (meta && !fw) { r.fw = null; r.fwName = null; }
     if (fw) {
-      var d = String(fw.releaseDate);
-      r.fw = d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6, 8);
+      var d = String(fw.releaseDate || '');
+      r.fw = /^\d{8}$/.test(d) ? d.slice(0, 4) + '.' + d.slice(4, 6) + '.' + d.slice(6, 8) : null;
       r.fwName = fw.name;
     }
-    if (ble.profile && ble.profile.streaming_mode) r.mode = ble.profile.streaming_mode;
+    if (meta && meta.mode) r.mode = meta.mode;
+    else if (ble.profile && ble.profile.streaming_mode) r.mode = ble.profile.streaming_mode;
     var st = ble.connectionState;
     if (st) r.state = st;
-    if (ble.sharedBridgeRole === 'secondary') r.state = 'secondary';
+    if (ble.sharedBridgeRole === 'secondary') r.state = meta ? 'secondary' : 'secondary (metadata unavailable)';
     refreshRates(r);
   }
   function refreshRates(r) {
@@ -101,20 +143,27 @@
       r.lossPct10s = dp + dl > 0 ? Math.round(1000 * dl / (dp + dl)) / 10 : null;
     }
   }
-  if (SDK && SDK.OrpheCoreInsole && SDK.OrpheCoreInsole.prototype && !SDK.OrpheCoreInsole.prototype.__devtestWrapped) {
-    var proto = SDK.OrpheCoreInsole.prototype;
-    var begin = proto.begin;
-    proto.begin = function (type, options) {
-      var r = track(this, type, options);
-      var p = begin.apply(this, arguments);
-      Promise.resolve(p).then(function () { r.connects++; refresh(r); }, function (e) {
-        var m = e && (e.message || e.name);
-        if (m && !/cancel|chooser/i.test(m)) { r.errors.push('begin: ' + String(m).slice(0, 200)); }
-      });
-      return p;
-    };
-    proto.__devtestWrapped = true;
+  function installSdkObserver() {
+    SDK = window.OrpheCoreInsoleJS || SDK;
+    if (SDK && SDK.OrpheCoreInsole && SDK.OrpheCoreInsole.prototype && !SDK.OrpheCoreInsole.prototype.__devtestWrapped) {
+      var proto = SDK.OrpheCoreInsole.prototype;
+      var begin = proto.begin;
+      proto.begin = function (type, options) {
+        var r = track(this, type, options);
+        var p;
+        try { p = begin.apply(this, arguments); } catch (e) { r.errors.push('begin: ' + String(e.message || e).slice(0, 200)); throw e; }
+        Promise.resolve(p).then(function () { r.connects++; refresh(r); publishMetadata(); if (boot) boot.pulse(); autosave('connected'); }, function (e) {
+          r.state = e && e.name === 'NotFoundError' ? 'cancelled' : 'failed';
+          var m = e && (e.message || e.name);
+          if (m && !/cancel|chooser/i.test(m)) { r.errors.push('begin: ' + String(m).slice(0, 200)); }
+        });
+        return p;
+      };
+      proto.__devtestWrapped = true;
+    }
   }
+  installSdkObserver();
+  document.addEventListener('load', installSdkObserver, true);
   // ORPHE-CORE.js（旧 SDK）: 同じ記録を取り、旧版と新版を同じ条件で比べられるようにする
   if (LEGACY && !LegacyOrphe.prototype.__devtestWrapped) {
     var op = LegacyOrphe.prototype;
@@ -160,20 +209,8 @@
   }
 
   // ---------------------------------------------------------------- page errors
-  var errors = [];
-  function addError(msg) {
-    msg = String(msg || '').slice(0, 300);
-    if (!msg || /GL Driver|ResizeObserver loop/.test(msg)) return;
-    errors.push({ t: Math.round((Date.now() - t0) / 1000), msg: msg });
-    if (errors.length > 50) errors.shift();
-  }
-  window.addEventListener('error', function (e) { addError((e.message || 'error') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); });
-  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; addError('unhandled: ' + (r && (r.message || r.name) || r)); });
-  var origError = console.error;
-  console.error = function () {
-    try { addError(Array.prototype.map.call(arguments, function (a) { return a && a.message ? a.message : String(a); }).join(' ')); } catch (e) { /* ignore */ }
-    return origError.apply(console, arguments);
-  };
+  var errors = boot ? boot.errors : [];
+  if (!boot) window.addEventListener('error', function (e) { errors.push({ msg: String(e.message).slice(0, 300) }); });
 
   // ---------------------------------------------------------------- per-page checklist and live metrics
   var num = function (v, d) { return typeof v === 'number' && isFinite(v) ? +v.toFixed(d === undefined ? 2 : d) : v; };
@@ -445,31 +482,33 @@
   // ---------------------------------------------------------------- saved manual state
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) { saved = {}; }
+  if (!saved || typeof saved !== 'object') saved = {};
   var manual = saved.manual || {};   // id -> { ok: true|false, note }
   var note = saved.note || '';
-  var tester = saved.tester || localStorage.getItem('devtest.tester') || 'Yuya Kikukawa';
+  var tester = saved.tester || stored('devtest.tester') || '';
   function persist() { try { localStorage.setItem(STORE_KEY, JSON.stringify({ manual: manual, note: note, tester: tester })); localStorage.setItem('devtest.tester', tester); } catch (e) { /* ignore */ } }
 
   // ---------------------------------------------------------------- panel
-  var css = '#devtest{position:fixed;left:8px;bottom:8px;z-index:2147483646;width:360px;max-height:70vh;overflow:auto;background:rgba(10,14,28,.94);color:#e8eefc;' +
+  var css = '#devtest{position:fixed;left:8px;bottom:8px;z-index:2147483646;width:min(520px,calc(100vw - 16px));max-height:70vh;overflow:auto;background:rgba(10,14,28,.94);color:#e8eefc;' +
     'font:12px/1.45 system-ui,-apple-system,"Hiragino Sans",sans-serif;border:1px solid #3a4a7a;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.5)}' +
     '#devtest.min{width:auto;max-height:none;overflow:visible}#devtest.min .dt-body{display:none}' +
     '#devtest .dt-head{display:flex;gap:6px;align-items:center;padding:6px 8px;background:#1a2547;border-radius:10px 10px 0 0;cursor:move;user-select:none}' +
-    '#devtest.min .dt-head{border-radius:10px}#devtest .dt-head b{flex:1}#devtest button{font:inherit;color:#fff;background:#2c3d73;border:1px solid #4a5f9e;border-radius:6px;padding:2px 8px;cursor:pointer}' +
+    '#devtest.min .dt-head{border-radius:10px}#devtest .dt-head b{flex:1}#devtest button{font:inherit;color:#fff;background:#2c3d73;border:1px solid #4a5f9e;border-radius:6px;padding:2px 8px;min-height:44px;min-width:44px;cursor:pointer}' +
     '#devtest button.on-ok{background:#1f7a3a;border-color:#2fbf5c}#devtest button.on-ng{background:#8a2230;border-color:#e0485e}' +
     '#devtest .dt-body{padding:6px 8px}#devtest table{width:100%;border-collapse:collapse;margin:2px 0 6px}#devtest td,#devtest th{padding:1px 3px;border-bottom:1px solid #2a3558;text-align:left;font-weight:normal;white-space:nowrap}' +
     '#devtest th{color:#8fa6d6}#devtest .ok{color:#5be08a}#devtest .ng{color:#ff6b80}#devtest .na{color:#8fa6d6}#devtest .row{display:flex;gap:4px;align-items:flex-start;margin:3px 0}' +
     '#devtest .row span{flex:1}#devtest textarea,#devtest input{width:100%;box-sizing:border-box;background:#0d1530;color:#e8eefc;border:1px solid #3a4a7a;border-radius:6px;font:inherit;padding:3px}' +
     '#devtest .sec{margin:6px 0 2px;color:#9fc0ff;font-weight:600}#devtest pre{margin:0;white-space:pre-wrap;word-break:break-all;color:#c9d6f5;font-size:11px}#devtest .msg{color:#ffd34d}';
+  css += '#devtest :focus-visible{outline:2px solid #22e3ff;outline-offset:2px}#devtest .dt-table{overflow:auto}#devtest table{display:table}#devtest thead{display:table-header-group}#devtest tbody{display:table-row-group}#devtest tr{display:table-row}#devtest td,#devtest th{display:table-cell}#devtest td:before{content:none}#devtest textarea{min-height:0}#devtest input{min-height:44px}#devtest .na,#devtest th{color:#c9d4ea}#devtest .dt-head{flex-wrap:wrap}#devtest .dt-head b{overflow-wrap:anywhere}';
   var style = document.createElement('style'); style.textContent = css;
   var box = document.createElement('div'); box.id = 'devtest';
-  if (localStorage.getItem('devtest.min') === '1') box.className = 'min';
+  if (stored('devtest.min') === '1') box.className = 'min';
   box.innerHTML = '<div class="dt-head"><b>実機テスト · ' + PAGE + (LEGACY ? '（旧 SDK）' : '') + '</b><button data-act="save" title="結果を保存（serve.py の結果フォルダへ）">保存</button>' +
-    '<button data-act="report" title="これまでの結果">一覧</button><button data-act="min">_</button></div><div class="dt-body">' +
-    '<div class="sec">デバイス（自動）</div><table><thead><tr><th>#</th><th>種別</th><th>名前</th><th>FW</th><th>状態</th><th>Hz</th><th>欠損%<br><small>10s/累計</small></th><th>切/再</th></tr></thead><tbody data-ref="dev"></tbody></table>' +
+    '<button data-act="index" title="フォルダから探す">探す</button><button data-act="report" title="これまでの結果">一覧</button><button data-act="min" aria-label="パネルを開閉 / Toggle panel">_</button></div><div class="dt-body">' +
+    '<div class="sec">デバイス（自動）</div><div class="dt-table" tabindex="0" role="region" aria-label="デバイス / Devices"><table><thead><tr><th>#</th><th>種別</th><th>名前</th><th>FW</th><th>状態</th><th>Hz</th><th>欠損%<br><small>10s/累計</small></th><th>切/再</th></tr></thead><tbody data-ref="dev"></tbody></table></div>' +
     '<div class="sec">自動チェック</div><div data-ref="auto"></div><div class="sec">手で確かめる</div><div data-ref="manual"></div>' +
-    '<div class="sec">メモ（気づいたこと・症状）</div><textarea data-ref="note" rows="2"></textarea>' +
-    '<div class="row"><span>確認者</span><input data-ref="tester" style="width:60%"></div>' +
+    '<label class="sec" for="dt-note">メモ（気づいたこと・症状）</label><textarea id="dt-note" data-ref="note" rows="2"></textarea>' +
+    '<div class="row"><label for="dt-tester">確認者</label><input id="dt-tester" data-ref="tester" style="width:60%"></div>' +
     '<div class="sec">ゲームの値</div><pre data-ref="metrics"></pre><div class="msg" data-ref="msg"></div></div>';
   function mount() {
     if (!document.body) return setTimeout(mount, 50);
@@ -494,7 +533,8 @@
     });
     box.querySelector('.dt-head').addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.act === 'min') { box.classList.toggle('min'); localStorage.setItem('devtest.min', box.classList.contains('min') ? '1' : '0'); }
+      if (b.dataset.act === 'min') { box.classList.toggle('min'); try { localStorage.setItem('devtest.min', box.classList.contains('min') ? '1' : '0'); } catch (e) {} }
+      if (b.dataset.act === 'index') window.open('/__devtest/', 'devtest-index');
       if (b.dataset.act === 'report') window.open('/__devtest/report.html', 'devtest-report');
       if (b.dataset.act === 'save') save();
     });
@@ -536,14 +576,15 @@
     var m = null; try { m = cfg.metrics(); } catch (e) { m = { error: String(e) }; }
     var sdkSrc = Array.prototype.map.call(document.scripts, function (s) { return s.src; }).filter(function (s) { return /orphe-core-insole\.js(\?|$)/.test(s); })[0] || null;
     return {
+      session: SESSION, sessionStart: localIso(new Date(t0)), sequence: ++sequence, performance: boot ? boot.performance() : {}, results: playResults(),
       page: ALIAS[PAGE] || PAGE, sourcePage: PAGE, legacySdk: LEGACY, url: location.pathname + location.search, savedAt: localIso(new Date()), tester: tester, note: note,
       sdk: LEGACY ? 'ORPHE-CORE.js (legacy)' : (sdkSrc ? (sdkSrc.match(/@(v[\d.]+)/) || [null, sdkSrc])[1] : null),
-      devices: devices.filter(function (r) { return r.connects > 0 || r.samples > 0; }).map(function (r) {
-        return { slot: r.slot, kind: r.kind, model: model(r), name: r.name, fw: r.fw, fwName: r.fwName, mode: r.mode, beginType: r.beginType, state: r.state, peakHz: r.peakHz,
+      devices: devices.map(function (r) {
+        return { slot: r.slot, role: r.role || 'direct', metadataSource: r.metadataSource, metadataObservedAt: r.metadataObservedAt, kind: r.kind, model: model(r), name: r.name, fw: r.fw, fwName: r.fwName, mode: r.mode, beginType: r.beginType, state: r.state, peakHz: r.peakHz,
           samples: r.samples, packets: r.packets, lost: r.lost, lostPackets: r.lostFrames, lossPct: r.lossPct, connects: r.connects, disconnects: r.disconnects, reconnects: r.reconnects, reconnectFailed: r.reconnectFailed, errors: r.errors.slice(-5) };
       }),
-      auto: autoChecks(), manual: cfg.manual.map(function (x) { var st = manual[x[0]]; return { id: x[0], label: x[1], ok: st ? st.ok : null }; }),
-      metrics: m, errors: errors.slice(-20), userAgent: navigator.userAgent, minutesOnPage: Math.round((Date.now() - t0) / 6000) / 10,
+      auto: autoChecks(), manual: cfg.manual.map(function (x) { var st = manual[x[0]]; return { id: x[0], label: x[1], ok: st ? st.ok : null, checkedAt: st ? st.at : null, carriedOver: !!st && (!st.at || Date.parse(st.at) < t0) }; }),
+      metrics: m, errors: errors.slice(-20), errorCount: boot ? boot.errorCount : errors.length, userAgent: navigator.userAgent, minutesOnPage: Math.round((Date.now() - t0) / 6000) / 10,
     };
   }
   function localIso(d) {
@@ -552,18 +593,67 @@
     return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) +
       sign + p(Math.floor(Math.abs(off) / 60)) + ':' + p(Math.abs(off) % 60);
   }
-  function save() {
-    var msg = box.querySelector('[data-ref="msg"]');
-    var body = JSON.stringify(snapshot());
-    var btn = box.querySelector('button[data-act="save"]');
-    fetch('/__devtest/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body }).then(function (r) { return r.json(); }).then(function (j) {
-      msg.textContent = '保存しました: ' + j.file.split('/').pop();
-      btn.textContent = '保存済み ✓'; btn.classList.add('on-ok');
-      setTimeout(function () { btn.textContent = '保存'; btn.classList.remove('on-ok'); }, 2500);
-    }).catch(function (e) {
-      msg.textContent = '保存できませんでした（serve.py で開いていますか？）: ' + e;
+  function playResults() {
+    try {
+      var site = window.OrpheSite;
+      var rows = site && typeof site.history === 'function' ? site.history() : [];
+      var tag = document.querySelector('script[data-page][src*="site-kit.js"]');
+      var game = String(tag && tag.dataset.page || PAGE).toLowerCase();
+      var counts = Object.create(null);
+      rows.filter(function (r) { return r && r.at >= t0 && String(r.game).toLowerCase() === game; }).forEach(function (r) {
+        var key = JSON.stringify(r); counts[key] = (counts[key] || 0) + 1;
+        if (counts[key] > (resultCounts[key] || 0)) observedResults.push(JSON.parse(key));
+      });
+      Object.keys(counts).forEach(function (key) { resultCounts[key] = Math.max(counts[key], resultCounts[key] || 0); });
+      return observedResults.slice().sort(function (a, b) { return b.at - a.at; });
+    } catch (e) { return observedResults.slice(); }
+  }
+  function eligible(s) { return s.devices.length || s.errors.length || s.results.length; }
+  function send(s, leaving) {
+    var body = JSON.stringify(s);
+    if (leaving && navigator.sendBeacon && navigator.sendBeacon('/__devtest/save', new Blob([body], { type: 'application/json' }))) return Promise.resolve({ queued: true });
+    return fetch('/__devtest/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body, keepalive: !!leaving }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
     });
   }
-  window.__devtest = { devices: devices, errors: errors, snapshot: snapshot, save: save };
+  function save() {
+    var s = snapshot(); s.autosave = false; s.reason = 'manual';
+    return send(s).then(function (j) { message('保存しました: ' + j.file.split('/').pop()); return j; }).catch(function (e) { message('保存できませんでした: ' + e.message); });
+  }
+  function message(text) { var el = box.querySelector('[data-ref="msg"]'); if (el) el.textContent = text; }
+  function autosave(reason) {
+    if (config.autosave === false) return false;
+    var s;
+    try { s = snapshot(); } catch (e) { message('自動保存できませんでした: ' + e.message); return false; }
+    if (!eligible(s)) return false;
+    s.autosave = true; s.reason = reason;
+    send(s, leavingPage || document.hidden || reason === 'pagehide' || reason === 'hidden').then(function (j) {
+      message(j.queued ? '自動保存を送信しました（終了時）' : '自動保存しました · ' + new Date().toLocaleTimeString());
+    }).catch(function (e) { message('自動保存できませんでした: ' + e.message); });
+    return true;
+  }
+  function observeResults() {
+    var site = window.OrpheSite;
+    if (!site || typeof site.result !== 'function' || site.result.__devtestObserved) return;
+    var original = site.result;
+    function observed() {
+      var value = original.apply(this, arguments);
+      // A game's pagehide listener can emit quit after our pagehide snapshot.
+      try { playResults(); autosave('result'); } catch (e) { /* Never change game behavior. */ }
+      return value;
+    }
+    observed.__devtestObserved = true;
+    try { site.result = observed; } catch (e) { /* Poll history when the API is readonly. */ }
+  }
+  observeResults();
+  document.addEventListener('load', observeResults, true);
+  document.addEventListener('DOMContentLoaded', observeResults);
+  window.addEventListener('pagehide', function () { leavingPage = true; autosave('pagehide'); });
+  window.addEventListener('pageshow', function () { leavingPage = false; });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) autosave('hidden'); });
+  setInterval(function () { autosave('interval'); }, 20000);
+  window.__devtest = { devices: devices, errors: errors, snapshot: snapshot, save: save, autosave: autosave, playResults: playResults };
   mount();
+  message(config.autosave === false ? '自動保存 OFF · 保存ボタンで記録します' : '自動保存 ON · 20秒ごと／タブを隠すと保存します');
 })();

@@ -92,6 +92,8 @@ legend, .filter-label { display: block; color: var(--soft); font-size: 12px; mar
 .no-device { position: absolute; bottom: 10px; left: 10px; border-radius: 4px; padding: 2px 8px; font-size: 11px; color: var(--lime); background: #04060fee; }
 .empty, .error { padding: 48px 24px; border: 1px solid var(--line); text-align: center; border-radius: 12px; margin-top: 24px; }
 .empty button, .error button { margin-top: 16px; }
+.empty { overflow-wrap: anywhere; }
+.empty p { max-width: 64ch; margin: 12px auto; }
 .primary { background: var(--grad); color: var(--bg); border: 0; font-weight: 800; display: inline-flex; justify-content: center; align-items: center; gap: 18px; border-radius: 6px; min-height: 52px; padding: 12px 24px; }
 .primary:hover { color: var(--bg); filter: brightness(1.08); }
 .site-footer { padding: 32px 0 40px; border-top: 1px solid var(--line); }

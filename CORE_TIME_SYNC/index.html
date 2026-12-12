@@ -60,6 +60,8 @@
     <script src="../assets/js/bootstrap.bundle.min.js"></script>
     <script>
         buildCoreToolkit(document.getElementById('toolkit_placeholder'), 'CORE 01', 0, 'SENSOR_VALUES', { autoReconnect: false, useSharedBridge: false });
+        // This page needs acceleration; step-only notifications cannot supply that display.
+        document.querySelector('#select_notify0 option[value="STEP_ANALYSIS"]').remove();
         // Keep all measurements on the toolkit's public device object.
         var core = cores[0];
         // DateTime reads can start a scan; only the toolkit may initiate a connection.

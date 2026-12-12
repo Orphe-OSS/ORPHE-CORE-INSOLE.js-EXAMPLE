@@ -42,7 +42,7 @@
   "assertions": [
     {
       "expr": "lastShotTime>0",
-      "message": "Raw sensor pulses must fire lasers"
+      "message": "Hand-scale sensor impulses must fire lasers"
     },
     {
       "expr": "isGameOver",
@@ -63,9 +63,9 @@
   ],
   "notes": [
     "Selectors: #switch_ble0; observed #final-score. No bot mode, keyboard firing or page function calls.",
-    "The acc listener uses normalized values with threshold 1.5; this scenario intentionally uses three-axis 16 G boundary pulses to exercise firing, not realistic hand input.",
+    "Synthetic recorded-like 100 Hz hand input: smooth 160 ms impulses, peak resultant 2.2 G, 0.8 s spacing, modest two-axis tilt. This is authored input, not a physical-device recording. Firing uses converted_acc in G; the old normalized trigger required >24 G at range 16.",
     "Game-world player coordinates prove sensor steering; no CSS/layout probes.",
-    "Final-score and saved-result assertions cover the previously observed 304 vs 305 mismatch. Sensor scenario unchanged.",
+    "Final-score and saved-result assertions are retained to guard score consistency with the new hand-motion scenario.",
     "initSource turns the SDK site module on without analytics: off the official site it is disabled and keeps no result history, which the saved-result assertion reads."
   ]
 }
