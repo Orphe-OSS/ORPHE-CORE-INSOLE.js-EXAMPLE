@@ -1,0 +1,905 @@
+{
+  "schemaVersion": 1,
+  "reviewMethod": "Main application source, HTML, README and both viewport screenshots read. Vendor source is inventoried/hashed, not audited for correctness. No physical-device result claimed.",
+  "lanes": [
+    {
+      "id": 1,
+      "name": "Hurdle / Sprint",
+      "reason": "同じ接続とレースUIをまとめます。",
+      "examples": [
+        "GAME-HURDLE",
+        "GAME-HURDLE-VS",
+        "GAME-HURDLE-2D-VS",
+        "GAME-HURDLE-400M-VS",
+        "GAME-HURDLE-VS-advance",
+        "GAME-SPRINT-100M-VS"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Sensor foundations",
+      "reason": "表・canvas・チャートと説明の整理をまとめます。",
+      "examples": [
+        "LIGHT",
+        "VISUALIZE",
+        "AIRWALKER",
+        "CORETOOLKIT-STARTER",
+        "PRONATION",
+        "WORKSHOP_07"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Action / orientation",
+      "reason": "姿勢操作、画面内HUD、設定パネルをまとめます。",
+      "examples": [
+        "GAME-PINGPONG",
+        "GAME-PK",
+        "GAME-SHOOTING",
+        "GAME-SHOOTING2",
+        "GAME-MARIO",
+        "GESTURE-DEMO"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Rhythm / sound",
+      "reason": "音の開始・スコア・接続待ちの共通UIをまとめます。",
+      "examples": [
+        "MOVEYOURFEET",
+        "drum_test",
+        "GAME-DDR",
+        "GAME-BOXING",
+        "GAME-RHYTHM",
+        "ORPHE-PIANO"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Special tools",
+      "reason": "外部機材と書込みを伴う高リスク例は5件に抑えます。",
+      "examples": [
+        "POSE",
+        "OH1",
+        "p5.ORPHE.FSR_visualise_0327_submit",
+        "CORE_TIME_SYNC",
+        "SENSOR-CALIBRATION"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "race",
+      "pattern": "足の衝撃/足上げ → converted_acc大きさ + 相対pitch → 加速/跳躍",
+      "representatives": [
+        "GAME-HURDLE-VS"
+      ],
+      "examples": [
+        "GAME-HURDLE",
+        "GAME-HURDLE-VS",
+        "GAME-HURDLE-2D-VS",
+        "GAME-HURDLE-400M-VS",
+        "GAME-HURDLE-VS-advance"
+      ],
+      "limits": "2Dの両者完走、soloの両足合算、400mの長時間挙動はreplayで各例を比較。"
+    },
+    {
+      "id": "z-step",
+      "pattern": "足の上下 → converted_acc.z → 上下状態遷移/step",
+      "representatives": [
+        "GAME-SPRINT-100M-VS"
+      ],
+      "examples": [
+        "GAME-SPRINT-100M-VS"
+      ],
+      "limits": "eulerは表示のみ。raceグループと別の実機ミニ試験。"
+    },
+    {
+      "id": "orientation",
+      "pattern": "回転 → euler → パドル/星の位置",
+      "representatives": [
+        "GAME-PINGPONG"
+      ],
+      "examples": [
+        "GAME-PINGPONG",
+        "GAME-RHYTHM"
+      ],
+      "limits": "2台受信、角度軸の供給を代表。Rhythmの30秒判定/独自接続はreplayで別に確認。"
+    },
+    {
+      "id": "raw-action",
+      "pattern": "傾き/振り → euler + 正規化acc → 移動/射撃/ジャンプ",
+      "representatives": [
+        "GAME-PINGPONG",
+        "MOVEYOURFEET"
+      ],
+      "examples": [
+        "GAME-SHOOTING",
+        "GAME-SHOOTING2",
+        "GAME-MARIO"
+      ],
+      "limits": "2代表の組合せで角度と正規化acc経路のみを覆う。中立姿勢/閾値/衝突は各例のreplay必須。"
+    },
+    {
+      "id": "raw-window",
+      "pattern": "足/手の反復 → 正規化acc（drumはeulerも）→ 差分/RMS/DFT/活動窓",
+      "representatives": [
+        "MOVEYOURFEET",
+        "GAME-PINGPONG"
+      ],
+      "examples": [
+        "MOVEYOURFEET",
+        "AIRWALKER",
+        "WORKSHOP_07",
+        "drum_test"
+      ],
+      "limits": "窓の長さ/音の選択/DFTの数学は同一ではない。各例の記録入力比較が必要。"
+    },
+    {
+      "id": "converted-impact",
+      "pattern": "衝撃と姿勢 → converted_acc/converted_gyro/euler → ピーク・分類・威力",
+      "representatives": [
+        "GAME-BOXING",
+        "SENSOR-CALIBRATION"
+      ],
+      "examples": [
+        "GAME-BOXING",
+        "GAME-PK",
+        "GESTURE-DEMO"
+      ],
+      "limits": "BOXINGは手、CALIBRATIONは靴で記録。PK/GESTUREの実環境認識精度は代理合格にしない。"
+    },
+    {
+      "id": "telemetry",
+      "pattern": "静止/回転/歩行 → センサー + 歩容イベント → 数値/図",
+      "representatives": [
+        "CORETOOLKIT-STARTER"
+      ],
+      "examples": [
+        "CORETOOLKIT-STARTER",
+        "VISUALIZE",
+        "PRONATION"
+      ],
+      "limits": "VISUALIZEのINSOLE/press/混在は対象外。delta等がFWから出なければ未確認。"
+    },
+    {
+      "id": "gait-direction",
+      "pattern": "前後/内外のステップ → gait.direction + lr → 4レーン",
+      "representatives": [
+        "GAME-DDR"
+      ],
+      "examples": [
+        "GAME-DDR"
+      ],
+      "limits": "左右設定と方向の一致を実機で確認。"
+    },
+    {
+      "id": "instrument",
+      "pattern": "歩行/衝撃/姿勢 → gait/steps_number + IMU → シーン・音・LED",
+      "representatives": [
+        "ORPHE-PIANO"
+      ],
+      "examples": [
+        "ORPHE-PIANO"
+      ],
+      "limits": "楽器であり固定終了なし。連続音とLEDの観察が必要。"
+    },
+    {
+      "id": "range-record",
+      "pattern": "記録操作/靴の動き → IMU/歩容 + setRange → JSON記録",
+      "representatives": [
+        "SENSOR-CALIBRATION"
+      ],
+      "examples": [
+        "SENSOR-CALIBRATION"
+      ],
+      "limits": "FW別レンジ適合と長時間の欠損は1分記録だけで保証できない。"
+    },
+    {
+      "id": "led",
+      "pattern": "UI操作 → setLED/setLEDBrightness → 実LED",
+      "representatives": [
+        "LIGHT"
+      ],
+      "examples": [
+        "LIGHT"
+      ],
+      "limits": "Brightnessは既知README記載と現在の挙動を照合。"
+    },
+    {
+      "id": "clock",
+      "pattern": "時刻取得/補正 → readDateTime/syncTime → DateTime読書き",
+      "representatives": [
+        "CORE_TIME_SYNC"
+      ],
+      "examples": [
+        "CORE_TIME_SYNC"
+      ],
+      "limits": "時刻精度の認証試験ではない。"
+    },
+    {
+      "id": "camera",
+      "pattern": "カメラ + CORE歩容 → MediaPipe / analysis → 重ね表示",
+      "representatives": [
+        "POSE"
+      ],
+      "examples": [
+        "POSE"
+      ],
+      "limits": "CORE側だけtelemetry代表。カメラ本試験は別機材/権限で追加。"
+    },
+    {
+      "id": "heart",
+      "pattern": "外部心拍BLE + CORE → BlueJelly / IMU → 数値",
+      "representatives": [
+        "OH1"
+      ],
+      "examples": [
+        "OH1"
+      ],
+      "limits": "COREだけでは心拍センサーを検証できない。"
+    },
+    {
+      "id": "special-fsr",
+      "pattern": "専用4ch入力 → quatに符号化 → 圧力図/音量",
+      "representatives": [
+        "p5.ORPHE.FSR_visualise_0327_submit"
+      ],
+      "examples": [
+        "p5.ORPHE.FSR_visualise_0327_submit"
+      ],
+      "limits": "仕様/FW/機材が未確認。通常COREやINSOLEで代理合格にしない。"
+    }
+  ],
+  "worstUI": [
+    {
+      "example": "p5.ORPHE.FSR_visualise_0327_submit",
+      "issue": "通常タブが白紙になります。window.nameによる別窓処理でbodyを隠しています。",
+      "shots": [
+        "audit-p5.ORPHE.FSR_visualise_0327_submit-desktop.png",
+        "audit-p5.ORPHE.FSR_visualise_0327_submit-mobile.png"
+      ]
+    },
+    {
+      "example": "POSE",
+      "issue": "カメラ拒否でalertが停止し、抑制しても内容がほぼ白紙です。deps.jsの404もあります。",
+      "shots": [
+        "audit-POSE-desktop.png",
+        "audit-POSE-mobile.png"
+      ]
+    },
+    {
+      "example": "GAME-PK",
+      "issue": "携帯で説明/操作列が細く、canvasが横に張り出してスケールが崩れます。",
+      "shots": [
+        "audit-GAME-PK-mobile.png"
+      ]
+    },
+    {
+      "example": "MOVEYOURFEET",
+      "issue": "携帯でも1440pxのレイアウトとなり、接続操作と遊び方が極小です。",
+      "shots": [
+        "audit-MOVEYOURFEET-mobile.png"
+      ]
+    },
+    {
+      "example": "PRONATION",
+      "issue": "携帯で左右のNORMAL/数値が重なります。未接続の0値にもNORMALと出ます。",
+      "shots": [
+        "audit-PRONATION-mobile.png"
+      ]
+    },
+    {
+      "example": "GAME-HURDLE",
+      "issue": "携帯の開始層に距離・タイマーが重なります。",
+      "shots": [
+        "audit-GAME-HURDLE-mobile.png"
+      ]
+    },
+    {
+      "example": "GESTURE-DEMO",
+      "issue": "接続欄が大きな空箱に見え、携帯で状態ラベル同士が詰まります。",
+      "shots": [
+        "audit-GESTURE-DEMO-desktop.png",
+        "audit-GESTURE-DEMO-mobile.png"
+      ]
+    },
+    {
+      "example": "VISUALIZE",
+      "issue": "暗い背景に灰色の軸/凡例があり、空のチャートが接続手順なしで並びます。",
+      "shots": [
+        "audit-VISUALIZE-desktop.png",
+        "audit-VISUALIZE-mobile.png"
+      ]
+    },
+    {
+      "example": "GAME-RHYTHM",
+      "issue": "ボタンを押す前から接続中と表示し、何を待っているのか不明です。携帯では縮小されます。",
+      "shots": [
+        "audit-GAME-RHYTHM-desktop.png",
+        "audit-GAME-RHYTHM-mobile.png"
+      ]
+    },
+    {
+      "example": "SENSOR-CALIBRATION",
+      "issue": "携帯でも2列を維持し約990px幅から縮小。記録ボタンより細かな設定が先に出ます。",
+      "shots": [
+        "audit-SENSOR-CALIBRATION-mobile.png"
+      ]
+    }
+  ],
+  "examples": {
+    "LIGHT": {
+      "summary": "2枠のLED操作パネルです。",
+      "input": "ボタン/スライダー → commands.setLED / setLEDBrightness",
+      "devices": "ORPHE CORE 1–2台。手元でLEDを見る用途です。",
+      "connect": "独自チェックボックス → bles[id].begin()。通知型は省略（参照SDKのcoreProfile既定はSTEP_ANALYSIS）。",
+      "probes": "bles / slider0, slider1 / btnradio0…11",
+      "end": "終了はありません。LED操作をゲーム結果にしません。",
+      "fallback": "操作部は表示されますがLED確認には実機が必要です。",
+      "ui": [
+        "英語のみでOFF/01…05の意味が書かれていません。",
+        "接続トグルと番号ボタンが小さく、一覧ボタンがロゴに重なります。",
+        "接続完了を待たず操作を有効化しています（コード確認）。"
+      ],
+      "reason": "begin省略とLED書き込みはセンサー入力ゲームで代用できません。READMEのBrightness不具合記載は現状の実機確認が必要です。",
+      "evidence": [
+        "LIGHT/sketch.js:1-59",
+        "LIGHT/index.html:30-146",
+        "LIGHT/README.md"
+      ],
+      "todo": [
+        "LED Brightnessの現在の動作と使用FWを実機で確認してください。"
+      ]
+    },
+    "VISUALIZE": {
+      "summary": "2スロットのセンサーチャートです。",
+      "input": "静止/回転/動作 → acc, gyro, quat, euler（INSOLEはpress）→ ChartFeed → チャート",
+      "devices": "CORE/INSOLEを各スロットで選択、最大2台です。",
+      "connect": "buildDeviceSlot、初期INSOLE。COREはSENSOR_VALUES、INSOLE streamingMode 4。",
+      "probes": "slots / feeds[id].*.pending,count / Chart datasets",
+      "end": "終了はありません。継続モニターです。",
+      "fallback": "チャートの枠のみ。合成データ用操作はありません。",
+      "ui": [
+        "凡例と軸文字が暗く小さく見えます。",
+        "未接続でも空チャートが長く並び、接続手順が画面にありません。"
+      ],
+      "reason": "統合例です。catalogのbothをCORE専用と誤読しないよう明記します。",
+      "evidence": [
+        "VISUALIZE/sketch.js:1-215",
+        "VISUALIZE/README.md",
+        "assets/js/device-slot.js"
+      ],
+      "todo": [
+        "INSOLEの圧力/混在/左右並べ替えはCORE2台では確認できません。"
+      ]
+    },
+    "AIRWALKER": {
+      "summary": "活動量・独自歩数・履歴のダッシュボードです。",
+      "input": "accの差分と時間窓/ピーク → 活動量とsteps。steps_numberも購読",
+      "devices": "CORE ×1、足の動き。",
+      "connect": "CoreToolkit 01 / SENSOR_VALUES。切断でalert後にページ再読み込み。",
+      "probes": "steps / acc_count / is_active / timestamp / #p_activity / #td_steps",
+      "end": "固定終了なし。saveWorkoutで履歴を更新します。",
+      "fallback": "計器と履歴UIのみ。",
+      "ui": [
+        "設定値のThreshold/Intervalなどに説明がありません。",
+        "スマホで数値カードが縦に長く、接続UIが小さいです。"
+      ],
+      "reason": "steps_number購読があっても接続型はSENSOR_VALUESです。独自歩数をFW歩数と同一視しません。",
+      "evidence": [
+        "AIRWALKER/sketch.js:195-299",
+        "AIRWALKER/index.html"
+      ],
+      "todo": []
+    },
+    "POSE": {
+      "summary": "カメラ骨格推定とCORE計測を併記する実験ページです。",
+      "input": "カメラ → MediaPipe Pose。CORE → STEP_ANALYSIS / quat, foot_angle, pronation, gait, stride",
+      "devices": "CORE最大2台とカメラ。足に装着して歩容指標を観察する用途です。",
+      "connect": "独自トグルとconnect/reset/LED操作。begin省略/明示STEP_ANALYSISの2経路。",
+      "probes": "bones/pose描画、bles、姿勢/歩容数値のDOM",
+      "end": "固定終了なし。",
+      "fallback": "カメラだけの経路はありますが、このbridgeでは権限拒否でした。",
+      "ui": [
+        "初回はカメラ拒否alertでbridgeが停止しました。",
+        "alertだけを抑制した画像ではほぼ白紙、アイコンだけで接続操作が説明されません。",
+        "POSE/deps.js が404。"
+      ],
+      "reason": "COREデータとMediaPipeの独立した入力があります。カメラ拒否の初回失敗を保存し、alert抑制で画面だけを撮影しました。",
+      "evidence": [
+        "POSE/sketch.js:1-450",
+        "POSE/index.html",
+        "POSE/README.md"
+      ],
+      "todo": [
+        "カメラ許可環境でPoseモデル取得と映像を追加確認してください。"
+      ]
+    },
+    "OH1": {
+      "summary": "外部BLE心拍計とCOREの値を並べます。",
+      "input": "心拍BLE characteristic → bpm。CORE acc/quat/stride → 数値",
+      "devices": "CORE 1–2台と外部BLE心拍センサー。",
+      "connect": "OH1 Connect → BlueJelly.startNotify(UUID1)、CORE2枠はCoreToolkit既定の複合通知。",
+      "probes": "oh1 / #bpm / #status_oh1 / #acc0,1 / #quat0,1 / #stride0,1",
+      "end": "固定終了なし。",
+      "fallback": "空の数値表示のみ。",
+      "ui": [
+        "スマホでも3列が並び接続ラベルが折り返します。",
+        "心拍計が別途必要なことや接続順の説明が画面にありません。"
+      ],
+      "reason": "心拍入力はOrpheCoreInsoleではなくBlueJellyです。CORE代表試験で心拍を合格にできません。",
+      "evidence": [
+        "OH1/sketch.js:1-56",
+        "OH1/README.md"
+      ],
+      "todo": [
+        "外部BLE心拍センサーの用意と心拍表示の確認が必要です。"
+      ]
+    },
+    "CORETOOLKIT-STARTER": {
+      "summary": "接続と全種の値表示を学ぶテンプレートです。",
+      "input": "回転/足踏み → quat,euler,delta,gyro,converted_acc,gait,stride,foot_angle,pronation,landing_impact → 2列の表",
+      "devices": "CORE ×2、回転は手元、歩容値は両靴。",
+      "connect": "CoreToolkit 01/02 / STEP_ANALYSIS_AND_SENSOR_VALUES。",
+      "probes": "bles / センサー表のsq,el,sd,svg,sva,gait,stride,pronation各id",
+      "end": "固定終了なし。",
+      "fallback": "創作canvasの案内と表だけ。",
+      "ui": [
+        "英語の長い説明で初心者の次の一手がありません。",
+        "スマホのcanvas案内文が右で切れ、データ表が極小になります。"
+      ],
+      "reason": "多数の動的idを使います。タグだけから必須DOMを減らさず2スロット分を保持します。",
+      "evidence": [
+        "CORETOOLKIT-STARTER/sketch.js:1-143",
+        "CORETOOLKIT-STARTER/index.html"
+      ],
+      "todo": []
+    },
+    "PRONATION": {
+      "summary": "直近5回の足の傾きと平均を表示します。",
+      "input": "pronation.y → 5回移動平均 → 足画像と分類",
+      "devices": "CORE ×2、両靴。",
+      "connect": "CoreToolkit 01/02 / STEP_ANALYSIS_AND_SENSOR_VALUES。",
+      "probes": "pronations / ave_pronations / states / #pronation0_y, #pronation1_y",
+      "end": "固定終了なし。",
+      "fallback": "0値の足図のみ。",
+      "ui": [
+        "未接続でもNORMALと表示されます。",
+        "スマホで左右のNORMALと数値が重なり、図の端も切れています。",
+        "説明は英語の専門用語中心です。"
+      ],
+      "reason": "判定表示はこの例の閾値による分類です。医療的正常性の確認ではありません。",
+      "evidence": [
+        "PRONATION/sketch.js:1-180",
+        "PRONATION/index.html"
+      ],
+      "todo": []
+    },
+    "MOVEYOURFEET": {
+      "summary": "10秒間の動き量を集計する2台のエクササイズです。",
+      "input": "acc.xyzの連続差分の絶対値合計 → totalMovement → 10秒後の評価",
+      "devices": "CORE ×2、両足。",
+      "connect": "CoreToolkit 01/02 / SENSOR_VALUES。connectedIds.size === 2 で準備。",
+      "probes": "gamepar / gameActive / totalMovement / ltm / previousAcc / connectedIds",
+      "end": "scripts.js endGame()。gameActive=false、gamepar=2に移る地点で1回。",
+      "fallback": "接続待ち。キーボードでセンサー動作を代用する経路なし。",
+      "ui": [
+        "携帯幅ではレイアウト幅1440pxのまま全体が小さく縮みます。",
+        "接続待ち画面が大きく、操作の説明はその下です。"
+      ],
+      "reason": "片方の再接続だけで2台と見なさないconnectedIdsの判定を保持します。",
+      "evidence": [
+        "MOVEYOURFEET/scripts.js:1-141",
+        "MOVEYOURFEET/sketch.js:1-220"
+      ],
+      "todo": []
+    },
+    "WORKSHOP_07": {
+      "summary": "加速度を使うDFT/周波数の教材です。",
+      "input": "acc.x → 400値窓 → dft() → 波形とスペクトル",
+      "devices": "CORE ×1、手で周期的に動かします。",
+      "connect": "CoreToolkit 01 / SENSOR_VALUES。",
+      "probes": "acc_x.length / powers / sineWave（生成されますがセンサー代替入力ではない）",
+      "end": "固定終了なし。",
+      "fallback": "合成正弦波を生成するコードはありますが表示入力acc_xへは入れません。",
+      "ui": [
+        "Hello, CoreToolkit.jsという見出しだけで目的と動かし方がありません。",
+        "viewport指定がなく、携帯では灰色canvasと文字が小さく縮みます。"
+      ],
+      "reason": "コメントに複合通知例がありますが有効な呼び出しはSENSOR_VALUESです。",
+      "evidence": [
+        "WORKSHOP_07/index.html:40-152"
+      ],
+      "todo": []
+    },
+    "GAME-PINGPONG": {
+      "summary": "2人で傾きによりパドルを動かすゲームです。",
+      "input": "euler.pitch → パドル位置。両方のeuler到着 → readyDeviceIds",
+      "devices": "CORE ×2、1人1台を手に持って回します。",
+      "connect": "CoreToolkit 01/02 / STEP_ANALYSIS_AND_SENSOR_VALUES。2台の受信を待ちます。",
+      "probes": "gamestage / leftScore / rightScore / gameStarted / readyDeviceIds / countdownEndsAt",
+      "end": "sketch.js: leftScore/rightScore >= maxScore → gamestage=2（draw内のshowWinMessage繰返し位置に多重hookしない）。",
+      "fallback": "操作用キーボードの代替経路はありません。",
+      "ui": [
+        "携帯で約1182px幅が縮小され、設定スライダーと説明が非常に小さくなります。",
+        "DEVICE LOADINGという表示は接続ボタンを押す前から出ます。"
+      ],
+      "reason": "接続回数ではなくeuler受信で準備が決まり、切断時stopGameForDisconnectで止まります。",
+      "evidence": [
+        "GAME-PINGPONG/index.html:93-218",
+        "GAME-PINGPONG/sketch.js:1-260",
+        "GAME-PINGPONG/sketch.js:451-461"
+      ],
+      "todo": []
+    },
+    "p5.ORPHE.FSR_visualise_0327_submit": {
+      "summary": "4chのFSR値を図と音量に変換する専用デモです。",
+      "input": "quat.w/x/y/z を圧力left/toe/right/heelとして読む → 円/音量",
+      "devices": "コード上CORE ×2。通常COREや通常INSOLEとの適合は未確認です。",
+      "connect": "CoreToolkit既定複合通知。window.nameがORPHE-CORE以外なら別窓を開き元のbodyをhiddenにします。",
+      "probes": "fsr / osc_volume / #quatw0…#quatz1 / #fsr_total0,1",
+      "end": "固定終了なし。",
+      "fallback": "専用の圧力入力はありません。",
+      "ui": [
+        "通常の初期タブは全面白紙です（body.hidden）。",
+        "固定800×640 canvas、viewportなし。"
+      ],
+      "reason": "quatを圧力として読む独自FW/入力仕様が必要です。INSOLEのpress APIデモと同じグループにしません。",
+      "evidence": [
+        "p5.ORPHE.FSR_visualise_0327_submit/sketch.js:32-120",
+        "p5.ORPHE.FSR_visualise_0327_submit/index.html"
+      ],
+      "todo": [
+        "専用FSR機材・データ符号化・FWの仕様を確認してください。"
+      ]
+    },
+    "drum_test": {
+      "summary": "動きの軸と向きで打楽器を鳴らします。",
+      "input": "正規化accの20値RMS + euler符号 + 500ms抑制 → 音選択",
+      "devices": "CORE ×2、足または手（画面の説明）。",
+      "connect": "CoreToolkit 01/02 / SENSOR_VALUES。接続回数を2と比較、onStartNotifyでloop。",
+      "probes": "gamepar / connectedDevices / acc_rms / euler_vals / gesture / lastGestureTime",
+      "end": "連続楽器、終了なし。",
+      "fallback": "a–qキーで音。センサー選別の検証にはならない。",
+      "ui": [
+        "viewportなしで携帯の文字・接続スイッチが極小になります。",
+        "英語だけの長い説明がcanvasの下です。"
+      ],
+      "reason": "接続カウントはSetではなく加算です。再接続の重複は既存リスクとしてreplayと実機記録に残します。",
+      "evidence": [
+        "drum_test/scripts.js:1-220",
+        "drum_test/index.html"
+      ],
+      "todo": []
+    },
+    "CORE_TIME_SYNC": {
+      "summary": "COREの日時読み出しと同期を試すツールです。",
+      "input": "converted_acc表示 + readDateTime / syncTime({samples:3})",
+      "devices": "CORE ×1、机上。",
+      "connect": "「通知を有効化」→ core.begin(SENSOR_VALUES)。時刻操作は別ボタン。",
+      "probes": "core / #acc / #timestamp / #result",
+      "end": "同期完了は操作結果です。ゲーム結果はありません。",
+      "fallback": "ボタン/説明だけ。",
+      "ui": [
+        "viewportなし。携帯でボタンと説明が小さくなります。",
+        "接続前にも時刻取得と補正を押せ、手順/エラー表示が不足します。"
+      ],
+      "reason": "時刻を書き込む独立したSDK経路です。LED/ゲームの試験では代替できません。",
+      "evidence": [
+        "CORE_TIME_SYNC/index.html:12-70"
+      ],
+      "todo": []
+    },
+    "GAME-HURDLE": {
+      "summary": "足の動きで走るハードルゲームです。",
+      "input": "converted_accの大きさ → 加速、初回euler.pitchを基準にした変化 → ジャンプ",
+      "devices": "CORE ×2。1人の両靴。",
+      "connect": "CoreToolkit / STEP_ANALYSIS_AND_SENSOR_VALUES。VSはforceDeviceSelectionで別機材を選びます。",
+      "probes": "state / speed / dist / hits / basePitch / window.devices",
+      "end": "state=finishへ移る完走処理（index.html:1233）。#finish-layer表示開始で1回。",
+      "fallback": "←加速、→ジャンプ、Escリセット。",
+      "ui": [
+        "携帯でスタート層に距離・タイマーが重なります。",
+        "開始前の表示文字が背景に埋もれます。"
+      ],
+      "reason": "同一の2台でも両足を1人に合算します。VSの1台1人とは入力の割当が違います。",
+      "evidence": [
+        "GAME-HURDLE/index.html"
+      ],
+      "todo": []
+    },
+    "GAME-HURDLE-VS": {
+      "summary": "足の動きで走るハードルゲームです。",
+      "input": "converted_accの大きさ → 加速、初回euler.pitchを基準にした変化 → ジャンプ",
+      "devices": "CORE ×2。1人1台の靴、2人分（1人でも左右スロットを個別試験できます）。",
+      "connect": "CoreToolkit / STEP_ANALYSIS_AND_SENSOR_VALUES。VSはforceDeviceSelectionで別機材を選びます。",
+      "probes": "gameState / player1,player2（s, v, finishTime等）/ firstFinisher / basePitch / window.devices",
+      "end": "gameState=finish（最初の完走） / showFinishScreen()。draw/loopごとには送らない。",
+      "fallback": "P1: →加速/↑ジャンプ、P2: D加速/Wジャンプ、Escリセット。",
+      "ui": [
+        "スマホでは接続説明が長く、ゲームの操作開始が画面下へ押し出されます。",
+        "左右の小さなゲーム画面ではHUDが密集します。"
+      ],
+      "reason": "入力は同じ族でも距離・描画・勝敗ルールは各ファイルで異なります。スクリプトの統合はしません。",
+      "evidence": [
+        "GAME-HURDLE-VS/index.html"
+      ],
+      "todo": []
+    },
+    "GAME-HURDLE-2D-VS": {
+      "summary": "足の動きで走るハードルゲームです。",
+      "input": "converted_accの大きさ → 加速、初回euler.pitchを基準にした変化 → ジャンプ",
+      "devices": "CORE ×2。1人1台の靴、2人分（1人でも左右スロットを個別試験できます）。",
+      "connect": "CoreToolkit / STEP_ANALYSIS_AND_SENSOR_VALUES。VSはforceDeviceSelectionで別機材を選びます。",
+      "probes": "gameState / player1,player2（s, v, finishTime等）/ firstFinisher / basePitch / window.devices",
+      "end": "gameState=finished（両者完走） / showFinishScreen()。draw/loopごとには送らない。",
+      "fallback": "P1: →加速/↑ジャンプ、P2: D加速/Wジャンプ、Escリセット。",
+      "ui": [
+        "スマホでは接続説明が長く、ゲームの操作開始が画面下へ押し出されます。",
+        "左右の小さなゲーム画面ではHUDが密集します。"
+      ],
+      "reason": "2D版は両者完走を待ちます。他のVS版の先着終了とは異なります。",
+      "evidence": [
+        "GAME-HURDLE-2D-VS/index.html"
+      ],
+      "todo": []
+    },
+    "GAME-HURDLE-400M-VS": {
+      "summary": "足の動きで走るハードルゲームです。",
+      "input": "converted_accの大きさ → 加速、初回euler.pitchを基準にした変化 → ジャンプ",
+      "devices": "CORE ×2。1人1台の靴、2人分（1人でも左右スロットを個別試験できます）。",
+      "connect": "CoreToolkit / STEP_ANALYSIS_AND_SENSOR_VALUES。VSはforceDeviceSelectionで別機材を選びます。",
+      "probes": "gameState / player1,player2（s, v, finishTime等）/ firstFinisher / basePitch / window.devices",
+      "end": "gameState=finish（最初の完走） / showFinishScreen()。draw/loopごとには送らない。",
+      "fallback": "P1: →加速/↑ジャンプ、P2: D加速/Wジャンプ、Escリセット。",
+      "ui": [
+        "スマホでは接続説明が長く、ゲームの操作開始が画面下へ押し出されます。",
+        "左右の小さなゲーム画面ではHUDが密集します。"
+      ],
+      "reason": "入力は同じ族でも距離・描画・勝敗ルールは各ファイルで異なります。スクリプトの統合はしません。",
+      "evidence": [
+        "GAME-HURDLE-400M-VS/index.html"
+      ],
+      "todo": []
+    },
+    "GAME-HURDLE-VS-advance": {
+      "summary": "足の動きで走るハードルゲームです。",
+      "input": "converted_accの大きさ → 加速、初回euler.pitchを基準にした変化 → ジャンプ",
+      "devices": "CORE ×2。1人1台の靴、2人分（1人でも左右スロットを個別試験できます）。",
+      "connect": "CoreToolkit / STEP_ANALYSIS_AND_SENSOR_VALUES。VSはforceDeviceSelectionで別機材を選びます。",
+      "probes": "gameState / player1,player2（s, v, finishTime等）/ firstFinisher / basePitch / window.devices",
+      "end": "gameState=finish（最初の完走） / showFinishScreen()。draw/loopごとには送らない。",
+      "fallback": "P1: →加速/↑ジャンプ、P2: D加速/Wジャンプ、Escリセット。",
+      "ui": [
+        "スマホでは接続説明が長く、ゲームの操作開始が画面下へ押し出されます。",
+        "左右の小さなゲーム画面ではHUDが密集します。"
+      ],
+      "reason": "入力は同じ族でも距離・描画・勝敗ルールは各ファイルで異なります。スクリプトの統合はしません。",
+      "evidence": [
+        "GAME-HURDLE-VS-advance/index.html"
+      ],
+      "todo": []
+    },
+    "GAME-SPRINT-100M-VS": {
+      "summary": "Z軸の足踏みで進む2人の100m走です。",
+      "input": "converted_acc.z → updateAccelZ()の上下状態/閾値 → step。eulerは表示だけ",
+      "devices": "CORE ×2、1人1台を靴に装着。",
+      "connect": "CoreToolkit P1/P2 / STEP_ANALYSIS_AND_SENSOR_VALUES / forceDeviceSelection。",
+      "probes": "gameState / player1,2.stepCount,motionState / firstFinisher / window.devices",
+      "end": "gameState=finish / showFinishScreen、最初の完走。",
+      "fallback": "P1は←/→交互、P2はW/E交互、Esc。",
+      "ui": [
+        "携帯で2列の閾値スライダーが窮屈になり、レイアウト幅が566pxになります。",
+        "開始画面より先に詳細調整UIが大きく表示されます。"
+      ],
+      "reason": "見た目はHURDLE族でも入力はZの状態遷移です。ハードルの大きさ閾値と同じと扱いません。",
+      "evidence": [
+        "GAME-SPRINT-100M-VS/index.html:498-570",
+        "GAME-SPRINT-100M-VS/index.html:1507-1524"
+      ],
+      "todo": []
+    },
+    "GAME-DDR": {
+      "summary": "歩容の方向を4レーンに対応させるリズムゲームです。",
+      "input": "gait.direction + device_information.lr → directionToLane → 判定/score",
+      "devices": "CORE ×2、左右の靴。",
+      "connect": "CoreToolkit 01/02 / STEP_ANALYSIS。左右設定を参照。",
+      "probes": "window.game / gameState / playerManager.score,combo,maxCombo / chartManager",
+      "end": "main.js endGame() → gameOverとgetResults()。quitとの区別は呼出元を確認。",
+      "fallback": "矢印キー、Start/Retry/Quit。",
+      "ui": [
+        "viewportなしで携帯では全体が980pxから縮小されます。",
+        "レーンと矢印が暗く、説明と設定が長く続きます。"
+      ],
+      "reason": "加速度閾値ではなくFWの歩容方向を使うため、実機で左右と方向を確認する代表にします。",
+      "evidence": [
+        "GAME-DDR/main.js:151-239",
+        "GAME-DDR/main.js:538-586",
+        "GAME-DDR/game/player.js:1-55"
+      ],
+      "todo": []
+    },
+    "GAME-PK": {
+      "summary": "足の振りと姿勢で5本のシュートを行います。",
+      "input": "converted_accのピークとeuler → 記録窓 → 威力/方向 → kick",
+      "devices": "CORE ×1、靴。",
+      "connect": "CoreToolkit 01 / STEP_ANALYSIS_AND_SENSOR_VALUES / forceDeviceSelection。",
+      "probes": "window.game.state.phase,shotsRemaining,goalsScored / currentSensorData / isRecording",
+      "end": "game_3d.js gameOver() → phase=gameover / showResultScreen。各シュートのresultとは分ける。",
+      "fallback": "マウスのドラッグ/リリース。Spaceは次のシュート、Rはreset。キーボードだけの照準はありません。",
+      "ui": [
+        "携帯で説明列が非常に細く、ゲームcanvasが横に張り出します。",
+        "開始の説明層とcanvasの比率が崩れています。"
+      ],
+      "reason": "converted_accと時間窓で足のキックを読む独自ロジックです。BOXINGは共通データ経路のみ代替し、足の認識精度は別です。",
+      "evidence": [
+        "GAME-PK/index.html:695-790",
+        "GAME-PK/game_3d.js:404-411",
+        "GAME-PK/game_3d.js:765-814"
+      ],
+      "todo": []
+    },
+    "GAME-SHOOTING2": {
+      "summary": "傾きと加速度で移動・射撃する3Dゲームです。",
+      "input": "euler−初回姿勢 → 照準/移動、正規化accの大きさ → shoot",
+      "devices": "CORE ×1、手に持つ操作（画面はtilt/tap）。",
+      "connect": "CoreToolkit 01 / SENSOR_VALUES。",
+      "probes": "score / isGameOver / coreEuler / coreNeutralEuler / botMode",
+      "end": "gameOver()先頭のisGameOverガード後。restartGame()でリセット。",
+      "fallback": "矢印・Space、Cで基準姿勢、Bでbot。",
+      "ui": [
+        "携帯ではスコア/接続が左上に極小表示されます。",
+        "日本語の遊び方がなく、開始前からゲームが進みます。"
+      ],
+      "reason": "GAME-SHOOTINGと似ていますが基準姿勢補正・射撃間隔・3Dの固有条件があります。",
+      "evidence": [
+        "GAME-SHOOTING2/main.js:158-215",
+        "GAME-SHOOTING2/main.js:815-850"
+      ],
+      "todo": []
+    },
+    "GAME-MARIO": {
+      "summary": "傾きと振りで移動/ジャンプする2Dアクションです。",
+      "input": "正規化acc + euler.pitch → 前進/ジャンプ、pitch保持 → 後退",
+      "devices": "CORE ×1、靴。",
+      "connect": "CoreToolkit 01 / SENSOR_VALUES。1台の入力準備で開始可。",
+      "probes": "gamestage / state / score / hiScore / player / isGameInputReady",
+      "end": "gameOver() → gamestage=2。ゴール側のstate遷移も個別に確認。",
+      "fallback": "Start Game without device、矢印キー。",
+      "ui": [
+        "携帯では固定レイアウト全体が縮小され、設定値が読みにくいです。",
+        "ゲーム中と設定の文字に凝縮書体が多用されています。"
+      ],
+      "reason": "フォルダ名に関わらず表示はORPHE CORE 2D ACTION。必要台数は現在のコードで1台です。",
+      "evidence": [
+        "GAME-MARIO/index.html:170-227",
+        "GAME-MARIO/sketch.js:407-474",
+        "GAME-MARIO/sketch.js:1169-1244"
+      ],
+      "todo": []
+    },
+    "GAME-SHOOTING": {
+      "summary": "傾きで左右移動し、加速度で射撃します。",
+      "input": "euler.roll → player.move、正規化acc大きさ → missiles",
+      "devices": "CORE ×1、手持ち。",
+      "connect": "CoreToolkit 01 / SENSOR_VALUES。",
+      "probes": "isGameOver / player / missiles / enemies",
+      "end": "gameOver() → isGameOver=true。draw()の結果表示で多重送信しない。",
+      "fallback": "←/→で移動、Mで射撃。",
+      "ui": [
+        "携帯では自機が初期画面の下にあり、ゲーム全体が見えません。",
+        "接続スイッチに接続の説明がなく、英語表示と日本語説明の切替もありません。"
+      ],
+      "reason": "射撃値はconverted_accではなくacc。GAME-PK/BOXINGの閾値を転用しません。",
+      "evidence": [
+        "GAME-SHOOTING/sketch.js:1-100",
+        "GAME-SHOOTING/index.html"
+      ],
+      "todo": []
+    },
+    "GESTURE-DEMO": {
+      "summary": "足の衝撃と傾きから3種類のジェスチャーを表示します。",
+      "input": "converted_accピーク + euler.pitch + converted_gyro（静止判定）→ toe/heel/stomp",
+      "devices": "CORE ×1、靴。",
+      "connect": "CoreToolkit / STEP_ANALYSIS_AND_SENSOR_VALUES、range { acc:16, gyro:2000 }。",
+      "probes": "IIFE内detectionCount,gestureHistory,dataRate。#detection-count / #data-rate / #gesture-name をプローブ。",
+      "end": "連続検出、ゲーム終了なし。検出イベントをresult扱いしない。",
+      "fallback": "無接続ではIDLE表示。キーボード代用なし。",
+      "ui": [
+        "接続欄が空白の大きな箱に見え、小さいチェックだけがあります。",
+        "携帯でConnection/Data Rate/Detectionsの表示が詰まっています。"
+      ],
+      "reason": "READMEのacc/gyro記述より実装のconverted_acc/converted_gyroを優先します。",
+      "evidence": [
+        "GESTURE-DEMO/gesture-detector.js:14-137",
+        "GESTURE-DEMO/gesture-detector.js:376-410",
+        "GESTURE-DEMO/index.html:343-350"
+      ],
+      "todo": []
+    },
+    "SENSOR-CALIBRATION": {
+      "summary": "値の記録と機器のレンジ設定を行うツールです。",
+      "input": "複数センサー/歩容イベント → 記録JSON。setRange → 機器設定",
+      "devices": "CORE ×1、記録対象に応じて靴/机上。",
+      "connect": "CoreToolkit / STEP_ANALYSIS_AND_SENSOR_VALUES。UIのnotifyType選択はコードの呼出しを要確認。",
+      "probes": "IIFE内recordings,isRecording,currentRecording / #recordings-list / deviceConfig",
+      "end": "記録停止は1記録の終了。ゲーム結果なし。",
+      "fallback": "無接続では記録できません。",
+      "ui": [
+        "携帯でも2列を保持し、約990px幅から縮小されます。",
+        "細かなレンジ設定が記録ボタンより先に出ます。"
+      ],
+      "reason": "converted/rawの両方を購読し、setRangeでデバイスに書きます。読み取り専用の代表では代替しません。",
+      "evidence": [
+        "SENSOR-CALIBRATION/recorder.js:150-180",
+        "SENSOR-CALIBRATION/recorder.js:271-445",
+        "SENSOR-CALIBRATION/index.html:732-745"
+      ],
+      "todo": [
+        "FW別のレンジ適合は実機記録に残してください。"
+      ]
+    },
+    "GAME-BOXING": {
+      "summary": "両手のパンチを譜面と照合するゲームです。",
+      "input": "converted_acc（Gを表示系へ変換）+ converted_gyro → 二段階閾値/ピーク → パンチ/score",
+      "devices": "CORE ×2、両手。",
+      "connect": "独自の左右接続ボタン、新OrpheCoreInsoleを生成してbegin(SENSOR_VALUES)。",
+      "probes": "window.boxingGame.gameState,score,combo / leftCore,rightCore",
+      "end": "BoxingGame.endGame()。結果alertを出す前で1回。",
+      "fallback": "無接続のまま10秒たつとgenerateDummyDataが50ms間隔で動きます。実機の入力とは区別します。",
+      "ui": [
+        "携帯で最小幅の影響により全体が680pxになり、ゲームより下の設定へ長くスクロールします。",
+        "ゲーム開始前に装着と手順が目立ちません。"
+      ],
+      "reason": "Toolkitを使わず左右別インスタンスを作る経路です。足の衝撃試験とは装着が違うので手持ち代表を残します。",
+      "evidence": [
+        "GAME-BOXING/js/game.js:510-590",
+        "GAME-BOXING/js/game.js:1236-1268",
+        "GAME-BOXING/js/game.js:1335-1380",
+        "GAME-BOXING/README.md"
+      ],
+      "todo": []
+    },
+    "GAME-RHYTHM": {
+      "summary": "傾きで星を動かす30秒のリズムゲームです。",
+      "input": "euler.roll → playerX → ノーツの重なりで自動判定。acc購読は何もしない",
+      "devices": "CORE ×1、手で傾けて確認できます（装着指定は未確認）。",
+      "connect": "独自connect → ble.begin(SENSOR_VALUES)。最初のeulerでREADY。",
+      "probes": "game_state / score / combo / maxCombo / notes / playerX",
+      "end": "GAME_DURATION経過 → state.GAME_CLEAR。Rでやり直し。",
+      "fallback": "Space判定とR再開はありますが最初のeulerが無いとREADYに進みません。",
+      "ui": [
+        "未操作でも「接続中」と表示され、接続待ちとの区別がありません。",
+        "Hello, ORPHE!という見出しと小さいconnectだけ。viewportもありません。"
+      ],
+      "reason": "accのハンドラは空です。足踏みの加速度リズムゲームと分類しません。",
+      "evidence": [
+        "GAME-RHYTHM/sketch.js:1-31",
+        "GAME-RHYTHM/sketch.js:118-165",
+        "GAME-RHYTHM/sketch.js:270-289"
+      ],
+      "todo": []
+    },
+    "ORPHE-PIANO": {
+      "summary": "歩数・衝撃・姿勢でシーンとピアノ音が変わる楽器です。",
+      "input": "steps_number/gait + converted_accの代替衝撃 + euler/gyro → STEP/KICK/進行値 → 音・LED",
+      "devices": "CORE ×2、両靴。片側だけの受信も個別に表示。",
+      "connect": "CoreToolkit 01/02 / STEP_ANALYSIS_AND_SENSOR_VALUES。Sound Onで音源を準備。",
+      "probes": "IIFE内footState、進行値、sceneは直接globalに公開されません。#stepReadout / #sceneReadout / #motion0,1 / #sceneMeterLabel のDOMを確認します。",
+      "end": "連続楽器です。シーン変化をゲーム終了と扱いません。",
+      "fallback": "Left/Rightテストボタン。ボタンはキーボードのTab/Enterでも押せます。矢印キー専用処理はありません。",
+      "ui": [
+        "白いロゴが淡い背景に埋もれ、薄い灰色の状態文字が読みにくいです。",
+        "携帯では音を開始する操作が描画面の下になります。"
+      ],
+      "reason": "歩容イベントの重複抑制と加速度代替、LEDが混在します。単純な音再生だけではセンサー経路を検証できません。",
+      "evidence": [
+        "ORPHE-PIANO/SPEC.md",
+        "ORPHE-PIANO/sketch.js:1012-1090",
+        "ORPHE-PIANO/sketch.js:1366-1375"
+      ],
+      "todo": []
+    }
+  }
+}

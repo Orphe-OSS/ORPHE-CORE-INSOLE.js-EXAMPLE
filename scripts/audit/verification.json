@@ -1,0 +1,52 @@
+{
+  "node": "v25.6.1",
+  "base": "76ba953793dbe8ba704b8e037a21654984b57887",
+  "commands": [
+    {
+      "command": "node --test scripts/guard/*.test.mjs scripts/audit/*.test.mjs",
+      "passed": 71,
+      "failed": 0,
+      "output": "✔ all 29 examples occur once in lanes and once in input groups (2.4775ms)\n✔ manual corrections include source evidence and reasons (0.3165ms)\n✔ lexical call extraction ignores comments and strings (0.869417ms)\n✔ nested templates do not invent SDK subscriptions (0.109583ms)\n✔ generated inventory has all files, source locations, screenshots and explicit unresolved DOM records (11.277292ms)\n✔ SDK subscriptions keep inline onclick modes and auxiliary test pages distinguishable (11.619208ms)\n✔ declarations include comma-separated state and destructured SDK globals (0.141208ms)\n✔ unchanged baseline passes every guard (16.503542ms)\n✔ line endings, indentation, trailing whitespace and blank lines are allowed (56.415542ms)\n✔ whitespace within a literal is NOT ignored (0.1905ms)\n✔ newline with ASI significance is NOT ignored (0.073958ms)\n✔ template string whitespace stays protected (0.073583ms)\n✔ inline threshold change rejected (0.46525ms)\n✔ external threshold or rule edit rejected (0.523958ms)\n✔ removed lines rejected even when remaining lines carry marker (0.8775ms)\n✔ marker alone does not authorize change (0.09375ms)\n✔ wrapped, additive site-kit statement accepted (54.477375ms)\n✔ a changed previously approved hook is not a pure addition (0.137459ms)\n✔ wrapped shell statement accepted (0.092709ms)\n✔ unsafe hooks rejected (assignment, nested call, arrow, unguarded, computed, template) (0.082709ms)\n✔ hook in multiline comment or string rejected (0.069708ms)\n✔ hook cannot steal unbraced if body (0.046541ms)\n✔ new hook-only inline block allowed (0.248416ms)\n✔ new unguarded inline block rejected (0.315792ms)\n✔ inline movement relative to HTML is allowed (0.171458ms)\n✔ synchronous script cannot cross an existing DOM anchor (0.231208ms)\n✔ new shell markup preserves synchronous script anchors (0.423083ms)\n✔ script reordering rejected (0.330625ms)\n✔ script URL protected (0.289584ms)\n✔ script defer protected (0.252667ms)\n✔ script async protected (0.285875ms)\n✔ script type protected (1.056ms)\n✔ script integrity protected (0.741833ms)\n✔ inline extraction to an external file rejected (0.970125ms)\n✔ shared external script edits are protected (0.377292ms)\n✔ import dependency scripts are protected (0.125417ms)\n✔ removed script rejected (0.164458ms)\n✔ new script carrying only a comment marker rejected (0.2515ms)\n✔ HTML parser respects comments, raw JS, and quoted > (0.03825ms)\n✔ ids cannot be removed or renamed (0.754625ms)\n✔ new duplicate id rejected (0.496625ms)\n✔ preexisting duplicate is baseline debt, not a new failure (0.479584ms)\n✔ referenced class protected (0.509708ms)\n✔ descendant and child selector relations protected (0.3765ms)\n✔ selector order matters even if target count unchanged (0.086875ms)\n✔ jQuery, p5 select and parent targets protected (0.631917ms)\n✔ form names and explicit values protected (1.066041ms)\n✔ implicit option values protected (0.437ms)\n✔ canvas/audio/image referenced kinds protected (1.019458ms)\n✔ inline handler removed, rewritten, or moved to different element kind rejected (1.020709ms)\n✔ new inline handler rejected (0.485917ms)\n✔ stylesheet crosses script boundary rejected (0.393292ms)\n✔ new stylesheet and shell classes allowed if existing anchors are preserved (0.302875ms)\n✔ complex selectors fail closed on structural changes (0.253ms)\n✔ base URL and meta redirects rejected (0.354625ms)\n✔ local script-loaded asset removed or renamed rejected (0.285458ms)\n✔ dynamic asset set protected without guessing names (0.126958ms)\n✔ shared assets and CSS font references protected (0.213708ms)\n✔ new third party URL inside a shared JSON asset rejected (0.167292ms)\n✔ new third party URL in HTML/CSS/script and protocol-relative URLs rejected (0.596875ms)\n✔ new javascript URL rejected (0.203875ms)\n✔ exact reviewed diff hash only; stale hash/reason/example do not waive (0.536875ms)\n✔ nested template literal indentation remains program data (0.081584ms)\n✔ hook cannot disable strict mode directive (0.035375ms)\n✔ hook inside for header is not a self-contained statement (55.612667ms)\n✔ unresolved dynamic selector fails closed on structural changes (0.567667ms)\n✔ dynamic id selector permits shell additions while retaining all baseline ids (0.259334ms)\n✔ new srcdoc cannot smuggle executable code (0.464875ms)\n✔ third party URL encoded in HTML attributes is still detected (0.255417ms)\n✔ new URL in a script-loaded JSON asset is protected (0.217291ms)\n✔ CLI: HEAD snapshot passes, deliberately broken scratch copy fails for all three reasons, then cleanup (609.709375ms)\nℹ tests 71\nℹ suites 0\nℹ pass 71\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 691.21425\n"
+    },
+    {
+      "command": "node scripts/guard/guard.mjs --base HEAD",
+      "examples": 29,
+      "exitCode": 0,
+      "output": "Base: `76ba953793dbe8ba704b8e037a21654984b57887`; head: working tree. A WAIVED result requires review of allow.json.\n\n| Example | scripts | dom | assets |\n|---|---|---|---|\n| LIGHT | PASS | PASS | PASS |\n| VISUALIZE | PASS | PASS | PASS |\n| AIRWALKER | PASS | PASS | PASS |\n| POSE | PASS | PASS | PASS |\n| OH1 | PASS | PASS | PASS |\n| CORETOOLKIT-STARTER | PASS | PASS | PASS |\n| PRONATION | PASS | PASS | PASS |\n| MOVEYOURFEET | PASS | PASS | PASS |\n| WORKSHOP_07 | PASS | PASS | PASS |\n| GAME-PINGPONG | PASS | PASS | PASS |\n| p5.ORPHE.FSR_visualise_0327_submit | PASS | PASS | PASS |\n| drum_test | PASS | PASS | PASS |\n| CORE_TIME_SYNC | PASS | PASS | PASS |\n| GAME-HURDLE | PASS | PASS | PASS |\n| GAME-HURDLE-VS | PASS | PASS | PASS |\n| GAME-DDR | PASS | PASS | PASS |\n| GAME-PK | PASS | PASS | PASS |\n| GAME-SHOOTING2 | PASS | PASS | PASS |\n| GAME-HURDLE-2D-VS | PASS | PASS | PASS |\n| GAME-HURDLE-400M-VS | PASS | PASS | PASS |\n| GAME-HURDLE-VS-advance | PASS | PASS | PASS |\n| GAME-MARIO | PASS | PASS | PASS |\n| GAME-SHOOTING | PASS | PASS | PASS |\n| GAME-SPRINT-100M-VS | PASS | PASS | PASS |\n| GESTURE-DEMO | PASS | PASS | PASS |\n| SENSOR-CALIBRATION | PASS | PASS | PASS |\n| GAME-BOXING | PASS | PASS | PASS |\n| GAME-RHYTHM | PASS | PASS | PASS |\n| ORPHE-PIANO | PASS | PASS | PASS |\n"
+    },
+    {
+      "command": "node scripts/audit/inventory.mjs (two consecutive generations)",
+      "deterministic": true,
+      "sha256": {
+        "scripts/audit/inventory.json": "b02f5210bd7e01a03458206fefc7232e7169cd4d922d4aa3aa8f3dc8e072b63d",
+        "docs/EXAMPLE-INVENTORY.md": "3817480fd4baa576ad31b7746a306bce0cfa4d2ee5c24164acc4cbf902ecae5d"
+      }
+    },
+    {
+      "command": "node scripts/check-links.mjs",
+      "exitCode": 0,
+      "output": "OK"
+    },
+    {
+      "command": "node scripts/check-syntax.mjs",
+      "exitCode": 0,
+      "output": "OK (230 scripts)"
+    },
+    {
+      "command": "node --check for every scripts/audit/*.mjs, scripts/guard/*.mjs, and scripts/devtest/overlay.js",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "realDevicesTested": false,
+  "replayExecuted": false,
+  "notes": [
+    "Screenshots and logs: screenshots.json (29 main pages, desktop/mobile).",
+    "Overlay display verification: overlay-runs.json (14 pages).",
+    "Integration test creates a deliberately broken temporary snapshot, checks all three guard diagnoses, and removes it in finally.",
+    "Executed with the installed Node version above; Node 22 was not separately available/tested."
+  ]
+}

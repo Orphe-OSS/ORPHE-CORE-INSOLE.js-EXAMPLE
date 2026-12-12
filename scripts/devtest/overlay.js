@@ -178,6 +178,148 @@
   // ---------------------------------------------------------------- per-page checklist and live metrics
   var num = function (v, d) { return typeof v === 'number' && isFinite(v) ? +v.toFixed(d === undefined ? 2 : d) : v; };
   var PAGES = {
+    // Presentation-update representatives. Manual checks supplement transport metrics; they do not certify sibling games.
+    'GAME-HURDLE-VS': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['race-slots', '1台ずつ接続し、P1/P2の入力が独立している'],
+        ['race-run', '足踏みで加速し、止めると入力が止まる（基準版と比較）'],
+        ['race-jump', 'つま先を上げると対応する走者だけが跳ぶ'],
+        ['race-finish', '完走→結果→リトライで距離・タイマーがリセットする'],
+        ['race-reconnect', '片側を切断し、再接続後に入力が二重にならない'],
+      ],
+      metrics: function () { return null; },
+    },
+    'GAME-SPRINT-100M-VS': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['sprint-independent', 'P1/P2それぞれのZ値と足踏み回数が独立して変わる'],
+        ['sprint-cycle', '上げる→戻すの1周期を数え、静止中に連続加算しない'],
+        ['sprint-finish', '100m完走→結果→リトライで記録をリセットできる'],
+      ],
+      metrics: function () { return null; },
+    },
+    'CORETOOLKIT-STARTER': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['starter-two', '01/02に別々のCOREを接続できる'],
+        ['starter-motion', '各COREを回すと対応するquat/euler/gyro/acc表が変わる'],
+        ['starter-walk', '両靴で歩くとgait/stride/foot_angle/pronation/landing_impact表に値が届く'],
+        ['starter-delta', 'deltaの受信可否を確認し、出ない場合は未確認とメモする'],
+        ['starter-reconnect', '切断→再接続後に表の更新が戻る'],
+      ],
+      metrics: function () { return null; },
+    },
+    'MOVEYOURFEET': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['move-gate', '1台だけでは開始せず、2台の接続後に開始する'],
+        ['move-quiet', '静止した10秒と動かした10秒で動き量・結果が区別される'],
+        ['move-independent', '左右を別々に動かしたとき、両方の入力が反映される'],
+        ['move-retry', '再試行でタイマーと集計がリセットされ、入力が二重にならない'],
+      ],
+      metrics: function () { return null; },
+    },
+    'GAME-PINGPONG': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['legacy-pp-ready', '2台のデータ受信がそろってからカウントダウンできる'],
+        ['legacy-pp-pitch', '各COREを前後に傾けると対応するパドルだけ動く'],
+        ['legacy-pp-end', '3点の結果が表示され、リトライで両得点が0になる'],
+        ['legacy-pp-drop', '片方の切断で接続待ちへ戻り、再接続後に再開できる'],
+      ],
+      metrics: function () { return null; },
+    },
+    'GAME-BOXING': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['boxing-real', '左右のCOREが接続済みで、無接続時の自動ダミー入力ではない'],
+        ['boxing-independent', '片手ずつのパンチが対応する左右の波形と判定だけに出る'],
+        ['boxing-quiet', '静止中にパンチ数が増え続けない'],
+        ['boxing-end', '初級の開始→判定→終了の結果を確認できる'],
+        ['boxing-reset', 'リセット後に点数・コンボが戻り、接続したまま再開できる'],
+      ],
+      metrics: function () { return null; },
+    },
+    'GAME-DDR': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['ddr-lr', '両靴のLEFT/RIGHT設定を確認した'],
+        ['ddr-direction', '前後・内外のステップが表示された4方向の対応と一致する'],
+        ['ddr-score', '曲中のステップで判定とスコア/コンボが更新される'],
+        ['ddr-end', '終了→結果→リトライ、途中終了をそれぞれ区別できる'],
+      ],
+      metrics: function () { return null; },
+    },
+    'ORPHE-PIANO': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['piano-audio', 'Sound OnとLeft/Rightテストで音が出る（音量を確認）'],
+        ['piano-steps', '実際の左右の足踏みで該当側の表示と進行値が変わる'],
+        ['piano-scene', '続けると次シーンに進み、止めると進行値が減る'],
+        ['piano-led', '音に対応するCOREのLED反応を観察できる'],
+        ['piano-reconnect', '再接続後も音が戻り、1動作で多重発音が増えない'],
+      ],
+      metrics: function () { return null; },
+    },
+    'SENSOR-CALIBRATION': {
+      expect: [{ kind: 'core', count: 1 }],
+      manual: [
+        ['cal-range', '接続後、画面にあるレンジの変更が反映され、元の設定に戻せる'],
+        ['cal-raw', '靴を静止・傾け・軽く踏み、acc/gyro/eulerと歩容値を観察できる'],
+        ['cal-record', '静止と足踏みを各1回記録し、カウントダウン→自動停止を確認した'],
+        ['cal-export', 'JSONを書き出して、2記録にサンプルがあることを確認した'],
+      ],
+      metrics: function () { return null; },
+    },
+    'LIGHT': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['light-independent', '01/02に別のCOREを接続し、片側のLED操作が反対側に作用しない'],
+        ['light-pattern', 'OFF/01…05の各操作で実際のLED反応を観察した'],
+        ['light-brightness', 'Brightnessの実際の反応を確認した（反応なしはNGとFWをメモ）'],
+        ['light-cancel', '接続キャンセル後のスイッチと操作有効状態を基準版と比較した'],
+      ],
+      metrics: function () { return null; },
+    },
+    'CORE_TIME_SYNC': {
+      expect: [{ kind: 'core', count: 1 }],
+      manual: [
+        ['time-stream', '通知を有効化すると加速度値が表示される'],
+        ['time-read', '時刻を取得するとtimestampに生バイトが表示される'],
+        ['time-sync', '時刻補正実行で3サンプルの結果が表示される'],
+        ['time-reread', '補正後に時刻を再取得できる（精度保証とは別）'],
+      ],
+      metrics: function () { return null; },
+    },
+    'POSE': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['pose-camera', 'カメラを許可した環境で映像と骨格が表示される'],
+        ['pose-denial', 'カメラを拒否した場合の表示と再試行可否を記録した'],
+        ['pose-core', '両靴のCOREの姿勢・歩容値が表示される'],
+        ['pose-reset-led', '姿勢リセットとLED操作の結果を実物で確認した'],
+      ],
+      metrics: function () { return null; },
+    },
+    'OH1': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['oh1-extra-device', '外部BLE心拍センサーを用意し、COREとは別に接続した'],
+        ['oh1-heart', '心拍値が更新され、切断/再接続後も戻る'],
+        ['oh1-core', '2台のCOREのacc/quat/stride表示を個別に確認した'],
+      ],
+      metrics: function () { return null; },
+    },
+    'p5.ORPHE.FSR_visualise_0327_submit': {
+      expect: [{ kind: 'core', count: 2 }],
+      manual: [
+        ['fsr-spec', '専用FSR機材とquatの符号化仕様をオーナーに確認した'],
+        ['fsr-window', '別窓が開き、接続と足図の表示を確認した'],
+        ['fsr-channels', '左右各4chの圧力と対応する円・音量が一致した'],
+      ],
+      metrics: function () { return null; },
+    },
     'GAME-SUPER-START': {
       expect: [{ kind: 'core', count: 1 }],
       manual: [
