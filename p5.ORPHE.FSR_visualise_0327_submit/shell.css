@@ -1,0 +1,48 @@
+/* The original named-popup flow deliberately hides the opener. Keep that contract. */
+body.fsr-page[hidden] { display:none !important; }
+.fsr-page.text-black { color:var(--ink) !important; }
+.fsr-page .fsr-layout { display:grid; grid-template-columns:minmax(300px,1fr) 802px; grid-template-rows:auto auto 1fr; align-items:start; gap:18px 24px; width:calc(100% - 40px); max-width:1280px; margin:0 auto; padding:16px 0 0; }
+.fsr-page .fsr-layout > .row { margin:0 !important; --bs-gutter-x:0; }
+.fsr-page .fsr-intro { grid-column:1; grid-row:1; }
+.fsr-page .fsr-intro .col-sm-8 { width:100%; }
+.fsr-page .fsr-intro h1 { font-size:clamp(32px,3vw,42px); font-weight:800; line-height:1.15; letter-spacing:-.035em; margin:10px 0 14px; }
+.fsr-page .fsr-intro p { color:var(--soft); font-size:15px; margin:0 0 16px; }
+.fsr-page .fsr-intro .fsr-caution { padding-left:14px; border-left:2px solid var(--pink); color:var(--mute); font-size:13px; line-height:1.75; }
+.fsr-page .fsr-connect { display:block; grid-column:1; grid-row:2; padding:18px; border:1px solid var(--line); border-top:2px solid var(--cyan); border-radius:8px; background:var(--panel) !important; }
+.fsr-page .fsr-connect h2 { font-size:17px; font-weight:700; margin:0 0 10px; }
+.fsr-page .fsr-connect > p { font-size:13px; color:var(--soft); margin:0; }
+.fsr-page #toolkit_placeholder { display:grid; grid-template-columns:1fr; gap:12px; }
+.fsr-page #toolkit_placeholder > div { margin:0; min-width:0; }
+.fsr-page .fsr-slot-labels { display:flex; flex-wrap:wrap; gap:4px 20px; margin:4px 0; }
+.fsr-page .fsr-slot-labels label { display:inline-flex; align-items:center; min-height:44px; font-size:13px; color:var(--soft); cursor:pointer; }
+.fsr-page .shell-notices { font-size:13px; padding:10px 0 0; margin-top:12px; border-bottom:0; }
+.fsr-page .fsr-readouts { grid-column:1; grid-row:3; margin:0; padding:0; border:1px solid var(--line); border-radius:8px; background:var(--panel); }
+.fsr-page .fsr-readouts summary { padding:12px 16px; min-height:48px; font-size:14px; }
+.fsr-page .fsr-readouts > .row { margin:0; padding:0 16px 16px; display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.fsr-page .fsr-readouts .col-6 { width:auto; padding:0; min-width:0; }
+.fsr-page .fsr-readouts h3 { font:24px var(--display); }
+.fsr-page #status0, .fsr-page #status1 { display:inline-block; font:11px var(--mono); padding:5px; margin:0 0 12px; border:1px solid var(--line); border-radius:3px; }
+.fsr-page .bg-primary { background:var(--cyan) !important; color:var(--bg) !important; }
+.fsr-page .fsr-readouts ul { margin:0; padding:0; list-style:none; }
+.fsr-page .fsr-readouts li { display:flex; flex-wrap:wrap; gap:4px; align-items:center; justify-content:space-between; padding:8px 0; border-top:1px solid var(--line); font-size:12px; color:var(--soft); }
+.fsr-page .fsr-readouts li > span[id] { font:14px var(--mono); color:var(--lime); }
+.fsr-page .fsr-readouts li > span[id]:empty::before { content:'—'; color:var(--mute); }
+.fsr-page .fsr-note { color:var(--mute); font-size:13px; padding:0 16px; }
+.fsr-page .fsr-stage { display:block; grid-column:2; grid-row:1 / span 3; min-width:0; }
+.fsr-page .fsr-stage h2 { color:var(--soft); font-size:14px; line-height:20px; margin:0 0 8px; }
+.fsr-page .fsr-scroll { width:100%; padding:0; border:1px solid var(--line-2); border-radius:6px; overflow:auto; background:#ddd; }
+/* The sketch uses createCanvas(800, 640), so only its surrounding frame scrolls. */
+.fsr-page #canvas_placeholder { width:800px; max-width:none; min-width:800px; }
+.fsr-page .fsr-mobile-note { display:none; }
+@media(max-width:1199px) {
+ .fsr-page .fsr-layout { display:flex; flex-direction:column; width:calc(100% - 32px); padding-top:24px; }
+ .fsr-page .fsr-layout > * { width:100%; }
+ .fsr-page .fsr-stage { max-width:802px; }
+ .fsr-page .fsr-mobile-note { display:block; color:var(--soft); font-size:14px; margin:0 0 14px; }
+}
+@media(prefers-reduced-motion:reduce) { .fsr-page * { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+/* The legacy folder name must not push the guide's close button off a phone. */
+.fsr-page .shell-dialog-head { gap:8px; }
+.fsr-page .shell-dialog-head .shell-eyebrow { min-width:0; flex:1; overflow-wrap:anywhere; }
+.fsr-page .shell-dialog-head .shell-button { flex:0 0 44px; padding:9px 8px; }
+.fsr-page .fsr-intro p { text-wrap:pretty; }

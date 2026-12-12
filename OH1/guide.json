@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "OH1 Heart Rate",
+    "en": "OH1 Heart Rate"
+  },
+  "summary": {
+    "ja": "外部BLE心拍センサーと ORPHE CORE の動きを、同じ画面で見ます。",
+    "en": "View an external BLE heart-rate sensor and ORPHE CORE motion together."
+  },
+  "placement": {
+    "ja": "心拍計を別途用意",
+    "en": "External heart-rate sensor required"
+  },
+  "needs": [
+    {
+      "ja": "BLE心拍センサーを別途用意します。COREだけでは心拍数は表示できません。",
+      "en": "An external BLE heart-rate sensor is required. CORE alone does not supply heart rate."
+    },
+    {
+      "ja": "ORPHE CORE 1〜2台。画面には2台分の接続欄があります。",
+      "en": "One or two ORPHE CORE devices. Two connection slots are available."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "足の動きと比べます",
+      "en": "Compare foot movement"
+    },
+    "text": {
+      "ja": "COREの装着位置に応じて動かし、接続した枠の値を見ます。心拍計はその機器の装着手順に従います。",
+      "en": "Move the CORE at its chosen placement and watch the corresponding slot. Follow the heart-rate sensor’s own wearing instructions."
+    }
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "心拍計を接続します",
+        "en": "Connect the heart-rate sensor"
+      },
+      "text": {
+        "ja": "心拍計の接続ボタンを押し、選択画面で使う心拍計を選びます。",
+        "en": "Press the heart-rate connection button and select the sensor."
+      }
+    },
+    {
+      "title": {
+        "ja": "CORE を接続します",
+        "en": "Connect CORE"
+      },
+      "text": {
+        "ja": "CORE 01 のスイッチを入れます。2台目を使うときは CORE 02 も接続します。",
+        "en": "Turn on CORE 01. Connect CORE 02 when using a second device."
+      }
+    },
+    {
+      "title": {
+        "ja": "受信値を比べます",
+        "en": "Compare received values"
+      },
+      "text": {
+        "ja": "心拍数とCOREの数値を見ます。空欄は未受信です。ONLINE は接続の状態で、値の受信確認とは別です。",
+        "en": "Watch heart rate and CORE values. Empty fields mean no value received. ONLINE is a connection status, not proof of incoming data."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "CORE を動かします",
+        "en": "Move CORE"
+      },
+      "text": {
+        "ja": "加速度のX成分と姿勢のW成分が変わります。歩容データを受信すると歩幅のX成分も表示します。",
+        "en": "The acceleration X and orientation W values change. Stride X appears when gait data arrives."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "BPM",
+        "en": "BPM"
+      },
+      "text": {
+        "ja": "1分あたりの心拍数として表示する欄です。心拍データの処理は既存実装のままです。",
+        "en": "The field for beats per minute. Heart-rate decoding is unchanged."
+      }
+    },
+    {
+      "title": {
+        "ja": "ACC.x / QUAT.w / STRIDE.x",
+        "en": "ACC.x / QUAT.w / STRIDE.x"
+      },
+      "text": {
+        "ja": "それぞれ正規化した加速度のX成分、姿勢のW成分、歩幅のX成分です。すべての軸を表示するページではありません。",
+        "en": "Normalized acceleration X, orientation W and stride X respectively. This page does not show every axis."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "TabとEnterで心拍計を接続できます。COREスイッチはSpaceでも切り替えられます。実機なしの入力機能はありません。",
+    "en": "Use Tab and Enter for the heart-rate connection. Space toggles a focused CORE switch. There is no device-free input mode."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "心拍が空欄です",
+        "en": "Heart rate is empty"
+      },
+      "text": {
+        "ja": "心拍計の接続と受信を確認します。COREの接続だけでは心拍は表示されません。",
+        "en": "Check the external heart-rate sensor’s connection and transmission. Connecting CORE alone does not fill this field."
+      }
+    },
+    {
+      "title": {
+        "ja": "切断・選択を取り消しました",
+        "en": "Disconnected or cancelled"
+      },
+      "text": {
+        "ja": "COREはスイッチから、心拍計は接続ボタンから再度試します。",
+        "en": "Retry CORE with its switch, or the heart-rate sensor with its connection button."
+      }
+    }
+  ],
+  "sources": [
+    "README.md: device count, startup, external BLE requirement",
+    "sketch.js: window.onload, onRead, CORE subscriptions",
+    "../catalog.json: oh1"
+  ]
+}

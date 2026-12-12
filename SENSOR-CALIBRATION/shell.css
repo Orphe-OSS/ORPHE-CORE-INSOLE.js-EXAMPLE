@@ -1,0 +1,67 @@
+/* Keep graph geometry equal to the original two-column flex layout. */
+.calibration-page { --graph-width: clamp(408px, calc((min(100vw, 1600px) - 60px) / 2.2 - 42px), 658px); }
+.calibration-page .header { max-width:1600px; margin:auto; padding:30px 20px 20px; background:transparent; border:0; }
+.calibration-page .header > div:first-child { align-items:start !important; gap:24px !important; }
+.calibration-page .cal-intro { flex:1 1 460px; }
+.calibration-page .header h1 { color:var(--ink); font-size:clamp(30px,3.6vw,48px); letter-spacing:-.035em; line-height:1.2; margin:10px 0 14px; }
+.calibration-page .header h1 i { display:none; }
+.calibration-page .cal-intro p { color:var(--soft); margin:0; max-width:650px; }
+.calibration-page .cal-connect { flex:0 1 430px; padding:16px 20px; border:1px solid var(--line-2); border-top:2px solid var(--cyan); border-radius:8px; background:var(--panel); }
+.calibration-page .cal-connect > label { display:flex; align-items:center; gap:12px; font-weight:700; min-height:44px; cursor:pointer; }
+.calibration-page .cal-step { font:26px var(--display); color:var(--cyan); }
+.calibration-page #toolkit_placeholder { margin:4px 0 10px; }
+.calibration-page .shell-notices { font-size:13px; padding:8px 0 0; border-bottom:0; }
+.calibration-page .main-container { padding-top:0; align-items:start; }
+.calibration-page .left-panel, .calibration-page .right-panel { min-width:0; }
+.calibration-page .panel { background:var(--panel); border:1px solid var(--line); border-radius:8px; }
+.calibration-page .panel h2 { color:var(--ink); border-color:var(--line); font-size:18px; line-height:1.5; }
+.calibration-page .panel h2 i { color:var(--cyan); }
+.calibration-page .shell-details { margin:0 0 12px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:0; }
+.calibration-page .shell-details > summary { min-height:48px; padding:10px 16px; color:var(--soft); font-size:14px; }
+.calibration-page .shell-details .panel { margin:0; border:0; }
+.calibration-page .instructions { background:transparent; border:0; margin:0; color:var(--soft); }
+.calibration-page .instructions h3 { color:var(--ink); }
+.calibration-page .instructions button { margin-top:16px; }
+.calibration-page .cal-caption { color:var(--mute); font-size:14px; margin:0 0 16px; }
+.calibration-page .gesture-buttons { gap:8px; }
+.calibration-page .gesture-category { color:var(--mute); border-color:var(--line); margin:10px 0 0; padding:0 0 4px; font-size:12px; }
+.calibration-page .gesture-btn { border:1px solid var(--line-2); padding:10px 6px; border-radius:5px; min-height:60px; background:var(--bg-2); transition:background .15s; }
+.calibration-page .gesture-btn:hover { background:var(--panel); border-color:var(--cyan); }
+.calibration-page .gesture-btn .icon { display:none; }
+.calibration-page .gesture-btn .name { font-size:14px; line-height:1.5; }
+.calibration-page .gesture-btn .count { color:var(--mute); font-size:12px; }
+.calibration-page .gesture-btn[data-gesture="walk"] { background:var(--grad); color:var(--bg); border-color:transparent; }
+.calibration-page .gesture-btn[data-gesture="walk"] .count { color:var(--bg); }
+.calibration-page .device-info .value { color:var(--lime); overflow-wrap:anywhere; }
+.calibration-page .device-info .label, .calibration-page label { color:var(--soft) !important; }
+.calibration-page .cal-values .sensor-display { padding:0 16px 12px; }
+.calibration-page .sensor-row { gap:10px; flex-wrap:wrap; }
+.calibration-page .sensor-row .name { color:var(--soft); }
+.calibration-page .sensor-row .values { color:var(--lime); overflow-wrap:anywhere; }
+.calibration-page .cal-graph-scroll { overflow:auto; }
+.calibration-page .graph-container { width:var(--graph-width); height:150px; }
+.calibration-page .export-btn { background:var(--bg-2); color:var(--soft); border:1px solid var(--line-2); font-size:14px; padding:10px 16px; min-height:44px; transform:none; }
+.calibration-page .export-btn.primary { background:var(--bg-2); color:var(--ink); }
+.calibration-page .recording-item { gap:12px; flex-wrap:wrap; }
+.calibration-page .recording-item .meta, .calibration-page #recordings-list > div { color:var(--mute) !important; }
+.calibration-page .recording-item .actions button { min-height:44px; min-width:44px; color:var(--ink); background:var(--bg-2); border:1px solid var(--line-2); }
+.calibration-page .status-bar { position:static; max-width:1560px; margin:0 auto; border:1px solid var(--line); background:var(--bg-2); border-radius:6px; flex-wrap:wrap; gap:8px; font:13px var(--mono); }
+.calibration-page .status-bar .status { flex-wrap:wrap; }
+.calibration-page #countdown-display { color:var(--lime) !important; font-family:var(--display); }
+.calibration-page #recording-status { color:var(--lime) !important; }
+@media(max-width:1000px) {
+ .calibration-page .main-container { flex-direction:column; }
+ .calibration-page .left-panel, .calibration-page .right-panel { width:100%; }
+ .calibration-page .cal-connect { flex-basis:100%; }
+}
+@media(max-width:600px) {
+ .calibration-page .header { padding:24px 16px 16px; }
+ .calibration-page .main-container { padding:0 16px 16px; }
+ .calibration-page .panel { padding:16px; }
+ .calibration-page .cal-settings .panel > div[style*="grid"] { grid-template-columns:minmax(0,1fr) !important; }
+ .calibration-page #recording-gesture { font-size:1.3rem !important; }
+ .calibration-page .status-bar { margin:0 16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .calibration-page *, .calibration-page *::before, .calibration-page *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}

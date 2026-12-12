@@ -41,13 +41,13 @@ Polar OH1などのBLE心拍センサーとORPHE COREを同じ画面で扱う統�
 ## 起動方法
 
 1. ローカルサーバを起動します。
-2. ブラウザで `examples/OH1/` を開きます。
+2. ブラウザで `OH1/` を開きます。
 3. `OH1 Connect` から心拍センサーへ接続します。
 4. `CORE01` / `CORE02` のCoreToolkit UIからORPHE COREへ接続します。
 
 GitHub Pagesでも試せます。
 
-<https://orphe-oss.github.io/ORPHE-CORE.js/examples/OH1/>
+<https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/OH1/>
 
 ## 実機確認
 
@@ -63,3 +63,13 @@ GitHub Pagesでも試せます。
 ## 関連example
 
 - (関連 example なし — `docs/examples-catalog.md` の Overlap Families を参照)
+
+## 表示の読み方 / Reading the display
+
+心拍計とCOREは別々に接続します。空欄は未受信です。ONLINE は接続状態で、受信の保証ではありません。CORE欄は `ACC.x`（正規化加速度のX成分）、`QUAT.w`（姿勢のW成分）、`STRIDE.x`（歩幅のX成分）を表示します。詳しい値は各カードの折りたたみ欄にあります。
+
+Connect the heart-rate sensor and CORE separately. Empty fields mean no received value; ONLINE indicates a connection, not confirmed data reception. Each CORE card shows normalized acceleration X, orientation W and stride X in its expandable values panel.
+
+画面上部の「使い方」で必要な機器・手順を確認できます。スマートフォンでは心拍計、CORE 01、CORE 02 の順に縦に並びます。心拍の解析、接続、受信処理は変更していません。根拠は `sketch.js` と既存の起動手順です。
+
+Open How to for requirements and steps. On phones, the cards stack in order: heart-rate sensor, CORE 01, CORE 02. Decoding, connection and sensor callbacks are unchanged.
