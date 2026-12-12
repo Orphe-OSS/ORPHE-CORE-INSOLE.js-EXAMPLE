@@ -1,8 +1,8 @@
 {
   "version": 1,
   "title": {
-    "ja": "2人で、ピンポン。",
-    "en": "Two-player ping pong"
+    "ja": "Ping Pong Game",
+    "en": "Ping Pong Game"
   },
   "summary": {
     "ja": "1人1台の ORPHE CORE を回転させてパドルを動かし、先に3点を取るゲームです。",
@@ -17,6 +17,10 @@
     {
       "ja": "ORPHE CORE 2台と、プレイヤー2人。",
       "en": "Two ORPHE CORE devices and two players."
+    },
+    {
+      "ja": "パソコンなどの大きい画面。小さい画面ではゲーム内の文字が切れます。",
+      "en": "A larger screen, such as a laptop. Game text is clipped on small screens."
     }
   ],
   "wear": {

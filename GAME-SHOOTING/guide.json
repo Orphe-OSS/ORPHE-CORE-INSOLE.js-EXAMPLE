@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "Shooting Game",
+    "en": "Shooting Game"
+  },
+  "summary": {
+    "ja": "CORE の左右の傾きで自機を動かし、振る動きで弾を発射します。敵にぶつかると終了です。",
+    "en": "Tilt CORE to move the player and shake to fire. A collision with an enemy ends the game."
+  },
+  "placement": {
+    "ja": "手元で動かす",
+    "en": "Move by hand"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台、またはパソコンのキーボード。",
+      "en": "One ORPHE CORE, or a computer keyboard."
+    },
+    {
+      "ja": "終了後の再開には Space キーが必要です。",
+      "en": "The Space key is required to restart after game over."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "手元の CORE を傾けます",
+      "en": "Tilt your CORE"
+    },
+    "text": {
+      "ja": "左右の傾きで自機が左右に動きます。発射には加速度を使います。",
+      "en": "Roll moves the player left and right. Acceleration triggers firing."
+    },
+    "icon": "tilt"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "開くとすぐに始まります",
+        "en": "Play begins on page load"
+      },
+      "text": {
+        "ja": "接続前でもゲームは進みます。まず操作方法を確認してください。",
+        "en": "The game runs before connecting. Check the controls first."
+      }
+    },
+    {
+      "title": {
+        "ja": "01 で CORE を選びます",
+        "en": "Choose your CORE with 01"
+      },
+      "text": {
+        "ja": "スイッチを入れ、使う CORE を選びます。実機がなければ矢印キーと M で操作します。",
+        "en": "Turn on the switch and select your CORE. Without a device, use arrow keys and M."
+      }
+    },
+    {
+      "title": {
+        "ja": "敵を避けて撃ちます",
+        "en": "Dodge and fire"
+      },
+      "text": {
+        "ja": "白い四角が自機、赤い丸が敵です。敵にぶつかると Game Over になります。",
+        "en": "The white square is the player and red circles are enemies. Colliding with an enemy causes Game Over."
+      }
+    },
+    {
+      "title": {
+        "ja": "Space キーで再開します",
+        "en": "Restart with Space"
+      },
+      "text": {
+        "ja": "終了後に Space キーを押すと、自機・敵・弾がリセットされます。得点表示はありません。",
+        "en": "After game over, Space resets the player, enemies and missiles. There is no score display."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "左右に傾けます",
+        "en": "Tilt left and right"
+      },
+      "text": {
+        "ja": "CORE の roll（左右の傾き）で自機が動きます。",
+        "en": "CORE roll moves the player."
+      },
+      "icon": "tilt"
+    },
+    {
+      "title": {
+        "ja": "振って発射します",
+        "en": "Shake to fire"
+      },
+      "text": {
+        "ja": "加速度の大きさで弾を発射します。",
+        "en": "Acceleration magnitude triggers missiles."
+      },
+      "icon": "hand"
+    }
+  ],
+  "keyboard": {
+    "ja": "←・→ で移動、M で発射、終了後は Space で再開します。ゲームはガイドを開いても止まりません。",
+    "en": "Use ← / → to move, M to fire, and Space to restart after game over. Opening the guide does not pause the game."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "CORE が見つかりません",
+        "en": "CORE is missing"
+      },
+      "text": {
+        "ja": "端末の Bluetooth と CORE の電源を確認してください。選択を取り消した場合は01から選び直します。",
+        "en": "Check Bluetooth and CORE power. If you cancelled, select again with 01."
+      }
+    },
+    {
+      "title": {
+        "ja": "キーボードで反応しません",
+        "en": "Keyboard is not responding"
+      },
+      "text": {
+        "ja": "ガイドを閉じてゲーム画面を選んでください。終了後は Space キーで再開します。",
+        "en": "Close the guide and focus the game canvas. Press Space after game over."
+      }
+    },
+    {
+      "title": {
+        "ja": "スマートフォンで再開できません",
+        "en": "Cannot restart on a phone"
+      },
+      "text": {
+        "ja": "この例の再開操作は Space キーだけです。パソコンのキーボードを使ってください。",
+        "en": "This example restarts only with Space. Use a computer keyboard."
+      }
+    }
+  ],
+  "metricLabels": {
+    "enemiesRemaining": {
+      "ja": "終了時の敵の数",
+      "en": "Enemies at game over"
+    },
+    "missilesRemaining": {
+      "ja": "終了時の弾の数",
+      "en": "Missiles at game over"
+    }
+  },
+  "sources": [
+    "README.md: Controls, Required devices",
+    "index.html: CoreToolkit SENSOR_VALUES",
+    "sketch.js: setup, draw, gameOver, restartGame, Player, Missile, Enemy",
+    "../catalog.json: game-shooting"
+  ]
+}

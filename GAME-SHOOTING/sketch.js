@@ -86,6 +86,7 @@ function handleRestartKey(event) {
 
 function gameOver() {
   isGameOver = true;
+  try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-SHOOTING', outcome: 'lose', metrics: { enemiesRemaining: enemies.length, missilesRemaining: missiles.length }, mode: '1p' }); } catch (_) {} // [site-kit]
 }
 
 function restartGame() {
