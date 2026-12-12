@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "results": {
+    "fits": true
+  },
+  "shots": [
+    ".shots/viewer-ja-final-top.png",
+    ".shots/viewer-ja-final-grid.png",
+    ".shots/viewer-ja-final-mobile.png"
+  ],
+  "logs": []
+}

@@ -1,0 +1,21 @@
+{
+  "ok": true,
+  "results": {
+    "gym": {
+      "camera": [
+        11.6,
+        3.1000000000000005,
+        -19.5
+      ],
+      "fov": 53.57410100051035,
+      "overflow": false
+    }
+  },
+  "shots": [
+    ".shots/viewer-gym-final-desktop.png",
+    ".shots/viewer-gym-final-mobile.png",
+    ".shots/viewer-stadium-final-mobile.png",
+    ".shots/viewer-future-final-mobile.png"
+  ],
+  "logs": []
+}

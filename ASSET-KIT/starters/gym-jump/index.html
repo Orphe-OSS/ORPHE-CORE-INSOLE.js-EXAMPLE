@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUMP / REPLAY · ORPHE Asset Kit</title><link rel="icon" href="../../icon.svg"><link rel="stylesheet" href="../starter.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+<script src="../../../assets/js/site-analytics.js"></script></head><body>
+<header><a href="../../" data-ja="← 素材キット" data-en="← Asset kit">← 素材キット</a><span>ORPHE / JUMP / REPLAY</span><a id="language" href="?lang=en" data-ja="EN" data-en="日本語">EN</a></header>
+<main><div class="game-heading"><div><p class="eyebrow">PLAY THE KIT / REMIX THE CODE</p><h1 id="title"></h1></div><output id="readout" aria-label="Game score">READY</output></div>
+<div id="stage"><div class="scene-caption">PROCEDURAL WORLD / ORPHE</div></div>
+<div class="playbar"><button id="start" class="primary" data-ja="はじめる" data-en="Start">はじめる</button><button id="pad0">跳ぶ / Space</button><button id="pad1">跳ぶ / Space</button></div>
+<p id="help"></p><section id="result" hidden aria-live="polite"><span class="eyebrow">RESULT</span><strong id="result-value"></strong><p data-ja="ゲーム内の結果です。実際の速度や跳躍高の測定値ではありません。" data-en="An in-game result, not a measurement of real speed or jump height.">ゲーム内の結果です。実際の速度や跳躍高の測定値ではありません。</p><button id="replay" hidden data-ja="横からリプレイ" data-en="Replay from the side">横からリプレイ</button></section>
+<details><summary data-ja="ORPHE COREで遊ぶ（任意）" data-en="Play with ORPHE CORE (optional)">ORPHE COREで遊ぶ（任意）</summary><p data-ja="靴に取り付け、左・右をそれぞれ接続します。加速度の変化をゲーム入力に使います。" data-en="Attach the sensors to your shoes, then connect left and right. Changes in acceleration trigger game input.">靴に取り付け、左・右をそれぞれ接続します。加速度の変化をゲーム入力に使います。</p><button id="connect0" data-ja="左のCOREを接続" data-en="Connect left CORE">左のCOREを接続</button><button id="connect1" data-ja="右のCOREを接続" data-en="Connect right CORE">右のCOREを接続</button></details>
+<p id="status" role="status" data-ja="キーボードで遊べます。" data-en="Keyboard play is ready.">キーボードで遊べます。</p><footer><a href="./game.js" data-ja="ゲームのコードを読む ↗" data-en="Read the game code ↗">ゲームのコードを読む ↗</a><a href="../../README.md" data-ja="自分のexampleにする ↗" data-en="Fork into your own example ↗">自分のexampleにする ↗</a></footer></main>
+<script type="module">import('./game.js').catch(()=>{document.getElementById('status').textContent='3Dを読み込めませんでした。接続を確認して再読み込みしてください。 / Could not load 3D. Check your connection and reload.';document.getElementById('start').disabled=true;});</script></body></html>
