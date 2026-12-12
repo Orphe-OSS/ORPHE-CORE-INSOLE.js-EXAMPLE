@@ -9,7 +9,7 @@ export async function materialize(ref,list) {
   // Independent migration sessions must not delete each other's active snapshots.
   await mkdir(join(ROOT,'.replay-base'),{recursive:true});
   const path=await mkdtemp(join(ROOT,'.replay-base',commit+'-')),rel=relative(ROOT,path);
-  const candidates=[...new Set(['assets',...await Promise.all(list.map(async name=>(await readDriver(name,{variant:'base'})).url.split('/')[0]))])];
+  const candidates=[...new Set(['assets','catalog.json','play/playlist.json',...await Promise.all(list.map(async name=>(await readDriver(name,{variant:'base'})).url.split('/')[0]))])];
   const paths=candidates.filter(p=>{try{execFileSync('git',['cat-file','-e',commit+':'+p],{cwd:ROOT,stdio:'ignore'});return true;}catch{return false;}});
   const archive=spawn('git',['archive','--format=tar',commit,...paths],{cwd:ROOT,stdio:['ignore','pipe','pipe']});
   const tar=spawn('tar',['-xf','-','-C',path],{stdio:['pipe','ignore','pipe']});archive.stdout.pipe(tar.stdin);

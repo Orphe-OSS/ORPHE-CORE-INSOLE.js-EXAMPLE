@@ -1,3 +1,4 @@
+import { sdkDistribution } from './sdk-distribution.mjs';
 import { spawnSync } from 'node:child_process';
 import { protectedRanges } from './lexical.mjs';
 import { collect, lf, issue, unique, localPath } from './common.mjs';
@@ -50,6 +51,7 @@ function directiveRanges(code) {
 }
 
 export function compareCode(before,after) {
+  before=sdkDistribution(before); after=sdkDistribution(after);
   if (lf(before) === lf(after)) return null;
   before=lf(before); after=lf(after);
   const a=lines(before), b=lines(after),directives=directiveRanges(before);

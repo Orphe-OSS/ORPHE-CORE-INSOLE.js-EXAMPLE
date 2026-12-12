@@ -12,6 +12,7 @@
     }
   ],
   "scenario": "game-shooting2.json",
+  "initSource": "window.OrpheSite={q:[],push(){this.q.push([].slice.call(arguments))}};OrpheSite.push('configure',{enabled:true,analytics:false});",
   "setup": [
     {
       "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#switch_ble0\") && typeof player!==\"undefined\" && !!player",
@@ -64,6 +65,7 @@
     "Selectors: #switch_ble0; observed #final-score. No bot mode, keyboard firing or page function calls.",
     "The acc listener uses normalized values with threshold 1.5; this scenario intentionally uses three-axis 16 G boundary pulses to exercise firing, not realistic hand input.",
     "Game-world player coordinates prove sensor steering; no CSS/layout probes.",
-    "Final-score and saved-result assertions cover the previously observed 304 vs 305 mismatch. Sensor scenario unchanged."
+    "Final-score and saved-result assertions cover the previously observed 304 vs 305 mismatch. Sensor scenario unchanged.",
+    "initSource turns the SDK site module on without analytics: off the official site it is disabled and keeps no result history, which the saved-result assertion reads."
   ]
 }

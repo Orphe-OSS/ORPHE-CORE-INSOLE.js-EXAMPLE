@@ -1,6 +1,8 @@
 import { writeFileSync } from 'node:fs';
-const pages = ['GAME-SUPER-HURDLE', 'GAME-SUPER-START', 'GAME-SUPER-RELAY', 'GAME-SUPER-ADVENTURE', 'GAME-SUPER-JUMP', 'GAME-SUPER-BOXING', 'GAME-SUPER-PINGPONG', 'SENSOR-CALIBRATION'];
-for (const page of pages) {
- const response = await fetch('http://127.0.0.1:4300/run', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({root:'ex-kit',url:page+'/index.html',viewport:{w:390,h:844,mobile:true},steps:[{wait:500},{shot:'kit-corrected-'+page.toLowerCase()+'.png'},{eval:`(()=>{const f=document.querySelector('.orphe-sk-float'),r=f.getBoundingClientRect();const hits=[...document.querySelectorAll('button,a,input,select,textarea,[role=button]')].filter(e=>!e.closest('#orphe-sk-root')).filter(e=>{const q=e.getBoundingClientRect();return q.width>0&&q.height>0&&q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom&&getComputedStyle(e).visibility!=='hidden';}).map(e=>({id:e.id,text:e.textContent.slice(0,55)}));return{hits,scale:visualViewport.scale,floatHeight:r.height*visualViewport.scale,viewport:innerWidth,screen:screen.width}})()`,as:'check'}]})});
- const data = await response.json(); writeFileSync('.shots/kit-collision-'+page.toLowerCase()+'.json', JSON.stringify(data,null,2)); console.log(JSON.stringify({page,...data.results,logs:data.logs})); if (!data.ok || data.results.check.hits.length) process.exitCode = 1;
+import { enableSite, shadow, run, issues } from './bridge-utils.mjs';
+const pages=['stats','privacy','motion-basics','GAME-SUPER-BOXING','ASSET-KIT'];
+for(const page of pages) {
+ const result=await run({url:page+'/index.html',viewport:{w:390,h:844,mobile:true},initSource:enableSite,steps:[{wait:800},{shot:'adopt-collision-'+page.toLowerCase()+'.png'},{eval:`(()=>{const f=${shadow}.querySelector('.orphe-sk-float');if(!f||!OrpheSite.feedback.isVisible())return {visible:false,hits:[]};const r=f.getBoundingClientRect();const hits=[...document.querySelectorAll('button,a,input,select,textarea,[role=button]')].filter(e=>{const q=e.getBoundingClientRect();return e.checkVisibility()&&q.width>0&&q.height>0&&q.right>r.left&&q.left<r.right&&q.bottom>r.top&&q.top<r.bottom;}).map(e=>({id:e.id,text:e.textContent.slice(0,55)}));return {visible:true,hits,height:r.height}})()`,as:'check'}]});
+ writeFileSync('.shots/adopt-collision-'+page.toLowerCase()+'.json',JSON.stringify(result,null,2));
+ console.log(JSON.stringify({page,...result.results,error:result.error,issues:issues(result.logs)}));if(!result.ok||result.results.check.hits.length)process.exitCode=1;
 }

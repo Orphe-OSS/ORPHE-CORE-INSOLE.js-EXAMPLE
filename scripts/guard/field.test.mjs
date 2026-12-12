@@ -220,3 +220,29 @@ test('legacy in-place rewrite composes with a safe hook in a preceding inline sc
  assert.deepEqual(guardScripts(snapshot(before),snapshot(after),'LIGHT'),[]);
  assert.deepEqual(guardDOM(snapshot(before),snapshot(after),'LIGHT'),[]);
 });
+
+ test('SDK standalone is sanctioned only at the reviewed version and deferred shape',()=>{
+ const tag='<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole-site.min.js" data-page="LIGHT" defer></script>';
+ assert.equal(sanctioned(parseHTML(tag).nodes[0]).id,'sdk-site');
+ for(const bad of [tag.replace('@v0.6.0','@v9.0.0'),tag.replace(' defer',' async'),tag.replace('cdn.jsdelivr.net','evil.invalid'),tag.replace('></script>','>run();</script>')]) assert.equal(sanctioned(parseHTML(bad).nodes[0]),null);
+ for(const guard of [guardScripts,guardDOM,guardAssets].slice(0,2)) assert.deepEqual(check(guard,baseHTML.replace(legacy,tag)),[]);
+});
+
+test('reviewed SDK pin and toolkit metadata may change, never execution attributes or other versions',()=>{
+ const src='https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js';
+ const before=snapshot({'LIGHT/index.html':page('<div id="anchor"></div>',script(src))});
+ const target=src.replace('@v0.5.0','@v0.6.0');
+ const html=page('<div id="anchor"></div>',script(target).replace('></script>',' data-page="LIGHT" data-feedback-button="hidden"></script>'));
+ for(const guard of [guardScripts,guardDOM,guardAssets])assert.deepEqual(guard(before,snapshot({'LIGHT/index.html':html}),'LIGHT'),[]);
+ for(const bad of [html.replace('@v0.6.0','@v0.7.0'),html.replace(' data-page',' async data-page'),html.replace('cdn.jsdelivr.net','evil.invalid')])assert.ok(guardScripts(before,snapshot({'LIGHT/index.html':bad}),'LIGHT').length);
+});
+
+test('retirement requires an actual SDK site provider, not its URL in prose or a comment', async()=>{
+ const {retiredSite}=await import('./sdk-distribution.mjs');
+ const src='https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole-site.min.js';
+ const entries=text=>new Map([['LIGHT/index.html',text]]);
+ assert.equal(retiredSite('assets/js/site-kit.js',entries(script(src))),true);
+ assert.equal(retiredSite('assets/js/other.js',entries(script(src))),false);
+ assert.equal(retiredSite('assets/js/site-kit.js',entries('<!--'+script(src)+'-->')),false);
+ assert.equal(retiredSite('assets/js/site-kit.js',entries('<p>'+src+'</p>')),false);
+});

@@ -29,6 +29,7 @@
       <p id="svb-ble-message" role="status"></p>
     </header>
     <div class="svb-sound" aria-label="サウンド設定 / Sound controls" role="group">
+      <button type="button" data-site-feedback aria-label="不具合・要望 / Feedback"><b aria-hidden="true">?</b><small>報告</small></button>
       <button type="button" data-sound="bgm" aria-pressed="true" aria-label="音楽 / Background music"><i class="bi bi-music-note-beamed" aria-hidden="true"></i><b>BGM</b><small>ON</small></button>
       <button type="button" data-sound="se" aria-pressed="true" aria-label="効果音・歓声・音声 / Effects, crowd and voice"><i class="bi bi-volume-up" aria-hidden="true"></i><b>SE</b><small>ON</small></button>
       <button type="button" data-capture aria-pressed="false" aria-label="試合の収録 / Record matches"><i class="bi bi-record-circle" aria-hidden="true"></i><b>REC</b><small>OFF</small></button>
@@ -41,7 +42,7 @@
       <a href="https://github.com/Orphe-OSS/ORPHE-CORE-INSOLE.js" target="_blank" rel="noopener">SDK ↗</a>
     </footer>
     <div id="loading" class="svb-loading">SUPER VIRTUAL BOXING<small>会場を準備しています / Entering the arena…</small></div>
-    <script src="../assets/js/site-kit.js" data-page="GAME-SUPER-BOXING" defer></script>
+    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole-site.min.js" data-page="GAME-SUPER-BOXING" data-feedback-button="hidden" defer></script><script src="../assets/js/site-feedback.js" defer></script>
     <script src="../assets/js/home-button.js"></script>
   </body>
 </html>

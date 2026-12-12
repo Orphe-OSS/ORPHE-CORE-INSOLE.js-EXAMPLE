@@ -45,7 +45,7 @@ The input adapter is a simple acceleration pulse for gameplay, not a validated s
 ### 新しいexampleへコピーする / Fork into a new example
 
 1. `starters/sprint/` などの `index.html` と `game.js` を、新しいexampleディレクトリにコピーします。 / Copy one starter's HTML and game module into a new example folder.
-2. リポジトリ直下のexampleなら `game.js` の共通importを `../ASSET-KIT/starters/common.js` に変更します。HTMLのCSSは `../ASSET-KIT/starters/starter.css`、アイコンは `../ASSET-KIT/icon.svg`、解析タグは `../assets/js/site-analytics.js` に変更します。戻るリンクも新しい位置に合わせます。 / Adjust those relative paths for a root-level example.
+2. リポジトリ直下のexampleなら `game.js` の共通importを `../ASSET-KIT/starters/common.js` に変更します。HTMLのCSSは `../ASSET-KIT/starters/starter.css`、アイコンは `../ASSET-KIT/icon.svg`、サイト機能のタグは `node scripts/apply-site-kit.mjs` で更新します。戻るリンクも新しい位置に合わせます。 / Adjust those relative paths for a root-level example.
 3. `boot({game: ...})` に固有のIDを設定し、`input`・`frame`・`restart`を編集します。素材は `app.add(id, options, [x,y,z])` で足せます。 / Set a unique game ID and edit the three game callbacks.
 4. `app.finish(metrics, outcome)` が1プレイ1回だけ結果を報告します。数値以外の個人情報を入れません。 / Finish once; keep metrics numeric and anonymous.
 5. 新しいREADMEの作成情報を記入し、対象FWを所有者へ確認します。実機未確認のFWは記録しません。ルートREADMEの追加・検証手順に従います。 / Add creation metadata and follow the repository's example checks before publishing.
@@ -59,7 +59,7 @@ Shared connection and presentation code lives in `common.js` / `starter.css`. Ea
 
 The scene composer places assets at venue anchors, edits positions/headings, selects animations and an environment/time of day, and outputs complete HTML. GLB is a geometry/pose snapshot; JavaScript procedural animation remains in the code export. Instanced meshes are expanded for GLB compatibility, so a large venue export can be large and slow. PNG transparency removes the background/sky dome; actual floor geometry stays.
 
-文字の設定はURLや解析イベントに含めません。コード・GLB・PNGへの出力は利用者の操作で行います。`site-analytics.js` は既存ページと同じタグで読み込み、`asset-view` / `asset-export` は `OrpheSite` が存在するときだけ呼びます。閲覧ページはデバイスへ接続せず、Cookieや独自の送信処理を追加しません。
+文字の設定はURLや解析イベントに含めません。コード・GLB・PNGへの出力は利用者の操作で行います。SDK v0.6.0 の standalone サイトモジュールを読み込み、`asset-view` / `asset-export` は `OrpheSite` が存在するときだけ呼びます。閲覧ページはデバイスへ接続せず、Cookieや独自の送信処理を追加しません。
 
 Text options are excluded from navigated URLs and telemetry. Exports are explicit user actions. The existing analytics tag is retained for later site-kit normalisation; event calls are guarded. The viewer itself makes no sensor connections.
 

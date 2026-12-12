@@ -23,8 +23,15 @@
   function t(key) { return copy[lang][key] || key; }
   function local(value) { return typeof value === 'string' ? value : value && (value[lang] || value.ja || value.en) || ''; }
   function safe(fn) { try { return fn(); } catch (_) { /* Shell failure must not stop an example. */ } }
-  // The top bar has its own feedback button (the dock layout has no bar): keep the kit's floating button off,
-  // or the page shows two. The kit reads this attribute each time it decides whether to show its button.
+  // Legacy games listen on document capture. Keep dialog typing from reaching
+  // those shortcuts; native text editing, Tab and dialog cancellation still run.
+  ['keydown', 'keyup', 'keypress'].forEach(function (type) {
+    window.addEventListener(type, function (event) {
+      if (event.composedPath().some(function (node) { return node.id === 'orphe-site-kit'; })) event.stopImmediatePropagation();
+    }, true);
+  });
+  // Top-bar pages hide both SDK entries via their bundle tag. The legacy DOM flag
+  // also keeps embedded/older visibility code from adding another floating entry.
   if (layout !== 'dock') {
     document.documentElement.setAttribute('data-feedback', 'off');
     safe(function () { if (window.OrpheSite && window.OrpheSite.feedback && window.OrpheSite.feedback.show) window.OrpheSite.feedback.show(); });
@@ -338,6 +345,8 @@
     document.body.classList.add('shell-mounted');
     document.body.classList.toggle('shell-in-hub', hub);
     document.body.classList.toggle('shell-no-bluetooth', !navigator.bluetooth || !window.isSecureContext);
+    // Without Web Bluetooth the dock layout hides the toolkit, and its feedback button with it: ask the SDK for the floating one.
+    if (layout === 'dock' && (!navigator.bluetooth || !window.isSecureContext)) safe(function () { if (window.OrpheSite && window.OrpheSite.feedback && window.OrpheSite.feedback.show) window.OrpheSite.feedback.show(); });
     document.body.dataset.shellLayout = layout;
     document.body.dataset.shellLang = lang;
     bar = el('header', 'shell-bar'); bar.id = 'orphe-shell';
