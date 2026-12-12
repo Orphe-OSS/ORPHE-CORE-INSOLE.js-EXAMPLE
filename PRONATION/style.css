@@ -42,3 +42,20 @@ canvas#gauge_ave {
   text-align: center;
   width: 25%;
 }
+/* Shell presentation: retain the chart's drawing and data subscriptions. */
+.pilot-pronation > .shell-page { max-width: 1160px; padding-left: 0; padding-right: 0; }
+.pilot-pronation .navbar { padding: 10px 20px; border: 1px solid var(--line); border-radius: 8px; }
+.pilot-pronation #toolkit_placeholder { gap: 16px; }
+.pilot-pronation #toolkit_placeholder > img { display: none; }
+.pilot-pronation #toolkit_placeholder > .form-switch { flex: 1 1 300px; }
+.pilot-pronation #ble-support-message { margin: 0 !important; font-size: 13px; }
+.pilot-pronation .container-sm { max-width: none; }
+.pilot-pronation .pronation-chart-scroll { overflow-x: auto; border-radius: 8px; border: 1px solid var(--line); }
+.pilot-pronation #canvas_placeholder { min-width: 780px; }
+.pilot-pronation #canvas_placeholder canvas { display: block; }
+.pilot-pronation .row.small .card { font-size: 13px !important; }
+.pilot-pronation .row.small th { font-size: 12px !important; }
+.pilot-pronation .row.small .col-6 { flex: 1 1 440px; min-width: 0; }
+.pilot-pronation .card-header { overflow-wrap: anywhere; }
+
+.pilot-pronation .pilot-toolkit-labels { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 8px; }

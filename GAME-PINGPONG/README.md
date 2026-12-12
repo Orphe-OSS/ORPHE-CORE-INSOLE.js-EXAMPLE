@@ -18,6 +18,22 @@ Simple competitive game concept using ORPHE input.
 |---|---|---|---|
 | （未確認） | | | |
 
+## あそびかた / How to
+
+1. 必要なら「ゲーム設定」で速度・パドルの大きさ・感度を調整します。
+2. 01 に左プレイヤー、02 に右プレイヤーの ORPHE CORE を接続します。
+3. **両方の角度データを受信すると、3秒のカウントダウンが自動で始まります。**
+4. CORE の前後の傾きでパドルを上下に動かします。先に3点を取った方の勝ちです。
+5. 勝敗が出たら ReGame でもう一度遊べます。
+
+Adjust Game settings if needed. Connect the left player’s CORE as 01 and the right player’s as 02. A three-second countdown starts automatically when angle data arrives from both. Tilt to move your paddle; first to three wins. Press ReGame after the result to play again.
+
+パドルのキーボード操作はありません。実機2台が必要です。切断時は接続待ちへ戻ります。上部の「あそびかた / How to」から接続・音声の対処方法を確認できます。
+
+There are no keyboard paddle controls: two real devices are required. Disconnecting returns the game to connection waiting. How to contains connection and audio troubleshooting.
+
+出典: `index.html` の接続処理・設定欄、`sketch.js` の `Paddle.update` / `beginGameCountdown` / `regame`。ガイドは `guide.json` にまとめています。
+
 ## このexampleで学べること
 
 - Simple competitive game concept using ORPHE input.

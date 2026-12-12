@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "着地するときの、足の傾きを見ます",
+    "en": "See how the foot tilts on landing"
+  },
+  "summary": {
+    "ja": "歩容データのプロネーション（着地時の足の傾き）を、角度と図で表示します。",
+    "en": "See pronation — the foot’s tilt during landing — as angles and a diagram."
+  },
+  "placement": {
+    "ja": "足につける",
+    "en": "On the foot"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台から使えます。画面には2台分の表示があります。",
+      "en": "Start with one ORPHE CORE. The page has displays for two."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "足の動きを測ります",
+      "en": "Measure foot movement"
+    },
+    "text": {
+      "ja": "画面の01と02は別々のセンサーに対応します。接続したセンサーと、動かした足の表示を見比べてください。",
+      "en": "01 and 02 correspond to separate sensors. Compare the connected sensor with the display when you move that foot."
+    },
+    "icon": "foot"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01 のスイッチで CORE を選びます",
+        "en": "Choose a CORE with switch 01"
+      },
+      "text": {
+        "ja": "両方を見るときは、02 から2台目を接続します。",
+        "en": "Connect a second CORE with 02 to use both displays."
+      }
+    },
+    {
+      "title": {
+        "ja": "歩いて、数字の変化を見ます",
+        "en": "Walk and watch the values"
+      },
+      "text": {
+        "ja": "接続前の 0° と NORMAL は初期表示です。測定済みという意味ではありません。",
+        "en": "0° and NORMAL before connection are initial values, not a measurement."
+      }
+    },
+    {
+      "title": {
+        "ja": "図と数値を見比べます",
+        "en": "Compare the diagram and values"
+      },
+      "text": {
+        "ja": "細い線が履歴、太いオレンジの線が移動平均です。詳しい受信値は「数値を詳しく見る」で開けます。",
+        "en": "Thin lines show history; the thick orange line shows the moving average. Open Detailed values for received data."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "歩いて更新します",
+        "en": "Walk to update"
+      },
+      "text": {
+        "ja": "センサーからプロネーションの値を受け取ると図が更新されます。",
+        "en": "The diagram updates when a pronation value arrives from the sensor."
+      },
+      "icon": "foot"
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "Last 5 values / Moving Average",
+        "en": "Last 5 values / Moving Average"
+      },
+      "text": {
+        "ja": "履歴配列の5つの値と、その平均です。角度の単位は °（度）です。",
+        "en": "The five stored history values and their mean. Angles are in degrees (°)."
+      }
+    },
+    {
+      "title": {
+        "ja": "NORMAL などの文字",
+        "en": "Labels such as NORMAL"
+      },
+      "text": {
+        "ja": "このサンプル内の角度の区分です。体の状態を診断する表示ではありません。",
+        "en": "These are this example’s angle categories, not a diagnosis."
+      }
+    },
+    {
+      "title": {
+        "ja": "受信データの表",
+        "en": "Received-data tables"
+      },
+      "text": {
+        "ja": "Quat は姿勢、Euler は角度、Gyro は回転、Acc は加速度の値です。空欄は値がまだ表示されていない状態です。",
+        "en": "Quat describes orientation, Euler angles, Gyro rotation, and Acc acceleration. Empty cells have no displayed value yet."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "スイッチはキーボードで操作できます。歩容データをキーボードで代わりに入力する機能はありません。",
+    "en": "Switches work with a keyboard. There is no keyboard substitute for gait data."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "選択画面に見つかりません",
+        "en": "Not in the chooser"
+      },
+      "text": {
+        "ja": "対応ブラウザで開き、端末の Bluetooth と CORE の電源を確認します。他のページで接続している場合は、その接続も確認してください。",
+        "en": "Use a supported browser. Check Bluetooth on your computer or phone and power on the CORE. Check any connection in another page."
+      }
+    },
+    {
+      "title": {
+        "ja": "表示が止まりました",
+        "en": "The display stopped"
+      },
+      "text": {
+        "ja": "接続UIを確認します。切断されていたらスイッチから接続し直してください。",
+        "en": "Check the connection controls. Reconnect with the switch if disconnected."
+      }
+    },
+    {
+      "title": {
+        "ja": "左右が思った表示と違います",
+        "en": "The sides appear swapped"
+      },
+      "text": {
+        "ja": "どちらの CORE を01・02に接続したかを確認します。このページの図はスロット番号で表示先が決まります。",
+        "en": "Check which CORE was connected as 01 and 02. This page assigns its diagrams by slot number."
+      }
+    }
+  ],
+  "sources": [
+    "index.html: pronation explanation",
+    "sketch.js: draw, pronation listener, window.onload",
+    "README.md: required CORE count",
+    "../catalog.json: pronation"
+  ]
+}

@@ -18,6 +18,20 @@ Visualize pronation and landing-related gait data.
 |---|---|---|---|
 | （未確認） | | | |
 
+## 使い方 / How to
+
+1. 01 のスイッチで ORPHE CORE を選びます。画面には2台分の枠があり、02から2台目を接続できます。
+2. 歩いて、プロネーション（着地時の足の傾き）の図と角度を見ます。
+3. 「数値を詳しく見る」を開くと、受信した値を表で確認できます。
+
+Connect a CORE with 01 (and optionally a second with 02), walk, and compare the diagram and angle values. Open Detailed values for the received-data tables.
+
+未接続の 0° / NORMAL は初期表示です。測定結果ではありません。細い線は履歴、太い線は履歴配列の移動平均です。狭い画面では図を横にスクロールできます。NORMAL などの表示はサンプル内の区分であり、体の状態を診断するものではありません。
+
+Before data arrives, 0° / NORMAL is an initial display, not a measurement. Thin lines show history; the thick line shows its moving average. Scroll the diagram horizontally on narrow screens. Category labels are not a diagnosis.
+
+ガイドは上部の「あそびかた / How to」から開けます。出典は `guide.json` の `sources` を参照してください。
+
 ## このexampleで学べること
 
 - Visualize pronation and landing-related gait data.
