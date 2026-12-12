@@ -4,7 +4,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { safeHook, compareCode, guardScripts } from './scripts.mjs';
 // Read-only field check; include modern examples outside the 29-example lane list.
 const root=resolve(process.argv[2]??'.'), ref=process.argv[3]??'origin/develop';
-const files=execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(f=>/\.(?:m?js|html?)$/.test(f)&&!f.startsWith('scripts/'));
+const wanted=f=>/\.(?:m?js|html?)$/.test(f)&&!f.startsWith('scripts/');
+// ls-files only lists what the index still has: add the files deleted since the reference, committed or not.
+const deleted=execFileSync('git',['diff','--name-only','--diff-filter=D','-z',ref],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
+const files=[...new Set([...execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0'),...deleted])].filter(wanted);
 let count=0;const changed=[],failures=[];
 for(const file of files) {
   // Retired infrastructure can be absent; deleting a hooked game is still a failure.

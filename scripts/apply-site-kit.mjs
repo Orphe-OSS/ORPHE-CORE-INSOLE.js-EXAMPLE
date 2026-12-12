@@ -38,7 +38,10 @@ export function normalize(html, file, page) {
     const tag = `<script src="${cdn}orphe-core-insole-site.min.js"${attributes} defer></script>`;
     let found = false;
     output = output.replace(new RegExp(`${legacy.source}|${standalone.source.replaceAll('\\1', '\\2')}`, 'gi'), () => { if (found) return ''; found = true; return tag; });
-    if (!found) output = output.replace(/<\/head>/i, `  ${tag}\n</head>`);
+    if (!found) {
+      if (!/<\/head>/i.test(output)) throw new Error(`${file}: Missing </head>; the SDK site module tag cannot be added.`);
+      output = output.replace(/<\/head>/i, `  ${tag}\n</head>`);
+    }
   }
   // An existing page button still needs its presentation binding if the page
   // later adopts toolkit; only the SDK site provider is replaced in that move.
