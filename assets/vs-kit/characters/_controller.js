@@ -1,132 +1,176 @@
-import { jointNames, ROOT, newPose } from './skeleton.js';
-import { sampleMotion, smooth, clamp, durations, locomotion, locomotionTargets } from './motion.js';
+import { jointNames, jointIndex, ROOT, newPose } from './skeleton.js';
+import { sampleMotion, smooth, clamp, durations, locomotion, locomotionTargets, gaitMetrics, gaitFootPitch, supportTargets, measureRig, clipEvents } from './motion.js';
 
+const sides=['L','R'];
+const limbJoints=[['hipL','kneeL','footL'],['hipR','kneeR','footR'],['shoulderL','elbowL','handL'],['shoulderR','elbowR','handR']];
+const emptyConfig=Object.freeze({});
+const noEvents=Object.freeze([]), eulerOrders=Object.freeze(['XYZ','YZX','ZXY','XZY','YXZ','ZYX']);
 export function controller(THREE, object, rig, animationNames, onState = () => {}) {
-  const pose = newPose(), from = newPose(), target = newPose();
-  const state = { cadence: null, speed: null, jumpHeight: .45, autoMove: false };
-  const overrides = new Array(jointNames.length).fill(null), targets = new Array(4).fill(null);
-  const limbJoints = [ ['hipL','kneeL','footL'], ['hipR','kneeR','footR'] ];
-  const armJoints = [ ['shoulderL','elbowL','handL'], ['shoulderR','elbowR','handR'] ];
-  const fromFeet = new Float64Array(6);
-  const euler = new THREE.Euler(), q = new THREE.Quaternion(), fadeQ = new THREE.Quaternion(), parentQ = new THREE.Quaternion(), worldQ = new THREE.Quaternion();
-  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3(), bend = new THREE.Vector3(), aim = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0);
-  const move = new THREE.Vector3(), gaze = new THREE.Vector3(), footTarget = new THREE.Vector3(); const feet = new Float64Array(6); const sides = ['L', 'R']; let hasGaze = false;
-  let animation = 'idle', phase = 0, speed = 1, loop = true, fade = 0, fadeTime = 0, stopped = false, disposed = false;
-  let staticName = null, staticAmount = 0;
-  const status = { animation, phase, effectiveSpeed: 0, cadence: 0, finished: false };
-  function solveLimb(side, isArm, worldTarget) {
-    const names = (isArm ? armJoints : limbJoints)[side === 'L' ? 0 : 1];
-    const upper = rig.anchors[names[0]], lower = rig.anchors[names[1]], end = rig.anchors[names[2]];
-    object.updateMatrixWorld(true); upper.getWorldPosition(a); lower.getWorldPosition(b); end.getWorldPosition(c);
-    const l1 = a.distanceTo(b), l2 = b.distanceTo(c);
-    if (l1 < 1e-6 || l2 < 1e-6) return;
-    d.copy(worldTarget).sub(a); const length = clamp(d.length(), Math.abs(l1 - l2) + .0001, l1 + l2 - .0001); d.normalize();
-    if (d.lengthSq() < .1) d.set(0, -1, 0);
+  const pose=newPose(),from=newPose(),target=newPose(),feet=new Float64Array(6),metrics=new Float64Array(7);
+  const rest=measureRig(rig.anchors),hipRest=rig.anchors.hips.position.clone();
+  const state={cadence:null,speed:null,jumpHeight:.45,autoMove:false,gaitBlend:false,leadLeg:'L',scale:1,rig:rest};
+  // All hot-path storage is reserved here, including event records and IK scratch vectors.
+  const overrides=jointNames.map(()=>new THREE.Quaternion()),active=new Uint8Array(jointNames.length),weights=new Float64Array(jointNames.length),additive=new Uint8Array(jointNames.length);
+  const targets=Array.from({length:4},()=>new THREE.Vector3()),hasTarget=new Uint8Array(4);
+  const layer=jointNames.map(()=>new THREE.Quaternion()),layerActive=new Uint8Array(jointNames.length),layerWeights=new Float64Array(jointNames.length);
+  const euler=new THREE.Euler(),q=new THREE.Quaternion(),blendQ=new THREE.Quaternion(),parentQ=new THREE.Quaternion(),worldQ=new THREE.Quaternion(),identity=new THREE.Quaternion();
+  const fromQ=jointNames.map(()=>new THREE.Quaternion()),baseQ=jointNames.map(()=>new THREE.Quaternion());
+  const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),d=new THREE.Vector3(),bend=new THREE.Vector3(),aim=new THREE.Vector3(),restDirection=new THREE.Vector3();
+  const move=new THREE.Vector3(),gaze=new THREE.Vector3(),footTarget=new THREE.Vector3(),worldScale=new THREE.Vector3();
+  const listeners=new Map(),event={name:'',animation:'',phase:0,cycle:0};
+  let hasGaze=false,animation='idle',phase=0,speed=1,timeScale=1,loop=true,fade=0,fadeTime=0,stopped=false,disposed=false;
+  let staticName=null,staticAmount=0,returnToLoop=true,pendingReturn=false,firstFrame=true,revision=0;
+  let previousLoop='idle',previousPhase=0,previousSpeed=1;
+  const status={animation,phase,effectiveSpeed:0,cadence:0,strideLength:0,stepLength:0,stance:0,finished:false,completed:null,timeScale:1};
+
+  function solveLimb(side,isArm,worldTarget) {
+    const names=limbJoints[(side==='L'?0:1)+(isArm?2:0)],upper=rig.anchors[names[0]],lower=rig.anchors[names[1]],end=rig.anchors[names[2]];
+    object.updateWorldMatrix(true,true);upper.getWorldPosition(a);lower.getWorldPosition(b);end.getWorldPosition(c);
+    const l1=a.distanceTo(b),l2=b.distanceTo(c);if(l1<1e-6||l2<1e-6)return;
+    d.copy(worldTarget).sub(a);const distance=clamp(d.length(),Math.abs(l1-l2)+.0001,l1+l2-.0001);
+    if(d.lengthSq()<1e-12)d.set(0,-1,0);else d.normalize();
     object.getWorldQuaternion(worldQ);
-    bend.set(isArm ? (side === 'L' ? 1 : -1) * .6 : 0, isArm ? -.5 : 0, isArm ? -.8 : 1).applyQuaternion(worldQ);
-    bend.addScaledVector(d, -bend.dot(d)); if (bend.lengthSq() < .0001) bend.set(1, 0, 0).addScaledVector(d, -d.x); bend.normalize();
-    const along = (l1 * l1 + length * length - l2 * l2) / (2 * length), height = Math.sqrt(Math.max(0, l1 * l1 - along * along));
-    b.copy(a).addScaledVector(d, along).addScaledVector(bend, height);
-    c.copy(a).addScaledVector(d, length);
-    upper.parent.getWorldQuaternion(parentQ).invert(); aim.copy(b).sub(a).normalize().applyQuaternion(parentQ);
-    upper.quaternion.setFromUnitVectors(down, aim); upper.updateWorldMatrix(false, true);
-    upper.getWorldQuaternion(parentQ).invert(); aim.copy(c).sub(b).normalize().applyQuaternion(parentQ);
-    lower.quaternion.setFromUnitVectors(down, aim); lower.updateWorldMatrix(false, true);
+    // Knees point forward; elbows use an outward/downward pole, never an arbitrary reversed hinge.
+    bend.set(isArm?(side==='L'?1:-1)*.7:0,isArm?-.6:0,isArm?-.65:1).applyQuaternion(worldQ);
+    bend.addScaledVector(d,-bend.dot(d));
+    if(bend.lengthSq()<1e-8){bend.set(0,1,0);bend.addScaledVector(d,-bend.dot(d));if(bend.lengthSq()<1e-8)bend.set(1,0,0);}
+    bend.normalize();
+    const along=(l1*l1+distance*distance-l2*l2)/(2*distance),height=Math.sqrt(Math.max(0,l1*l1-along*along));
+    b.copy(a).addScaledVector(d,along).addScaledVector(bend,height);c.copy(a).addScaledVector(d,distance);
+    upper.parent.getWorldQuaternion(parentQ).invert();aim.copy(b).sub(a).normalize().applyQuaternion(parentQ);restDirection.copy(lower.position).normalize();
+    upper.quaternion.setFromUnitVectors(restDirection,aim);upper.updateWorldMatrix(false,true);
+    upper.getWorldQuaternion(parentQ).invert();aim.copy(c).sub(b).normalize().applyQuaternion(parentQ);restDirection.copy(end.position).normalize();
+    lower.quaternion.setFromUnitVectors(restDirection,aim);lower.updateWorldMatrix(false,true);
   }
   function apply() {
-    for (let i = 0; i < jointNames.length; i++) { euler.set(pose[i * 3], pose[i * 3 + 1], pose[i * 3 + 2]); rig.bones[i].quaternion.setFromEuler(euler); }
-    rig.anchors.hips.position.set(pose[ROOT], .90 + pose[ROOT + 1], pose[ROOT + 2]);
-    const activeName = staticName || animation;
-    if (locomotion[activeName]) {
-      locomotionTargets(feet, activeName, staticName ? staticAmount : phase, state);
-      object.updateMatrixWorld(true);
-      for (let s = 0; s < 2; s++) {
-        const side = sides[s];
-        const names = limbJoints[s];
-        if (!overrides[jointNames.indexOf(names[0])] && !overrides[jointNames.indexOf(names[1])] && !targets[s+2]) {
-          footTarget.set(rig.anchors[names[0]].position.x + feet[s*3] - (s ? -.095 : .095), feet[s*3+1], feet[s*3+2]);
-          if (fadeTime < fade && !staticName) { const mix = smooth(fadeTime / fade); footTarget.set(fromFeet[s*3] + (footTarget.x-fromFeet[s*3])*mix, fromFeet[s*3+1] + (footTarget.y-fromFeet[s*3+1])*mix, fromFeet[s*3+2] + (footTarget.z-fromFeet[s*3+2])*mix); }
-          footTarget.applyMatrix4(object.matrixWorld);
-          solveLimb(side, false, footTarget);
-          rig.anchors[names[2]].parent.getWorldQuaternion(parentQ).invert(); object.getWorldQuaternion(worldQ);
-          rig.anchors[names[2]].quaternion.multiplyQuaternions(parentQ, worldQ);
-          if (fadeTime < fade && !staticName) {
-            const mix = smooth(fadeTime / fade);
-            for (let j = 0; j < 3; j++) {
-              const index = jointNames.indexOf(names[j]) * 3, bone = rig.anchors[names[j]];
-              euler.set(from[index], from[index+1], from[index+2]); fadeQ.setFromEuler(euler).slerp(bone.quaternion, mix); bone.quaternion.copy(fadeQ);
-            }
-          }
+    for(let i=0;i<jointNames.length;i++){euler.set(pose[i*3],pose[i*3+1],pose[i*3+2]);rig.bones[i].quaternion.setFromEuler(euler);}
+    rig.anchors.hips.position.set(hipRest.x+pose[ROOT],hipRest.y+pose[ROOT+1],hipRest.z+pose[ROOT+2]);
+    const name=staticName||animation,mix=fade>0&&!staticName?smooth(fadeTime/fade):1;
+    const moving=!!locomotion[name],support=moving?3:supportTargets(feet,name,state);
+    if(support){
+      if(moving)locomotionTargets(feet,name,staticName?staticAmount:phase,state);object.updateWorldMatrix(true,true);
+      for(let s=0;s<2;s++){
+        const names=limbJoints[s];
+        if((support&(1<<s))&&!active[jointIndex[names[0]]]&&!active[jointIndex[names[1]]]&&!hasTarget[s+2]){
+          footTarget.set(rig.anchors[names[0]].position.x+feet[s*3]-(s?-rest.hipX:rest.hipX),feet[s*3+1],feet[s*3+2]);
+          footTarget.applyMatrix4(object.matrixWorld);solveLimb(sides[s],false,footTarget);
+          rig.anchors[names[2]].parent.getWorldQuaternion(parentQ).invert();object.getWorldQuaternion(worldQ);
+          rig.anchors[names[2]].quaternion.multiplyQuaternions(parentQ,worldQ);
+          if(moving){gaitMetrics(metrics,name,state);euler.set(gaitFootPitch(name,(staticName?staticAmount:phase)+s*.5,metrics[2]),0,0);q.setFromEuler(euler);rig.anchors[names[2]].quaternion.multiply(q);}
         }
       }
     }
-    for (let i = 0; i < overrides.length; i++) if (overrides[i]) rig.bones[i].quaternion.copy(overrides[i]);
-    for (let i = 0; i < 4; i++) if (targets[i]) solveLimb(sides[i%2], i<2, targets[i]);
-    if (hasGaze && !overrides[4]) {
-      object.updateMatrixWorld(true); rig.anchors.head.getWorldPosition(a); rig.anchors.head.parent.getWorldQuaternion(parentQ).invert();
-      d.copy(gaze).sub(a).normalize().applyQuaternion(parentQ);
-      euler.set(clamp(-Math.asin(clamp(d.y, -1, 1)), -.65, .65), clamp(Math.atan2(d.x, d.z), -.9, .9), 0); rig.anchors.head.quaternion.setFromEuler(euler);
+    // Blend actual rotations after procedural IK: a fade cannot jump at the first frame.
+    if(mix<1)for(let i=0;i<jointNames.length;i++){blendQ.copy(fromQ[i]).slerp(rig.bones[i].quaternion,mix);rig.bones[i].quaternion.copy(blendQ);}
+    for(let i=0;i<jointNames.length;i++){
+      baseQ[i].copy(rig.bones[i].quaternion);
+      if(layerActive[i]){blendQ.copy(identity).slerp(layer[i],layerWeights[i]);rig.bones[i].quaternion.multiply(blendQ);}
+      if(active[i]){
+        if(additive[i]){blendQ.copy(identity).slerp(overrides[i],weights[i]);rig.bones[i].quaternion.multiply(blendQ);}
+        else rig.bones[i].quaternion.slerp(overrides[i],weights[i]);
+      }
     }
-    object.updateMatrixWorld(true); rig.skeleton.update();
+    for(let i=0;i<4;i++)if(hasTarget[i])solveLimb(sides[i%2],i<2,targets[i]);
+    if(hasGaze&&!active[jointIndex.head]){
+      object.updateWorldMatrix(true,true);rig.anchors.head.getWorldPosition(a);rig.anchors.head.parent.getWorldQuaternion(parentQ).invert();
+      d.copy(gaze).sub(a);if(d.lengthSq()>1e-10){d.normalize().applyQuaternion(parentQ);euler.set(clamp(-Math.asin(clamp(d.y,-1,1)),-.65,.65),clamp(Math.atan2(d.x,d.z),-.9,.9),0);rig.anchors.head.quaternion.setFromEuler(euler);}
+    }
+    object.updateMatrixWorld(true);rig.skeleton.update();
   }
-  function update(dt = 0) {
-    if (disposed) return;
-    dt = Number.isFinite(dt) ? Math.max(0, dt) : 0;
-    state.scale = Math.abs(object.scale.y) || 1;
-    const settings = locomotion[animation];
-    const cadence = state.cadence ?? settings?.[0] ?? 0;
-    let rate = settings ? cadence / 120 : 1 / (durations[animation] || 2);
-    if (!stopped && !staticName) phase += dt * rate * speed;
-    if (loop) phase %= 1; else if (phase >= 1) { phase = 1; stopped = true; }
-    sampleMotion(target, staticName || animation, staticName ? staticAmount : phase, state);
-    if (fadeTime < fade && !staticName) { fadeTime += dt; const mix = smooth(fadeTime / fade); for (let i = 0; i < pose.length; i++) pose[i] = from[i] + (target[i] - from[i]) * mix; }
-    else pose.set(target);
-    status.animation = staticName || animation; status.phase = staticName ? staticAmount : phase; status.finished = stopped; status.cadence = cadence * speed;
-    status.effectiveSpeed = settings && cadence > 0 ? Math.min(state.speed ?? settings[1], (animation.startsWith('sidestep') ? .32 : 1.05) * state.scale / (120 / cadence * settings[2])) * speed : 0;
-    if (state.autoMove && settings && !staticName && !stopped) {
-      const lateral = animation === 'sidestepL' ? 1 : animation === 'sidestepR' ? -1 : 0;
-      move.set(lateral * status.effectiveSpeed * dt, 0, lateral ? 0 : status.effectiveSpeed * dt).applyQuaternion(object.quaternion); object.position.add(move);
+  function emit(name,at,turn=0) {
+    event.name=name;event.animation=animation;event.phase=at;event.cycle=turn;
+    const specific=listeners.get(name),all=listeners.get('*');
+    if(specific)for(let i=0,n=specific.length;i<n;i++)if(specific[i])specific[i](event);
+    if(all)for(let i=0,n=all.length;i<n;i++)if(all[i])all[i](event);
+  }
+  function eventsBetween(start,end) {
+    const entries=clipEvents[animation]||noEvents,version=revision;
+    // Cap catch-up after a suspended tab; games do not need minutes of stale footsteps.
+    const first=Math.max(Math.floor(start),Math.floor(end)-8),last=Math.floor(end);
+    for(let turn=first;turn<=last;turn++)for(let i=0;i<entries.length;i++){
+      const entry=entries[i],at=turn+entry.phase;
+      if(at>start&&at<=end&&(loop||turn===0)){emit(entry.name,entry.phase,turn);if(version!==revision)return;}
+    }
+  }
+  function capture() {
+    from.set(pose);
+    for(let i=0;i<rig.bones.length;i++)fromQ[i].copy(baseQ[i]);
+  }
+  function update(dt=0) {
+    if(disposed)return;dt=Number.isFinite(dt)?Math.max(0,dt):0;
+    if(pendingReturn&&!staticName){
+      capture();animation=previousLoop;phase=previousPhase;speed=previousSpeed;loop=true;stopped=false;pendingReturn=false;fade=.18;fadeTime=0;firstFrame=false;revision++;
+    }
+    object.getWorldScale(worldScale);state.scale=Math.abs(worldScale.y)||1;
+    const settings=locomotion[animation];if(settings)gaitMetrics(metrics,animation,state);
+    const cadence=settings?metrics[0]:0,rate=settings?cadence/120:1/(durations[animation]||2),scaledDt=dt*timeScale;
+    const old=phase,advance=!stopped&&!staticName?scaledDt*rate*speed:0,unwrapped=phase+advance;
+    if(!staticName){phase=loop?unwrapped%1:Math.min(1,unwrapped);if(!loop&&unwrapped>=1)stopped=true;}
+    sampleMotion(target,staticName||animation,staticName?staticAmount:phase,state);
+    fadeTime+=scaledDt;
+    const blend=fade>0&&!staticName?smooth(fadeTime/fade):1;
+    pose.set(target);for(let i=ROOT;i<pose.length;i++)pose[i]=from[i]+(target[i]-from[i])*blend;
+    status.animation=staticName||animation;status.phase=staticName?staticAmount:phase;status.finished=stopped;status.timeScale=timeScale;
+    status.cadence=staticName||stopped?0:cadence*speed*timeScale;
+    status.effectiveSpeed=settings&&!staticName&&!stopped?metrics[1]*state.scale*speed*timeScale:0;
+    status.strideLength=settings?metrics[5]*state.scale:0;status.stepLength=status.strideLength/2;status.stance=settings?metrics[2]:0;
+    if(state.autoMove&&settings&&!staticName&&!stopped){
+      const lateral=animation==='sidestepL'?1:animation==='sidestepR'?-1:0;
+      // Position is parent-local. Parent scale is accounted for by the inverse world matrix.
+      move.set(lateral*status.effectiveSpeed*dt,0,lateral?0:status.effectiveSpeed*dt);object.getWorldQuaternion(worldQ);move.applyQuaternion(worldQ);
+      if(object.parent){object.getWorldPosition(a);b.copy(a).add(move);object.parent.worldToLocal(a);object.parent.worldToLocal(b);move.copy(b).sub(a);}
+      object.position.add(move);
     }
     apply();
+    if(advance>0){
+      const version=revision;eventsBetween(firstFrame?-1e-12:old,loop?unwrapped:Math.min(1,unwrapped));firstFrame=false;
+      if(version===revision&&stopped){status.completed=animation;pendingReturn=returnToLoop;emit('finished',1);}
+    }
   }
-  function play(name, config = {}) {
-    if (!animationNames.includes(name)) return false;
-    object.updateMatrixWorld(true);
-    for (let s=0;s<2;s++) { rig.anchors[limbJoints[s][2]].getWorldPosition(footTarget); object.worldToLocal(footTarget); footTarget.toArray(fromFeet,s*3); }
-    from.set(pose);
-    for (let i=0;i<rig.bones.length;i++) { const r=rig.bones[i].rotation; from[i*3]=r.x; from[i*3+1]=r.y; from[i*3+2]=r.z; }
-    const keepPhase = !!locomotion[name] && !!locomotion[animation];
-    animation = name; if (!keepPhase || config.restart) phase = 0;
-    speed = clamp(config.speed ?? 1, 0, 4); loop = config.loop ?? true; fade = clamp(config.fade ?? .2, 0, 5); fadeTime = 0; stopped = false; staticName = null;
-    update(0); return true;
+  function play(name,config=emptyConfig) {
+    if(disposed||!animationNames.includes(name))return false;
+    capture();const nextLoop=config.loop??true,keep=!!locomotion[name]&&!!locomotion[animation];
+    if(loop&&!staticName){previousLoop=animation;previousPhase=phase;previousSpeed=speed;}
+    if(!keep||config.restart)phase=0;
+    animation=name;speed=clamp(config.speed??1,0,4);loop=nextLoop;fade=clamp(config.fade??.2,0,5);fadeTime=0;stopped=false;staticName=null;pendingReturn=false;firstFrame=true;
+    returnToLoop=config.returnToLoop??true;status.completed=null;revision++;update(0);return true;
   }
-  function setJoint(name, value) {
-    const index=jointNames.indexOf(name); if(index<0)return false;
-    if (value == null) { overrides[index]=null; return true; }
-    if (!Number.isFinite(value.x) || !Number.isFinite(value.y) || !Number.isFinite(value.z) || (value.w !== undefined && (!Number.isFinite(value.w) || Math.hypot(value.x, value.y, value.z, value.w) < 1e-8))) return false;
-    if (value.w !== undefined) q.set(value.x, value.y, value.z, value.w).normalize(); else { euler.set(value.x, value.y, value.z, value.order || 'XYZ'); q.setFromEuler(euler); }
-    if (!overrides[index]) overrides[index]=new THREE.Quaternion(); overrides[index].copy(q); apply(); return true;
+  function quaternion(value,out) {
+    if(!value||!Number.isFinite(value.x)||!Number.isFinite(value.y)||!Number.isFinite(value.z))return false;
+    if(value.w!==undefined){if(!Number.isFinite(value.w)||Math.hypot(value.x,value.y,value.z,value.w)<1e-8)return false;out.set(value.x,value.y,value.z,value.w).normalize();}
+    else {euler.set(value.x,value.y,value.z,eulerOrders.includes(value.order)?value.order:'XYZ');out.setFromEuler(euler);}
+    return true;
   }
-  function setTarget(side, isArm, value) {
-    if (side !== 'L' && side !== 'R') return false; const key = (side === 'L' ? 0 : 1) + (isArm ? 0 : 2);
-    if (value == null) { targets[key]=null; return true; }
-    if (!Number.isFinite(value.x) || !Number.isFinite(value.y) || !Number.isFinite(value.z)) return false;
-    if (!targets[key]) targets[key]=new THREE.Vector3(); targets[key].copy(value); apply(); return true;
+  function setJoint(name,value,config=emptyConfig) {
+    const index=jointIndex[name];if(index===undefined||disposed)return false;
+    if(value==null){active[index]=0;apply();return true;}
+    if(!quaternion(value,q))return false;overrides[index].copy(q);active[index]=1;weights[index]=clamp(config.weight??1,0,1);additive[index]=config.additive?1:0;apply();return true;
+  }
+  function setTarget(side,isArm,value) {
+    if(disposed||(side!=='L'&&side!=='R'))return false;const i=(side==='L'?0:1)+(isArm?0:2);
+    if(value==null){hasTarget[i]=0;apply();return true;}
+    if(!Number.isFinite(value.x)||!Number.isFinite(value.y)||!Number.isFinite(value.z))return false;
+    targets[i].copy(value);hasTarget[i]=1;apply();return true;
   }
   update(0);
   return {
-    update, play, animations: [...animationNames], status, setJoint,
-    setFootPose(side, value) { return (side === 'L' || side === 'R') && setJoint(side === 'L' ? 'footL' : 'footR', value); },
-    setHandTarget(side, value) { return setTarget(side, true, value); },
-    setFootTarget(side, value) { return setTarget(side, false, value); },
-    lookAt(value) { if (!value) { hasGaze = false; return true; } if (!Number.isFinite(value.x) || !Number.isFinite(value.y) || !Number.isFinite(value.z)) return false; gaze.copy(value); hasGaze = true; apply(); return true; },
-    pose(name, amount = 0) { if (!animationNames.includes(name)) return false; staticName = name; staticAmount = clamp(amount, 0, 1); update(0); return true; },
-    setState(name, value) {
-      if (name === 'cadence' || name === 'speed') { state[name] = value == null ? null : clamp(Number(value), 0, name === 'cadence' ? 300 : 12); return true; }
-      if (name === 'jumpHeight') { state.jumpHeight = clamp(Number(value), .05, 1.4); return true; }
-      if (name === 'autoMove') { state.autoMove = !!value; return true; }
-      return onState(name, value);
+    update,play,animations:[...animationNames],status,setJoint,
+    setFootPose(side,value,config){return(side==='L'||side==='R')&&setJoint(side==='L'?'footL':'footR',value,config);},
+    setHandTarget(side,value){return setTarget(side,true,value);},setFootTarget(side,value){return setTarget(side,false,value);},
+    setAdditive(name,value,weight=1){const i=jointIndex[name];if(i===undefined||disposed)return false;if(value==null){layerActive[i]=0;apply();return true;}if(!quaternion(value,q))return false;layer[i].copy(q);layerActive[i]=1;layerWeights[i]=clamp(weight,0,1);apply();return true;},
+    lookAt(value){if(disposed)return false;if(value==null){hasGaze=false;apply();return true;}if(!Number.isFinite(value.x)||!Number.isFinite(value.y)||!Number.isFinite(value.z))return false;gaze.copy(value);hasGaze=true;apply();return true;},
+    pose(name,amount=0){if(disposed||!animationNames.includes(name))return false;staticName=name;staticAmount=clamp(amount,0,1);pendingReturn=false;update(0);return true;},
+    on(name,handler){if(disposed||typeof handler!=='function')return()=>{};let set=listeners.get(name);if(!set){set=[];listeners.set(name,set);}const index=set.length;set.push(handler);return()=>{set[index]=null;};},
+    setState(name,value){
+      if(disposed)return false;
+      if(name==='cadence'||name==='speed'){state[name]=value==null?null:clamp(Number(value),0,name==='cadence'?300:12);return true;}
+      if(name==='jumpHeight'){state.jumpHeight=clamp(Number(value),.05,1.4);return true;}
+      if(name==='timeScale'){timeScale=clamp(Number(value),0,4);return true;}
+      if(name==='autoMove'||name==='rootMotion'){state.autoMove=!!value;return true;}
+      if(name==='gaitBlend'){state.gaitBlend=!!value;return true;}
+      if(name==='leadLeg'){if(value!=='L'&&value!=='R')return false;state.leadLeg=value;return true;}
+      return onState(name,value);
     },
-    stop() { disposed = true; overrides.fill(null); targets.fill(null); },
+    stop(){disposed=true;active.fill(0);hasTarget.fill(0);layerActive.fill(0);listeners.clear();},
   };
 }

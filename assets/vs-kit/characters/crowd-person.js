@@ -1,22 +1,25 @@
 import { createSkeleton } from './skeleton.js';
-import { label, option, optionsFor, measure, disposer, MeshBuilder } from './_shared.js';
+import { label, option, optionsFor, measure, disposer, MeshBuilder, profileGeometry, rng } from './_shared.js';
 const poses = ['standing', 'seated', 'cheering', 'wave'];
 const emptyConfig = Object.freeze({});
 export function createCrowdBatch(THREE, count = 100, defaults = {}) {
   count = Math.max(1, Math.min(10000, Math.floor(Number(count) || 1)));
   const object = new THREE.Group(); object.name = 'character-crowd-batch';
   const rig = createSkeleton(THREE), cube = new THREE.BoxGeometry(1, 1, 1);
-  const headBuilder = new MeshBuilder(THREE); headBuilder.ball(null, '#ffffff', [0,0,0], [1,1,1], 0); headBuilder.box(null, '#ffffff', [0,-1.15,0], [.5,.8,.6]); const head = headBuilder.geometry();
-  const material = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  const headBuilder = new MeshBuilder(THREE); headBuilder.ball(null, '#ffffff', [0,0,0], [1,1,1], 0); headBuilder.box(null, '#d4b7a0', [0,-1.15,0], [.5,.8,.6]); headBuilder.ball(null,'#39303a',[0,.46,-.16],[1.02,.71,.89],0); const head = headBuilder.geometry();
+  const torso=profileGeometry(THREE,[[-.5,.42,.44],[.24,.53,.5],[.5,.34,.39]],6);
+  const material = new THREE.MeshLambertMaterial({ color: '#ffffff',vertexColors:true });
+  const white=new Float32Array(cube.attributes.position.count*3);white.fill(1);cube.setAttribute('color',new THREE.Float32BufferAttribute(white,3));
+  const random=rng(defaults.seed??1),shirtPalette=[defaults.shirt||'#22e3ff','#b6d86f','#c98783','#7597b5','#d9b76f','#9f8fc2'];
   const parts = [
-    ['chest', [0, -.08, 0], [.34, .43, .20], 'shirt'], ['head', [0, .085, 0], [.108, .13, .10], 'skin'],
-    ['shoulderL', [0, -.13, 0], [.065, .26, .07], 'shirt'], ['elbowL', [0, -.12, 0], [.055, .24, .06], 'skin'],
-    ['shoulderR', [0, -.13, 0], [.065, .26, .07], 'shirt'], ['elbowR', [0, -.12, 0], [.055, .24, .06], 'skin'],
+    ['chest', [0, -.08, 0], [.39, .44, .23], 'shirt'], ['head', [0, .085, 0], [.13, .145, .115], 'skin'],
+    ['shoulderL', [0, -.13, 0], [.10, .28, .10], 'shirt'], ['elbowL', [0, -.12, 0], [.07, .255, .075], 'skin'],
+    ['shoulderR', [0, -.13, 0], [.10, .28, .10], 'shirt'], ['elbowR', [0, -.12, 0], [.07, .255, .075], 'skin'],
     ['hipL', [0, -.20, 0], [.12, .40, .13], 'trousers'], ['kneeL', [0, -.20, 0], [.09, .40, .10], 'trousers'],
     ['hipR', [0, -.20, 0], [.12, .40, .13], 'trousers'], ['kneeR', [0, -.20, 0], [.09, .40, .10], 'trousers'],
     ['footL', [0, -.045, .045], [.1, .09, .22], 'shoes'], ['footR', [0, -.045, .045], [.1, .09, .22], 'shoes'],
   ];
-  const meshes = parts.map((p, i) => { const mesh = new THREE.InstancedMesh(i === 1 ? head : cube, material, count); mesh.name = p[0]; mesh.frustumCulled = false; object.add(mesh); return mesh; });
+  const meshes = parts.map((p, i) => { const mesh = new THREE.InstancedMesh(i === 1 ? head : i === 0 ? torso : cube, material, count); mesh.name = p[0]; mesh.frustumCulled = false; object.add(mesh); return mesh; });
   const local = new THREE.Matrix4(), world = new THREE.Matrix4(), result = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   const position = new THREE.Vector3(), scale = new THREE.Vector3(), color = new THREE.Color();
   const partMatrices = parts.map(p => new THREE.Matrix4().makeScale(...p[2]).setPosition(...p[1]));
@@ -44,17 +47,18 @@ export function createCrowdBatch(THREE, count = 100, defaults = {}) {
     return true;
   }
   // Initialise every slot, including instance colours, before exposing the batch.
-  for (let i = 0; i < count; i++) writePose(i, defaults.pose || 'standing', { x: (i % 10) * .65, z: -Math.floor(i / 10) * .7, colors });
+  for (let i = 0; i < count; i++) writePose(i, defaults.pose || 'standing', { x: (i % 10) * .65, z: -Math.floor(i / 10) * .7, colors:{...colors,shirt:defaults.varyColors===false?colors.shirt:shirtPalette[Math.floor(random()*shirtPalette.length)]} });
   const free = disposer(object, rig.skeleton);
   return { object, meshes, writePose, stats: measure(object), dispose: free };
 }
 export const descriptor = {
-  id: 'character-crowd-person', kind: 'character', name: label('観客', 'Crowd person'),
-  summary: label('座る・立つ・応援する観客です。まとめて描画し、客席を埋められます。', 'A 164-triangle spectator with a batched instancing helper for hundreds of seats.'),
+  id: 'character-crowd-person', kind: 'character', rig: 'none', name: label('観客', 'Crowd person'),
+  summary: label('座る・立つ・応援する観客です。まとめて描画し、客席を埋められます。', 'A 208-triangle spectator with a batched instancing helper for hundreds of seats.'),
   tags: ['crowd', 'instanced', 'lightweight'], options: [
     option('pose', '姿勢', 'Pose', 'select', 'standing', { choices: poses }),
     option('shirt', '服の色', 'Shirt color', 'color', '#22cde8'), option('skinTone', '肌の色', 'Skin tone', 'color', '#aa714d'),
     option('trousers', 'ボトムの色', 'Trouser color', 'color', '#18273e'), option('shoes', '靴の色', 'Shoe color', 'color', '#e5edf4'),
+    option('varyColors','服の色を混ぜる','Vary shirts','boolean',true),
     option('seed', 'シード値', 'Seed', 'seed', 1),
   ],
   create(THREE, input = {}) {
