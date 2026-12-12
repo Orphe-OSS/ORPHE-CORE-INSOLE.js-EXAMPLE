@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "Fourier / DFT Workshop",
+    "en": "Fourier / DFT Workshop"
+  },
+  "summary": {
+    "ja": "CORE の動きの波形と、周期ごとの成分を見比べる教材です。",
+    "en": "A workshop for comparing motion signals with their frequency components."
+  },
+  "placement": {
+    "ja": "動きを繰り返す",
+    "en": "Repeat a movement"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台を使います。",
+      "en": "One ORPHE CORE."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "CORE を動かします",
+      "en": "Move the CORE"
+    },
+    "text": {
+      "ja": "この教材は接続枠01の加速度 x 成分を使います。動かしたときの波形の変化を見てください。",
+      "en": "The example uses x acceleration from slot 01. Watch how the waveform changes as you move the CORE."
+    },
+    "icon": "hand"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01 を接続します",
+        "en": "Connect 01"
+      },
+      "text": {
+        "ja": "接続スイッチを入れ、選択画面で CORE を選びます。",
+        "en": "Turn on the connection switch and choose your CORE."
+      }
+    },
+    {
+      "title": {
+        "ja": "同じ動きを繰り返します",
+        "en": "Repeat a movement"
+      },
+      "text": {
+        "ja": "データが400個そろうと波形を描きます。動かす速さを変えて見比べてください。",
+        "en": "Drawing starts after 400 samples arrive. Change your pace and compare the waveforms."
+      }
+    },
+    {
+      "title": {
+        "ja": "終わったら接続を切ります",
+        "en": "Disconnect when finished"
+      },
+      "text": {
+        "ja": "01 のスイッチを切ります。固定の終了画面はありません。",
+        "en": "Turn off switch 01. There is no fixed end screen."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "加速度を波形にします",
+        "en": "Acceleration becomes a waveform"
+      },
+      "text": {
+        "ja": "黒い線は加速度の x 成分です。赤と緑は周期ごとの成分を調べる計算結果です。",
+        "en": "Black shows x acceleration; red and green show calculations of frequency components."
+      },
+      "icon": "tilt"
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "400個の値",
+        "en": "400 samples"
+      },
+      "text": {
+        "ja": "新しい値を受信すると、古い値を外して400個を保ちます。",
+        "en": "Incoming values replace the oldest values in the 400-sample window."
+      }
+    },
+    {
+      "title": {
+        "ja": "DFT とは",
+        "en": "What DFT means"
+      },
+      "text": {
+        "ja": "波形を周期ごとの成分に分ける計算です。線ごとに表示の倍率は異なります。",
+        "en": "DFT separates a signal into frequency components. Each plotted line uses a different scale."
+      }
+    },
+    {
+      "title": {
+        "ja": "計算上の設定",
+        "en": "Calculation settings"
+      },
+      "text": {
+        "ja": "コードは200 samples/s（1秒あたり200個）と2秒を前提に計算します。実際の受信速度の測定値ではありません。",
+        "en": "The code assumes 200 samples per second and two seconds. It does not measure the actual incoming sample rate."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "Tab で接続スイッチへ移動し、Space で操作できます。波形を動かすには実機が必要です。図の枠を選ぶと矢印キーで横にスクロールできます。",
+    "en": "Use Tab and Space for the connection switch. A real device is required to drive the waveform. Focus the chart frame and use arrow keys to scroll sideways."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "灰色のままです",
+        "en": "The chart stays grey"
+      },
+      "text": {
+        "ja": "400個の受信値がそろうまで待ちます。接続欄も確認してください。実機なしで波形を再生する機能はありません。",
+        "en": "Wait for 400 samples and check the connection controls. There is no device-free waveform playback."
+      }
+    },
+    {
+      "title": {
+        "ja": "選択を取り消しました",
+        "en": "The chooser was cancelled"
+      },
+      "text": {
+        "ja": "接続スイッチからもう一度選びます。CORE の電源と端末の Bluetooth を確認してください。",
+        "en": "Try the connection switch again. Check CORE power and Bluetooth on your computer or phone."
+      }
+    },
+    {
+      "title": {
+        "ja": "表示が止まりました",
+        "en": "The plot stopped"
+      },
+      "text": {
+        "ja": "接続が切れていたら、01 のスイッチから接続し直します。",
+        "en": "If disconnected, reconnect with switch 01."
+      }
+    },
+    {
+      "title": {
+        "ja": "図が横に収まりません",
+        "en": "The chart is wider than the screen"
+      },
+      "text": {
+        "ja": "図は400×400の固定サイズです。図の中を横にスクロールできます。",
+        "en": "The chart is fixed at 400×400. Scroll sideways inside the chart."
+      }
+    }
+  ],
+  "sources": [
+    "index.html: buildCoreToolkit, acc listener, dft, setup, draw",
+    "index.html: workshop #7 and #8 lesson URLs",
+    "README.md: What It Does, Requirements",
+    "../catalog.json: workshop-07"
+  ]
+}

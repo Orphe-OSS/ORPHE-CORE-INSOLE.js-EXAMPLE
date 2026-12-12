@@ -42,36 +42,90 @@ canvas#gauge_ave {
   text-align: center;
   width: 25%;
 }
-/* Shell presentation: retain the chart's drawing and data subscriptions. */
-.pilot-pronation > .shell-page { max-width: 1160px; padding-left: 0; padding-right: 0; }
-.pilot-pronation .navbar { padding: 10px 20px; border: 1px solid var(--line); border-radius: 8px; }
-.pilot-pronation #toolkit_placeholder { gap: 16px; }
+/* Keep Bootstrap's original container widths: p5 measures this layout. */
+body.pilot-pronation > .container.shell-page { width: 100%; max-width: none; padding: 0 12px; }
+@media (min-width: 576px) { body.pilot-pronation > .container.shell-page { max-width: 540px; } }
+@media (min-width: 768px) { body.pilot-pronation > .container.shell-page { max-width: 720px; } }
+@media (min-width: 992px) { body.pilot-pronation > .container.shell-page { max-width: 960px; } }
+@media (min-width: 1200px) { body.pilot-pronation > .container.shell-page { max-width: 1140px; } }
+@media (min-width: 1400px) { body.pilot-pronation > .container.shell-page { max-width: 1320px; } }
+body.pilot-pronation .shell-intro { padding: 20px 0; gap: 20px; }
+body.pilot-pronation .shell-intro h1 { font-family: var(--display); font-size: 48px; letter-spacing: .015em; line-height: 1.1; margin: 6px 0 8px; }
+.pilot-pronation .pronation-connect { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); padding: 12px 18px 0; }
+.pilot-pronation .pronation-step-head { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.pilot-pronation .pronation-step { font: 24px/1 var(--display); color: var(--cyan); }
+.pilot-pronation .pronation-step-head h2 { font: 700 18px/1.5 var(--body); margin: 0; }
+.pilot-pronation .pronation-step-head p { margin: 0 0 0 auto; color: var(--mute); font-size: 13px; }
+.pilot-pronation .pilot-toolkit-labels { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 10px; }
+.pilot-pronation .pilot-connect-label { display: flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 4px; margin: 0; font-size: 14px; cursor: pointer; color: var(--ink); }
+.pilot-pronation .pronation-primary { color: var(--bg); background: var(--grad); border-color: transparent; font-weight: 700; }
+.pilot-pronation .navbar { padding: 0; }
+.pilot-pronation #toolkit_placeholder { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .pilot-pronation #toolkit_placeholder > img { display: none; }
-.pilot-pronation #toolkit_placeholder > .form-switch { flex: 1 1 300px; }
-.pilot-pronation #ble-support-message { margin: 0 !important; font-size: 13px; }
-.pilot-pronation .container-sm { max-width: none; }
-.pilot-pronation .pronation-chart-scroll { overflow-x: auto; border-radius: 8px; border: 1px solid var(--line); }
-.pilot-pronation #canvas_placeholder { min-width: 780px; }
-.pilot-pronation #canvas_placeholder canvas { display: block; }
+.pilot-pronation [id^="core_toolkit"] { width: 100%; padding: 0 14px; margin: 0 !important; }
+.pilot-pronation #ble-support-message { display: none !important; } /* The shared notice names all supported browsers. */
+.pilot-pronation .shell-notices { border-bottom: 0; padding: 8px 0; font-size: 13px; }
+.pilot-pronation .shell-environment-copy { font-size: 12px; }
+.pilot-pronation .row.mt-4 { margin-top: 12px !important; }
+.pilot-pronation .pronation-observe { margin: 0 0 6px; gap: 12px; }
+.pilot-pronation .pronation-observe h2 { font-size: 18px; }
+.pilot-pronation .pronation-observe p { margin: 0 0 0 auto; }
+.pilot-pronation .container-sm.mt-4 { margin-top: 0 !important; }
+/* An outline frames the chart without reducing the width read by setup(). */
+.pilot-pronation .pronation-chart-scroll { border: 0; border-radius: 6px; outline: 1px solid var(--line-2); }
+.pilot-pronation .pronation-legend { display: flex; gap: 12px; justify-content: space-between; align-items: center; padding: 10px 0 0; color: var(--mute); font-size: 12px; }
+.pilot-pronation .pronation-legend p { margin: 0; }
+.pilot-pronation .legend-line { display: inline-block; width: 18px; height: 1px; background: var(--soft); vertical-align: middle; margin-right: 6px; }
+.pilot-pronation .legend-average { height: 4px; background: #ff6400; margin-left: 16px; }
+.pilot-pronation .shell-details { margin: 16px 0; }
+.pilot-pronation .shell-details:not([open]) { padding-bottom: 0; }
+.pilot-pronation .shell-details summary { min-height: 52px; padding: 12px 0; }
+.pilot-pronation .shell-details p + p { margin-top: 12px; }
 .pilot-pronation .row.small .card { font-size: 13px !important; }
 .pilot-pronation .row.small th { font-size: 12px !important; }
-.pilot-pronation .row.small .col-6 { flex: 1 1 440px; min-width: 0; }
+.pilot-pronation .row.small .col-6 { flex: 1 1 420px; min-width: 0; }
 .pilot-pronation .card-header { overflow-wrap: anywhere; }
-
-.pilot-pronation .pilot-toolkit-labels { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 8px; }
-
-.pilot-pronation #ble-support-message { display: none !important; }
-.pilot-pronation .shell-section-head { margin-top: 16px; }
-.pilot-pronation .pilot-toolkit-labels { margin-top: 0; }
-.pilot-pronation .navbar { padding: 6px 16px; }
-.pilot-pronation .row.mt-4 { margin-top: 12px !important; }
-.pilot-pronation .container-sm.mt-4 { margin-top: 12px !important; }
-.pilot-pronation .shell-section-head:first-of-type { margin-top: 8px; }
-@media (min-width: 900px) {
- .pilot-pronation .shell-intro { padding: 16px 0; }
- .pilot-pronation .shell-intro h1 { font-size: 34px; }
- .pilot-pronation .shell-section-head .shell-english { display: inline; margin-left: 12px; }
- .pilot-pronation .shell-section-head { margin-top: 12px; margin-bottom: 4px; }
- .pilot-pronation .shell-notices { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
- .pilot-pronation .shell-notices .shell-environment-copy { font-size: 11px; padding-top: 0; }
+.pilot-pronation .card-body { padding: 16px; }
+.pilot-pronation .pronation-reference { display: inline-flex; min-height: 44px; align-items: center; }
+.pilot-pronation .pronation-mobile-note { display: none; }
+.pilot-pronation footer { color: var(--mute); padding: 8px 0; }
+@media (min-width: 992px) {
+ .pilot-pronation .shell-notices { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+ .pilot-pronation .shell-environment-copy { padding: 0; }
 }
+@media (max-width: 991px) {
+ .pilot-pronation .pronation-mobile-note { display: block; border-left: 2px solid var(--cyan); padding: 10px 12px; margin: 8px 0 14px; background: var(--bg-2); color: var(--soft); font-size: 13px; }
+ .pilot-pronation .pronation-mobile-note p { margin: 0; }
+ .pilot-pronation .pronation-observe p { flex-basis: 100%; margin-left: 0; }
+}
+@media (max-width: 640px) {
+ body.pilot-pronation .shell-intro { padding: 20px 0 16px; }
+ body.pilot-pronation .shell-intro h1 { font-size: 40px; }
+ body.pilot-pronation .shell-intro > .shell-button { margin-top: 12px; }
+ .pilot-pronation .pronation-connect { padding: 14px 12px 0; }
+ .pilot-pronation .pronation-step-head { gap: 8px; }
+ .pilot-pronation .pronation-step-head p { flex-basis: 100%; margin-left: 0; }
+ .pilot-pronation .pilot-toolkit-labels, .pilot-pronation #toolkit_placeholder { gap: 8px; }
+ .pilot-pronation .pilot-connect-label { padding: 8px; font-size: 12px; }
+ .pilot-pronation [id^="core_toolkit"] { padding: 0 4px; }
+ .pilot-pronation .pronation-legend { flex-wrap: wrap; gap: 4px; }
+ .pilot-pronation .shell-details { padding-left: 12px; padding-right: 12px; }
+ .pilot-pronation .row.small .card-body { padding: 10px; }
+ .pilot-pronation .row.small th { font-size: 11px !important; }
+}
+
+/* Override shared component spacing without changing the chart's measured parent. */
+body.pilot-pronation .pronation-observe { margin: 10px 0 8px; }
+body.pilot-pronation .pilot-connect-label.pronation-primary { color: var(--bg); }
+/* Toolkit keeps these actions invisible until connected; collapse only that empty space. */
+.pilot-pronation #toolkit_placeholder [id^="ui"][style*="visibility: hidden"] { display: none; }
+@media (min-width: 992px) {
+ body.pilot-pronation .shell-intro { padding: 14px 0; }
+ body.pilot-pronation .shell-intro > div { display: grid; grid-template-columns: auto 1fr; gap: 2px 28px; align-items: center; }
+ body.pilot-pronation .shell-intro .shell-eyebrow { grid-column: 1 / -1; }
+ body.pilot-pronation .shell-intro h1 { font-size: 44px; margin: 4px 0; }
+ body.pilot-pronation .shell-intro p { max-width: 32em; }
+}
+.pilot-pronation .shell-details { scroll-margin-top: calc(var(--shell-bar-height) + 12px); }
+body.pilot-pronation.shell-no-bluetooth .pronation-primary { background: var(--panel); color: var(--mute); border-color: var(--line); cursor: not-allowed; }
+body.pilot-pronation.shell-no-bluetooth .shell-intro > .shell-button { background: var(--grad); color: var(--bg); border-color: transparent; }
