@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "Orphe Piano",
+    "en": "Orphe Piano"
+  },
+  "summary": {
+    "ja": "歩いたり足を傾けたりして、ピアノの音と波紋を奏でる楽器です。",
+    "en": "An instrument that turns walking and foot movement into piano notes and ripples."
+  },
+  "placement": {
+    "ja": "両足につける",
+    "en": "On both feet"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台。左右の靴につけて使います。",
+      "en": "Two ORPHE CORE devices, worn on the left and right shoes."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "01 は左、02 は右です",
+      "en": "01 is left; 02 is right"
+    },
+    "text": {
+      "ja": "左足の CORE を01、右足の CORE を02に接続します。別々の CORE を選んでください。",
+      "en": "Connect the left-foot CORE as 01 and the right-foot CORE as 02. Choose a different device for each."
+    },
+    "icon": "shoe"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "上のスイッチで接続します",
+        "en": "Connect with the top switches"
+      },
+      "text": {
+        "ja": "01・02のスイッチを順に入れ、CORE を選びます。",
+        "en": "Use switches 01 and 02 to choose the two CORE devices."
+      }
+    },
+    {
+      "title": {
+        "ja": "Sound On を押します",
+        "en": "Press Sound On"
+      },
+      "text": {
+        "ja": "音源を読み込みます。ボタンが Sound Off に変わると音が有効です。音源の状態は「音源・進み具合・左右の状態」で確認できます。",
+        "en": "The samples load. When the button changes to Sound Off, audio is enabled. Open Samples, progress and foot status to inspect loading."
+      }
+    },
+    {
+      "title": {
+        "ja": "歩いて、音と波紋を変えます",
+        "en": "Walk to change the sound and ripples"
+      },
+      "text": {
+        "ja": "動くと音楽の進み具合が増え、Auto by walking では音の組み合わせも変わります。止まると進み具合が少しずつ戻ります。",
+        "en": "Movement increases musical progress. Auto by walking changes the note palette as progress grows. Progress gradually falls when you stop."
+      }
+    },
+    {
+      "title": {
+        "ja": "Sound Off で消音します",
+        "en": "Mute with Sound Off"
+      },
+      "text": {
+        "ja": "固定の終了や得点はありません。接続を終えるときは上のスイッチを切ります。",
+        "en": "There is no fixed ending or score. Turn off the top switches to disconnect."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "歩く・傾ける",
+        "en": "Walk and tilt"
+      },
+      "text": {
+        "ja": "足の動きが発音のきっかけになります。足の傾きや回転によって、音が並ぶ順序と波紋が変わります。",
+        "en": "Foot movement triggers notes. Tilt and rotation change the note sequence and ripples."
+      },
+      "icon": "step"
+    },
+    {
+      "title": {
+        "ja": "左右のテストボタン",
+        "en": "Left / right test buttons"
+      },
+      "text": {
+        "ja": "「左を試す」「右を試す」で、左右それぞれの音を試せます。テストでも進み具合が増えます。",
+        "en": "Test left and Test right trigger a note for each side. These tests also increase progress."
+      },
+      "icon": "hand"
+    }
+  ],
+  "keyboard": {
+    "ja": "Tab でボタンに移動し、Enter または Space で押せます。矢印キー専用の演奏操作はありません。",
+    "en": "Use Tab to reach a button, then Enter or Space to press it. There are no dedicated arrow-key playing controls."
+  },
+  "numbers": [
+    {
+      "title": {
+        "ja": "Scene（音の組み合わせ）",
+        "en": "Scene (note palette)"
+      },
+      "text": {
+        "ja": "Auto by walking では進み具合に合わせて Scene 1〜10が切り替わります。手動で選ぶと音の組み合わせを固定できます。",
+        "en": "Auto by walking selects Scene 1–10 from progress. Choose a scene manually to hold its note palette."
+      }
+    },
+    {
+      "title": {
+        "ja": "Progress（進み具合）",
+        "en": "Progress"
+      },
+      "text": {
+        "ja": "左右の動きやテスト入力で増えます。歩数そのものではありません。",
+        "en": "Increases with movement on either side or test input. It is not a step counter."
+      }
+    },
+    {
+      "title": {
+        "ja": "音と波紋の長さ・動きへの感度",
+        "en": "Sustain and sensitivity"
+      },
+      "text": {
+        "ja": "長さは音と波紋が続く時間、感度は動きへの反応のしやすさを調整します。",
+        "en": "Sustain controls how long notes and ripples last. Sensitivity adjusts how readily movement triggers events."
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "音が出ません",
+        "en": "No sound"
+      },
+      "text": {
+        "ja": "Sound On を押し、音源の読み込みを待ちます。音量スライダーと端末の音量も確認してください。",
+        "en": "Press Sound On and wait for samples to load. Check the volume slider and your device volume."
+      }
+    },
+    {
+      "title": {
+        "ja": "左右が逆です",
+        "en": "Left and right appear swapped"
+      },
+      "text": {
+        "ja": "01が左、02が右です。接続スイッチを切り、選ぶ CORE を確認して接続し直します。",
+        "en": "01 is left and 02 is right. Turn off the switches, check the devices and reconnect."
+      }
+    },
+    {
+      "title": {
+        "ja": "接続が切れました",
+        "en": "A device disconnected"
+      },
+      "text": {
+        "ja": "自動再接続はしません。上の接続スイッチからつなぎ直してください。",
+        "en": "This page does not reconnect automatically. Use the top connection switch to reconnect."
+      }
+    },
+    {
+      "title": {
+        "ja": "テストで接続の選択画面が開きます",
+        "en": "The chooser opens during a note test"
+      },
+      "text": {
+        "ja": "テストボタンでも CORE の光を変える処理が動きます。未接続の場合に選択画面が開くことがあります。",
+        "en": "The test buttons also attempt to change the CORE light. When disconnected, this may open the device chooser."
+      }
+    }
+  ],
+  "sources": [
+    "../catalog.json: orphe-piano title and device count",
+    "README.md: Porting Scope, Fidelity Notes",
+    "SPEC.md: 3 connection and UI, 5 scene progress, 13 UI",
+    "sketch.js: initControls, attachBleCallbacks, triggerLED, resizeCanvas, Piano engine enable/disable"
+  ]
+}

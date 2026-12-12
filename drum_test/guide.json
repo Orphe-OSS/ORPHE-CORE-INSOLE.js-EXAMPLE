@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "Drum Game",
+    "en": "Drum Game"
+  },
+  "summary": {
+    "ja": "足や手の動きと傾きで、打楽器の音と模様を変える楽器です。",
+    "en": "An instrument that changes percussion sounds and patterns with the movement and angle of your feet or hands."
+  },
+  "placement": {
+    "ja": "足または手・CORE 2台",
+    "en": "Feet or hands · 2 CORE devices"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "動きで演奏するには ORPHE CORE 2台を使います。",
+      "en": "Use two ORPHE CORE devices to play with motion."
+    },
+    {
+      "ja": "機器なしでも、パソコンの a〜q キーで音を試せます。",
+      "en": "Without devices, try sounds with lowercase a–q on a computer keyboard."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "足や手で動かします",
+      "en": "Move with your feet or hands"
+    },
+    "text": {
+      "ja": "01・02 に別々の CORE を選び、無理のない範囲で動かしてください。",
+      "en": "Choose a different CORE for 01 and 02 and move within a comfortable range."
+    },
+    "icon": "hand"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01・02 を接続します",
+        "en": "Connect 01 and 02"
+      },
+      "text": {
+        "ja": "スイッチを順に入れて、2台の CORE を選びます。動きで演奏するための開始ボタンはありません。",
+        "en": "Use the switches to select two CORE devices. There is no separate start button for motion play."
+      }
+    },
+    {
+      "title": {
+        "ja": "動く向きを変えます",
+        "en": "Change the direction of movement"
+      },
+      "text": {
+        "ja": "前後・左右・上下の動きと、CORE の傾きや向きによって音が変わります。",
+        "en": "The sound changes with forward/backward, side-to-side or up/down movement and the angle of the CORE."
+      }
+    },
+    {
+      "title": {
+        "ja": "音と模様を楽しみます",
+        "en": "Explore sound and patterns"
+      },
+      "text": {
+        "ja": "ゆっくり動きを繰り返します。固定の制限時間や結果画面はありません。",
+        "en": "Repeat movements slowly. There is no fixed time limit or result screen."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "動きと傾き → 音",
+        "en": "Motion and angle → sound"
+      },
+      "text": {
+        "ja": "加速度と角度を使います。短い間に連続して鳴りすぎないよう、次の判定まで約0.5秒の間隔を置きます。",
+        "en": "Uses acceleration and angles, with about half a second between gesture checks to limit rapid retriggering."
+      },
+      "icon": "tilt"
+    },
+    {
+      "title": {
+        "ja": "a〜q キー → 17種類の音",
+        "en": "a–q keys → 17 sounds"
+      },
+      "text": {
+        "ja": "小文字の a〜q で音を選びます。センサーの動きの判定を試す操作ではありません。",
+        "en": "Lowercase a–q selects sounds. This does not test sensor gesture recognition."
+      },
+      "icon": "keyboard"
+    }
+  ],
+  "keyboard": {
+    "ja": "パソコンの小文字 a〜q キーが使えます。日本語入力をオフにしてください。接続やガイドは Tab で移動できます。",
+    "en": "Use lowercase a–q on a computer keyboard. Turn off an input method that intercepts these keys. Use Tab for connection controls and the guide."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "音が出ません",
+        "en": "No sound"
+      },
+      "text": {
+        "ja": "ページを一度クリックまたはタップし、端末の音量を確認します。機器なしの確認には a〜q キーを使います。",
+        "en": "Click or tap the page once and check the device volume. Use a–q to test sounds without sensors."
+      }
+    },
+    {
+      "title": {
+        "ja": "動かしても反応しません",
+        "en": "Motion produces no response"
+      },
+      "text": {
+        "ja": "2台の接続欄を確認します。「動かし方・センサー表示」で判定した動きを見られます。",
+        "en": "Check both connection controls. Open Movement and sensor display to see the detected gesture."
+      }
+    },
+    {
+      "title": {
+        "ja": "接続が切れました",
+        "en": "A device disconnected"
+      },
+      "text": {
+        "ja": "ページを開き直して、2台をつなぎ直してください。",
+        "en": "Reload the page and reconnect both devices."
+      }
+    },
+    {
+      "title": {
+        "ja": "模様が操作欄に隠れます",
+        "en": "Controls cover the pattern"
+      },
+      "text": {
+        "ja": "大きい画面で開くと模様を見やすくなります。画面サイズを変えたら、必要に応じてページを開き直します。",
+        "en": "A larger screen gives the pattern more room. Reload if needed after changing the screen size."
+      }
+    }
+  ],
+  "sources": [
+    "index.html: original English movement instructions",
+    "scripts.js: setup, rms, soundplay, keyPressed, playSound, draw",
+    "README.md: 必要なORPHE CORE数",
+    "../catalog.json: drum-test"
+  ]
+}

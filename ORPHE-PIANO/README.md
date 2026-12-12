@@ -18,6 +18,21 @@ For the current interaction, sensor, scene, and sound-routing details, see [`SPE
 |---|---|---|---|
 | （未確認） | | | |
 
+## 演奏の始め方 / Quick start
+
+1. 左右の靴に ORPHE CORE を1台ずつ装着し、上の接続スイッチで **01を左足、02を右足**に接続します。
+2. **Sound On** を押して音源を読み込みます。ボタンが Sound Off に変わると音が有効です。
+3. 歩いたり足を傾けたりして演奏します。動くと音楽の進み具合が増え、止まると少しずつ戻ります。
+4. **Sound Off** で消音します。接続を終了するときは上のスイッチを切ります。
+
+Connect the left-foot CORE as 01 and the right-foot CORE as 02. Press **Sound On**, then walk and tilt your feet. **Sound Off** mutes the instrument; the top switches disconnect the devices.
+
+「左を試す」「右を試す」は左右の発音テストです。テストでもLED制御を試すため、未接続時にデバイスの選択画面が開くことがあります。Test left / Test right also attempt an LED command; when disconnected, they may open the device chooser.
+
+「音色・音量・反応を調整する」で Scene・音量・音と波紋の長さ・感度を開けます。「音源・進み具合・左右の状態」で受信値を確認できます。**Progressは歩数そのものではありません。** 言語と詳しい使い方は「使い方・言語」から開きます。
+
+Open **Scene, volume and response** for settings and **Samples, progress and foot status** for readouts. **Progress is not a step count.** Open **Guide / language** for instructions and language switching. The instrument has no fixed ending or game-result hook.
+
 ## Source Project Analysis
 
 The original app is an iOS project built with Swift 3.1, `Orphe-SDK-Swift-1.1.0`, C4, and libpd. Its runtime flow is:

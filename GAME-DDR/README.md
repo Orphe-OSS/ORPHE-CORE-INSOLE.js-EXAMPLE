@@ -18,6 +18,19 @@ A four-lane arrow-step rhythm game that can be played with both keyboard and ORP
 |---|---|---|---|
 | （未確認） | | | |
 
+## 遊び方 / Quick start
+
+1. 両足に ORPHE CORE を1台ずつ装着し、01・02のスイッチから接続します。設定の LEFT / RIGHT を履く足に合わせてください。実機なしなら矢印キーで遊べます。
+2. 難易度を選び、「はじめる」を押します。3秒のカウントダウン後、音と矢印に合わせて小さくステップします。
+3. 前は ↑、後ろは ↓、左は ←、右は → です。矢印が下の枠に重なる瞬間に入力します。
+4. 「終了する」で結果を表示し、「もう一度」で再開します。接続が切れても自動停止しないため、いったん終了してつなぎ直します。
+
+Connect the two CORE devices, set LEFT / RIGHT to match the foot, choose a difficulty and press START GAME. Arrow keys work without sensors. After the three-second countdown, step as the arrow meets its outline. QUIT GAME shows the result; RESTART starts another countdown. A disconnection does not pause play automatically.
+
+「ステップとキーの操作を見る」「速度・判定・音量を調整する」で補足を開けます。遊び方ガイドは右下の「?」からも開けます。Open the expandable controls/settings or the “?” guide for more help.
+
+固定600×800の描画を維持しています。スマートフォンにはタッチ用の矢印ボタンがありません。大きな画面で遊んでください。The fixed 600 × 800 playfield is preserved; use a larger screen. Phones have no touch arrow controls.
+
 ## 🎮 Overview
 
 This is a vertical scrolling rhythm game with four arrow lanes (← ↓ ↑ →). Arrows scroll toward the step zone, a row of arrow outlines. Press the corresponding arrow key, or step in that direction with ORPHE CORE, when a scrolling arrow exactly covers its outline. Either foot can be used; only the direction matters.
