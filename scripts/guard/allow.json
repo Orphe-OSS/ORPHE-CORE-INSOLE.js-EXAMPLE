@@ -10,5 +10,11 @@
     "file": "AIRWALKER/index.html",
     "reason": "sketch.js:134 の resetParameters(dom_id, value) は呼び出し側が渡す id セレクタ（#threshold / #interval / #cal_per_step / #km_per_step）だけで要素を引く。4 つの呼び出しと 4 つの input（type・class・value・id・onchange）は base と head で一致（照合済み）。構造の変更はカード枠と折りたたみ（details）の追加だけ。",
     "hash-of-diff": "08c2f7db1b9206a14b6234ed001089d7d4c443330287d7db088251018bd15117"
+  },
+  {
+    "example": "GAME-HURDLE-2D-VS",
+    "file": "GAME-HURDLE-2D-VS/index.html",
+    "reason": "オーナーの指示（2026-12-12）による不具合修正。JUMP_V0 5.0→6.5（最高点 0.78 m がバー 0.84 m に届かず越えられなかった）、checkHurdleCollision をハードル 1 台につき 1 回の判定に変更（毎フレーム接触を数えて減速し続けていた）、Player.reset() に judgedHurdles の初期化を追加、描画の縮尺 PIXELS_PER_METER 10→30 と JUMP_PIXEL_SCALE 30→50/0.84（見た目と判定を一致させる）。入力処理・接続・結果フックは変更なし。キーボード自動試験で接触 0 回の完走と接触 10 回の完走、センサー再生で両者完走を確認。",
+    "hash-of-diff": "a2cb5582929b7ff598add7698f01305a82b3cc9c8ce9248aeec4d183819d4183"
   }
 ]

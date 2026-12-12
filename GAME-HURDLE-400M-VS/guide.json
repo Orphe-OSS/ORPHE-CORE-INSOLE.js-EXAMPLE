@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "400m Hurdles VS",
+    "en": "400m Hurdles VS"
+  },
+  "summary": {
+    "ja": "足踏みとつま先を上げる動きで走る、2人対戦の400mハードルです。先にゴールした人が勝ちです。",
+    "en": "A two-player 400m hurdle race. Step to accelerate and lift your toes to jump. First to finish wins."
+  },
+  "placement": {
+    "ja": "2人・1人1台",
+    "en": "Two players · one device each"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台。大きな横長の画面をおすすめします。",
+      "en": "Two ORPHE CORE devices. A larger landscape screen is recommended."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "1人1台を靴につけます",
+      "en": "One CORE on each player’s shoe"
+    },
+    "text": {
+      "ja": "01は画面左、02は画面右です。別々のCOREを選びます。",
+      "en": "01 controls the left view; 02 controls the right. Select a different CORE for each player."
+    },
+    "icon": "shoe"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "2台を接続します",
+        "en": "Connect both devices"
+      },
+      "text": {
+        "ja": "各プレイヤーのスイッチからCOREを選びます。接続UIを確認し、数値が動くか確かめます。",
+        "en": "Select a CORE with each player’s switch. Check the connection UI and incoming values."
+      }
+    },
+    {
+      "title": {
+        "ja": "スタートを押します",
+        "en": "Press Start race"
+      },
+      "text": {
+        "ja": "3秒のカウントダウン後に始まります。音が出ます。",
+        "en": "The race begins after a three-second countdown, with sound."
+      }
+    },
+    {
+      "title": {
+        "ja": "足踏みして、つま先を上げます",
+        "en": "Step and lift your toes"
+      },
+      "text": {
+        "ja": "足踏みで加速し、つま先を上げてハードルを越えます。ハードルに当たると減速します。",
+        "en": "Step to accelerate; lift your toes to clear hurdles. Hitting a hurdle slows you down."
+      }
+    },
+    {
+      "title": {
+        "ja": "結果を見て、もう一度",
+        "en": "See the result and retry"
+      },
+      "text": {
+        "ja": "最初の人が400mを走り終えると結果を表示します。「もう一度」で準備に戻り、スタートを押します。",
+        "en": "The first finisher ends the race. Race again returns to ready; press Start race to begin."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "実機なしでは、左は→で加速・↑でジャンプ、右はDで加速・Wでジャンプです。Escで準備に戻ります。",
+    "en": "Without devices: player 1 uses Right to accelerate and Up to jump; player 2 uses D and W. Escape returns to ready."
+  },
+  "controls": [
+    {
+      "title": {
+        "ja": "加速とジャンプの反応",
+        "en": "Acceleration and jump response"
+      },
+      "text": {
+        "ja": "画面下の「センサーの数値・反応を調整」で、加速する動きと跳ぶ傾きの境目を左右別々に変えられます。",
+        "en": "Open Sensor values and response settings below the race to adjust each player’s acceleration and pitch thresholds."
+      },
+      "icon": "step"
+    },
+    {
+      "title": {
+        "ja": "加速の余力を見ます",
+        "en": "Watch your stamina"
+      },
+      "text": {
+        "ja": "加速するとバーが減り、加速を休めると回復します。残り距離・速度・ハードルへの接触回数も表示します。",
+        "en": "The bar decreases while accelerating and recovers when resting. The HUD also shows remaining distance, speed and hurdle hits."
+      },
+      "icon": "jump"
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "接続を取り消した・切れました",
+        "en": "Cancelled or disconnected"
+      },
+      "text": {
+        "ja": "スイッチを確認して接続し直します。接続し直すだけではレースはリセットされません。Escで準備に戻れます。",
+        "en": "Check the switch and reconnect. Reconnecting does not reset the race; use Escape to return to ready."
+      }
+    },
+    {
+      "title": {
+        "ja": "画面が小さくて見づらいです",
+        "en": "The race is too small"
+      },
+      "text": {
+        "ja": "左右2画面のため、パソコンなど大きな画面で開いてください。",
+        "en": "The game uses two side-by-side views. Open it on a larger display."
+      }
+    }
+  ],
+  "audio": true,
+  "sources": [
+    "README.md: Required devices, Controls",
+    "index.html: Player.update, setupDataCallbacks, startGame, checkPlayerFinished, resetGame",
+    "../catalog.json: game-hurdle-400m-vs"
+  ]
+}

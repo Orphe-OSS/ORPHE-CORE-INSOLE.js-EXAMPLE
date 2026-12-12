@@ -1,0 +1,87 @@
+/* Keep #game-container's viewport-based size; the renderer reads that parent. */
+body:not([data-shell-lang]) [data-shell-only="en"] { display: none; }
+.solo-top, .solo-below { width: min(1160px, calc(100% - 40px)); margin: 0 auto; }
+.solo-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 0; }
+.solo-intro h1 { margin: 0 0 6px; text-align: left; color: var(--ink); background: none; -webkit-text-fill-color: currentColor; text-shadow: none; font: 800 32px/1.3 var(--body); letter-spacing: -.04em; }
+.solo-page .description { text-align: left; padding: 0; margin: 0; max-width: none; font: 14px/1.6 var(--body); color: var(--soft); }
+.solo-page .description-ja, .solo-page .description-en { color: var(--soft); font-size: inherit; margin: 0; }
+.solo-connect { display: grid !important; grid-template-columns: 180px 1fr 1fr; gap: 16px !important; align-items: center; margin: 0 0 18px !important; padding: 12px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.solo-connect h2 { font: 700 14px/1.6 var(--body); margin: 0; color: var(--soft); }
+.solo-connect label { font: 600 13px/1.5 var(--body); display: flex; align-items: center; min-height: 28px; }
+.solo-connect > div { min-width: 0; }
+.solo-connect #ble-support-message { grid-column: 1 / -1; margin: 0 !important; font-size: 13px; }
+.solo-page [id^="core_toolkit"] { margin: 0 !important; }
+.solo-page .form-check-input { width: 44px; height: 26px; margin: 9px 8px 9px 0; }
+.solo-page #game-container { outline: 1px solid var(--line-2); outline-offset: -1px; }
+.solo-page .hud { background: rgba(4,6,15,.9); border-radius: 4px; padding: 10px 12px; font: 13px/1.7 var(--body); text-shadow: none; }
+.solo-page .hud .row { display: flex; flex-wrap: nowrap; gap: 6px; margin: 0; }
+.solo-page .hud .row > * { width: auto; padding: 0; }
+.solo-page .hud .row span[id] { font-family: var(--mono); margin-left: auto; }
+.solo-page #staminaWrap { width: 140px; }
+.solo-page #staminaLabel { padding: 3px 7px; background: rgba(4,6,15,.9); border-radius: 3px; font-size: 12px; }
+.solo-page .big-timer { background: rgba(4,6,15,.9); font: 700 30px/1.2 var(--mono); border-radius: 4px; padding: 10px 16px; }
+.solo-page .center { padding: 16px; }
+.solo-page .center .card { width: min(440px, 100%); padding: 22px 28px; border: 1px solid var(--line-2); background: rgba(10,15,31,.97); border-radius: 8px; }
+.solo-page .center h1 { background: none; -webkit-text-fill-color: currentColor; text-shadow: none; font: 800 24px/1.3 var(--body); margin: 0 0 12px; color: var(--ink); }
+.solo-page .card p { font: 14px/1.7 var(--body); color: var(--soft); margin: 4px 0; }
+.solo-page .card .btn { display: block; width: 100% !important; min-height: 0; padding: 0 !important; margin: 12px 0 0 !important; background: none !important; border: 0; transform: none; }
+.race-primary, .race-secondary { min-height: 48px; width: 100%; padding: 11px 18px; border: 0; border-radius: 4px; color: var(--bg); background: var(--grad); font: 700 15px/1.5 var(--body); cursor: pointer; }
+.race-secondary { color: var(--soft); background: transparent; border: 1px solid var(--line-2); font-size: 14px; }
+.solo-page #finish-layer .card { padding: 18px 28px; animation: none; }
+.solo-page #finish-layer .card h1 { font-size: 24px; animation: none; }
+.solo-page #finish-layer .card p { font-size: 14px; margin: 6px 0; }
+.solo-page #finish-layer .card #final-time { font: 700 52px/1.1 var(--mono); color: var(--lime); text-shadow: none; margin: 8px 0; }
+.solo-page #finish-layer .card #final-hits { font: 700 18px/1.2 var(--mono); color: var(--ink); }
+/* The HUD stays mounted and updating under menu overlays, without colliding with them. */
+#game-container:has(#start-layer:not([style*="none"])) :is(.hud, #staminaWrap, #staminaLabel, .big-timer),
+#game-container:has(#finish-layer[style*="grid"]) :is(.hud, #staminaWrap, #staminaLabel, .big-timer),
+#game-container:has(#ranking-layer[style*="grid"]) :is(.hud, #staminaWrap, #staminaLabel, .big-timer) { visibility: hidden; }
+.solo-page .ranking-container { width: min(560px, 100%); max-width: 100%; max-height: 100%; padding: 18px; border: 1px solid var(--line-2); background: var(--bg-2); border-radius: 8px; }
+.solo-page .ranking-container h2 { font: 700 20px/1.4 var(--body); color: var(--ink); margin: 8px 0 20px; }
+.solo-page .back-button { top: 12px; left: 12px; width: 44px; height: 44px; border: 0; background: none; transform: none; }
+.solo-page .back-button button { width: 44px; height: 44px; border: 1px solid var(--line-2); background: transparent; color: var(--ink); border-radius: 4px; }
+.solo-page .ranking-item { padding: 12px; border-radius: 4px; }
+.solo-page .ranking-rank { color: var(--lime); font-size: 18px; width: 44px; }
+.solo-page .ranking-details { padding-left: 12px; }
+.solo-page .ranking-name { font-size: 15px; }
+.solo-page .ranking-score { color: var(--cyan); font-size: 14px; }
+.solo-page .ranking-date { color: var(--mute); font-size: 12px; }
+.solo-page .loading-message { padding: 20px; font-size: 14px; }
+.solo-below { padding-top: 16px; }
+.solo-page .shell-notices { font-size: 13px; }
+.solo-keyboard { color: var(--soft); font-size: 13px; margin: 0 0 14px; }
+.solo-page #config-panel { margin: 0; max-width: none; border: 0; padding: 0; background: none; }
+.solo-page #config-panel h3 { font: 700 19px/1.5 var(--body); text-align: left; color: var(--ink); }
+.solo-page #config-panel h4, .solo-page #config-panel h5 { color: var(--soft); font-size: 15px; }
+.solo-page .sensor-monitor { background: var(--panel); padding: 16px; }
+.solo-page .sensor-box { background: var(--bg-2); margin: 0; min-width: 0; }
+.solo-page .sensor-monitor > div { flex-wrap: wrap; }
+.solo-page .config-item { display: grid; grid-template-columns: minmax(180px, 1fr) 2fr 92px; align-items: center; gap: 16px; }
+.solo-page .config-item label, .solo-page .config-item input { width: 100%; margin: 0; }
+.solo-page .config-item span { color: var(--soft); background: var(--bg-2) !important; border-color: var(--line) !important; }
+.solo-page .solo-about p { color: var(--soft) !important; text-align: left !important; font-size: 14px !important; line-height: 1.8; margin: 0 !important; }
+.solo-page .solo-about a { display: inline-block; padding: 10px 0; }
+.solo-page > footer { font-size: 12px; }
+.solo-mobile-note { display: none; }
+@media (max-width: 640px) {
+ .solo-top, .solo-below { width: calc(100% - 32px); }
+ .solo-intro { display: block; }
+ .solo-intro h1 { font-size: 30px; }
+ .solo-intro .shell-button { margin-top: 12px; }
+ .solo-connect { grid-template-columns: 1fr; gap: 8px !important; padding: 16px; }
+ .solo-connect > div + div { border-top: 1px solid var(--line); padding-top: 8px; }
+ .solo-mobile-note { display: block; border-left: 2px solid var(--cyan); background: var(--bg-2); padding: 10px 14px; color: var(--soft); font-size: 14px; margin-bottom: 18px; }
+ .solo-page .center { padding: 12px; }
+ .solo-page .center .card { padding: 18px; }
+ .solo-page .center h1 { font-size: 22px; }
+ .solo-page .card p { font-size: 13px; }
+ .solo-page #staminaWrap { width: 100px; }
+ .solo-page .hud { left: 8px; font-size: 12px; padding: 8px; }
+ .solo-page .ranking-container h2 { font-size: 18px; padding-left: 44px; text-align: left; }
+ .solo-page .config-item { grid-template-columns: 1fr 86px; gap: 8px; }
+ .solo-page .config-item label { grid-column: 1 / -1; }
+ .solo-page .sensor-monitor > div { display: grid !important; gap: 16px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .solo-page *, .solo-page *::before, .solo-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

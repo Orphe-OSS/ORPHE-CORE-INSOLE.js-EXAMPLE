@@ -67,3 +67,24 @@ Do not list this in public navigation until human real-device validation passes.
 - [`examples/GAME-HURDLE/`](../GAME-HURDLE/README.md) — current public flagship Virtual Sports example.
 - [`examples/GAME-HURDLE-400M-VS/`](../GAME-HURDLE-400M-VS/) — 400m hurdle VS candidate.
 - [`examples/GAME-HURDLE-VS/`](../GAME-HURDLE-VS/) — 110m hurdle VS variant.
+
+## あそびかた / How to play
+
+1. 1人1台の ORPHE CORE を靴につけ、画面左を01、右を02として接続します。別々のCOREを選びます。
+2. スタートを押すと3秒のカウントダウン後に始まります。音が出ます。
+3. 足を上げて戻す動きで加速します。先に100mを走り終えた人が勝ちです。
+4. 「もう一度」で準備に戻り、スタートを押して再戦します。Escでも準備に戻れます。
+
+接続欄の「足踏みの反応を調整」で上昇・戻りの境目を調整できます。下部の傾き・加速度設定は旧ハードル版のモニター用で、走る判定には使いません。未接続時の0は初期値です。
+
+Connect one CORE on each player’s shoe: 01 for the left view, 02 for the right. Press Start race, wait for the three-second countdown, then step to accelerate. The first finisher wins. Race again returns to ready; press Start race again. Escape also resets. The connection cards contain the running thresholds; the lower legacy monitor settings do not control running.
+
+横長の大きな画面をおすすめします。スマートフォンでは案内・接続・設定を確認できます。接続にはHTTPSまたはlocalhostと、Chrome / Edge（パソコン・Android）、iOSではBluefyが必要です。実機なしでは左が←/→、右がW/Eの交互入力です。
+
+Use a larger landscape display to race. Device connection requires HTTPS or localhost and Chrome / Edge on desktop or Android, or Bluefy on iOS. Keyboard input: alternate Left/Right for player 1 and W/E for player 2.
+
+### 既存の制限 / Existing limitation
+
+`Player.step()` が未定義の `this.playStep()` を呼びます。模擬センサー入力でエラーを確認しています。UI更新ではこのゲーム処理を変更していません。リプレイは既存ドライバーの `partial` 状態のままで、合格とは扱いません。
+
+`Player.step()` calls an undefined `this.playStep()`. Synthetic sensor input produces errors. This presentation update preserves that logic; the existing replay driver remains partial, not passed.
