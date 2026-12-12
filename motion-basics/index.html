@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ORPHE CORE を手で動かしながら、加速度と角速度をたしかめる入門ページ。実機がなくても仮想の CORE で動きます。">
+  <meta name="robots" content="noindex">
+  <title>はじめてのモーションセンサ — ORPHE CORE</title>
+  <link rel="icon" href="data:,">
+  <script type="module" crossorigin src="./assets/motion-basics-CVcUN9jB.min.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-mkSiiy8G.css">
+</head>
+
+<body>
+  <header class="top">
+    <span data-home-slot></span>
+    <div class="brand">
+      <span class="product">ORPHE CORE 3.0</span>
+      <h1 data-t="page.title"></h1>
+      <span class="sub" data-t="page.sub"></span>
+    </div>
+    <div class="tools">
+      <div class="conn" data-conn>
+        <span class="conn-dot"></span>
+        <span class="conn-label" data-conn-label></span>
+        <button type="button" class="primary" data-connect></button>
+        <button type="button" data-demo></button>
+      </div>
+      <button type="button" class="ghost" data-motion-sound></button>
+      <button type="button" class="ghost" data-sound></button>
+      <button type="button" class="ghost" data-lang></button>
+      <button type="button" class="ghost" data-theme-toggle></button>
+      <button type="button" class="ghost icon" data-settings-open>⚙</button>
+    </div>
+  </header>
+
+  <nav class="steps" data-steps></nav>
+
+  <main class="stage">
+    <section class="lesson">
+      <div class="kicker">
+        <span class="part" data-part></span>
+        <span class="count" data-count></span>
+        <span class="challenge" data-challenge hidden></span>
+        <div class="text-size" role="group" data-text-size>
+          <button type="button" class="ghost" data-text-smaller>A−</button>
+          <span data-text-value></span>
+          <button type="button" class="ghost" data-text-larger>A+</button>
+        </div>
+      </div>
+      <h2 data-title></h2>
+      <div class="body" data-body></div>
+      <p class="caution" data-caution hidden></p>
+
+      <div class="connect-box" data-connect-box hidden>
+        <button type="button" class="primary large" data-connect></button>
+        <button type="button" class="large" data-demo></button>
+      </div>
+      <p class="notice" data-notice hidden></p>
+
+      <div class="mission" data-mission hidden>
+        <div class="mission-head" role="status">
+          <span class="mission-label" data-mission-label></span>
+          <span class="mission-text" data-mission-text></span>
+        </div>
+        <p class="mission-sound" data-sound-hint hidden></p>
+        <div class="mission-meter"><div class="mission-fill" data-mission-fill></div></div>
+      </div>
+
+      <div class="instrument" data-instrument></div>
+
+      <div class="learned" data-learned hidden>
+        <span class="learned-label" data-t="label.learned"></span>
+        <p data-learned-text></p>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" data-prev></button>
+        <button type="button" data-example></button>
+        <button type="button" class="primary" data-next></button>
+      </div>
+    </section>
+
+    <section class="scene">
+      <canvas data-scene></canvas>
+      <div class="scene-banner" data-banner hidden></div>
+      <div class="scene-mode" data-scene-mode hidden></div>
+      <button type="button" class="ghost small scene-heading" data-heading></button>
+    </section>
+
+    <section class="charts">
+      <article class="chart" data-chart="acc">
+        <header>
+          <h3><span data-t="chart.acc"></span> <small data-t="chart.acc.unit"></small></h3>
+          <div class="legend" data-legend></div>
+        </header>
+        <canvas></canvas>
+        <footer><span data-range></span><span data-window></span></footer>
+      </article>
+      <article class="chart" data-chart="gyro">
+        <header>
+          <h3><span data-t="chart.gyro"></span> <small data-t="chart.gyro.unit"></small></h3>
+          <div class="legend" data-legend></div>
+        </header>
+        <canvas></canvas>
+        <footer><span data-range></span><span data-window></span></footer>
+      </article>
+    </section>
+  </main>
+
+  <dialog class="settings" data-settings aria-labelledby="settings-title">
+    <h3 id="settings-title" data-t="settings.title"></h3>
+    <p data-t="settings.body"></p>
+    <label><span data-t="settings.axes"></span>
+      <select data-axes></select>
+    </label>
+    <p class="hint" data-t="settings.check"></p>
+    <p class="hint" data-axes-live></p>
+    <form method="dialog"><button class="primary">OK</button></form>
+  </dialog>
+
+  <script src="../assets/js/site-analytics.js"></script>
+  <script src="../assets/js/home-button.js"></script>
+</body>
+
+</html>
