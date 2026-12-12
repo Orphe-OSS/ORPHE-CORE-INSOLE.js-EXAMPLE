@@ -68,8 +68,8 @@
         "en": "01–05 / OFF"
       },
       "text": {
-        "ja": "5つのパターンと消灯を選びます。色や点灯の見え方は、このガイドでは規定していません。",
-        "en": "Select one of five patterns or turn the light off. This guide does not specify each pattern’s color or appearance."
+        "ja": "01〜05 で光のパターンを選び、OFF で消灯します。",
+        "en": "Choose a pattern with 01–05, or select OFF to turn the light off."
       },
       "icon": "light"
     }
@@ -82,7 +82,7 @@
       },
       "text": {
         "ja": "スライダーは 0〜255 の値を送ります。README に明るさ調整の不具合が記載されています。",
-        "en": "The slider sends a value from 0 to 255. The README records an issue with brightness control."
+        "en": "The slider sends a value from 0 to 255. Brightness control has a known issue; see the README."
       }
     }
   ],

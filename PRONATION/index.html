@@ -16,7 +16,7 @@
   <script src="../assets/js/example-shell.js" data-example="PRONATION" data-layout="stack" defer></script>
 </head>
 
-<body class="bg-dark text-light shell-theme pilot-pronation">
+<body class="bg-dark text-light shell-theme shell-compact pilot-pronation">
   <main class="container shell-page">
 <header class="shell-intro"><div><span class="shell-eyebrow">PRONATION / GAIT TOOL</span><h1>足の傾きを、見てみます。</h1><p>着地時の足の傾き（プロネーション）を、角度と図で確かめます。<span class="shell-english" lang="en">Explore the foot’s tilt on landing: pronation, shown as angles and a diagram.</span></p></div><button type="button" class="shell-button shell-primary" data-shell-guide>あそびかた <span lang="en">/ How to</span> ↗</button></header><div class="shell-notices" data-shell-notices><p>接続する前に、あそびかたを確認してください。</p><p class="shell-environment-copy">Chrome / Edge · iOS: Bluefy</p></div><div class="shell-section-head"><span class="shell-eyebrow">01 / CONNECT</span><h2>CORE をつなぐ <span class="shell-english" lang="en">Connect your CORE</span></h2></div>
     <div class="pilot-toolkit-labels"><label class="pilot-connect-label" for="switch_ble0">01 をつなぐ / Connect 01</label><label class="pilot-connect-label" for="switch_ble1">02 をつなぐ / Connect 02</label></div>
@@ -36,11 +36,11 @@
         
         
         <div class="shell-section-head"><span class="shell-eyebrow">02 / OBSERVE</span><h2>着地時の傾き <span class="shell-english" lang="en">Tilt on landing</span></h2></div>
-        <p class="shell-note">未接続の 0° / NORMAL は初期表示です。足の状態を判断する結果ではありません。<span class="shell-english" lang="en">Before data arrives, 0° / NORMAL is an initial display, not a measurement.</span></p>
+        <p class="shell-note">未接続の 0° / NORMAL は初期表示です。CORE をつないで歩くと、受信した値を表示します。<span class="shell-english" lang="en">0° / NORMAL is the initial display. Connect your CORE and walk to see incoming values.</span></p>
     </div>
 
     <div class="container-sm mt-4">
-      <div class="pronation-chart-scroll" tabindex="0" role="region" aria-label="足の傾きの図。狭い画面では横にスクロールできます / Foot tilt diagram; scroll horizontally on narrow screens"><div id="canvas_placeholder">
+      <div class="pronation-chart-scroll shell-canvas-frame shell-light-surface" tabindex="0" role="region" aria-label="足の傾きの図。狭い画面では横にスクロールできます / Foot tilt diagram; scroll horizontally on narrow screens"><div id="canvas_placeholder">
       </div>
       </div><p class="shell-note">細い線：履歴 ／ 太い線：移動平均。図は横にスクロールできます。<span class="shell-english" lang="en">Thin lines: history. Thick line: moving average. Scroll the diagram sideways on a small screen.</span></p>
       <!-- <button id="stopNotifications" class="btn btn-light">Stop Notify</button> -->
