@@ -1,5 +1,7 @@
-import { collect, attrsKey, unique, issue } from './common.mjs';
-import { hookBlock, compareCode } from './scripts.mjs';
+import { collect, attrsKey, unique, issue, localPath } from './common.mjs';
+import { compareCode } from './scripts.mjs';
+import { sanctioned, scriptPartition } from './sanctioned.mjs';
+import { alignScripts, scriptLabel } from './alignment.mjs';
 export const vendor = file => /(?:^|\/)(?:[^/]*\.min\.js|p5(?:\.[\w]+)*\.js|chart\.js|pose\.js|bluejelly\.js|(?:camera|drawing|control)_utils(?:_3d)?\.js)$/.test(file);
 export function contracts(code, file) {
   const selectors=[], dynamic=[], globals=[];
@@ -77,14 +79,30 @@ function counterpart(old,node) {
   if (!(old.attrs.class ?? '').split(/\s+/).filter(Boolean).every(c=>(node.attrs.class ?? '').split(/\s+/).includes(c))) return false;
   return Object.entries(semantic(old)).every(([k,v])=> k.startsWith('on') ? !compareCode(v,node.attrs[k] ?? '') : node.attrs[k] === v);
 }
-const skeleton = parsed => JSON.stringify(parsed.nodes.filter(n=>!['script','style','link','meta','title'].includes(n.tag)).map(n=>[n.tag,n.attrs.id ?? '',n.attrs.class ?? '',n.parent?.index]));
-function loadOrder(parsed) {
-  let inline=0;
-  return parsed.order.filter(n=>n.tag !== 'script' || !hookBlock(n)).map(n=>n.tag === 'script' ? `script:${n.attrs.src ?? 'inline-'+inline++}` : n.tag === 'link' ? `css:${attrsKey(n.attrs)}` : `style:${attrsKey(n.attrs)}`);
+const skeleton = parsed => {
+  const nodes=parsed.nodes.filter(n=>!['script','style','link','meta','title'].includes(n.tag));
+  return JSON.stringify(nodes.map(n=>[n.tag,n.attrs.id ?? '',n.attrs.class ?? '',nodes.indexOf(n.parent)]));
+};
+function checkLoadOrder(old,next,pairs,fail) {
+  const mapped=new Map(pairs),used=new Set(mapped.values());
+  for(const node of old.styles) {
+    const current=next.styles.find(n=>!used.has(n)&&n.tag===node.tag&&attrsKey(n.attrs)===attrsKey(node.attrs));
+    if(current) {mapped.set(node,current);used.add(current);}
+    else fail(`stylesheet removed/attributes changed at base line ${node.line}`);
+  }
+  for(const node of next.styles) if(node.tag==='link'&&!used.has(node)&&!sanctioned(node)) fail(`new stylesheet at line ${node.line} (${node.attrs.href}) is unsanctioned`);
+  const ordered=old.order.filter(n=>mapped.has(n));
+  for(let i=0;i<ordered.length;i++) for(let j=i+1;j<ordered.length;j++) {
+    const x=ordered[i],y=ordered[j];
+    if(x.tag==='script'&&y.tag==='script') continue; // Report script moves once, in scripts guard.
+    if(mapped.get(x).index>mapped.get(y).index) fail(`script/CSS load order changed: <${x.tag}> at base line ${x.line} crossed <${y.tag}> at base line ${y.line}`);
+  }
 }
 export function guardDOM(base,head,example) {
   const a=collect(base,example), b=collect(head,example), out=[];
-  const code=[...a.texts].filter(([f])=>/\.m?js$/.test(f) && !vendor(f)).map(([f,t])=>contracts(t,f));
+  const infrastructure=new Set();
+  for(const [file,parsed] of a.html) for(const n of parsed.scripts) if(sanctioned(n)) infrastructure.add(localPath(file,n.attrs.src));
+  const code=[...a.texts].filter(([f])=>/\.m?js$/.test(f) && !vendor(f) && !infrastructure.has(f)).map(([f,t])=>contracts(t,f));
   const fail=(file,message)=>out.push(issue('dom',example,file,message));
   for (const [file,old] of a.html) {
     const next=b.html.get(file); if (!next) { fail(file,'HTML entry point removed'); continue; }
@@ -93,21 +111,24 @@ export function guardDOM(base,head,example) {
     const oldIds=ids(old), newIds=ids(next);
     for(const [id,count] of oldIds) if ((newIds.get(id)||0)<count) fail(file,`removed/renamed id #${id} (${count} → ${newIds.get(id)||0})`);
     for(const [id,count] of newIds) if(count>1 && count>(oldIds.get(id)||0)) fail(file,`duplicated id #${id} (${count})`);
+    const targets=new Set();
+    for(const c of all.flatMap(c=>c.selectors)) {try {for(const n of select(old.nodes,c.selector)) targets.add(n);} catch { /* Report unsupported selectors below. */ }}
     const consumed=new Set(), anchors=[];
     for(const n of old.nodes) {
-      if (!n.attrs.id && !n.attrs.class && !Object.keys(semantic(n)).length && !/^(?:input|select|option|textarea|button|audio|img|canvas|form)$/.test(n.tag)) continue;
+      if (!targets.has(n) && !n.attrs.id && !n.attrs.class && !Object.keys(semantic(n)).length && !/^(?:input|select|option|textarea|button|audio|img|canvas|form)$/.test(n.tag)) continue;
       if (['script','style','link'].includes(n.tag)) continue;
       const found=next.nodes.find(m=>!consumed.has(m.index) && counterpart(n,m));
       if (!found) fail(file,`DOM contract lost: <${n.tag}> at base line ${n.line} ${attrsKey({...semantic(n),class:n.attrs.class ?? ''})}`);
       else { consumed.add(found.index); anchors.push([n,found]); if (/^(?:option|textarea)$/.test(n.tag) && !('value' in n.attrs) && n.body !== found.body) fail(file,`implicit ${n.tag} value changed at base line ${n.line}`); }
     }
     // Synchronous scripts must see the same baseline anchors while the parser is running.
-    const oldScripts=old.scripts.filter(n=>!hookBlock(n)), newScripts=next.scripts.filter(n=>!hookBlock(n));
-    for (const [i,script] of oldScripts.entries()) {
-      const current=newScripts[i];
-      if (!current || script.attrs.type === 'module' || 'defer' in script.attrs || 'async' in script.attrs) continue;
+    const parts=scriptPartition(old.scripts,next.scripts);
+    const aligned=alignScripts(parts.before,parts.after,compareCode);
+    const replacementPairs=[...parts.retired].map((n,i)=>[n,[...parts.replacements][i]]);
+    for (const [script,current] of [...aligned.pairs,...replacementPairs]) {
+      if (!current || script.attrs.type === 'module' || script.attrs.src && ('defer' in script.attrs || 'async' in script.attrs)) continue;
       const crossed=anchors.find(([n,m])=>(n.index<script.index)!==(m.index<current.index));
-      if (crossed) fail(file,`synchronous script #${i+1} crossed DOM anchor <${crossed[0].tag}> #${crossed[0].attrs.id ?? ''} at base line ${crossed[0].line}; parser-time availability changed`);
+      if (crossed) fail(file,`${scriptLabel(script)} crossed DOM anchor <${crossed[0].tag}> #${crossed[0].attrs.id ?? ''} at base line ${crossed[0].line}; parser-time availability changed`);
     }
     const unresolved=[];
     for(const c of all.flatMap(c=>c.selectors)) {
@@ -119,11 +140,7 @@ export function guardDOM(base,head,example) {
     }
     const unknownDynamic=all.flatMap(c=>c.dynamic).filter(c=> !['getElementById','parent'].includes(c.method) && !/^["'`]#[\w-]*(?:\$\{[^}]+\}[\w-]*)*["'`]\s*\)/.test(c.expression));
     if((unresolved.length || unknownDynamic.length) && skeleton(old) !== skeleton(next)) fail(file,`complex selector / unresolved dynamic selector needs reviewed DOM diff: ${unique([...unresolved,...unknownDynamic.map(c=>c.method+'('+c.expression)]).join(', ')}; unsupported selectors fail closed when structure changes`);
-    const before=loadOrder(old), after=loadOrder(next);
-    // New stylesheets may be inserted, but existing CSS/script anchors cannot cross each other.
-    let index=0;
-    for(const token of after) if(token === before[index]) index++;
-    if(index !== before.length) fail(file,`script/CSS load order changed; expected ${before.join(' → ')}`);
+    checkLoadOrder(old,next,[...aligned.pairs,...replacementPairs],message=>fail(file,message));
     for(const n of next.nodes) {
       for(const [key,value] of Object.entries(n.attrs)) if(key.startsWith('on') && !old.nodes.some(o=>o.tag === n.tag && o.attrs[key] === value)) fail(file,`new inline handler ${key} on <${n.tag}> at line ${n.line}`);
     }

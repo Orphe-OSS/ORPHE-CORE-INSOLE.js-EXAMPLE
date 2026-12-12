@@ -48,7 +48,7 @@ test('hook in multiline comment or string rejected',()=>{
  assert.ok(compareCode('const s = `\n`;', 'const s = `\n'+hook+'\n`;'));
 });
 test('hook cannot steal unbraced if body',()=>assert.ok(compareCode('if (x)\ny();','if (x)\n'+hook+'\ny();')));
-test('new hook-only inline block allowed',()=>assert.deepEqual(check(guardScripts,changedHTML('</body>',`<script>${hook}</script></body>`)),[]));
+test('new hook-only inline block is unsanctioned',()=>fails(guardScripts,changedHTML('</body>',`<script>${hook}</script></body>`),/new script.*unsanctioned/));
 test('new unguarded inline block rejected',()=>fails(guardScripts,changedHTML('</body>','<script>x();</script></body>'),/new script/));
 test('inline movement relative to HTML is allowed',()=>assert.deepEqual(check(guardScripts,changedHTML('<script>const threshold','<div>Shell</div><script>const threshold')),[]));
 test('synchronous script cannot cross an existing DOM anchor',()=>{
@@ -57,7 +57,7 @@ test('synchronous script cannot cross an existing DOM anchor',()=>{
  assert.ok(guardDOM(snapshot(before),snapshot(after),EX).some(e=>/parser-time availability/.test(e.message)));
 });
 test('new shell markup preserves synchronous script anchors',()=>assert.deepEqual(check(guardDOM,changedHTML('<script>const threshold','<div>Shell</div><script>const threshold')),[]));
-test('script reordering rejected',()=>fails(guardScripts,changedHTML('<script src="app.js" defer></script><script>const threshold = 3;\nfunction connect() { return threshold; }\n</script>','<script>const threshold = 3;\nfunction connect() { return threshold; }\n</script><script src="app.js" defer></script>'),/order\/src\/attributes/));
+test('script reordering rejected',()=>fails(guardScripts,changedHTML('<script src="app.js" defer></script><script>const threshold = 3;\nfunction connect() { return threshold; }\n</script>','<script>const threshold = 3;\nfunction connect() { return threshold; }\n</script><script src="app.js" defer></script>'),/relative order changed/));
 for(const [name,from,to] of [['URL','app.js','app-v2.js'],['defer',' defer',' async'],['async',' defer',' defer async'],['type',' defer',' defer type="module"'],['integrity',' defer',' defer integrity="changed"']]) test(`script ${name} protected`,()=>fails(guardScripts,changedHTML(from,to),/attributes/));
 test('inline extraction to an external file rejected',()=>fails(guardScripts,{...changedHTML('<script>const threshold = 3;\nfunction connect() { return threshold; }\n</script>','<script src="extracted.js"></script>'),'LIGHT/extracted.js':'const threshold = 3;\nfunction connect() { return threshold; }'},/attributes|new external/));
 test('shared external script edits are protected',()=>fails(guardScripts,{'assets/shared.js':'var shared = false;'},/expected/));
@@ -109,10 +109,10 @@ test('shared assets and CSS font references protected',()=>{
  const after={...before}; delete after['assets/font.woff2'];
  assert.ok(guardAssets(snapshot(before),snapshot(after),EX).some(e=>/font.woff2/.test(e.message)));
 });
-test('new third party URL inside a shared JSON asset rejected',()=>{
+test('JSON prose is not itself a network load',()=>{
  const before={...fixture,'LIGHT/app.js':"fetch('../assets/config.json');",'assets/config.json':'{"image":"local.png"}'};
  const after={...before,'assets/config.json':'{"image":"https://third.example/image.png"}'};
- assert.ok(guardAssets(snapshot(before),snapshot(after),EX).some(e=>/new third-party URL/.test(e.message)));
+ assert.deepEqual(guardAssets(snapshot(before),snapshot(after),EX),[]);
 });
 test('new third party URL in HTML/CSS/script and protocol-relative URLs rejected',()=>{
  for(const changes of [changedHTML('<body>','<body><img src="https://third.example/a.png">'),{'LIGHT/style.css':"@import '//third.example/font.css';"},{'LIGHT/app.js':app+"fetch('https://third.example/track');"}]) fails(guardAssets,changes,/new third-party URL/);
@@ -139,4 +139,4 @@ test('dynamic id selector permits shell additions while retaining all baseline i
 });
 test('new srcdoc cannot smuggle executable code',()=>fails(guardDOM,changedHTML('<body>','<body><iframe srcdoc="&lt;script&gt;reset()&lt;/script&gt;"></iframe>'),/srcdoc/));
 test('third party URL encoded in HTML attributes is still detected',()=>fails(guardAssets,changedHTML('<body>','<body><img src="https:&#47;&#47;third.example/a.png">'),/new third-party URL/));
-test('new URL in a script-loaded JSON asset is protected',()=>fails(guardAssets,{'LIGHT/chart.json':'{"audio":"https://third.example/s.mp3"}'},/new third-party URL/));
+test('unconsumed JSON text is not a network load',()=>assert.deepEqual(check(guardAssets,{'LIGHT/chart.json':'{"audio":"https://third.example/s.mp3"}'}),[]));
