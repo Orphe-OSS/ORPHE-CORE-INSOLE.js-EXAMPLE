@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex">
+  <title>SUPER VIRTUAL JUMP ROPE　なわとび</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css?v=20261210k">
+  <!-- three.js とポストプロセスは import map で解決する。モジュールと CSS は同じ ?v= を付ける（古いキャッシュとの混在を防ぐ） -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+        "./world.js": "./world.js?v=20261210k",
+        "./figure.js": "./figure.js?v=20261210k",
+        "./rope.js": "./rope.js?v=20261210k",
+        "./fx.js": "./fx.js?v=20261210k",
+        "./audio.js": "./audio.js?v=20261210k",
+        "./ui.js": "./ui.js?v=20261210k",
+        "./conductor.js": "./conductor.js?v=20261210k",
+        "./demo.js": "./demo.js?v=20261210k",
+        "./shoes.js": "./shoes.js?v=20261210k"
+      }
+    }
+  </script>
+  <!-- ORPHE CORE / INSOLE 統合 SDK v0.5.0 と接続 UI（CoreToolkit）。入力は共通入力層 SuperMotion を通す -->
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="../assets/js/super-motion.js"></script>
+  <!-- ORPHE のロゴ・シューズ CG（共通部品）と、テストプレイの改善メモ -->
+  <script src="../assets/js/orphe-brand.js"></script>
+  <script src="../assets/models/orphe-shoe-data.js"></script>
+  <script src="../assets/js/playtest-notes.js"></script>
+  <!-- このゲーム用の拡張: 離地（takeoff）と滞空つきの着地（land）を SuperMotion の生データから作る -->
+  <script src="motion-ext.js?v=20261210k"></script>
+  <script type="module" src="main.js?v=20261210k"></script>
+<script src="../assets/js/site-analytics.js"></script>
+</head>
+<body>
+  <div id="stage" data-screen="loading">
+    <canvas id="game-canvas"></canvas>
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+
+    <!-- ===== プレイ中の HUD ===== -->
+    <div id="hud" class="hud" aria-hidden="true">
+      <div class="hud-event">
+        <span class="hud-tag" id="hud-mode">SOLO</span>
+        <span class="hud-stage" id="hud-stage">STAGE 1 · WARM UP</span>
+      </div>
+      <div class="hud-count">
+        <span class="hud-label" id="hud-count-label">JUMPS</span>
+        <span class="digits" id="hud-count">0</span>
+      </div>
+      <div class="hud-progress">
+        <div class="progress-rail">
+          <div class="progress-fill" id="hud-fill"></div>
+          <div class="progress-segs" id="hud-segs"></div>
+          <div class="progress-me" id="hud-me"></div>
+        </div>
+        <div class="progress-labels" id="hud-seg-labels"></div>
+      </div>
+      <div class="hud-score">
+        <span class="hud-label">SCORE</span>
+        <span class="digits" id="hud-score">0</span>
+      </div>
+      <div class="hud-combo" id="hud-combo"><b id="hud-combo-n">0</b><span>COMBO</span><i id="hud-mult">×1.0</i></div>
+      <div class="hud-air" id="hud-air">
+        <div class="air-head"><span>AIR 滞空</span><b id="hud-air-s">0.00</b><i>s</i></div>
+        <div class="air-track"><div class="air-bar" id="hud-air-bar"></div><div class="air-mark" id="hud-air-mark" title="二重跳びのしきい値"></div></div>
+        <div class="air-foot"><span id="hud-air-cm">0 cm</span><span id="hud-air-note"></span></div>
+      </div>
+      <div class="hud-bpm">
+        <b class="digits" id="hud-bpm">112</b><span>BPM</span>
+      </div>
+      <div class="lane" id="lane">
+        <div class="lane-rail"></div>
+        <div class="lane-target" id="lane-target"><i class="bi bi-chevron-double-up"></i></div>
+        <div class="lane-notes" id="lane-notes"></div>
+        <div class="lane-hint" id="lane-hint">縄が足元に来たら跳ぶ</div>
+      </div>
+      <div class="judge" id="judge"></div>
+      <div class="banner" id="banner"><b id="banner-main"></b><span id="banner-sub"></span></div>
+    </div>
+
+    <!-- ===== タイトル ===== -->
+    <div class="screen" id="start-layer">
+      <div class="title-block">
+        <div class="eyebrow"><span class="brand-logo" data-orphe-logo="full" role="img" aria-label="ORPHE">ORPHE</span><span>VIRTUAL SPORTS</span></div>
+        <h1 class="title">
+          <span class="title-en">SUPER VIRTUAL <em>JUMP ROPE</em></span>
+          <span class="title-ja">スーパーバーチャルなわとび <em>SUNSET ROOFTOP</em></span>
+        </h1>
+        <p class="lead">縄は持たない。光る縄が足元に来る瞬間に、その場で跳ぶ。<br>二重跳びは高く、ラストはかけ足で駆け抜けろ。</p>
+        <p class="lead-en">No rope in your hands: jump on the spot as the glowing rope passes under your feet.</p>
+        <div class="mode-row" id="mode-row" role="radiogroup" aria-label="モード / Mode">
+          <button type="button" class="mode-btn on" data-mode="solo" role="radio" aria-checked="true"><b>SOLO</b><span>リズムなわとび<small>テンポが上がる・二重跳び・かけ足</small></span></button>
+          <button type="button" class="mode-btn" data-mode="team" role="radio" aria-checked="false"><b>TEAM</b><span>大縄 みんなでジャンプ<small>仲間と連続で跳ぶ・ゆっくり大きく</small></span></button>
+        </div>
+        <div class="cta-row">
+          <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">スタート</span></button>
+          <div class="records">
+            <span>自己ベスト BEST <b id="best-score">—</b></span>
+            <span>最大コンボ <b id="best-combo">—</b></span>
+          </div>
+        </div>
+        <div class="howto">
+          <div class="howto-col">
+            <span class="howto-head">ORPHE CORE（両足の甲）</span>
+            <span><i class="bi bi-arrow-up-circle-fill"></i> その場で跳ぶ → 縄を跳ぶ</span>
+            <span><i class="bi bi-chevron-double-up"></i> 高く跳ぶ → 二重跳び</span>
+            <span><i class="bi bi-lightning-charge-fill"></i> その場でかけ足 → かけ足とび</span>
+          </div>
+          <div class="howto-col">
+            <span class="howto-head">KEYBOARD</span>
+            <span><kbd>Space</kbd> 跳ぶ　<kbd>↑</kbd> 高く跳ぶ（二重跳び）</span>
+            <span><kbd>←</kbd> <kbd>→</kbd> かけ足（左足・右足）</span>
+            <span><kbd>Enter</kbd> スタート　<kbd>1</kbd> <kbd>2</kbd> モード　<kbd>Esc</kbd> タイトル</span>
+          </div>
+        </div>
+        <p class="warm-note" id="warm-note"><i class="bi bi-stars"></i> いま跳ぶと練習できます（縄があなたのリズムに合わせて回ります）</p>
+      </div>
+      <footer class="credit">
+        © ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.
+        <a href="https://orphe.io/" target="_blank" rel="noopener">https://orphe.io/</a>
+      </footer>
+    </div>
+
+    <!-- ===== カウントダウン ===== -->
+    <div class="screen" id="countdown-layer" style="display:none;">
+      <div class="count-wrap">
+        <div class="count-caption" id="countdown-caption">READY</div>
+        <div class="count-number"><span id="countdown-number">3</span></div>
+        <div class="count-tip" id="countdown-tip">まっすぐ立って待つ（センサーのゼロ点を取ります）</div>
+      </div>
+    </div>
+
+    <!-- ===== リザルト ===== -->
+    <div class="screen" id="finish-layer" style="display:none;">
+      <div class="finish-banner" id="finish-banner"><span>FINISH</span></div>
+      <div class="result-card" id="result-card">
+        <div class="result-head">
+          <span class="result-tag" id="result-tag">RESULT · SOLO</span>
+          <span class="result-badge" id="result-badge">NEW BEST</span>
+        </div>
+        <div class="result-main">
+          <div class="result-score">
+            <span class="result-label">スコア / Score</span>
+            <div class="result-score-value"><b id="result-score">0</b></div>
+            <div class="result-sub" id="result-sub"></div>
+          </div>
+          <div class="result-grade" id="result-grade-wrap">
+            <div class="grade-ring"><span id="result-grade">A</span></div>
+            <div class="grade-label">RANK</div>
+          </div>
+        </div>
+        <div class="result-stats">
+          <div><span>跳んだ回数 / Jumps</span><b><span id="r-count">0</span><i id="r-total"> / 0</i></b></div>
+          <div><span>最大コンボ / Max combo</span><b id="r-combo">0</b></div>
+          <div><span>PERFECT 率</span><b><span id="r-perfect">0</span><i> %</i></b></div>
+          <div id="r-double-box"><span>二重跳び / Double</span><b id="r-double">0/0</b></div>
+          <div id="r-step-box"><span>かけ足 / Speed step</span><b id="r-step">0/0</b></div>
+          <div><span>最高滞空 / Best air</span><b><span id="r-air">0.00</span><i> s</i> <i id="r-air-cm"></i></b></div>
+          <div><span>タイミング / Timing</span><b id="r-timing">±0 ms</b></div>
+          <div><span>ミス / Miss</span><b id="r-miss">0</b></div>
+        </div>
+        <p class="result-comment" id="result-comment"></p>
+        <div class="result-rank" id="result-rank"></div>
+        <div class="result-actions">
+          <button type="button" class="hx-btn primary" id="retry"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
+          <button type="button" class="hx-btn ghost" id="btn-switch"><i class="bi bi-people-fill"></i> <span id="btn-switch-label">TEAM（大縄）で遊ぶ</span></button>
+          <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
+        </div>
+        <div class="powered"><span>POWERED BY</span><span class="brand-logo" data-orphe-logo="full" role="img" aria-label="ORPHE">ORPHE</span><span>CORE</span></div>
+      </div>
+    </div>
+
+    <!-- ===== 右上のボタン ===== -->
+    <div id="topbar">
+      <button type="button" class="icon-btn" id="btn-sound" title="サウンド / Sound (M)"><i class="bi bi-volume-up-fill"></i></button>
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="全画面 / Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+      <button type="button" class="icon-btn" id="btn-settings" title="センサー設定 / Sensor settings"><i class="bi bi-sliders"></i></button>
+    </div>
+
+    <!-- ===== ORPHE CORE 接続パネル（CoreToolkit の UI が入る） ===== -->
+    <aside id="core-dock" class="dock">
+      <div class="dock-head">
+        <span class="dock-title">ORPHE CORE</span><span class="dock-sub">接続 / CONNECT</span>
+      </div>
+      <div class="dock-row" id="dock-row-0">
+        <span class="foot-chip"><b>L</b><span>左足</span></span>
+        <div id="toolkit_placeholder1" class="toolkit-slot"></div>
+        <span class="dock-meter"><i id="dock-meter-0"></i></span>
+        <span class="dock-lamp" id="dock-lamp-0"></span>
+      </div>
+      <div class="dock-row" id="dock-row-1">
+        <span class="foot-chip"><b>R</b><span>右足</span></span>
+        <div id="toolkit_placeholder2" class="toolkit-slot"></div>
+        <span class="dock-meter"><i id="dock-meter-1"></i></span>
+        <span class="dock-lamp" id="dock-lamp-1"></span>
+      </div>
+      <div id="ble-support-message" class="dock-note" style="display:none;">
+        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
+      </div>
+      <div class="dock-check">
+        <span class="check-item" id="check-air"><i class="bi bi-arrow-up-circle-fill"></i> 空中 AIR</span>
+        <span class="check-item" id="check-land"><i class="bi bi-arrow-down-circle-fill"></i> 着地 LAND</span>
+        <span class="check-item" id="check-step"><i class="bi bi-lightning-charge-fill"></i> 足踏み STEP</span>
+      </div>
+      <p class="dock-hint" id="dock-hint">スイッチを ON にして CORE を選択（01 = 左足、02 = 右足、足の甲）。キーボードだけでも遊べます。</p>
+    </aside>
+
+    <!-- ===== 設定ドロワー ===== -->
+    <aside id="settings-drawer" class="drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <h3>センサー設定 / Sensor</h3>
+        <button type="button" class="icon-btn" id="close-settings" title="閉じる / Close"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <p class="drawer-note">ORPHE CORE を両足の甲に着けます（CORE 01 = 左足、CORE 02 = 右足）。ブラウザは Google Chrome を使ってください。</p>
+      <h4>モニター / Monitor</h4>
+      <div class="sensor-monitor">
+        <div class="sensor-line"><span class="sensor-name">左 L</span><span class="sensor-value" id="mon-g0">--</span><div class="sensor-bar"><div class="bar" id="mon-bar0"></div><div class="th th-free"></div><div class="th th-land"></div></div></div>
+        <div class="sensor-line"><span class="sensor-name">右 R</span><span class="sensor-value" id="mon-g1">--</span><div class="sensor-bar"><div class="bar" id="mon-bar1"></div><div class="th th-free"></div><div class="th th-land"></div></div></div>
+        <p class="sensor-state" id="mon-state">待機中 / Waiting</p>
+        <p class="drawer-note">バーは加速度の大きさ（0〜4 G）。左の線より下が続くと「空中」、右の線を超えると「着地」。<br>検出: 離地 <b id="mon-to">0</b> ・ 着地 <b id="mon-ld">0</b> ・ 予備の着地 <b id="mon-fb">0</b> ・ 直近の滞空 <b id="mon-fl">—</b></p>
+      </div>
+      <h4>遅延補正 / Latency</h4>
+      <p class="drawer-note">センサーのデータが届くまでの遅れ（BLE）。判定のとき、この分だけ早かったことにします。</p>
+      <div class="config-item"><div class="config-control"><input type="range" id="cfg-latency" min="0" max="120" step="5" value="45"><span id="cfg-latency-v">45 ms</span></div></div>
+      <h4>二重跳びのしきい値 / Double under</h4>
+      <p class="drawer-note">DOUBLE の拍で、滞空がこの長さ以上なら成功。</p>
+      <div class="sens-levels" id="cfg-double" role="radiogroup">
+        <button type="button" data-v="0.24">やさしい<small>0.24 秒</small></button>
+        <button type="button" data-v="0.28" class="on">ふつう<small>0.28 秒</small></button>
+        <button type="button" data-v="0.32">きびしい<small>0.32 秒</small></button>
+      </div>
+      <h4>しきい値 / Thresholds</h4>
+      <div class="config-item"><label>空中とみなす加速度（これ未満）</label><div class="config-control"><input type="range" id="cfg-free" min="0.3" max="0.9" step="0.05" value="0.6"><span id="cfg-free-v">0.60 G</span></div></div>
+      <div class="config-item"><label>着地の衝撃（これ以上）</label><div class="config-control"><input type="range" id="cfg-land" min="1.4" max="4" step="0.1" value="2.0"><span id="cfg-land-v">2.0 G</span></div></div>
+      <div class="config-item"><label>かけ足の 1 歩（これ以上）</label><div class="config-control"><input type="range" id="cfg-stomp" min="1.4" max="4" step="0.1" value="2.2"><span id="cfg-stomp-v">2.2 G</span></div></div>
+      <p class="drawer-note">値はこのブラウザに保存されます。</p>
+    </aside>
+
+    <div id="loading"><b>SUPER VIRTUAL JUMP ROPE</b><span class="loading-bar"><i></i></span><small>屋上を準備中… / Preparing the rooftop</small></div>
+    <div id="demo-tag" hidden>DEMO · AUTO PLAY</div>
+  </div>
+<script src="../assets/js/home-button.js"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex">
+  <title>SUPER VIRTUAL BREAKIN'　CYPHER BATTLE</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css?v=20261210e">
+  <!-- three.js とポストプロセスは import map で読む。モジュールには同じ ?v= を付ける（古いキャッシュとの混在を防ぐ）。 -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+        "./dancer.js": "./dancer.js?v=20261210e",
+        "./world.js": "./world.js?v=20261210e",
+        "./fx.js": "./fx.js?v=20261210e",
+        "./audio.js": "./audio.js?v=20261210e"
+      }
+    }
+  </script>
+  <!-- ORPHE CORE / INSOLE SDK（統合 SDK v0.5.0）と、SUPER VIRTUAL シリーズ共通の入力層 -->
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="../assets/js/super-motion.js"></script>
+  <!-- ORPHE のロゴ・ループのマーク・シューズ CG（共通部品）と、改善メモ（共通部品） -->
+  <script src="../assets/js/orphe-brand.js"></script>
+  <script src="../assets/models/orphe-shoe-data.js"></script>
+  <script src="../assets/js/playtest-notes.js"></script>
+  <script type="module" src="main.js?v=20261210e"></script>
+  <script src="../assets/js/site-analytics.js"></script>
+</head>
+<body>
+  <div id="stage" data-screen="title" data-turn="">
+    <canvas id="game-canvas"></canvas>
+    <div id="fade"></div>
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+
+    <!-- ===== プレイ中の HUD ===== -->
+    <div id="hud" class="hud" aria-hidden="true">
+      <!-- スコアボード（YOU vs RIVAL） -->
+      <div class="vs" id="vs">
+        <div class="vs-side you"><span class="vs-name">YOU</span><b class="digits" id="score-you">0</b><em class="vs-gain" id="gain-you"></em></div>
+        <div class="vs-mid"><span id="round-tag">ROUND 1 / 2</span><b id="turn-tag">YOUR TURN</b></div>
+        <div class="vs-side rival"><em class="vs-gain" id="gain-rival"></em><b class="digits" id="score-rival">0</b><span class="vs-name">RIVAL</span></div>
+      </div>
+
+      <!-- セットの進行と「DJ コール」（今やると得な技） -->
+      <div class="setbar" id="setbar">
+        <div class="seg" data-k="top"><b>TOPROCK</b><span>ビートで足踏み</span></div>
+        <div class="seg" data-k="foot"><b>FOOTWORK</b><span>倍速で足踏み</span></div>
+        <div class="seg" data-k="power"><b>POWER MOVE</b><span>足をひねる</span></div>
+        <div class="seg" data-k="freeze"><b>FREEZE</b><span>ジャンプ → 静止</span></div>
+        <i class="playhead" id="playhead"></i>
+      </div>
+      <div class="call" id="call"><span class="call-tag">DJ CALL</span><b id="call-en">TOPROCK</b><span id="call-ja">ビートに合わせて足踏み</span></div>
+
+      <!-- 判定・技名・コンボ -->
+      <div class="pop" id="pop"><b id="pop-main">PERFECT</b><span id="pop-sub"></span></div>
+      <div class="move" id="move"><b id="move-main">WINDMILL</b><span id="move-sub"></span></div>
+      <div class="combo" id="combo"><b id="combo-num">0</b><span>COMBO</span></div>
+      <div class="banner" id="banner"><b id="banner-main">YOUR TURN</b><span id="banner-sub"></span></div>
+
+      <!-- 盛り上がり（スコア倍率） -->
+      <div class="hype" id="hype">
+        <span class="hype-label">HYPE</span>
+        <div class="hype-bar"><i id="hype-fill"></i></div>
+        <em id="hype-mult">×1.0</em>
+      </div>
+
+      <!-- ビートレーン（中央の線がビート。踏んだ瞬間の印が流れていく） -->
+      <div class="lane-wrap" id="lane-wrap">
+        <span class="foot-pad l" id="pad-l"><b>L</b><kbd>F</kbd></span>
+        <canvas id="beat-lane" width="760" height="92"></canvas>
+        <span class="foot-pad r" id="pad-r"><b>R</b><kbd>J</kbd></span>
+      </div>
+
+      <!-- 技の出し方（いつでも見える早見表） -->
+      <div class="legend" id="legend">
+        <div class="lg" data-k="top"><b>TOPROCK</b><span>ビートに合わせて足踏み</span><em><kbd>F</kbd><kbd>J</kbd></em></div>
+        <div class="lg" data-k="foot"><b>FOOTWORK</b><span>倍の速さで足踏み</span><em><kbd>F</kbd><kbd>J</kbd> 連打</em></div>
+        <div class="lg" data-k="power"><b>POWER MOVE</b><span>足をひねり続ける</span><em><kbd>S</kbd> 長押し</em></div>
+        <div class="lg" data-k="freeze"><b>FREEZE</b><span>両足ジャンプ → 静止</span><em><kbd>SPACE</kbd></em></div>
+      </div>
+
+      <!-- ジャッジの投票 -->
+      <div class="votes" id="votes">
+        <div class="vote" id="vote-0"><span class="vote-cat">TECHNIQUE</span><b class="vote-who">?</b><span class="vote-num"><i class="y">0</i> - <i class="r">0</i></span></div>
+        <div class="vote" id="vote-1"><span class="vote-cat">VARIETY</span><b class="vote-who">?</b><span class="vote-num"><i class="y">0</i> - <i class="r">0</i></span></div>
+        <div class="vote" id="vote-2"><span class="vote-cat">SHOW</span><b class="vote-who">?</b><span class="vote-num"><i class="y">0</i> - <i class="r">0</i></span></div>
+      </div>
+    </div>
+
+    <!-- ===== タイトル ===== -->
+    <div class="screen" id="start-layer">
+      <div class="title-block">
+        <div class="eyebrow"><img class="brand-logo" alt="ORPHE"><span>VIRTUAL SPORTS</span></div>
+        <h1 class="title">
+          <span class="title-en">SUPER VIRTUAL BREAKIN'</span>
+          <span class="title-ja">スーパーバーチャルブレイキン <em>CYPHER BATTLE</em></span>
+        </h1>
+        <p class="lead">足踏みがステップに、ひねりが回転に、ジャンプがフリーズになる。<br>ビートに乗って、ライバルより観客を沸かせろ。</p>
+        <p class="lead-en">Your stomps become steps, twists become spins, a jump becomes a freeze. Ride the beat and out-dance your rival.</p>
+        <div class="cta-row">
+          <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">バトル開始</span></button>
+          <span class="cta-hint"><i class="bi bi-soundwave"></i> センサー接続中は <b>両足ジャンプ 2 回</b> でもスタート。<br>この画面で足を動かすと <b>技の練習</b> ができます</span>
+        </div>
+        <div class="records">
+          <span>自己ベスト BEST <b id="best-score">-----</b></span>
+          <span>最高評価 GRADE <b id="best-grade">-</b></span>
+        </div>
+        <div class="howto">
+          <div class="howto-col">
+            <span class="howto-head">ORPHE CORE（両足の甲）</span>
+            <span><i class="bi bi-music-note-beamed"></i> ビートで足踏み → トップロック</span>
+            <span><i class="bi bi-lightning-charge-fill"></i> 倍速で足踏み → フットワーク</span>
+            <span><i class="bi bi-arrow-repeat"></i> 足をひねり続ける → パワームーブ</span>
+            <span><i class="bi bi-snow"></i> 両足ジャンプ → 着地で静止 → フリーズ</span>
+          </div>
+          <div class="howto-col">
+            <span class="howto-head">KEYBOARD</span>
+            <span><kbd>F</kbd> 左足　<kbd>J</kbd> 右足（<kbd>←</kbd><kbd>→</kbd> でも可）</span>
+            <span><kbd>F</kbd><kbd>J</kbd> を倍速で交互に → フットワーク</span>
+            <span><kbd>S</kbd>（<kbd>↓</kbd>）長押し → パワームーブ</span>
+            <span><kbd>SPACE</kbd> → フリーズ（そのあと何も押さない）</span>
+          </div>
+        </div>
+      </div>
+      <footer class="credit">
+        © 2026 ORPHE Inc. All rights reserved. ORPHE CORE is a registered trademark of ORPHE Inc.
+        <a href="https://orphe.io/" target="_blank" rel="noopener">https://orphe.io/</a>
+      </footer>
+    </div>
+
+    <!-- ===== カウントダウン ===== -->
+    <div class="screen" id="countdown-layer" style="display:none;">
+      <div class="count-wrap">
+        <div class="count-caption" id="countdown-caption">そのまま静止 / STAND STILL</div>
+        <!-- 数字を囲む輪は ORPHE のループのマーク（2 つの輪）。main.js が共通部品から形を入れる -->
+        <div class="count-number"><i class="count-loop" id="count-loop" aria-hidden="true"></i><span id="countdown-number">3</span></div>
+      </div>
+    </div>
+
+    <!-- ===== リザルト ===== -->
+    <div class="screen" id="result-layer" style="display:none;">
+      <div class="result-card" id="result-card">
+        <div class="result-head">
+          <span class="result-tag">BATTLE RESULT · CYPHER BATTLE</span>
+          <span class="result-badge" id="result-badge">NEW BEST</span>
+        </div>
+        <div class="result-main">
+          <div class="result-left">
+            <div class="result-verdict" id="result-verdict">YOU WIN</div>
+            <div class="result-line" id="result-line">JUDGES 2 - 1</div>
+            <div class="result-score"><span class="hud-label">TOTAL SCORE</span><b id="result-score">0</b></div>
+          </div>
+          <div class="result-grade"><span class="hud-label">GRADE</span><b id="result-grade">A</b></div>
+        </div>
+        <div class="result-cats" id="result-cats"></div>
+        <div class="result-stats" id="result-stats"></div>
+        <div class="result-actions">
+          <button type="button" class="hx-btn primary" id="retry-btn"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
+          <button type="button" class="hx-btn ghost" id="title-btn"><i class="bi bi-house-fill"></i> タイトルへ</button>
+          <span class="cta-hint"><kbd>Enter</kbd> / 両足ジャンプ 2 回でもリトライ</span>
+        </div>
+        <div class="result-brand"><span>POWERED BY ORPHE CORE</span><img class="brand-logo" alt="ORPHE"></div>
+      </div>
+    </div>
+
+    <!-- ===== 右上のボタン ===== -->
+    <div id="topbar">
+      <button type="button" class="icon-btn" id="btn-sound" title="サウンド / Sound (M)"><i class="bi bi-volume-up-fill"></i></button>
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="全画面 / Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+      <button type="button" class="icon-btn" id="btn-dock" title="ORPHE CORE 接続 / Connect"><i class="bi bi-bluetooth"></i></button>
+    </div>
+
+    <!-- ===== ORPHE CORE 接続パネル（CoreToolkit の UI が入る） ===== -->
+    <aside id="core-dock" class="dock">
+      <div class="dock-head">
+        <span class="dock-title">ORPHE CORE</span><span class="dock-sub">接続 / CONNECT</span>
+      </div>
+      <div class="dock-row" id="dock-row-0">
+        <span class="foot-chip"><b>L</b><span>左足</span></span>
+        <div id="toolkit_placeholder1" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-0">未接続</span>
+      </div>
+      <div class="meter" id="meter-0"><div class="m-bar"></div><i class="m-th"></i><span>IMPACT</span></div>
+      <div class="dock-row" id="dock-row-1">
+        <span class="foot-chip"><b>R</b><span>右足</span></span>
+        <div id="toolkit_placeholder2" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-1">未接続</span>
+      </div>
+      <div class="meter" id="meter-1"><div class="m-bar"></div><i class="m-th"></i><span>IMPACT</span></div>
+      <div id="ble-support-message" class="dock-note" style="display:none;">
+        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
+      </div>
+      <div class="dock-check">
+        <span class="check-item" id="lamp-stomp-0">L STOMP</span>
+        <span class="check-item" id="lamp-stomp-1">R STOMP</span>
+        <span class="check-item spin" id="lamp-spin">SPIN</span>
+        <span class="check-item hop" id="lamp-hop">JUMP</span>
+      </div>
+      <details class="dock-tune" id="dock-tune">
+        <summary><i class="bi bi-sliders"></i> 感度の調整 / Tuning</summary>
+        <label class="tune-row"><span>足踏み <b id="v-stompG">2.2</b> G</span><input type="range" id="s-stompG" min="1.4" max="4" step="0.1"></label>
+        <label class="tune-row"><span>ジャンプ着地 <b id="v-hopG">2.6</b> G</span><input type="range" id="s-hopG" min="1.8" max="5" step="0.1"></label>
+        <label class="tune-row"><span>ひねり <b id="v-spinDps">300</b> dps</span><input type="range" id="s-spinDps" min="120" max="700" step="10"></label>
+        <label class="tune-row"><span>判定の遅れ補正 <b id="v-latencyMs">60</b> ms</span><input type="range" id="s-latencyMs" min="0" max="200" step="5"></label>
+        <label class="tune-check"><input type="checkbox" id="c-mirror"> 鏡写し（左足＝画面の左側の足）</label>
+      </details>
+      <p class="dock-hint">スイッチをONにしてCOREを選択（01=左足 / 02=右足）。キーボードだけでも遊べます。</p>
+    </aside>
+  </div>
+  <script src="../assets/js/home-button.js"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex">
+  <title>SUPER VIRTUAL SNOWBOARD　BLUEBIRD RUN</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css?v=20261210a">
+  <!-- three.js とポストプロセスは import map 経由で読む。モジュールには同じ ?v= を付けて古いキャッシュとの混在を防ぐ。 -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+        "./course.js": "./course.js?v=20261210a",
+        "./sim.js": "./sim.js?v=20261210a",
+        "./ai.js": "./ai.js?v=20261210a",
+        "./world.js": "./world.js?v=20261210a",
+        "./rider.js": "./rider.js?v=20261210a",
+        "./fx.js": "./fx.js?v=20261210a",
+        "./audio.js": "./audio.js?v=20261210a",
+        "./motion-ext.js": "./motion-ext.js?v=20261210a",
+        "./brand.js": "./brand.js?v=20261210a"
+      }
+    }
+  </script>
+  <!-- ORPHE CORE / INSOLE 統合 SDK と、SUPER VIRTUAL シリーズ共通の入力層 SuperMotion -->
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="../assets/js/super-motion.js"></script>
+  <!-- ORPHE のロゴ・シューズ CG（共通部品）と、遊びながら残す改善メモ -->
+  <script src="../assets/js/orphe-brand.js"></script>
+  <script src="../assets/models/orphe-shoe-data.js"></script>
+  <script src="../assets/js/playtest-notes.js"></script>
+  <script type="module" src="main.js?v=20261210a"></script>
+</head>
+<body>
+  <div id="stage" data-screen="loading">
+    <canvas id="game-canvas"></canvas>
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+
+    <!-- ===== 滑走中の HUD ===== -->
+    <div id="hud" class="hud" aria-hidden="true">
+      <div class="hud-event">
+        <span class="hud-tag">SNOWBOARD</span>
+        <span class="hud-lane" id="hud-section">BLUEBIRD RUN</span>
+      </div>
+      <div class="hud-timer">
+        <span class="hud-label">TIME</span>
+        <span class="digits" id="hud-time">0.00</span>
+      </div>
+      <div class="hud-progress">
+        <div class="progress-rail">
+          <div class="progress-fill" id="hud-fill"></div>
+          <div class="progress-pips" id="hud-pips"></div>
+          <div class="progress-me" id="hud-me"></div>
+        </div>
+        <div class="progress-labels">
+          <span>START</span>
+          <span class="progress-dist">ゴールまで <b id="hud-dist">0</b> m</span>
+          <span>FINISH</span>
+        </div>
+      </div>
+      <div class="hud-score">
+        <span class="hud-label">SCORE</span>
+        <span class="digits" id="hud-score">0</span>
+        <span class="score-add" id="hud-add"></span>
+      </div>
+      <div class="hud-stats">
+        <div class="hud-stat"><span class="hud-label">GATES</span><b id="hud-gates">0</b><i id="hud-gates-of">/21</i></div>
+        <div class="hud-flow" id="hud-flow">
+          <span class="hud-label">FLOW <em id="hud-flow-mult">×1.0</em></span>
+          <div class="flow-cells" id="hud-flow-cells"></div>
+        </div>
+      </div>
+      <!-- あなたの足: 実際の足の傾きどおりに動く ORPHE のシューズ（brand.js の createShoeWidget） -->
+      <canvas class="hud-shoes" id="hud-shoes" width="300" height="200" aria-hidden="true"></canvas>
+      <div class="hud-edge" id="hud-edge">
+        <span class="edge-name l" id="edge-name-l">HEEL</span>
+        <div class="edge-track"><i class="edge-mid"></i><i class="edge-fill" id="edge-fill"></i><i class="edge-dot" id="edge-dot"></i></div>
+        <span class="edge-name r" id="edge-name-r">TOE</span>
+      </div>
+      <div class="hud-speed" id="hud-speed-wrap">
+        <svg viewBox="0 0 200 112" aria-hidden="true">
+          <defs>
+            <linearGradient id="speed-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#22e3ff"/><stop offset="0.6" stop-color="#b6ff3c"/><stop offset="1" stop-color="#ffd34d"/>
+            </linearGradient>
+          </defs>
+          <path class="speed-arc-bg" d="M 16 104 A 84 84 0 0 1 184 104"/>
+          <path class="speed-arc" id="speed-arc" d="M 16 104 A 84 84 0 0 1 184 104"/>
+        </svg>
+        <div class="speed-num"><b class="digits" id="hud-speed">0</b><span>km/h</span></div>
+      </div>
+      <div class="hop-cue" id="hop-cue">
+        <div class="hop-ring"><i id="hop-ring-in"></i></div>
+        <span class="hop-word">HOP!</span>
+        <small>ジャンプで踏み切り</small>
+      </div>
+      <div class="air-readout" id="air-readout">
+        <span class="air-trick" id="air-trick">AIR</span>
+        <span class="air-sub" id="air-sub"></span>
+      </div>
+      <div class="section-banner" id="section-banner"><b></b><span></span></div>
+      <div class="popup-layer" id="popups"></div>
+    </div>
+
+    <!-- ===== タイトル ===== -->
+    <div class="screen" id="start-layer">
+      <div class="title-block">
+        <div class="eyebrow"><span data-home-slot></span><img class="eyebrow-logo" data-orphe-logo="full" alt="ORPHE" hidden><b class="eyebrow-fallback">ORPHE</b><span>VIRTUAL SPORTS</span></div>
+        <h1 class="title">
+          <span class="title-en">SUPER VIRTUAL<br>SNOWBOARD</span>
+          <span class="title-ja">スーパーバーチャルスノーボード <em>BLUEBIRD RUN</em></span>
+        </h1>
+        <p class="lead">つま先とかかとでカービング、ジャンプで踏み切り、ひねって回る。<br>旗門をぬけ、キッカーでトリックを決めて、ゴールへ。</p>
+        <p class="lead-en">Carve on your toes and heels, hop off the kickers, twist to spin. Thread the gates and stomp the big air.</p>
+        <div class="mode-row" id="stance-row" role="radiogroup" aria-label="スタンス / Stance">
+          <button type="button" class="mode-btn on" data-stance="regular" role="radio" aria-checked="true"><b>REGULAR</b><span>左足が前<small>つま先側 = 右ターン</small></span></button>
+          <button type="button" class="mode-btn" data-stance="goofy" role="radio" aria-checked="false"><b>GOOFY</b><span>右足が前<small>つま先側 = 左ターン</small></span></button>
+        </div>
+        <div class="cta-row">
+          <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">スタート</span></button>
+          <span class="cta-hint"><kbd>Enter</kbd> / その場で両足ジャンプ</span>
+        </div>
+        <div class="records">
+          <span>自己ベスト BEST <b id="best-score">—</b></span>
+          <span>評価 RANK <b id="best-rank">—</b></span>
+        </div>
+        <div class="howto">
+          <div class="howto-col">
+            <span class="howto-head">ORPHE CORE（両足の甲）</span>
+            <span><i class="bi bi-arrow-left-right"></i> つま先／かかとに体重 → カービング</span>
+            <span><i class="bi bi-arrow-up-circle-fill"></i> 両足ジャンプ → 踏み切り（HOP）</span>
+            <span><i class="bi bi-arrow-repeat"></i> 足をひねる → スピン（180°ずつ）</span>
+            <span><i class="bi bi-hand-index-thumb-fill"></i> 空中でつま先／かかと → グラブ</span>
+          </div>
+          <div class="howto-col">
+            <span class="howto-head">KEYBOARD</span>
+            <span><kbd>←</kbd><kbd>→</kbd> カービング（空中ではグラブ）</span>
+            <span><kbd>Space</kbd> ホップ / 踏み切り</span>
+            <span><kbd>A</kbd><kbd>D</kbd> スピン（押している間回る）</span>
+            <span><kbd>↑</kbd> クラウチング　<kbd>↓</kbd> ブレーキ　<kbd>Esc</kbd> リセット</span>
+          </div>
+        </div>
+      </div>
+      <footer class="credit">
+        © 2026 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.
+        <a href="https://orphe.io/" target="_blank" rel="noopener">https://orphe.io/</a>
+      </footer>
+    </div>
+
+    <!-- ===== カウントダウン ===== -->
+    <div class="screen" id="countdown-layer" style="display:none;">
+      <div class="count-wrap">
+        <div class="count-caption" id="countdown-caption">READY</div>
+        <div class="count-number">
+          <!-- 数字を囲む 2 つの輪 = ORPHE のループのマーク（形は brand.js が入れる）。GO で左右に分かれる -->
+          <div class="count-loop" id="count-loop-wrap" aria-hidden="true"><svg id="count-loop" viewBox="0 0 352 192"></svg></div>
+          <span id="countdown-number">3</span>
+        </div>
+        <div class="count-note" id="countdown-note">まっすぐ立って静止 — 傾きのゼロ点を合わせています</div>
+      </div>
+    </div>
+
+    <!-- ===== ゴール / リザルト ===== -->
+    <div class="screen" id="finish-layer" style="display:none;">
+      <div class="finish-banner" id="finish-banner"><span>FINISH</span></div>
+      <div class="result-card" id="result-card">
+        <div class="result-head">
+          <span class="result-tag">RUN RESULT · BLUEBIRD RUN</span>
+          <span class="result-badge" id="result-badge">NEW BEST</span>
+        </div>
+        <div class="result-main">
+          <div class="result-score">
+            <span class="result-label">スコア / Score</span>
+            <div class="result-score-value"><b id="final-score">0</b></div>
+            <div class="result-break" id="result-break"></div>
+          </div>
+          <div class="result-rank" id="result-rank"><span>S</span><small>RANK</small></div>
+        </div>
+        <div class="result-stats">
+          <div><span>タイム / Time</span><b><span id="res-time">0.00</span><i> 秒</i></b></div>
+          <div><span>ゲート / Gates</span><b id="res-gates">0/0</b></div>
+          <div><span>最高速 / Top speed</span><b><span id="res-speed">0</span><i> km/h</i></b></div>
+          <div><span>最長エア / Best air</span><b><span id="res-air">0.0</span><i> 秒</i></b></div>
+        </div>
+        <div class="result-tricks" id="res-tricks"></div>
+        <p class="result-comment" id="res-comment"></p>
+        <div class="result-board" id="res-board"></div>
+        <div class="result-actions">
+          <button type="button" class="hx-btn primary" id="retry"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
+          <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
+          <span class="cta-hint"><kbd>Enter</kbd> / 両足ジャンプでもう一度</span>
+        </div>
+        <div class="result-powered">
+          <span>POWERED BY ORPHE CORE</span>
+          <img class="powered-logo" data-orphe-logo="full" alt="ORPHE" hidden>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 右上のボタン ===== -->
+    <div id="topbar">
+      <button type="button" class="icon-btn" id="btn-sound" title="サウンド / Sound"><i class="bi bi-volume-up-fill"></i></button>
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="全画面 / Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+    </div>
+
+    <!-- ===== ORPHE CORE 接続パネル（CoreToolkit の UI が入る） ===== -->
+    <aside id="core-dock" class="dock">
+      <div class="dock-head">
+        <span class="dock-title">ORPHE CORE</span><span class="dock-sub">接続 / CONNECT</span>
+      </div>
+      <div class="dock-row" id="dock-row-0">
+        <span class="foot-chip"><b>L</b><span>左足</span></span>
+        <div id="toolkit_placeholder1" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-0">未接続</span>
+      </div>
+      <div class="dock-row" id="dock-row-1">
+        <span class="foot-chip"><b>R</b><span>右足</span></span>
+        <div id="toolkit_placeholder2" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-1">未接続</span>
+      </div>
+      <div id="ble-support-message" class="dock-note" style="display:none;">
+        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
+      </div>
+      <div class="dock-feet">
+        <canvas class="dock-shoes" id="dock-shoes" width="300" height="200" aria-hidden="true"></canvas>
+        <div class="dock-feet-side">
+          <span class="dock-feet-cap">YOUR FEET<small>足の傾きどおりにシューズが動きます</small></span>
+          <div class="dock-meter">
+            <span id="dock-name-l">HEEL</span>
+            <div class="meter-track"><i class="meter-mid"></i><i class="meter-dot" id="dock-edge-dot"></i></div>
+            <span id="dock-name-r">TOE</span>
+          </div>
+        </div>
+      </div>
+      <div class="dock-check">
+        <span class="check-item" id="check-edge"><i class="bi bi-arrow-left-right"></i> エッジ</span>
+        <span class="check-item" id="check-hop"><i class="bi bi-arrow-up-circle-fill"></i> ホップ</span>
+        <span class="check-item" id="check-spin"><i class="bi bi-arrow-repeat"></i> スピン</span>
+      </div>
+      <label class="dock-range">
+        <span>エッジの感度 <b id="gain-value">1.6</b></span>
+        <input type="range" id="gain-range" min="0.8" max="3" step="0.1" value="1.6">
+      </label>
+      <p class="dock-hint" id="dock-hint">スイッチをONにしてCOREを選択。横向きに立ち、つま先／かかとに体重をのせて曲がります。キーボードだけでも遊べます。</p>
+    </aside>
+
+    <!-- ===== 読み込み中 ===== -->
+    <div id="loading">
+      <img class="loading-logo" data-orphe-logo="full" alt="ORPHE" hidden>
+      <div class="loading-title">SUPER VIRTUAL SNOWBOARD</div>
+      <div class="loading-bar"><i id="loading-fill"></i></div>
+      <div class="loading-note">ゲレンデを整備中... / Grooming the slope</div>
+    </div>
+    <div id="demo-badge" hidden>DEMO — 自動プレイ中</div>
+  </div>
+  <script>
+    // ロゴの <img> は共通部品（ORPHE_BRAND）から入れる。読み込み中の画面にも出すので、モジュールより先にここで。
+    (function () {
+      var B = window.ORPHE_BRAND; if (!B) return;
+      document.querySelectorAll('img[data-orphe-logo]').forEach(function (img) {
+        img.src = B.logoDataURL({ part: img.getAttribute('data-orphe-logo') || 'full', color: '#ffffff' }); img.hidden = false;
+      });
+      document.documentElement.classList.add('has-orphe-brand');
+    })();
+  </script>
+  <script src="../assets/js/site-analytics.js"></script>
+  <script src="../assets/js/home-button.js"></script>
+</body>
+</html>

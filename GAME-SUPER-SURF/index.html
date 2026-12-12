@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex">
+  <title>SUPER VIRTUAL SURF　サンセット・ヒート</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="style.css?v=20261210c">
+  <!-- three.js とポストプロセスは import map で解決する。モジュールには同じ ?v= を付け、古いコピーと混ざらないようにする -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
+        "./wavemath.js": "./wavemath.js?v=20261210c",
+        "./wave.js": "./wave.js?v=20261210c",
+        "./world.js": "./world.js?v=20261210c",
+        "./surfer.js": "./surfer.js?v=20261210c",
+        "./fx.js": "./fx.js?v=20261210c",
+        "./audio.js": "./audio.js?v=20261210c",
+        "./ui.js": "./ui.js?v=20261210c",
+        "./brand.js": "./brand.js?v=20261210c"
+      }
+    }
+  </script>
+  <!-- ORPHE CORE / INSOLE 統合 SDK v0.5.0 と、SUPER VIRTUAL シリーズ共通の入力層 -->
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
+  <script src="../assets/js/super-motion.js"></script>
+  <!-- ORPHE のロゴ・ループのマーク・シューズ CG（共通部品）と、改善メモ -->
+  <script src="../assets/js/orphe-brand.js"></script>
+  <script src="../assets/models/orphe-shoe-data.js"></script>
+  <script src="../assets/js/playtest-notes.js"></script>
+  <script src="motion-ext.js?v=20261210c"></script>
+  <script type="module" src="main.js?v=20261210c"></script>
+  <script src="../assets/js/site-analytics.js"></script>
+</head>
+<body>
+  <div id="stage" data-screen="title">
+    <canvas id="game-canvas"></canvas>
+    <div class="letterbox top"></div>
+    <div class="letterbox bottom"></div>
+
+    <!-- ===== プレイ中の HUD ===== -->
+    <div id="hud" class="hud" aria-hidden="true">
+      <div class="hud-event">
+        <span class="hud-tag">SUNSET HEAT</span>
+        <span class="hud-lane" id="hud-wave">WAVE 1 / 3</span>
+      </div>
+      <div class="hud-score">
+        <span class="hud-label">WAVE SCORE</span>
+        <span class="digits" id="hud-score">0.00</span>
+      </div>
+      <div class="hud-total">
+        <span class="hud-label">HEAT TOTAL <small>ベスト2本</small></span>
+        <span class="digits" id="hud-total">0.00</span>
+        <div class="hud-waves" id="hud-waves"></div>
+      </div>
+      <div class="hud-progress">
+        <div class="progress-rail">
+          <div class="progress-zone" id="zone-barrel"></div>
+          <div class="progress-fill" id="hud-fill"></div>
+          <div class="progress-me" id="hud-me"></div>
+        </div>
+        <div class="progress-labels">
+          <span>TAKE OFF</span>
+          <span class="progress-section" id="hud-section">OPEN FACE</span>
+          <span>FINISH</span>
+        </div>
+      </div>
+      <div class="hud-combo" id="hud-combo"><span class="hud-label">FLOW</span><b id="hud-combo-n">x1.0</b><i id="hud-last"></i></div>
+      <!-- 傾きゲージ: つま先側（上）⇔ かかと側（下）。チューブの中では保つ範囲が光る -->
+      <div class="hud-lean" id="hud-lean">
+        <span class="lean-cap top">TOE つま先</span>
+        <div class="lean-track">
+          <div class="lean-zone" id="lean-zone"></div>
+          <div class="lean-mid"></div>
+          <div class="lean-knob" id="lean-knob"></div>
+        </div>
+        <span class="lean-cap bottom">HEEL かかと</span>
+      </div>
+      <div class="hud-tube" id="hud-tube">
+        <div class="tube-head"><span>TUBE TIME</span><b id="tube-time">0.0</b><i>s</i></div>
+        <div class="tube-track"><div class="tube-bar" id="tube-bar"></div></div>
+        <div class="tube-hint">つま先に体重をのせて、光る範囲をキープ！</div>
+      </div>
+      <div class="hud-speed" id="hud-speed">
+        <svg viewBox="0 0 200 112" aria-hidden="true">
+          <defs>
+            <linearGradient id="speed-grad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#22e3ff"/><stop offset="0.6" stop-color="#b6ff3c"/><stop offset="1" stop-color="#ffd34d"/>
+            </linearGradient>
+          </defs>
+          <path class="speed-arc-bg" d="M 16 104 A 84 84 0 0 1 184 104"/>
+          <path class="speed-arc" id="speed-arc" d="M 16 104 A 84 84 0 0 1 184 104"/>
+        </svg>
+        <div class="speed-num"><b class="digits" id="speed-num">0</b><span>km/h</span></div>
+      </div>
+      <!-- パドル: 交互の足踏みでためる -->
+      <div class="hud-paddle" id="hud-paddle">
+        <div class="paddle-title">PADDLE! <small>その場で交互に足踏み</small></div>
+        <div class="paddle-row">
+          <span class="paddle-foot" id="paddle-l">L</span>
+          <div class="paddle-track"><div class="paddle-bar" id="paddle-bar"></div><div class="paddle-mark"></div></div>
+          <span class="paddle-foot" id="paddle-r">R</span>
+        </div>
+        <div class="paddle-wave"><i class="bi bi-tsunami"></i> 波まで <b id="paddle-dist">30</b> m</div>
+      </div>
+      <div class="cue" id="cue"><i class="bi bi-chevron-double-up"></i><span id="cue-text">POP UP!</span><small id="cue-sub">両足でジャンプ</small></div>
+      <div class="section-banner" id="section-banner"><b></b><span></span></div>
+      <div class="popup-layer" id="popups"></div>
+    </div>
+
+    <!-- ===== タイトル ===== -->
+    <div class="screen" id="start-layer">
+      <div class="title-block">
+        <div class="eyebrow"><span class="brand" data-orphe-logo="full">ORPHE</span><span>VIRTUAL SPORTS</span></div>
+        <h1 class="title">
+          <span class="title-en">SUPER VIRTUAL SURF</span>
+          <span class="title-ja">スーパーバーチャルサーフ <em>SUNSET HEAT</em></span>
+        </h1>
+        <p class="lead">足踏みでパドル、両足ジャンプでテイクオフ。<br>つま先とかかとの体重移動で波を刻み、チューブを抜けろ。</p>
+        <p class="lead-en">Stomp to paddle, hop to take off. Shift your weight toe / heel to carve, then thread the barrel.</p>
+        <div class="cta-row">
+          <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">スタート</span></button>
+          <div class="records">
+            <span>自己ベスト BEST <b id="best-score">--.--</b></span>
+            <span>3本乗ってベスト2本の合計 <b>/ 20</b></span>
+          </div>
+        </div>
+        <div class="howto">
+          <div class="howto-col">
+            <span class="howto-head">ORPHE CORE ×2（両足の甲）</span>
+            <span><i class="bi bi-water"></i> 交互に足踏み → パドル</span>
+            <span><i class="bi bi-arrow-up-circle-fill"></i> 両足でジャンプ → テイクオフ／リップでエアー</span>
+            <span><i class="bi bi-arrows-vertical"></i> つま先に体重 → 波を登る　かかとに体重 → 下る</span>
+            <span><i class="bi bi-record-circle"></i> チューブ → つま先寄りで姿勢をキープ</span>
+          </div>
+          <div class="howto-col">
+            <span class="howto-head">KEYBOARD</span>
+            <span><kbd>←</kbd><kbd>→</kbd> 交互に押す → パドル</span>
+            <span><kbd>Space</kbd> テイクオフ／エアー</span>
+            <span><kbd>↑</kbd> 登る（つま先）　<kbd>↓</kbd> 下る（かかと）</span>
+            <span><kbd>Enter</kbd> スタート　<kbd>Esc</kbd> タイトルへ</span>
+          </div>
+        </div>
+      </div>
+      <!-- 浜辺に脱いだ ORPHE のシューズ。足の傾き・足踏み（センサー／キーボード）どおりに動く -->
+      <aside class="shoe-stage" id="shoe-stage" aria-hidden="true">
+        <canvas id="shoe-canvas"></canvas>
+        <div class="shoe-cap">
+          <div class="shoe-text">
+            <b>REAL <i data-orphe-logo="mark" aria-hidden="true"></i> VIRTUAL</b>
+            <span>シューズは浜辺に、足の動きは波の上へ。<br>足を傾ける・足踏みすると、このシューズも動きます。</span>
+          </div>
+        </div>
+      </aside>
+      <footer class="credit">
+        © ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.
+        <a href="https://orphe.io/" target="_blank" rel="noopener">https://orphe.io/</a>
+      </footer>
+    </div>
+
+    <!-- ===== カウントダウン ===== -->
+    <div class="screen" id="countdown-layer" style="display:none;">
+      <div class="count-wrap">
+        <div class="count-caption" id="countdown-caption">HEAT START</div>
+        <div class="count-number"><span id="countdown-number">3</span></div>
+        <div class="count-note" id="countdown-note">そのまま立って静止（傾きのゼロ点を合わせます）</div>
+        <!-- ORPHE のループのマーク（2 つの輪）をスタートランプにする: 3 = 消灯、2 = 左の輪、1 = 両方、GO = 光る -->
+        <div class="count-loop" id="count-loop" data-n="3" data-orphe-logo="mark" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <!-- ===== 1 本ごとのジャッジスコア ===== -->
+    <div class="screen" id="judge-layer" style="display:none;">
+      <div class="judge-card" id="judge-card">
+        <span class="judge-tag" id="judge-tag">WAVE 1 · JUDGES' SCORE</span>
+        <div class="judge-score"><b id="judge-score">0.00</b><span id="judge-word">GOOD</span></div>
+        <ul class="judge-list" id="judge-list"></ul>
+        <div class="judge-next" id="judge-next">次の波へ… / NEXT WAVE</div>
+      </div>
+    </div>
+
+    <!-- ===== リザルト ===== -->
+    <div class="screen" id="finish-layer" style="display:none;">
+      <div class="result-card" id="result-card">
+        <div class="result-head">
+          <span class="result-tag">OFFICIAL RESULT · SUNSET HEAT</span>
+          <span class="result-badge" id="result-badge">NEW PERSONAL BEST</span>
+        </div>
+        <div class="result-main">
+          <div class="result-time">
+            <span class="result-label">ヒート合計（ベスト2本） / Heat Total</span>
+            <div class="result-time-value"><b id="final-total">0.00</b><i>/ 20</i></div>
+            <div class="result-wr" id="result-comment"></div>
+          </div>
+          <div class="result-medal" id="result-medal" data-rank="B">
+            <div class="medal-ring"><span id="result-rank">B</span></div>
+            <div class="medal-label">RANK</div>
+          </div>
+        </div>
+        <div class="result-waves" id="result-waves"></div>
+        <div class="result-stats">
+          <div><span>ベストトリック / Best move</span><b id="res-best">—</b></div>
+          <div><span>最高速 / Top speed</span><b><span id="res-top">0</span><i> km/h</i></b></div>
+          <div><span>チューブ / Tube time</span><b><span id="res-tube">0.0</span><i> 秒</i></b></div>
+          <div><span>エアー / Airs</span><b><span id="res-air">0</span><i> 回</i></b></div>
+        </div>
+        <div class="result-board" id="result-board"></div>
+        <div class="result-actions">
+          <button type="button" class="hx-btn primary" id="retry"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
+          <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
+          <div class="powered" aria-label="Powered by ORPHE CORE">
+            <span>POWERED BY ORPHE CORE</span>
+            <span class="powered-logo" data-orphe-logo="full"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 右上のボタン ===== -->
+    <div id="topbar">
+      <button type="button" class="icon-btn" id="btn-sound" title="サウンド / Sound"><i class="bi bi-volume-up-fill"></i></button>
+      <button type="button" class="icon-btn" id="btn-fullscreen" title="全画面 / Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
+    </div>
+
+    <!-- ===== ORPHE CORE の接続パネル（CoreToolkit の UI が入る） ===== -->
+    <aside id="core-dock" class="dock">
+      <div class="dock-head">
+        <span class="dock-title">ORPHE CORE</span><span class="dock-sub">接続 / CONNECT</span>
+      </div>
+      <div class="dock-row" id="dock-row-0">
+        <span class="foot-chip"><b>L</b><span>左足</span></span>
+        <div id="toolkit_placeholder1" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-0">未接続</span>
+      </div>
+      <div class="dock-row" id="dock-row-1">
+        <span class="foot-chip"><b>R</b><span>右足</span></span>
+        <div id="toolkit_placeholder2" class="toolkit-slot"></div>
+        <span class="dock-state" id="dock-state-1">未接続</span>
+      </div>
+      <div id="ble-support-message" class="dock-note" style="display:none;">
+        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
+      </div>
+      <!-- センサーが反応しているかの確認: 足踏み・ジャンプのランプと、傾きのメーター -->
+      <div class="dock-check">
+        <span class="check-item" id="check-l"><i class="bi bi-water"></i> 左 足踏み</span>
+        <span class="check-item" id="check-r"><i class="bi bi-water"></i> 右 足踏み</span>
+        <span class="check-item" id="check-hop"><i class="bi bi-arrow-up-circle-fill"></i> ジャンプ</span>
+      </div>
+      <div class="dock-meter">
+        <span>HEEL</span>
+        <div class="meter-track"><div class="meter-mid"></div><div class="meter-knob" id="meter-knob"></div></div>
+        <span>TOE</span>
+      </div>
+      <p class="dock-hint" id="dock-hint">スイッチをONにしてCOREを選択（01=左足、02=右足）。キーボードだけでも遊べます。</p>
+    </aside>
+
+    <div id="loading"><div class="loading-inner"><span class="loading-title">SUPER VIRTUAL SURF</span><span class="loading-bar"><i></i></span><span class="loading-text">波を準備中… / Waiting for the set</span></div></div>
+  </div>
+  <script src="../assets/js/home-button.js"></script>
+</body>
+</html>
