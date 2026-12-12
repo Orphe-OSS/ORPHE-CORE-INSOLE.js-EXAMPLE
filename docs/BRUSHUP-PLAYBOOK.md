@@ -107,6 +107,17 @@ canvas操作/focus、操作後のpointer idle（2.4秒）は**収納の手がか
 3パイロットのguideを参照し、文章をそのページの実装と照合します。
 URL `lang=en`だけ英語、その他は日本語。切替はシェルだけを更新し、本文やhtmlのlangを変更しません。
 
+ブラッシュアップで**新しく書く**本文は、言語ごとに要素を分けて `data-shell-only="ja"` / `data-shell-only="en"` を付けます。
+シェルが `body[data-shell-lang]` を更新し、CSS だけで片方を隠します（スクリプトが読む元の要素には付けません。
+元の要素の文言を変える必要があるときは、元の要素はそのまま残し、id・class・中身に手を入れないでください）。
+
+```html
+<p data-shell-only="ja">01 は左、02 は右。両方がつながると、3秒後に始まります。</p>
+<p data-shell-only="en" lang="en">01 is left, 02 is right. The game starts three seconds after both connect.</p>
+```
+
+要素の種類（タグ名）は変えません。意味を足したいときは `role` を付けます（ガードは種類の変更を検出します）。
+
 ## 4. 共通クラスを使う
 
 元のID/class/入力/handler/親サイズ参照を保持します。wrapperの追加が寸法を変える場合は先に比較します。

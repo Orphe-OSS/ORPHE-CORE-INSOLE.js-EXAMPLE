@@ -85,6 +85,8 @@
   }
   function setLanguage(next, fromGuide) {
     lang = next;
+    // Page copy written per language (data-shell-only="ja|en") follows the switch through CSS only.
+    document.body.dataset.shellLang = lang;
     safe(function () { localStorage.setItem('orphe-core-insole-examples-language', lang); });
     safe(function () { var url = new URL(location.href); url.searchParams.set('lang', lang); history.replaceState(null, '', url); });
     renderBar(); renderGuide(); renderFooter(); refreshStatus(); updateLauncher();
@@ -330,6 +332,7 @@
     document.body.classList.toggle('shell-in-hub', hub);
     document.body.classList.toggle('shell-no-bluetooth', !navigator.bluetooth || !window.isSecureContext);
     document.body.dataset.shellLayout = layout;
+    document.body.dataset.shellLang = lang;
     bar = el('header', 'shell-bar'); bar.id = 'orphe-shell';
     ['keydown', 'keyup', 'keypress'].forEach(function (type) { bar.addEventListener(type, function (event) { event.stopPropagation(); }); }); document.body.appendChild(bar);
     launcher = button('?', function () { safe(openGuide); }, 'shell-launcher'); launcher.id = 'shell-launcher'; launcher.setAttribute('aria-haspopup', 'dialog');

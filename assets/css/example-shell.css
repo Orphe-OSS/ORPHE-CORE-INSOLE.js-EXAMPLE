@@ -227,3 +227,8 @@ body.shell-mounted[data-shell-layout="stack"]:not(.shell-in-hub) { padding-top: 
 /* For a single body-level p5 action whose absolute position follows a wide canvas. */
 .shell-pin-action > button:not(.shell-button) { position: fixed !important; top: auto !important; left: 50% !important; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%) !important; margin: 0 !important; min-height: 48px; max-width: calc(100vw - 120px); z-index: 1020; }
 .shell-theme .card.shell-card { padding: 0; } /* Bootstrap card-body already supplies the inset. */
+
+/* Per-language page copy. Only elements a brush-up added and marked are hidden; original page text never is. */
+body[data-shell-lang="ja"] [data-shell-only="en"],
+body[data-shell-lang="en"] [data-shell-only="ja"] { display: none !important; }
+body[data-shell-lang="ja"] .shell-english { display: none; }
