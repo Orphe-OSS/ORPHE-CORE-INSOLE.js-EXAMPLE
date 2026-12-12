@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex">
-  <title>🏃 ハイパーハードル 110m VS 🏃</title>
+  <title>2D Hurdle VS | ORPHE</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <style>
     body {
@@ -110,48 +110,60 @@
     }
   </style>
 <script src="../assets/js/site-kit.js" data-page="GAME-HURDLE-2D-VS" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <link rel="stylesheet" href="shell.css">
+  <script src="../assets/js/example-shell.js" data-example="GAME-HURDLE-2D-VS" data-layout="dock" data-autohide="off" defer></script>
 </head>
-<body>
-  <!-- Title -->
-  <h1>🏃 ハイパーハードル 110m VS 🏃</h1>
-
-  <!-- Game description -->
-  <div class="description">
-    <div>
-      2人対戦の110mハードル走ゲーム！ハイパーオリンピック風の2Dグラフィック<br>
-      Player 1: ↑でジャンプ、→で加速 | Player 2: Wでジャンプ、Dで加速<br>
-      (またはORPHE COREデバイスで操作)
+<body class="shell-theme race-page">
+  <div class="race-top">
+    <div class="race-intro">
+      <a class="race-back" href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/play/"><span data-shell-only="ja">← あそぶ</span><span data-shell-only="en" lang="en">← Play</span></a>
+      <h1><span data-shell-only="ja">2Dハードル 2人対戦</span><span data-shell-only="en" lang="en">2D Hurdle VS</span></h1>
+      <div class="description"><div><span data-shell-only="ja">足を動かして加速し、傾けてジャンプします。</span><span data-shell-only="en" lang="en">Move your foot to accelerate; tilt it to jump.</span></div></div>
     </div>
-  </div>
-
-  <!-- CoreToolkit connection UI -->
-  <div id="config-panel">
-    <h3>📱 ORPHE CORE 接続</h3>
-    <div class="toolkit-container">
-      <div class="player-toolkits">
-        <h4>👤 Player 1</h4>
-        <div id="toolkit_p1"></div>
-      </div>
-      <div class="player-toolkits">
-        <h4>👤 Player 2</h4>
-        <div id="toolkit_p2"></div>
-      <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
-        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
-      </div>
+    <!-- Keep the existing Toolkit as the only connection control. -->
+    <div id="config-panel">
+      <h3><span data-shell-only="ja">01 接続します · 1人1台</span><span data-shell-only="en" lang="en">01 Connect · one CORE each</span></h3>
+      <div class="toolkit-container">
+        <div class="player-toolkits">
+          <h4><span data-shell-only="ja">プレイヤー1 · 上のコース</span><span data-shell-only="en" lang="en">Player 1 · upper lane</span></h4>
+          <div id="toolkit_p1"></div>
+        </div>
+        <div class="player-toolkits">
+          <h4><span data-shell-only="ja">プレイヤー2 · 下のコース</span><span data-shell-only="en" lang="en">Player 2 · lower lane</span></h4>
+          <div id="toolkit_p2"></div>
+          <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
+            <span data-shell-only="ja">このブラウザでは Bluetooth 接続が使えません。対応ブラウザで開いてください。</span><span data-shell-only="en" lang="en">Bluetooth is unavailable in this browser. Open in a supported browser to connect.</span>
+          </div>
+        </div>
       </div>
     </div>
+    <div class="race-start">
+      <div class="race-step"><span data-shell-only="ja">02 レースを始めます</span><span data-shell-only="en" lang="en">02 Start the race</span></div>
+      <div class="btn" id="start-btn" style="display: inline-block;"><button type="button" class="race-primary"><span data-shell-only="ja">始める</span><span data-shell-only="en" lang="en">Start</span></button></div>
+      <p class="race-status"><span data-shell-only="ja">ハードルの手前で跳びます。</span><span data-shell-only="en" lang="en">Jump just before each hurdle.</span></p>
+      <button type="button" class="race-guide" id="race-guide" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to play</span></button>
+    </div>
   </div>
-
-  <!-- Game canvas -->
-  <div id="game-container">
+  <p class="race-mobile-note"><span data-shell-only="ja">このゲームは大きな画面向けです。2つのコースと数値が見えるパソコンでお試しください。</span><span data-shell-only="en" lang="en">Designed for a larger screen. Use a computer to see both lanes and their readings.</span></p>
+  <!-- Preserve the canvas buffer, CSS width and 4px border footprint. -->
+  <div id="game-container" role="region" aria-label="2D Hurdle VS">
     <canvas id="game-canvas" width="1200" height="600"></canvas>
   </div>
-
-  <!-- Start button -->
-  <div style="margin: 30px auto; text-align: center;">
-    <div class="btn" id="start-btn" style="display: inline-block;">
-      🏁 スタート / START 🏁
-    </div>
+  <div class="race-below">
+    <div class="shell-notices" data-shell-notices></div>
+    <p class="race-keyboard"><span data-shell-only="ja">キーボードでも試せます。上：→で加速、↑でジャンプ。下：Dで加速、Wでジャンプ。Escでやり直します。</span><span data-shell-only="en" lang="en">Keyboard: upper lane → to accelerate, ↑ to jump; lower lane D to accelerate, W to jump. Esc resets.</span></p>
+    <details class="shell-details"><summary><span data-shell-only="ja">ハードルの越え方</span><span data-shell-only="en" lang="en">Clearing a hurdle</span></summary>
+      <p data-shell-only="ja">ハードルは10台です。ランナーがハードルに届く瞬間に、足がバーより高ければ越えられます。低いと接触が1回増え、約1秒ほとんど進めなくなります。ハードルがランナーの体ひとつ分ほど先に来たら跳ぶのが目安です。</p>
+      <p data-shell-only="en" lang="en">There are ten hurdles. You clear one if your feet are above the bar at the moment the runner reaches it. If not, one hit is counted and you barely move for about a second. Jump when the hurdle is about one body width ahead of the runner.</p>
+    </details>
+    <details class="shell-details"><summary><span data-shell-only="ja">数値の見方・このゲームについて</span><span data-shell-only="en" lang="en">Readings & about this game</span></summary>
+      <p data-shell-only="ja">mは残り距離、Hitsは接触回数、Timeは秒です。ランナーの下には速度（cm/秒）が表示されます。横のバーは加速に使うスタミナです。</p>
+      <p data-shell-only="en" lang="en">m is distance remaining, Hits counts collisions, and Time is seconds. Speed below each runner is in cm/s. The horizontal bar shows stamina used to accelerate.</p>
+      <p data-shell-only="ja">ORPHE CORE 2台の加速度と前後の傾きで操作します。<a href="README.md">使い方・確認状況</a>を読めます。</p>
+      <p data-shell-only="en" lang="en">Two ORPHE CORE devices control acceleration and jumping through motion and pitch. Read the <a href="README.md">instructions & validation notes</a>.</p>
+    </details>
   </div>
 
   <!-- Finish screen -->
@@ -163,17 +175,17 @@
       </p>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 20px 0;">
         <div>
-          <p style="font-size: 16px; color: #FF6B6B;">Player 1</p>
-          <p>タイム: <b id="p1-final-time">—</b></p>
-          <p>ヒット: <b id="p1-final-hits">—</b></p>
+          <p style="font-size: 16px; color: #FF6B6B;"><span data-shell-only="ja">プレイヤー1</span><span data-shell-only="en" lang="en">Player 1</span></p>
+          <p><span data-shell-only="ja">タイム：</span><span data-shell-only="en" lang="en">Time: </span><b id="p1-final-time">—</b></p>
+          <p><span data-shell-only="ja">接触：</span><span data-shell-only="en" lang="en">Hits: </span><b id="p1-final-hits">—</b></p>
         </div>
         <div>
-          <p style="font-size: 16px; color: #4ECDC4;">Player 2</p>
-          <p>タイム: <b id="p2-final-time">—</b></p>
-          <p>ヒット: <b id="p2-final-hits">—</b></p>
+          <p style="font-size: 16px; color: #4ECDC4;"><span data-shell-only="ja">プレイヤー2</span><span data-shell-only="en" lang="en">Player 2</span></p>
+          <p><span data-shell-only="ja">タイム：</span><span data-shell-only="en" lang="en">Time: </span><b id="p2-final-time">—</b></p>
+          <p><span data-shell-only="ja">接触：</span><span data-shell-only="en" lang="en">Hits: </span><b id="p2-final-hits">—</b></p>
         </div>
       </div>
-      <div class="btn" id="retry" style="margin-top: 20px;">もう一度 / RETRY</div>
+      <div class="btn" id="retry" style="margin-top: 20px;"><button type="button" class="race-primary"><span data-shell-only="ja">もう一度</span><span data-shell-only="en" lang="en">Try again</span></button></div>
     </div>
   </div>
 
@@ -190,7 +202,9 @@
     const HURDLE_HEIGHT_M = 0.84;
 
     // Physics
-    const JUMP_V0 = 5.0;
+    // Was 5.0: the peak (V0^2 / 2g = 0.78 m) stayed below the 0.84 m hurdle, so no jump could clear one.
+    // 6.5 gives a 1.32 m peak and about 0.49 s above the bar, the same margin as the 3D hurdle games.
+    const JUMP_V0 = 6.5;
     const GRAVITY = 16.0;
     const BASE_SPEED = 0.0;
     const MAX_SPEED = 12.0;
@@ -206,12 +220,14 @@
     const STAMINA_BLOCK_THRESHOLD = 0.08;
 
     // 2D Display constants
-    const PIXELS_PER_METER = 10;  // 1m = 10px
+    // Was 10: the ten hurdles were drawn 11 px apart, a continuous fence with no visible gap to time a jump.
+    const PIXELS_PER_METER = 30;  // 1m = 30px
     const PLAYER_SCREEN_X = 400;  // Player固定X位置
     const PLAYER_SIZE = 64;        // キャラクターサイズ
     const GROUND_Y1 = 250;         // Player1 地面Y座標
     const GROUND_Y2 = 480;         // Player2 地面Y座標
-    const JUMP_PIXEL_SCALE = 30;   // ジャンプ高さのピクセル倍率
+    // The hurdle bar is drawn 50 px above the ground: scale the jump so that what is seen is what is judged.
+    const JUMP_PIXEL_SCALE = 50 / HURDLE_HEIGHT_M;   // ジャンプ高さのピクセル倍率
 
     // ORPHE thresholds
     window.player1Thresholds = { accel: 0.3, pitch: 0.1 };
@@ -368,6 +384,7 @@
         this.state = 'ready';
         this.stamina = STAMINA_MAX;
         this.hits = 0;
+        this.judgedHurdles = new Set();
         this.runTime = 0;
         this.finishTime = 0;
         this.finished = false;
@@ -628,15 +645,17 @@
     }
 
     // Collision detection
+    // Each hurdle is judged once per runner, at the moment the runner reaches the bar (the rule the 3D
+    // hurdle games use). Before, every frame within 0.5 m counted as a new hit and cut the speed again,
+    // so a runner was held at the first hurdle with the hit count rising without end.
     function checkHurdleCollision(player) {
+      if (!player.judgedHurdles) player.judgedHurdles = new Set();
       for (let i = 0; i < HURDLES; i++) {
+        if (player.judgedHurdles.has(i)) continue;
         const hurdlePos = FIRST_HURDLE_M + i * HURDLE_SPACING_M;
-        const hurdleDist = Math.abs(player.position - hurdlePos);
-
-        if (hurdleDist < 0.5 && player.jumpY < HURDLE_HEIGHT_M) {
-          player.hitHurdle();
-          return;
-        }
+        if (player.position < hurdlePos) return; // hurdles are in order: the rest are still ahead
+        player.judgedHurdles.add(i);
+        if (player.jumpY < HURDLE_HEIGHT_M) player.hitHurdle();
       }
     }
 
@@ -712,12 +731,14 @@
     // Game controls
     function startGame() {
       gameState = 'running';
+      try { window.OrpheShell && window.OrpheShell.play(true); } catch (_) {} // [shell]
       player1.start();
       player2.start();
       document.getElementById('start-btn').style.display = 'none';
     }
 
     function resetGame() {
+      try { window.OrpheShell && window.OrpheShell.play(false); } catch (_) {} // [shell]
       gameState = 'ready';
       firstFinisher = null;
       player1.reset();
@@ -729,6 +750,7 @@
     function showFinishScreen() {
       const winner = firstFinisher;
       const winnerId = winner.id;
+      try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-HURDLE-2D-VS', outcome: 'finish', metrics: { winner: winnerId, durationS: winner.finishTime, upperHits: player1.hits, lowerHits: player2.hits }, mode: '2p' }); } catch (_) {} // [site-kit]
 
       document.getElementById('winner-text').textContent = `Player ${winnerId} WINS!`;
       document.getElementById('winner-time').textContent = winner.finishTime.toFixed(2);
@@ -738,6 +760,7 @@
       document.getElementById('p2-final-hits').textContent = player2.hits;
 
       document.getElementById('finish-layer').style.display = 'flex';
+      try { window.OrpheShell && window.OrpheShell.play(false); } catch (_) {} // [shell]
     }
 
     // Keyboard controls

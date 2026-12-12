@@ -1,0 +1,91 @@
+/* Keep the renderer's full-width, 70vh / 600px parent exactly as it was. */
+.race-page { line-height: 1.5 !important; }
+.race-top { display: grid; grid-template-columns: .95fr 1.8fr .65fr; gap: 20px; align-items: center; padding: 12px 24px; }
+.race-intro h1 { color: var(--ink); background: none; -webkit-text-fill-color: currentColor; text-shadow: none; text-align: left; font: 800 clamp(22px, 2vw, 30px)/1.3 var(--body); margin: 0 0 8px; letter-spacing: -.04em; }
+.race-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; text-decoration: none; }
+.race-page .description { text-align: left; padding: 0; margin: 0; max-width: none; line-height: 1.6; font-size: 14px; color: var(--soft); }
+.race-page .description-ja, .race-page .description-en { margin: 0; color: var(--soft); font-size: inherit; }
+body:not([data-shell-lang]) [data-shell-only="en"] { display: none; }
+.race-page #config-panel { max-width: none; margin: 0 !important; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.race-page #config-panel h3 { text-align: left; color: var(--soft); font: 600 13px/1.5 var(--body); margin: 0 0 8px; }
+.race-page .toolkit-container { gap: 16px; margin: 0; }
+.race-page .player-toolkits { padding: 0; background: transparent; border-radius: 0; min-width: 0; }
+.race-page .player-toolkits + .player-toolkits { border-left: 1px solid var(--line); padding-left: 16px; }
+.race-page .player-toolkits h4 { text-align: left; color: var(--ink); font: 600 13px/1.5 var(--body); margin: 0; }
+.race-page .player-toolkits label { display: flex; align-items: center; min-height: 28px; }
+.race-page [id^="core_toolkit"] { font-size: 14px !important; margin: 0 !important; }
+.race-page .form-check-input { width: 44px; height: 26px; margin: 9px 8px 9px 0; }
+.race-page [id^="ui"] { gap: 0 !important; }
+.race-page #ble-support-message { font: 12px/1.5 var(--body); padding: 8px; margin: 6px 0 0 !important; }
+.race-start { text-align: center; }
+.race-step { color: var(--mute); font: 12px/1.5 var(--body); }
+.race-page #start-btn, .race-page #retry { padding: 0; border: 0; margin: 8px 0 0; background: none; display: block; }
+.race-page .btn:hover { transform: none; }
+.race-primary { width: 100%; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 4px; background: var(--grad); color: var(--bg); font: 700 15px/1.5 var(--body); cursor: pointer; }
+.race-guide { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--soft); font: 13px/1.5 var(--body); text-decoration: underline; text-underline-offset: 4px; }
+.race-page #game-container { margin: 0 auto; outline: 1px solid var(--line-2); outline-offset: -1px; }
+.race-page .player-label { font: 700 14px/1.5 var(--body); border-radius: 4px; padding: 6px 14px; top: 12px; background: var(--bg-2) !important; color: var(--ink); border-top: 2px solid var(--cyan); }
+.race-page .player-canvas-container + .player-canvas-container .player-label { border-top-color: var(--lime); }
+.race-page .hud { background: rgba(4,6,15,.9); padding: 10px 12px; border-radius: 4px; top: 58px; font: 13px/1.7 var(--body); text-shadow: none; }
+.race-page .hud .row { display: flex; flex-wrap: nowrap; gap: 5px; margin: 0; }
+.race-page .hud .row > * { padding: 0; width: auto; }
+.race-page .hud .row > span[id] { font-family: var(--mono); margin-left: auto; }
+.race-page .big-timer { font: 700 30px/1.2 var(--mono); background: rgba(4,6,15,.9); border-radius: 4px; }
+.race-page .staminaWrap { width: 115px; top: 62px; right: 12px; }
+.race-page .staminaLabel { top: 82px; right: 12px; background: rgba(4,6,15,.9); padding: 3px 7px; border-radius: 3px; font-size: 12px; }
+.race-below { width: min(1160px, calc(100% - 40px)); margin: 18px auto; }
+.race-keyboard { font-size: 13px; color: var(--soft); margin: 16px 0; }
+.race-page .shell-notices { font-size: 13px; }
+.race-page #sensor-config-panel { padding: 0 !important; background: none !important; border: 0 !important; margin: 0 !important; }
+.race-page #sensor-config-panel h3 { color: var(--ink) !important; font-size: 20px; text-align: left !important; }
+.race-page .sensor-monitor { padding: 16px; background: var(--panel); }
+.race-page .sensor-monitor > div { flex-wrap: wrap; }
+.race-page .sensor-box { min-width: 150px; background: var(--bg-2); }
+.race-page .sensor-monitor h4, .race-page .sensor-monitor h5 { color: var(--soft) !important; }
+.race-page .config-item { display: grid; grid-template-columns: minmax(160px, 1fr) 2fr 90px; gap: 16px; }
+.race-page .config-item label, .race-page .config-item input { width: 100% !important; margin: 0; }
+.race-page .config-item span { color: var(--soft); background: var(--bg-2); border-color: var(--line); }
+.race-page #finish-layer { background: rgba(4,6,15,.9); padding: 24px; overflow: auto; }
+.race-page #finish-layer .card { min-width: 0 !important; width: min(560px, 100%); padding: 28px; animation: none; }
+.race-page #finish-layer h1 { color: var(--ink); background: none; -webkit-text-fill-color: currentColor; text-shadow: none; font: 800 clamp(24px, 4vw, 44px)/1.2 var(--body) !important; animation: none !important; }
+.race-page #finish-layer .card > p { color: var(--lime) !important; font: 700 clamp(52px, 7vw, 80px)/1.2 var(--mono) !important; text-shadow: none !important; }
+.race-page .race-credits > div { margin: 0 !important; padding: 0 !important; text-align: left !important; }
+.race-page .race-credits p { font-size: 14px !important; color: var(--soft) !important; line-height: 1.8; }
+.race-page .race-credits a { display: inline-block; padding: 10px 0; }
+.race-page > footer { margin-top: 24px !important; font-size: 12px; padding-bottom: 90px !important; }
+.race-mobile-note { display: none; }
+@media (min-width: 1100px) {
+ .race-page [id^="core_toolkit"] { flex-wrap: nowrap; }
+ .race-page [id^="core_toolkit"] > [id^="ui"] { flex-wrap: nowrap; }
+ .race-page [id^="icon_"] { min-width: 44px; }
+}
+@media (max-width: 1099px) {
+ .race-top { grid-template-columns: 1fr 1fr; }
+ .race-intro { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+ .race-top { display: block; padding: 12px 16px 20px; }
+ .race-intro h1 { font-size: 28px; }
+ .race-page #config-panel { margin-top: 20px !important; }
+ .race-page .toolkit-container { grid-template-columns: 1fr; gap: 12px; }
+ .race-page .player-toolkits + .player-toolkits { border: 0; border-top: 1px solid var(--line); padding: 12px 0 0; }
+ .race-start { margin-top: 20px; }
+ .race-mobile-note { display: block; margin: 0 16px 16px; padding: 12px 16px; border-left: 2px solid var(--cyan); background: var(--bg-2); font-size: 14px; color: var(--soft); }
+ .race-page .player-label { font-size: 12px; white-space: nowrap; }
+ .race-page .hud { top: 60px; left: 8px; padding: 6px; font-size: 12px; }
+ .race-page .staminaWrap { width: 90px; right: 8px; top: 160px; }
+ .race-page .staminaLabel { top: 180px; right: 8px; }
+ .race-page .big-timer { font-size: 22px; }
+ .race-page .config-item { grid-template-columns: 1fr 86px; gap: 8px; }
+ .race-page .config-item label { grid-column: 1 / -1; }
+ .race-page #finish-layer { padding: 16px; }
+ .race-page #finish-layer .card { padding: 20px; }
+ .race-page #finish-layer .card > div { gap: 10px !important; padding: 10px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .race-page *, .race-page *::before, .race-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Flex min-content otherwise adds the separator width to the viewport. */
+.race-page .player-canvas-container { min-width: 0; overflow: hidden; }
+.race-page .big-timer { left: 10px; right: auto; }

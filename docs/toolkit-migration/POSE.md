@@ -105,3 +105,17 @@ Meanings from SDK `src/profiles/core.ts:415,632`, `src/protocol/commands.ts`, `s
 `.shots/POSE-unsupported-360.png` and `.shots/POSE-zoom200.png`: no document horizontal overflow; Bluetooth absence gives the shell environment explanation and hides only CORE controls (camera instructions remain); Escape returns guide focus to its opener. CSS zoom is a stress test, not a native-browser zoom certification; the shared shell's fixed header clips chips under CSS zoom, as noted for CORE_TIME_SYNC. Camera errors are the baseline errors above. Real camera input, OS permission UI, actual radio/reconnect, mounting and firmware remain unverified.
 
 `node --check POSE/sketch.js` PASS. Exact source prefix/suffix comparisons PASS. Full repository syntax/link checks are recorded in the final combined report.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `POSE` against `origin/develop`: **partial: sensor probes, canvas dimensions and writes match; camera/deps.js errors remain in both base and current**. Evidence: `.replay-out/compare-1797073126686/summary.json`.
+- Guard: WAIVED with two individually reviewed file/hash entries. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- `shell.css` hides only the duplicate feedback button in the shared footer. The stack header remains the single entry point; shared shell source is untouched. A shared-shell follow-up can centralize this policy.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-POSE-after.png`, `.shots/mig-POSE-mobile.png`; live public before image: `.shots/mig-POSE-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-POSE.json`.
+- POSE is not console-error-free: unchanged deps.js 404 and camera NotAllowedError occur in the public baseline, materialized base and current page. No camera mock or error suppression was added to production.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-POSE.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

@@ -19,3 +19,6 @@ body[data-shell-lang="en"] #acc:empty::before { content: 'Waiting for data'; }
 #toolkit_placeholder .bi-brightness-alt-high::before { content: '☀'; }
 #toolkit_placeholder .bi-gear::before { content: '⚙'; }
 @media (max-width: 700px) { .time-grid { grid-template-columns: 1fr; } }
+
+/* The stack header already provides the single feedback entry point. */
+.shell-footer-links > button { display: none; }

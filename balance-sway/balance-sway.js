@@ -1015,10 +1015,12 @@
     appState.trial.protocol = appState.dom.protocolSelect.value;
     appState.trialSamples = [];
     appState.dom.trialToggle.classList.add("running");
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: appState.runningDemo ? 'demo' : 'live' }); } catch (_) {} // [site-kit]
     syncTrialButtonLabel();
   }
 
   function stopTrial() {
+    try { window.OrpheSite && appState.trial.active && OrpheSite.track('measure-done', { count: appState.trialSamples.length }); } catch (_) {} // [site-kit]
     appState.trial.active = false;
     appState.dom.trialToggle.classList.remove("running");
     syncTrialButtonLabel();
@@ -1080,6 +1082,7 @@
     link.href = URL.createObjectURL(blob);
     link.download = `orphe-balance-sway-${new Date().toISOString().replace(/[:.]/g, "-")}.csv`;
     link.click();
+    try { window.OrpheSite && OrpheSite.track('export-csv', { count: rows.length }); } catch (_) {} // [site-kit]
     URL.revokeObjectURL(link.href);
   }
 

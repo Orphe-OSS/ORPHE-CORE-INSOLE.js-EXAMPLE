@@ -23,6 +23,12 @@
   function t(key) { return copy[lang][key] || key; }
   function local(value) { return typeof value === 'string' ? value : value && (value[lang] || value.ja || value.en) || ''; }
   function safe(fn) { try { return fn(); } catch (_) { /* Shell failure must not stop an example. */ } }
+  // The top bar has its own feedback button (the dock layout has no bar): keep the kit's floating button off,
+  // or the page shows two. The kit reads this attribute each time it decides whether to show its button.
+  if (layout !== 'dock') {
+    document.documentElement.setAttribute('data-feedback', 'off');
+    safe(function () { if (window.OrpheSite && window.OrpheSite.feedback && window.OrpheSite.feedback.show) window.OrpheSite.feedback.show(); });
+  }
   function el(tag, cls, text) {
     var node = document.createElement(tag);
     if (cls) node.className = cls;

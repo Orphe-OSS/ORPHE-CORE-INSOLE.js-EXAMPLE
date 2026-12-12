@@ -437,6 +437,7 @@ function onEvent(e) {
       audio.setFever(false);
       resultAt = wall + 2.2;
       if (quiet) break;                       // the demo on the title screen simply starts over
+      try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-ADVENTURE', outcome: 'lose', metrics: { distanceM: farthest, combo: p.bestCombo }, mode: gameMode }); } catch (_) {} // [site-kit]
       audio.sfx.down();
       audio.stopMusic();
       freeze = 0; blackout(1400);
@@ -491,6 +492,7 @@ function newRun() {
   hud.popups.replaceChildren();
 }
 function toTitle() {
+  try { window.OrpheSite && mode === 'play' && !sim.p.finished && !sim.p.over && OrpheSite.result({ game: 'GAME-SUPER-ADVENTURE', outcome: 'quit', metrics: {}, mode: gameMode }); } catch (_) {} // [site-kit]
   clearTimeout(countTimer);
   mode = 'title'; demo = true;
   newRun();
@@ -533,6 +535,7 @@ function startGame() {
 }
 function onGoal() {
   if (demo) { resultAt = wall + 4; return; }
+  try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-ADVENTURE', outcome: 'finish', metrics: { score: sim.p.score, timeS: sim.p.time, combo: sim.p.bestCombo }, mode: gameMode }); } catch (_) {} // [site-kit]
   resultAt = wall + 2.6;
   audio.sfx.gong(); audio.sfx.fanfare();
   popup('GOAL!!', 'gold big');

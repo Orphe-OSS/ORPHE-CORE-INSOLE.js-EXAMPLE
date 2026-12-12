@@ -214,6 +214,7 @@ function finalizeRun() {
         renderResult(result);
         grandTotal += d.sampleCount;
     }
+    try { window.OrpheSite && OrpheSite.track('measure-done', { mode: r.mode, count: grandTotal }); } catch (_) {} // [site-kit]
     return grandTotal;
 }
 
@@ -281,6 +282,7 @@ function startNormal() {
     if (ids.length === 0) return;
     run = newRun('normal', parseInt(el.duration.value), ids);
     runState = 'normal';
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'normal', count: ids.length }); } catch (_) {} // [site-kit]
     setButtons();
 }
 
@@ -301,6 +303,7 @@ async function startFifo() {
     // start() のハンドシェイク後に計測窓を開始する
     run = newRun('fifo', parseInt(el.duration.value), activeIds);
     runState = 'fifo';
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'fifo', count: activeIds.length }); } catch (_) {} // [site-kit]
     setButtons();
 }
 

@@ -1849,6 +1849,7 @@
 
   function startRecording() {
     recorder.start();
+    try { window.OrpheSite && OrpheSite.track('measure-start', {}); } catch (_) {} // [site-kit]
     state.eventLog = [];
     renderEventLog();
     $("recording-state").textContent = "記録中";
@@ -1857,6 +1858,7 @@
   }
 
   function stopRecording() {
+    try { window.OrpheSite && recorder.isRecording && OrpheSite.track('measure-done', { count: recorder.samples.length }); } catch (_) {} // [site-kit]
     recorder.stop();
     $("recording-state").textContent = "停止中";
     $("recording-state").classList.remove("is-on");
@@ -2350,6 +2352,7 @@
   async function enableAudio() {
     try {
       await audio.enable();
+    try { window.OrpheSite && OrpheSite.track('audio-start', {}); } catch (_) {} // [site-kit]
       updateAudioControls();
       $("audio-state").textContent = "音声オン";
       $("audio-state").classList.add("is-on");

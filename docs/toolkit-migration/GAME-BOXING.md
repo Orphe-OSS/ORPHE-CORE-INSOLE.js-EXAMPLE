@@ -97,3 +97,17 @@ Reference `CORETOOLKIT-STARTER` run `.replay-out/run-2026-12-12T09-57-20-768Z/CO
 Viewed before `.shots/boxing-before-desktop.png`, `boxing-before-mobile.png`, `boxing-before-full.jpg`; original log contained only root favicon 404 plus normal audio-load messages. Viewed final `boxing-after-desktop.png`, `boxing-after-mobile.png`, `boxing-after-full.jpg`, `boxing-after-en.png`, Japanese guide `boxing-guide-ja.png`, English mobile guide `boxing-guide-en-mobile.png`. Also captured `boxing-after-laptop.png` at 1366×768 and `boxing-after-mobile-full.jpg` (390×844 fresh load, full at 0.4). Render responses `boxing-render.json` and `boxing-a11y.json` are ok, with no errors. Mobile scrollWidth=innerWidth=390. Unsupported-Bluetooth guide explains supported browsers; Escape closes the guide and restores focus. Source checks confirm the two lanes are unchanged. An initial CSS specificity collision exposed the invisible Bootstrap modal's height; final page-local rule now hides the optional toolkit group correctly. New switch targets are 44×44 and labels are associated.
 
 The original arena is tall and still requires scrolling to see its lower statistics. It was not compressed or given different note geometry. 200% zoom, fullscreen, HUB, cancellation/reconnect with real wireless hardware and audible sound quality remain unverified.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `GAME-BOXING` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073126707/summary.json`.
+- Guard: WAIVED with two individually reviewed file/hash entries. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- `shell.css` hides only the duplicate feedback button in the shared footer. The stack header remains the single entry point; shared shell source is untouched. A shared-shell follow-up can centralize this policy.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-GAME-BOXING-after.png`, `.shots/mig-GAME-BOXING-mobile.png`; live public before image: `.shots/mig-GAME-BOXING-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-GAME-BOXING.json`.
+- Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-GAME-BOXING.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

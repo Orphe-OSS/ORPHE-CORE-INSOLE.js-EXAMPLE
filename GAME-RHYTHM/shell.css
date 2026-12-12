@@ -21,3 +21,6 @@
   .rhythm-label { font-size:14px; }
   .rhythm-intro .rhythm-footnote { font-size:12px; }
 }
+
+/* The stack header already provides the single feedback entry point. */
+.shell-footer-links > button { display: none; }

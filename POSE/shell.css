@@ -12,3 +12,6 @@
 .pose-charts { margin-bottom: 24px; }
 .pose-charts p { padding-top: 12px; font: 13px/1.5 var(--mono); }
 @media (max-width: 700px) { .pose-slots { grid-template-columns: 1fr; } }
+
+/* The stack header already provides the single feedback entry point. */
+.shell-footer-links > button { display: none; }

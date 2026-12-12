@@ -362,6 +362,7 @@
     renderActiveRun();
     updateControls();
     log(`${options.label} を開始しました`);
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: activeRun.type, count: ids.length }); } catch (_) {} // [site-kit]
     return activeRun;
   }
 
@@ -480,6 +481,7 @@
       evaluation,
     };
     results.push(result);
+    try { window.OrpheSite && OrpheSite.track('measure-done', { mode: run.type, count: run.deviceIds.length }); } catch (_) {} // [site-kit]
     log(`${run.label} 終了: ${evaluation.status.toUpperCase()} — ${describeResult(result)}`, evaluation.status);
     renderResults();
     renderActiveRun();

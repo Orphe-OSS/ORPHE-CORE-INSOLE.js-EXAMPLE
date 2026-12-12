@@ -71,3 +71,17 @@ All remaining existing DOM and assets pass. The assets exception is necessary be
 After: `.shots/LIGHT-after-desktop.png`, `LIGHT-after-mobile.png`, `LIGHT-after-full.jpg`, `LIGHT-after-en.png`, `LIGHT-after-guide-mobile.png`, `LIGHT-after-360.png`; all opened and visually reviewed. The connected mobile replay screenshot was also opened. No page-wide horizontal overflow at desktop/360px; guide opens, Tab works, Escape closes and focus returns to the guide button. Bridge logs empty. Existing shell supplies reduced-motion behavior and supported-browser guidance.
 
 Forced `navigator.bluetooth = undefined`: both toolkit switches disabled, English unsupported-browser guidance visible, no errors. `.shots/LIGHT-after-no-bluetooth.png` and CSS 200% zoom screenshot `LIGHT-after-zoom200.png` opened; no horizontal overflow. This is an emulation of missing Web Bluetooth/zoom in Chrome, not a Safari/Firefox/device-browser run. Raw bridge report: `.shots/light-access.json`.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `LIGHT` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073089719/summary.json`.
+- Guard: WAIVED with two individually reviewed file/hash entries. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- `shell.css` hides only the duplicate feedback button in the shared footer. The stack header remains the single entry point; shared shell source is untouched. A shared-shell follow-up can centralize this policy.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-LIGHT-after.png`, `.shots/mig-LIGHT-mobile.png`; live public before image: `.shots/mig-LIGHT-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-LIGHT.json`.
+- Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-LIGHT.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "ORPHE STEP BEAT",
+    "en": "ORPHE STEP BEAT"
+  },
+  "summary": {
+    "ja": "矢印が枠に重なる瞬間に、前後左右へステップするリズムゲームです。",
+    "en": "Step forward, back, left or right as each arrow meets its outline."
+  },
+  "placement": {
+    "ja": "両足でステップ",
+    "en": "Step with both feet"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台。実機がなくても、矢印キーで遊べます。",
+      "en": "Two ORPHE CORE devices. Arrow keys also work without sensors."
+    },
+    {
+      "ja": "縦に長いゲーム画面です。大きな画面で遊んでください。",
+      "en": "The playfield is tall. Use a larger screen."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "左右の設定を合わせます",
+      "en": "Match the foot setting"
+    },
+    "text": {
+      "ja": "両足に1台ずつ装着します。接続欄の設定から LEFT / RIGHT を履く足に合わせてください。01・02の番号だけでは左右は決まりません。",
+      "en": "Wear one CORE on each foot. Set LEFT / RIGHT to match the foot wearing it. Slot numbers 01 and 02 do not determine the side."
+    },
+    "icon": "shoe"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "CORE を接続します",
+        "en": "Connect your CORE devices"
+      },
+      "text": {
+        "ja": "01・02のスイッチから、それぞれの CORE を選びます。矢印キーだけで試すときは接続不要です。",
+        "en": "Use switches 01 and 02 to select your devices. Skip connection to try the arrow keys."
+      }
+    },
+    {
+      "title": {
+        "ja": "難易度を選びます",
+        "en": "Choose a difficulty"
+      },
+      "text": {
+        "ja": "Easy・Normal・Hardから選びます。「速度・判定・音量を調整する」で細かな設定もできます。",
+        "en": "Choose Easy, Normal or Hard. Open Speed, timing and volume for more settings."
+      }
+    },
+    {
+      "title": {
+        "ja": "「はじめる」を押します",
+        "en": "Press START GAME"
+      },
+      "text": {
+        "ja": "3秒のカウントダウン後に始まり、音が出ます。矢印が下の枠に重なる瞬間に入力します。",
+        "en": "Sound plays after a three-second countdown. Input when an arrow overlaps its outline near the bottom."
+      }
+    },
+    {
+      "title": {
+        "ja": "結果を見て、もう一度",
+        "en": "View your result and retry"
+      },
+      "text": {
+        "ja": "曲が終わるか「終了する」を押すと結果が出ます。「もう一度」で再びカウントダウンが始まります。",
+        "en": "Results appear at the end or when you press QUIT GAME. RESTART begins another countdown."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "前・後ろ・左・右",
+        "en": "Forward, back, left, right"
+      },
+      "text": {
+        "ja": "前は↑、後ろは↓、左は←、右は→です。小さくステップします。矢印が近くにないときの入力はミスになりません。",
+        "en": "Forward is ↑, back is ↓, left is ← and right is →. Take small steps. Input with no nearby note is not a miss."
+      },
+      "icon": "step"
+    }
+  ],
+  "keyboard": {
+    "ja": "← ↓ ↑ →で4つのレーンを操作できます。スマートフォンにタッチ用の矢印ボタンはありません。",
+    "en": "Use ← ↓ ↑ → for the four lanes. There are no touch arrow buttons on phones."
+  },
+  "numbers": [
+    {
+      "title": {
+        "ja": "SCORE / COMBO",
+        "en": "SCORE / COMBO"
+      },
+      "text": {
+        "ja": "SCOREは得点、COMBOは連続成功数です。PERFECT・GREAT・GOODはタイミングによる判定、MISSは通り過ぎた矢印の数です。",
+        "en": "SCORE is points; COMBO is consecutive hits. PERFECT, GREAT and GOOD are timing judgments. MISS counts notes that passed unhit."
+      }
+    },
+    {
+      "title": {
+        "ja": "判定の幅",
+        "en": "Timing window"
+      },
+      "text": {
+        "ja": "値が大きいほど、前後のずれを広く受け付けます。難易度を変えると、Easyは150ms、Normalは120ms、Hardは100msになります。",
+        "en": "Larger values allow more timing variation. Choosing a difficulty sets Easy to 150 ms, Normal to 120 ms and Hard to 100 ms."
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "左右が逆に反応します",
+        "en": "Left and right appear reversed"
+      },
+      "text": {
+        "ja": "接続欄の設定で LEFT / RIGHT が履く足と合っているか確認します。",
+        "en": "Check that LEFT / RIGHT in the connection settings matches the foot wearing the CORE."
+      }
+    },
+    {
+      "title": {
+        "ja": "接続が切れました",
+        "en": "A device disconnected"
+      },
+      "text": {
+        "ja": "自動で一時停止はしません。「終了する」を押し、接続スイッチでつなぎ直してください。",
+        "en": "Play does not pause automatically. Press QUIT GAME and reconnect with the switch."
+      }
+    },
+    {
+      "title": {
+        "ja": "接続できません",
+        "en": "Cannot connect"
+      },
+      "text": {
+        "ja": "Chrome / Edge（パソコン・Android）、または iOS の Bluefy で開きます。接続を取り消したときはスイッチを切ってから選び直します。",
+        "en": "Use Chrome / Edge on desktop or Android, or Bluefy on iOS. After cancelling, turn the switch off and try again."
+      }
+    }
+  ],
+  "metricLabels": {
+    "score": {
+      "ja": "得点",
+      "en": "Score"
+    },
+    "maxCombo": {
+      "ja": "最大連続成功数",
+      "en": "Max combo"
+    }
+  },
+  "sources": [
+    "../catalog.json: game-ddr title and device count",
+    "README.md: ORPHE CORE Controls, Gameplay",
+    "index.html: toolkit STEP_ANALYSIS, controls and settings",
+    "main.js: directionToLane, setupUI, startGame, gameLoop, endGame",
+    "game/player.js: keyMap, processHit",
+    "game/render.js: fixed 600 × 800 canvas"
+  ]
+}

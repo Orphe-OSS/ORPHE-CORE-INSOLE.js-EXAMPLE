@@ -113,6 +113,7 @@ function updateBest() {
 // ---------------------------------------------------------------------------
 // Flow
 function toTitle() {
+  try { window.OrpheSite && state === 'call' && OrpheSite.result({ game: 'GAME-SUPER-START', outcome: 'quit', metrics: {} }); } catch (_) {} // [site-kit]
   if (recorder.active) recorder.cancel();      // an attempt that was left before it was decided
   state = 'title';
   gunSeenAt = null;
@@ -268,6 +269,7 @@ function debugInfo(now) {
 function onReaction(ms, now) {
   attempt = { type: 'reaction', ms, name: playerName || null, rivals: rivalRows(), debug: debugInfo(now) };
   session.push(ms);
+  try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-START', outcome: 'finish', metrics: { reactionMs: ms }, mode: keyAt != null ? 'keyboard' : 'core' }); } catch (_) {} // [site-kit]
   state = 'run';
   tracker.hold(false);
   // the runner left the blocks `ms` after the gun; detection came a little later, so catch up
@@ -287,6 +289,7 @@ function onReaction(ms, now) {
 function onFoul(result, now) {
   attempt = { type: result.type, ms: result.ms, reason: result.reason, name: playerName || null, rivals: rivalRows(), debug: debugInfo(now) };
   state = 'result'; resultAt = now; cardShown = false;
+  try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-START', outcome: result.type === 'false-start' ? 'lose' : 'timeout', metrics: result.ms == null ? {} : { reactionMs: result.ms }, mode: keyAt != null ? 'keyboard' : attempt.debug.sensorLive ? 'core' : 'keyboard' }); } catch (_) {} // [site-kit]
   gunSeenAt = null;      // a movement before the gun was seen: the flash and the rivals never come
   heart(false); hideCall(); setSteady(null);
   tracker.hold(false);

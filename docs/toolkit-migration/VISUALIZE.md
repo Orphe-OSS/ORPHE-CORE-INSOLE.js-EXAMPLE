@@ -60,3 +60,17 @@ After: `.shots/VISUALIZE-after-desktop.png`, `VISUALIZE-after-mobile.png` (fresh
 - **Every write difference: none**, including raw DATE_TIME and setup clock. Ordered handshake: CORE info `[1,0,100,0,0,0,0,3,3]`, time `[24,1,1,9,0,0,60]`; INSOLE info `[13,4]`, six calibration requests `[16,0,0]` through `[16,0,5]`, time `[24,1,1,9,0,1,10]`. SDK sources: `profiles/core.ts:begin`, `profiles/insole.ts:begin/setStreamingMode`, `protocol/pressure-calibration.ts`, `device/time-sync.ts`. The baseline itself is an existing Toolkit page and sends these identical writes; no handshake waiver is needed.
 
 Forced missing Web Bluetooth: connection-only wrappers hidden and browser guidance visible, chart frames/guide remain available, no console errors. Opened `.shots/VISUALIZE-after-no-bluetooth.png` and `VISUALIZE-after-zoom200.png` (CSS 200% zoom); no page-wide overflow, but the shared shell header clips its title/chips vertically in this CSS-zoom emulation. Shared shell CSS is outside ownership; report this for its owner. Actual browser zoom remains unverified (its media-query behavior differs). Report: `.shots/visualize-access.json`. These are Chrome emulations, not Safari/Firefox or physical-browser validation.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `VISUALIZE` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073107456/summary.json`.
+- Guard: PASS without a waiver. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- `shell.css` hides only the duplicate feedback button in the shared footer. The stack header remains the single entry point; shared shell source is untouched. A shared-shell follow-up can centralize this policy.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-VISUALIZE-after.png`, `.shots/mig-VISUALIZE-mobile.png`; live public before image: `.shots/mig-VISUALIZE-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-VISUALIZE.json`.
+- Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-VISUALIZE.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

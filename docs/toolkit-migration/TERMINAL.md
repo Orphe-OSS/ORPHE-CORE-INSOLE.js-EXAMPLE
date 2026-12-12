@@ -91,3 +91,18 @@ Proposed waiver entries, not installed:
 CORE writes: info `[1,0,100,0,0,0,0,3,3]`, time `[24,1,1,9,0,0,79]`, user info `[2,1,2]`, user time `[24,1,1,9,0,0,0]`. INSOLE writes: info `[13,3]`, time `[24,1,1,9,0,0,0]`, the same user info/time commands. `13,3` selects streaming mode 3; `[2,1,2]` is the existing LED command, from SDK profiles/commands.
 
 Final static checks: `node scripts/check-syntax.mjs` PASS (351 scripts), `node scripts/check-links.mjs` PASS, and owned-file `git diff --check` PASS. Final direct guard hashes/counts are in `.replay-out/owned-final-guards.json`; the waiver text above matches those final file hashes. No commit, push, branch creation, PR, shared-file edit or README change was performed by this session.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `TERMINAL` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073088204/summary.json`.
+- Replay `TERMINAL-INSOLE` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073089719/summary.json`.
+- Guard: not selectable: absent from the guard CLI inventory; no waiver added. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- Added empty favicon in `index.html` to avoid the unrelated origin-root 404. Mobile scroll width remains 698px for a 390px viewport in both base and current; the existing tables were not redesigned.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-TERMINAL-after.png`, `.shots/mig-TERMINAL-mobile.png`; live public before image: `.shots/mig-TERMINAL-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-TERMINAL.json`.
+- Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-TERMINAL.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

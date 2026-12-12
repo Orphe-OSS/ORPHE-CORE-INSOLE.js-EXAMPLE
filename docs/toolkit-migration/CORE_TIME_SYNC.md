@@ -96,3 +96,21 @@ No blocking API gap: readDateTime/syncTime are public on the toolkit device. v0.
 TODO(owner): run the above on actual hardware and provide supported/tested FW; review guard waivers. Do not infer firmware support from the replay fixture or the README's historical validation paragraph.
 
 Additional checks: page-scoped inline-JS/guide/driver JSON parsing PASS; byte-for-byte comparison of converted_acc, getCoreTime and doAdjustCoreTime bodies against origin/develop PASS. A real-clock mock bridge check of the two `.time-grid button[onclick]` controls returned disabled `[true,true]` before connection, `[false,false]` after notification started and `[true,true]` after toolkit disconnect, with no logs. (The first diagnostic mistakenly included the toolkit's own Reset button; the corrected selector above targets only time commands.)
+
+## Post-merge completion correction
+
+The earlier PASS was not stable after integration: the bridge pointer clicks missed the time buttons below the 900px viewport. Acceleration already matched, but read/sync stayed empty. The driver now scrolls each time button into view before clicking in both setup and setupBase. No assertion, probe, virtual timing, sensor scenario or page behavior changed. Comparison .replay-out/compare-1797073068123/summary.json is equal, with all three raw writes identical.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `CORE_TIME_SYNC` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073068123/summary.json`.
+- Guard: WAIVED with two individually reviewed file/hash entries. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- `shell.css` hides only the duplicate feedback button in the shared footer. The stack header remains the single entry point; shared shell source is untouched. A shared-shell follow-up can centralize this policy.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-CORE_TIME_SYNC-after.png`, `.shots/mig-CORE_TIME_SYNC-mobile.png`; live public before image: `.shots/mig-CORE_TIME_SYNC-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-CORE_TIME_SYNC.json`.
+- Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-CORE_TIME_SYNC.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

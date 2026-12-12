@@ -1,0 +1,59 @@
+/* The 1200 x 600 buffer and the original 4px border determine the canvas scale. */
+.race-page { line-height: 1.5 !important; }
+body:not([data-shell-lang]) [data-shell-only="en"] { display: none; }
+.race-top { display: grid; grid-template-columns: 1fr 1.9fr .6fr; gap: 20px; align-items: center; padding: 8px 24px 12px; }
+.race-intro h1 { color: var(--ink); text-shadow: none; text-align: left; font: 800 clamp(22px, 1.8vw, 28px)/1.3 var(--body); margin: 0 0 8px; letter-spacing: -.04em; }
+.race-back { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; text-decoration: none; }
+.race-page .description { text-align: left; padding: 0; margin: 0; max-width: none; line-height: 1.6; font-size: 14px; color: var(--soft); }
+.race-page #config-panel { max-width: none; margin: 0; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
+.race-page #config-panel h3 { text-align: left; color: var(--soft); font: 600 13px/1.5 var(--body); margin: 0 0 8px; }
+.race-page .toolkit-container { gap: 16px; margin: 0; }
+.race-page .player-toolkits { padding: 0; background: transparent; border-radius: 0; min-width: 0; }
+.race-page .player-toolkits + .player-toolkits { border-left: 1px solid var(--line); padding-left: 16px; }
+.race-page .player-toolkits h4 { text-align: left; color: var(--ink); font: 600 13px/1.5 var(--body); margin: 0; }
+.race-page .player-toolkits label { display: flex; align-items: center; min-height: 28px; }
+.race-page [id^="core_toolkit"] { font-size: 14px !important; margin: 0 !important; }
+.race-page .form-check-input { width: 44px; height: 26px; margin: 9px 8px 9px 0; }
+.race-page [id^="ui"] { gap: 0 !important; }
+.race-page #ble-support-message { font: 12px/1.5 var(--body); padding: 8px; margin: 6px 0 0 !important; }
+.race-start { text-align: center; }
+.race-step { color: var(--mute); font: 12px/1.5 var(--body); }
+.race-page #start-btn, .race-page #retry { padding: 0; border: 0; margin: 6px 0 0; background: none; box-shadow: none; width: 100%; }
+.race-page .btn:hover { transform: none; }
+.race-primary { width: 100%; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 4px; background: var(--grad); color: var(--bg); font: 700 15px/1.5 var(--body); cursor: pointer; }
+.race-guide { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--soft); font: 13px/1.5 var(--body); text-decoration: underline; text-underline-offset: 4px; }
+.race-status { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--mute, #9fb0d0); }
+.race-page #game-container { margin: 0 auto; border-color: var(--line-2); box-shadow: none; }
+.race-below { width: min(1160px, calc(100% - 40px)); margin: 18px auto 90px; }
+.race-keyboard { font-size: 13px; color: var(--soft); margin: 16px 0; }
+.race-page .shell-notices { font-size: 13px; }
+.race-page #finish-layer { background: rgba(4,6,15,.92); padding: 24px; overflow: auto; }
+.race-page #finish-layer .card { width: min(560px, 100%); padding: 28px; text-align: center; border: 1px solid var(--line-2); box-shadow: none; background: var(--bg-2); }
+.race-page #finish-layer h1 { color: var(--ink); text-shadow: none; font: 800 clamp(24px, 4vw, 44px)/1.2 var(--body) !important; }
+.race-page #finish-layer .card > p { color: var(--lime) !important; font: 700 clamp(52px, 7vw, 80px)/1.2 var(--mono) !important; }
+.race-mobile-note { display: none; }
+@media (min-width: 1100px) {
+ .race-page [id^="core_toolkit"], .race-page [id^="core_toolkit"] > [id^="ui"] { flex-wrap: nowrap; }
+ .race-page [id^="icon_"] { min-width: 44px; }
+}
+@media (max-width: 1099px) {
+ .race-top { grid-template-columns: 1fr 1fr; }
+ .race-intro { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+ .race-top { display: block; padding: 12px 16px 20px; }
+ .race-intro h1 { font-size: 28px; }
+ .race-page #config-panel { margin-top: 20px; }
+ .race-page .toolkit-container { grid-template-columns: 1fr; gap: 12px; }
+ .race-page .player-toolkits + .player-toolkits { border: 0; border-top: 1px solid var(--line); padding: 12px 0 0; }
+ .race-start { margin-top: 20px; }
+ .race-mobile-note { display: block; margin: 0 16px 16px; padding: 12px 16px; border-left: 2px solid var(--cyan); background: var(--bg-2); font-size: 14px; color: var(--soft); }
+ .race-page #finish-layer { padding: 16px; }
+ .race-page #finish-layer .card { padding: 20px; }
+ .race-page #finish-layer .card > div { gap: 10px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .race-page *, .race-page *::before, .race-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+/* Toolkit labels must remain readable beside the connection switch. */
+.race-page [id^="core_toolkit"] label { white-space: nowrap; }

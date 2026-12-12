@@ -110,3 +110,16 @@ Existing page content remains Japanese, as required by the new-page design-prese
 - Which actual FW will be used for the three-minute check, and which FW passes? Supply the FW, tester, date and result before any validation record is added. No README metadata was filled; the replay fixture's `insole-test`/`INSL1.1` is not a tested firmware claim.
 - The guard CLI needs an inventory path for new pages if it is to accept this page by name; only the session owning shared guard files should change that.
 - Final-device connection, pressure calibration and audio behavior must be checked physically; synthetic replay does not validate hardware or dance-recognition quality.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `hula-motion-sonifier` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073126707/summary.json`.
+- Guard: not selectable: absent from the guard CLI inventory; no waiver added. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-hula-motion-sonifier-after.png`, `.shots/mig-hula-motion-sonifier-mobile.png`; live public before image: `.shots/mig-hula-motion-sonifier-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-hula-motion-sonifier.json`.
+- Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-hula-motion-sonifier.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

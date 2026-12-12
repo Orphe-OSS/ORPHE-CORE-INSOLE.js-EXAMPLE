@@ -1,0 +1,2250 @@
+{
+  "schema_version": 2,
+  "description": "Catalog IDs are canonical. Courses are 10–25 minute editorial try-out budgets, excluding setup and changeovers. kind=catalogue is an untimed complete list. course.device selects available hardware; i is zero-based. See REVIEW.md for claim and browser evidence.",
+  "entries": {
+    "udon": {
+      "title": {
+        "ja": "うどんふみふみ",
+        "en": "Udon kneading"
+      },
+      "summary": {
+        "ja": "足踏みで、こねて・のばして・きります。",
+        "en": "Step to knead, roll and cut your own udon."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 2
+        },
+        "insole": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "stepping",
+      "players": "1",
+      "minutes": 3,
+      "modes": [
+        "core",
+        "insole",
+        "keyboard",
+        "touch"
+      ],
+      "controls": {
+        "ja": "「CORE なしでおためし」→「うどんづくり 開始」。F・J / Space、または画面タップ。",
+        "en": "Try without CORE → Start making udon. F / J / Space or tap."
+      },
+      "sources": [
+        "UDON/README.md",
+        "UDON/index.html"
+      ],
+      "resultKeys": [
+        "UDON",
+        "udon"
+      ],
+      "hub": true,
+      "first": {
+        "ja": "上の 01・02 で接続 →「はじめる」→「うどんづくり 開始」。1 個なら 01 だけつなぎます。",
+        "en": "Connect with 01 / 02 → Start → Start making udon. With one sensor, use 01."
+      },
+      "spaceVerified": false,
+      "noDeviceCheck": "complete"
+    },
+    "game-super-start": {
+      "title": {
+        "ja": "号砲リアクション",
+        "en": "Reaction start"
+      },
+      "summary": {
+        "ja": "合図が鳴ったら、手を動かします。",
+        "en": "Hold still, then move as soon as the signal sounds."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "wear": "hand",
+      "space": "seated-hand",
+      "players": "1",
+      "minutes": 2,
+      "modes": [
+        "core",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "Space で開始・反応します。",
+        "en": "Space to start and react."
+      },
+      "sources": [
+        "GAME-SUPER-START/README.md",
+        "GAME-SUPER-START/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SUPER-START",
+        "game-super-start"
+      ],
+      "hub": true,
+      "first": {
+        "ja": "右上の 01 で接続 → START。片手に持ち、SET で止めて、号砲で動かします。",
+        "en": "Connect 01 at the top right → START. Hold in one hand; stay still at SET and move at the gun."
+      },
+      "spaceVerified": false,
+      "noDeviceCheck": "complete"
+    },
+    "game-super-relay": {
+      "title": {
+        "ja": "バーチャルリレー",
+        "en": "Virtual relay"
+      },
+      "summary": {
+        "ja": "振って走り、止めて次の人へ渡します。",
+        "en": "Shake to run; hold still to pass the baton."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "wear": "hand",
+      "space": "seated-swing",
+      "players": "1–4",
+      "minutes": 3,
+      "modes": [
+        "core",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "Enter で開始。号砲後に Space を押して走り、青いゾーンで離して受け渡します。",
+        "en": "Enter to start. After the gun, hold Space to run; release in each blue zone to pass."
+      },
+      "sources": [
+        "GAME-SUPER-RELAY/README.md",
+        "GAME-SUPER-RELAY/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SUPER-RELAY",
+        "game-super-relay"
+      ],
+      "hub": true,
+      "first": {
+        "ja": "右上の 01 で接続 → START。手に持って振り、青いゾーンでは止めて渡します。",
+        "en": "Connect 01 at the top right → START. Shake in your hand; stop and pass in the blue zone."
+      },
+      "spaceVerified": false,
+      "noDeviceCheck": "complete"
+    },
+    "game-super-adventure": {
+      "title": {
+        "ja": "ダッシュ草原",
+        "en": "Dash meadow"
+      },
+      "summary": {
+        "ja": "足踏みで走り、つま先を上げて跳びます。",
+        "en": "Step to run and lift your toes to jump."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 2
+        },
+        "insole": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "stepping",
+      "players": "1",
+      "minutes": 5,
+      "modes": [
+        "core",
+        "insole",
+        "keyboard",
+        "touch"
+      ],
+      "controls": {
+        "ja": "START / Enter → ← 長押しで走り、→ / Space でジャンプ。タッチは左右の半分。",
+        "en": "START / Enter → hold ← to run; → / Space to jump. Touch: left / right half."
+      },
+      "sources": [
+        "GAME-SUPER-ADVENTURE/README.md",
+        "GAME-SUPER-ADVENTURE/main.js#accelNow",
+        "GAME-SUPER-HURDLE/insole.js#setupInsole",
+        "GAME-SUPER-ADVENTURE/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SUPER-ADVENTURE",
+        "game-super-adventure"
+      ],
+      "hub": true,
+      "first": {
+        "ja": "右上の 01・02 で接続 → START。1 個でも遊べます。画面内のタイトルは SUPER VIRTUAL ADVENTURE です。",
+        "en": "Connect 01 / 02 at the top right → START. One sensor works too. The game title is SUPER VIRTUAL ADVENTURE."
+      },
+      "spaceVerified": false,
+      "noDeviceCheck": "complete",
+      "requirementNote": {
+        "ja": "INSOLE 1 枚での入力はコード上で確認しています。実機での通しプレイは未確認です。",
+        "en": "The code accepts one INSOLE stream; a full hardware run with one is unverified."
+      }
+    },
+    "game-hurdle": {
+      "title": {
+        "ja": "110m ハードル走",
+        "en": "110m hurdles"
+      },
+      "summary": {
+        "ja": "足の動きで、ハードルを越えてゴールへ進みます。",
+        "en": "Move your feet to clear hurdles and reach the finish."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "stepping",
+      "players": "1",
+      "minutes": 3,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "GAME-HURDLE/README.md",
+        "GAME-HURDLE/index.html"
+      ],
+      "resultKeys": [
+        "GAME-HURDLE",
+        "game-hurdle"
+      ],
+      "first": {
+        "ja": "上の 01・02 で接続し、ゲーム内の START を押します。",
+        "en": "Connect 01 / 02 at the top, then press START in the game."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "searchTerms": [
+        "ジャンプ",
+        "jump"
+      ]
+    },
+    "game-super-hurdle": {
+      "title": {
+        "ja": "スタジアム・ハードル",
+        "en": "Stadium hurdles"
+      },
+      "summary": {
+        "ja": "足踏みとつま先上げで、10 台のハードルに挑みます。",
+        "en": "Step and lift your toes to clear ten hurdles."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        },
+        "insole": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "stepping",
+      "players": "1–2",
+      "minutes": 3,
+      "modes": [
+        "core",
+        "insole",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "SOLO → START。← 長押しで加速、→ でジャンプ。",
+        "en": "Choose SOLO → START. Hold ← to accelerate, → to jump."
+      },
+      "sources": [
+        "GAME-SUPER-HURDLE/README.md",
+        "GAME-SUPER-HURDLE/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SUPER-HURDLE",
+        "game-super-hurdle"
+      ],
+      "hub": true,
+      "first": {
+        "ja": "右上の 01・02 で接続 → SOLO（1 人で両足）か VS（2 人に 1 個ずつ）→ START。",
+        "en": "Connect 01 / 02 → SOLO (both feet) or VS (one sensor per player) → START."
+      },
+      "spaceVerified": false,
+      "noDeviceCheck": "complete",
+      "searchTerms": [
+        "ジャンプ",
+        "jump"
+      ]
+    },
+    "game-super-jump": {
+      "title": {
+        "ja": "バーチャル走り幅跳び",
+        "en": "Virtual long jump"
+      },
+      "summary": {
+        "ja": "足踏みで助走し、その場で垂直に跳びます。",
+        "en": "Step for the run-up, then jump vertically in place."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 2
+        },
+        "insole": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "jumping",
+      "players": "1",
+      "minutes": 5,
+      "modes": [
+        "core",
+        "insole",
+        "keyboard",
+        "touch"
+      ],
+      "controls": {
+        "ja": "「走り幅跳び」→ START。← 長押しで助走、→ / Space を跳ぶ間だけ押します。",
+        "en": "Long jump → START. Hold ← to run; hold → / Space for the jump."
+      },
+      "sources": [
+        "GAME-SUPER-JUMP/README.md",
+        "GAME-SUPER-JUMP/main.js#jumpSample",
+        "GAME-SUPER-HURDLE/insole.js#setupInsole",
+        "GAME-SUPER-JUMP/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SUPER-JUMP",
+        "game-super-jump"
+      ],
+      "note": {
+        "ja": "まず「走り幅跳び」を選びます。この検証では実機のジャンプ判定は確認していません。",
+        "en": "Start with Long jump. Hardware jump detection was not checked in this review."
+      },
+      "first": {
+        "ja": "右上の 01・02 で接続 →「走り幅跳び」→ START。1 個でも遊べます。",
+        "en": "Connect 01 / 02 at the top right → Long jump → START. One sensor works too."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "noDeviceCheck": "complete",
+      "requirementNote": {
+        "ja": "INSOLE 1 枚での入力はコード上で確認しています。実機での通しプレイは未確認です。",
+        "en": "The code accepts one INSOLE stream; a full hardware run with one is unverified."
+      }
+    },
+    "game-super-boxing": {
+      "title": {
+        "ja": "バーチャルボクシング",
+        "en": "Virtual boxing"
+      },
+      "summary": {
+        "ja": "相手のガードを見て、空いたところを打ちます。",
+        "en": "Watch the guard and punch the opening."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "hand",
+      "space": "swinging",
+      "players": "1",
+      "minutes": 5,
+      "modes": [
+        "core",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "F・J がストレート。ほかの操作はゲームの「遊び方」で確認できます。",
+        "en": "F / J for straight punches; see How to play for other controls."
+      },
+      "sources": [
+        "GAME-SUPER-BOXING/README.md",
+        "GAME-SUPER-BOXING/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SUPER-BOXING",
+        "game-super-boxing"
+      ],
+      "note": {
+        "ja": "ベータ版です。実機レビュー後に入った変更は、実機ではまだ未確認です。",
+        "en": "Beta. Changes made after the hardware review have not yet been checked on hardware."
+      },
+      "first": {
+        "ja": "上の「左手」「右手」で接続 → スタート。画面に従って動きの調整をして、相手を選びます。",
+        "en": "Connect Left / Right at the top → START. Follow calibration, then select an opponent."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "noDeviceCheck": "partial"
+    },
+    "move-your-feet": {
+      "title": {
+        "ja": "足パタパタ",
+        "en": "Move your feet"
+      },
+      "summary": {
+        "ja": "10 秒間、足を動かしてみます。",
+        "en": "Move your feet for ten seconds."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "stepping",
+      "players": "1",
+      "minutes": 2,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "MOVEYOURFEET/README.md",
+        "MOVEYOURFEET/index.html"
+      ],
+      "resultKeys": [
+        "MOVEYOURFEET",
+        "move-your-feet"
+      ],
+      "first": {
+        "ja": "最初は接続待ちです。上の 01・02 を両方つなぎ、ゲーム内のスタートを押します。",
+        "en": "The first screen waits for sensors. Connect both 01 / 02, then press the game’s Start control."
+      },
+      "hub": false,
+      "spaceVerified": false
+    },
+    "game-pingpong": {
+      "title": {
+        "ja": "ピンポン",
+        "en": "Ping pong"
+      },
+      "summary": {
+        "ja": "2 人でセンサーを回し、ラケットを動かします。",
+        "en": "Rotate your sensors to move the two paddles."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "unknown",
+      "space": "unknown",
+      "players": "2",
+      "minutes": 3,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "GAME-PINGPONG/README.md",
+        "GAME-PINGPONG/index.html"
+      ],
+      "resultKeys": [
+        "GAME-PINGPONG",
+        "game-pingpong"
+      ],
+      "first": {
+        "ja": "DEVICE LOADING は接続待ちです。上の 01・02 に、2 人が使う CORE を 1 個ずつつなぎます。",
+        "en": "DEVICE LOADING means waiting for sensors. Connect one player’s CORE to 01 and the other to 02."
+      },
+      "hub": false,
+      "spaceVerified": false
+    },
+    "game-super-pingpong": {
+      "title": {
+        "ja": "湯けむりピンポン",
+        "en": "Hot-spring ping pong"
+      },
+      "summary": {
+        "ja": "いすに座り、足首や太ももを動かします。",
+        "en": "Play seated by moving your ankles or thighs."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 2
+        }
+      },
+      "wear": "shoe-or-thigh",
+      "space": "seated",
+      "players": "1–2",
+      "minutes": 4,
+      "modes": [
+        "core",
+        "keyboard",
+        "pointer"
+      ],
+      "controls": {
+        "ja": "「ひとりで練習」か対戦を選んで「はじめる」。あか W・S / あお ↑・↓、またはドラッグ。",
+        "en": "Choose Solo practice or VS → Start. Red W / S, blue ↑ / ↓, or drag."
+      },
+      "sources": [
+        "GAME-SUPER-PINGPONG/README.md",
+        "GAME-SUPER-PINGPONG/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SUPER-PINGPONG",
+        "game-super-pingpong"
+      ],
+      "hub": true,
+      "first": {
+        "ja": "上の 01・02 で接続 → 遊び方を選ぶ →「はじめる」。1 個なら「ひとりで練習」を選びます。",
+        "en": "Connect 01 / 02 → choose a mode → Start. With one CORE, choose Solo practice."
+      },
+      "spaceVerified": false,
+      "noDeviceCheck": "complete"
+    },
+    "drum-test": {
+      "title": {
+        "ja": "ジェスチャードラム",
+        "en": "Gesture drums"
+      },
+      "summary": {
+        "ja": "足や手の動きで、音と波形を楽しみます。",
+        "en": "Make sounds and waveforms with foot or hand gestures."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "shoe-or-hand",
+      "space": "swinging",
+      "players": "unknown",
+      "minutes": 3,
+      "modes": [
+        "core",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "小文字 a〜q で発音します。開始・終了画面はありません。音が出るか確かめてください。",
+        "en": "Lowercase a–q trigger sounds. There is no start or finish screen; check your sound."
+      },
+      "sources": [
+        "drum_test/README.md",
+        "drum_test/index.html",
+        "drum_test/scripts.js#keyPressed"
+      ],
+      "resultKeys": [
+        "drum_test",
+        "drum-test"
+      ],
+      "first": {
+        "ja": "上の 01・02 を両方つなぎ、足か手を動かします。終了画面のない楽器です。",
+        "en": "Connect both 01 / 02, then move your feet or hands. This instrument has no finish screen."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "noDeviceCheck": "sound",
+      "note": {
+        "ja": "音源の再生状態を確認しました。実際に聞こえる音は未確認です。終了画面はありません。",
+        "en": "Audio playback state was checked; audible output was not verified. This example has no finish screen."
+      }
+    },
+    "orphe-piano": {
+      "title": {
+        "ja": "ORPHE Piano",
+        "en": "ORPHE Piano"
+      },
+      "summary": {
+        "ja": "足の動きを重ねて、ピアノの音を変えていきます。",
+        "en": "Layer foot movements to change the piano phrases."
+      },
+      "requirements": {
+        "core": {
+          "min": null,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "stepping",
+      "players": "unknown",
+      "minutes": 3,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "ORPHE-PIANO/README.md",
+        "ORPHE-PIANO/index.html",
+        "ORPHE-PIANO/sketch.js#handleInstrumentEvent",
+        "ORPHE-PIANO/SPEC.md"
+      ],
+      "resultKeys": [
+        "ORPHE-PIANO",
+        "orphe-piano"
+      ],
+      "thumbnail": "_thumbnails/play-orphe-piano.jpg",
+      "first": {
+        "ja": "上の 01・02 で接続し、Sound On を押します。終了画面のない楽器です。",
+        "en": "Connect with 01 / 02 and press Sound On. This instrument has no finish screen."
+      },
+      "hub": false,
+      "spaceVerified": false
+    },
+    "game-boxing": {
+      "title": {
+        "ja": "パンチビート",
+        "en": "Punch beat"
+      },
+      "summary": {
+        "ja": "流れてくる合図に合わせてパンチします。",
+        "en": "Punch in time with the falling notes."
+      },
+      "requirements": {
+        "core": {
+          "min": null,
+          "max": 2
+        }
+      },
+      "wear": "hand",
+      "space": "swinging",
+      "players": "1",
+      "minutes": 4,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "GAME-BOXING/README.md",
+        "GAME-BOXING/index.html",
+        "GAME-BOXING/js/game.js#startGame"
+      ],
+      "resultKeys": [
+        "GAME-BOXING",
+        "game-boxing"
+      ],
+      "first": {
+        "ja": "左右の「接続」で 1 個ずつつなぎ、「最大速度測定」で調整して「ゲーム開始」を押します。",
+        "en": "Connect one CORE for each hand, use Maximum speed measurement, then Start game."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "requirementNote": {
+        "ja": "2 個の接続枠がありますが、最少の台数でどこまで遊べるかは未確認です。",
+        "en": "There are two sensor slots; the minimum setup for full gameplay is unverified."
+      }
+    },
+    "game-ddr": {
+      "title": {
+        "ja": "ステップビート",
+        "en": "Step beat"
+      },
+      "summary": {
+        "ja": "矢印に合わせて、リズムよくステップします。",
+        "en": "Step in rhythm with the arrows."
+      },
+      "requirements": {
+        "core": {
+          "min": null,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "stepping",
+      "players": "1",
+      "minutes": 4,
+      "modes": [
+        "core",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "4 方向の矢印キーで遊べます。START GAME を押してください。",
+        "en": "Use the four arrow keys. Press START GAME."
+      },
+      "sources": [
+        "GAME-DDR/README.md",
+        "GAME-DDR/index.html",
+        "GAME-DDR/main.js#setupOrpheCORE"
+      ],
+      "resultKeys": [
+        "GAME-DDR",
+        "game-ddr"
+      ],
+      "first": {
+        "ja": "上の 01・02 で接続し、難易度を選んで START GAME。靴の左右設定も確認します。",
+        "en": "Connect 01 / 02, check each sensor’s left/right shoe setting, choose difficulty → START GAME."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "noDeviceCheck": "complete",
+      "requirementNote": {
+        "ja": "2 個の接続枠がありますが、最少の台数でどこまで遊べるかは未確認です。",
+        "en": "There are two sensor slots; the minimum setup for full gameplay is unverified."
+      }
+    },
+    "game-mario": {
+      "title": {
+        "ja": "2D アクション",
+        "en": "2D action"
+      },
+      "summary": {
+        "ja": "足を傾けたり動かしたりして、進みます。",
+        "en": "Tilt and move your foot to control the character."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "wear": "shoe",
+      "space": "stepping",
+      "players": "1",
+      "minutes": 4,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "GAME-MARIO/README.md",
+        "GAME-MARIO/index.html"
+      ],
+      "resultKeys": [
+        "GAME-MARIO",
+        "game-mario"
+      ],
+      "first": {
+        "ja": "上の 01 で接続 → ゲーム画面の START GAME。足の傾きと動きで操作します。",
+        "en": "Connect 01 at the top → START GAME in the game area. Use foot tilt and movement."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "verificationNote": {
+        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
+        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
+      },
+      "searchTerms": [
+        "ジャンプ",
+        "jump"
+      ]
+    },
+    "game-pk": {
+      "title": {
+        "ja": "ペナルティキック",
+        "en": "Penalty kick"
+      },
+      "summary": {
+        "ja": "足を振り、強さと向きでシュートします。",
+        "en": "Swing your foot to set shot power and direction."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "wear": "shoe",
+      "space": "kicking",
+      "players": "1",
+      "minutes": 3,
+      "modes": [
+        "core",
+        "pointer"
+      ],
+      "controls": {
+        "ja": "START → 画面をドラッグして狙い、離してシュート。結果をクリックして次の 1 本へ進みます。",
+        "en": "START → drag on the game canvas to aim; release to shoot. Click the result to take the next shot."
+      },
+      "sources": [
+        "GAME-PK/README.md",
+        "GAME-PK/index.html"
+      ],
+      "resultKeys": [
+        "GAME-PK",
+        "game-pk"
+      ],
+      "first": {
+        "ja": "上の 01 で接続 → START → カウントダウン後にキックします。",
+        "en": "Connect 01 at the top → START → kick after the countdown."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "noDeviceCheck": "pointer",
+      "verificationNote": {
+        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
+        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
+      }
+    },
+    "game-shooting": {
+      "title": {
+        "ja": "シューティング",
+        "en": "Shooting"
+      },
+      "summary": {
+        "ja": "傾けて移動し、振ってショットを撃ちます。",
+        "en": "Tilt to move and shake to fire."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "wear": "unknown",
+      "space": "unknown",
+      "players": "1",
+      "minutes": 3,
+      "modes": [
+        "core",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "←・→ で移動、M でショット。Space でもう一度。",
+        "en": "← / → to move, M to fire. Space to restart."
+      },
+      "sources": [
+        "GAME-SHOOTING/README.md",
+        "GAME-SHOOTING/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SHOOTING",
+        "game-shooting"
+      ],
+      "first": {
+        "ja": "上の 01 で接続し、下の黒いゲーム画面で操作します。開始ボタンはありません。",
+        "en": "Connect 01 at the top and use the black game canvas below. There is no Start button."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "noDeviceCheck": "complete",
+      "verificationNote": {
+        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
+        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
+      }
+    },
+    "game-shooting2": {
+      "title": {
+        "ja": "3D シューティング",
+        "en": "3D shooting"
+      },
+      "summary": {
+        "ja": "足の傾きで移動し、動かしてショットを撃ちます。",
+        "en": "Tilt your foot to move and use motion to shoot."
+      },
+      "requirements": {
+        "core": {
+          "min": 1,
+          "max": 1
+        }
+      },
+      "wear": "shoe",
+      "space": "standing",
+      "players": "1",
+      "minutes": 3,
+      "modes": [
+        "core",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "矢印キーで移動、Space でショット。",
+        "en": "Arrow keys to move; Space to fire."
+      },
+      "sources": [
+        "GAME-SHOOTING2/README.md",
+        "GAME-SHOOTING2/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SHOOTING2",
+        "game-shooting2"
+      ],
+      "first": {
+        "ja": "右上の 01 で接続します。ゲームはページを開くと始まります。",
+        "en": "Connect 01 at the top right. The game starts when the page opens."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "noDeviceCheck": "complete",
+      "verificationNote": {
+        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
+        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
+      }
+    },
+    "game-sprint-100m-vs": {
+      "title": {
+        "ja": "100m走 対戦",
+        "en": "100m sprint VS"
+      },
+      "summary": {
+        "ja": "ハードルなしの短距離走で、2 人で競います。",
+        "en": "Race another player by stepping in place. There are no hurdles."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "stepping",
+      "players": "2",
+      "minutes": 4,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "GAME-SPRINT-100M-VS/README.md",
+        "GAME-SPRINT-100M-VS/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SPRINT-100M-VS",
+        "game-sprint-100m-vs"
+      ],
+      "first": {
+        "ja": "Player 1・Player 2 に別々の CORE をつなぎ、画面下の START を押します。",
+        "en": "Connect a different CORE for Player 1 and Player 2, then press START below the game."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "verificationNote": {
+        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
+        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
+      }
+    },
+    "game-hurdle-400m-vs": {
+      "title": {
+        "ja": "400m ハードル 対戦",
+        "en": "400m hurdles VS"
+      },
+      "summary": {
+        "ja": "長めのハードル走で、2 人で競います。",
+        "en": "Race another player using running and jumping movements."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "unknown",
+      "space": "unknown",
+      "players": "2",
+      "minutes": 4,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "GAME-HURDLE-400M-VS/README.md",
+        "GAME-HURDLE-400M-VS/index.html"
+      ],
+      "resultKeys": [
+        "GAME-HURDLE-400M-VS",
+        "game-hurdle-400m-vs"
+      ],
+      "first": {
+        "ja": "Player 1・Player 2 に別々の CORE をつなぎ、画面下の START を押します。",
+        "en": "Connect a different CORE for Player 1 and Player 2, then press START below the game."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "verificationNote": {
+        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
+        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
+      },
+      "searchTerms": [
+        "ジャンプ",
+        "jump"
+      ]
+    },
+    "game-hurdle-vs": {
+      "title": {
+        "ja": "110m ハードル 対戦",
+        "en": "110m hurdles VS"
+      },
+      "summary": {
+        "ja": "2 人で走りとジャンプを競います。",
+        "en": "Race another player using running and jumping movements."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "unknown",
+      "space": "unknown",
+      "players": "2",
+      "minutes": 4,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "GAME-HURDLE-VS/README.md",
+        "GAME-HURDLE-VS/index.html"
+      ],
+      "resultKeys": [
+        "GAME-HURDLE-VS",
+        "game-hurdle-vs"
+      ],
+      "thumbnail": "_thumbnails/play-game-hurdle-vs.jpg",
+      "first": {
+        "ja": "Player 1・Player 2 に別々の CORE をつなぎ、画面下の START を押します。",
+        "en": "Connect a different CORE for Player 1 and Player 2, then press START below the game."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "verificationNote": {
+        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
+        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
+      },
+      "searchTerms": [
+        "ジャンプ",
+        "jump"
+      ]
+    },
+    "game-hurdle-vs-advance": {
+      "title": {
+        "ja": "110m ハードル 対戦・発展版",
+        "en": "Advanced hurdles VS"
+      },
+      "summary": {
+        "ja": "110m ハードルの別バージョンを試します。",
+        "en": "Race another player using running and jumping movements."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "unknown",
+      "space": "unknown",
+      "players": "2",
+      "minutes": 4,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "GAME-HURDLE-VS-advance/README.md",
+        "GAME-HURDLE-VS-advance/index.html"
+      ],
+      "resultKeys": [
+        "GAME-HURDLE-VS-advance",
+        "game-hurdle-vs-advance"
+      ],
+      "thumbnail": "_thumbnails/play-game-hurdle-vs-advance.jpg",
+      "first": {
+        "ja": "Player 1・Player 2 に別々の CORE をつなぎ、画面下の START を押します。",
+        "en": "Connect a different CORE for Player 1 and Player 2, then press START below the game."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "verificationNote": {
+        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
+        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
+      },
+      "searchTerms": [
+        "ジャンプ",
+        "jump"
+      ]
+    },
+    "game-hurdle-2d-vs": {
+      "title": {
+        "ja": "2D ハードル 対戦",
+        "en": "2D hurdles VS"
+      },
+      "summary": {
+        "ja": "2D 画面でハードル走を競います。",
+        "en": "Race another player using running and jumping movements."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "unknown",
+      "space": "unknown",
+      "players": "2",
+      "minutes": 4,
+      "modes": [
+        "core"
+      ],
+      "controls": {
+        "ja": "",
+        "en": ""
+      },
+      "sources": [
+        "GAME-HURDLE-2D-VS/README.md",
+        "GAME-HURDLE-2D-VS/index.html"
+      ],
+      "resultKeys": [
+        "GAME-HURDLE-2D-VS",
+        "game-hurdle-2d-vs"
+      ],
+      "thumbnail": "_thumbnails/play-game-hurdle-2d-vs.jpg",
+      "first": {
+        "ja": "Player 1・Player 2 に別々の CORE をつなぎ、画面下の START を押します。",
+        "en": "Connect a different CORE for Player 1 and Player 2, then press START below the game."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "verificationNote": {
+        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
+        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
+      },
+      "searchTerms": [
+        "ジャンプ",
+        "jump"
+      ]
+    },
+    "light": {
+      "still_thumbnail": "_thumbnails/play-light-still.jpg"
+    },
+    "sensor-dashboard": {
+      "still_thumbnail": "_thumbnails/play-dashboard-still.jpg"
+    }
+  },
+  "courses": [
+    {
+      "id": "core-1",
+      "device": "core-1",
+      "kind": "course",
+      "label": {
+        "ja": "1 個ではじめる 3 本",
+        "en": "Your first 3 with one CORE"
+      },
+      "description": {
+        "ja": "最初は手に 1 個。最後のうどんは靴につけます。",
+        "en": "Start with one CORE in your hand; attach it to a shoe for udon."
+      },
+      "stops": [
+        {
+          "minutes": 2,
+          "wear": "hand",
+          "space": "seated-hand",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-start"
+        },
+        {
+          "minutes": 3,
+          "wear": "hand",
+          "space": "seated-swing",
+          "players": "1–4",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-relay"
+        },
+        {
+          "minutes": 5,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "udon",
+          "params": {
+            "device": "core"
+          }
+        }
+      ]
+    },
+    {
+      "id": "core-2",
+      "device": "core-2",
+      "kind": "course",
+      "label": {
+        "ja": "両足ではじめる 3 本",
+        "en": "Your first 3 on both feet"
+      },
+      "description": {
+        "ja": "左右の靴に 1 個ずつ。うどん → 草原 → ハードルの順です。",
+        "en": "One CORE on each shoe. Udon → meadow → hurdles."
+      },
+      "stops": [
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "udon",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 5,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-adventure",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1–2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-hurdle",
+          "params": {
+            "device": "core"
+          }
+        }
+      ]
+    },
+    {
+      "id": "move-5",
+      "device": "core-2",
+      "kind": "course",
+      "label": {
+        "ja": "からだを動かす 5 本",
+        "en": "Five ways to move"
+      },
+      "description": {
+        "ja": "靴につけて 4 本、最後は手に持ってリレー。ジャンプと腕を振る場所を確かめてください。",
+        "en": "Four shoe games, then a handheld relay. Check room for jumping and swinging your arm."
+      },
+      "stops": [
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "udon",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 5,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-adventure",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1–2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-hurdle",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 5,
+          "wear": "shoe",
+          "space": "jumping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-jump",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 3,
+          "wear": "hand",
+          "space": "seated-swing",
+          "players": "1–4",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-relay"
+        }
+      ]
+    },
+    {
+      "id": "versus",
+      "device": "core-2",
+      "kind": "course",
+      "label": {
+        "ja": "ふたりで対戦 3 本",
+        "en": "Three games for two"
+      },
+      "description": {
+        "ja": "1 人に 1 個。ピンポンは座って、次は足の甲につけて遊びます。",
+        "en": "One CORE per player. Sit for ping pong, then wear CORE on your insteps."
+      },
+      "stops": [
+        {
+          "minutes": 4,
+          "wear": "shoe-or-thigh",
+          "space": "seated",
+          "players": "1–2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-pingpong"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1–2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-hurdle",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 4,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-sprint-100m-vs"
+        }
+      ]
+    },
+    {
+      "id": "classroom",
+      "device": "core-1",
+      "kind": "course",
+      "label": {
+        "ja": "教室で交代する 3 本",
+        "en": "Three classroom stations"
+      },
+      "description": {
+        "ja": "手に持つ 2 本 → 座って足を動かす練習。1 個を交代で使います。",
+        "en": "Two handheld games, then seated solo ping pong. Take turns with one CORE."
+      },
+      "stops": [
+        {
+          "minutes": 3,
+          "wear": "hand",
+          "space": "seated-hand",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-start"
+        },
+        {
+          "minutes": 4,
+          "wear": "hand",
+          "space": "seated-swing",
+          "players": "1–4",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-relay"
+        },
+        {
+          "minutes": 4,
+          "wear": "shoe-or-thigh",
+          "space": "seated",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-pingpong"
+        }
+      ]
+    },
+    {
+      "id": "insole-1",
+      "device": "insole-1",
+      "kind": "course",
+      "label": {
+        "ja": "1 枚で試す 2 本",
+        "en": "Try two with one INSOLE"
+      },
+      "description": {
+        "ja": "靴の中に入れて遊びます。1 枚での草原の実機プレイは未確認です。",
+        "en": "Wear inside a shoe. One-insole hardware play in Meadow is unverified."
+      },
+      "stops": [
+        {
+          "minutes": 5,
+          "wear": "insole",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "insole"
+          ],
+          "id": "udon",
+          "params": {
+            "device": "insole"
+          }
+        },
+        {
+          "minutes": 5,
+          "wear": "insole",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "insole"
+          ],
+          "id": "game-super-adventure",
+          "params": {
+            "device": "insole"
+          }
+        }
+      ]
+    },
+    {
+      "id": "insole",
+      "device": "insole",
+      "kind": "course",
+      "label": {
+        "ja": "両足で遊ぶ 3 本",
+        "en": "Three games with two INSOLEs"
+      },
+      "description": {
+        "ja": "左右の靴に 1 枚ずつ。各ゲームで INSOLE を選んで接続します。",
+        "en": "One in each shoe. Select INSOLE and connect in each game."
+      },
+      "stops": [
+        {
+          "minutes": 3,
+          "wear": "insole",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "insole"
+          ],
+          "id": "udon",
+          "params": {
+            "device": "insole"
+          }
+        },
+        {
+          "minutes": 5,
+          "wear": "insole",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "insole"
+          ],
+          "id": "game-super-adventure",
+          "params": {
+            "device": "insole"
+          }
+        },
+        {
+          "minutes": 3,
+          "wear": "insole",
+          "space": "stepping",
+          "players": "1–2",
+          "modes": [
+            "insole"
+          ],
+          "id": "game-super-hurdle",
+          "params": {
+            "device": "insole"
+          }
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "device": "none",
+      "kind": "course",
+      "label": {
+        "ja": "キーボードでおためし 3 本",
+        "en": "Try three with a keyboard"
+      },
+      "description": {
+        "ja": "PC のキーでゲームを体験できます。からだを動かして遊ぶにはセンサーを使います。スマホなら、うどんをタップで試せます。",
+        "en": "Try the games with PC keys; use sensors to play with your body. On a phone, try tapping in Udon."
+      },
+      "stops": [
+        {
+          "minutes": 4,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard",
+            "touch"
+          ],
+          "id": "udon"
+        },
+        {
+          "minutes": 2,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-super-start"
+        },
+        {
+          "minutes": 4,
+          "wear": "none",
+          "space": "screen",
+          "players": "1–4",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-super-relay"
+        }
+      ]
+    },
+    {
+      "id": "all-core",
+      "device": "core-2",
+      "kind": "catalogue",
+      "label": {
+        "ja": "ぜんぶから選ぶ",
+        "en": "Browse every game"
+      },
+      "description": {
+        "ja": "自由に選ぶ一覧です。通しで遊ぶコースではありません。",
+        "en": "Choose freely from this list; it is not a timed course."
+      },
+      "stops": [
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "udon",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 2,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "move-your-feet"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-hurdle"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1–2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-hurdle",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 3,
+          "wear": "unknown",
+          "space": "unknown",
+          "players": "2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-pingpong"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe-or-hand",
+          "space": "swinging",
+          "players": "unknown",
+          "modes": [
+            "core"
+          ],
+          "id": "drum-test"
+        },
+        {
+          "minutes": 2,
+          "wear": "hand",
+          "space": "seated-hand",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-start"
+        },
+        {
+          "minutes": 3,
+          "wear": "hand",
+          "space": "seated-swing",
+          "players": "1–4",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-relay"
+        },
+        {
+          "minutes": 5,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-adventure",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 4,
+          "wear": "shoe-or-thigh",
+          "space": "seated",
+          "players": "1–2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-pingpong"
+        },
+        {
+          "minutes": 4,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-ddr"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "unknown",
+          "modes": [
+            "core"
+          ],
+          "id": "orphe-piano"
+        },
+        {
+          "minutes": 4,
+          "wear": "hand",
+          "space": "swinging",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-boxing"
+        },
+        {
+          "minutes": 5,
+          "wear": "hand",
+          "space": "swinging",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-boxing"
+        },
+        {
+          "minutes": 5,
+          "wear": "shoe",
+          "space": "jumping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-jump",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 4,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-sprint-100m-vs"
+        },
+        {
+          "minutes": 4,
+          "wear": "unknown",
+          "space": "unknown",
+          "players": "2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-hurdle-400m-vs"
+        },
+        {
+          "minutes": 4,
+          "wear": "unknown",
+          "space": "unknown",
+          "players": "2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-hurdle-vs"
+        },
+        {
+          "minutes": 4,
+          "wear": "unknown",
+          "space": "unknown",
+          "players": "2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-hurdle-vs-advance"
+        },
+        {
+          "minutes": 4,
+          "wear": "unknown",
+          "space": "unknown",
+          "players": "2",
+          "modes": [
+            "core"
+          ],
+          "id": "game-hurdle-2d-vs"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "kicking",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-pk"
+        },
+        {
+          "minutes": 3,
+          "wear": "unknown",
+          "space": "unknown",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-shooting"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "standing",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-shooting2"
+        },
+        {
+          "minutes": 4,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-mario"
+        }
+      ]
+    },
+    {
+      "id": "all-core-1",
+      "device": "core-1",
+      "kind": "catalogue",
+      "label": {
+        "ja": "ぜんぶから選ぶ",
+        "en": "Browse every game"
+      },
+      "description": {
+        "ja": "自由に選ぶ一覧です。通しで遊ぶコースではありません。",
+        "en": "Choose freely from this list; it is not a timed course."
+      },
+      "stops": [
+        {
+          "minutes": 2,
+          "wear": "hand",
+          "space": "seated-hand",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-start"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "udon",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 3,
+          "wear": "hand",
+          "space": "seated-swing",
+          "players": "1–4",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-relay"
+        },
+        {
+          "minutes": 5,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-adventure",
+          "params": {
+            "device": "core"
+          }
+        },
+        {
+          "minutes": 4,
+          "wear": "shoe-or-thigh",
+          "space": "seated",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-pingpong"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "kicking",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-pk"
+        },
+        {
+          "minutes": 3,
+          "wear": "unknown",
+          "space": "unknown",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-shooting"
+        },
+        {
+          "minutes": 3,
+          "wear": "shoe",
+          "space": "standing",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-shooting2"
+        },
+        {
+          "minutes": 4,
+          "wear": "shoe",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-mario"
+        },
+        {
+          "minutes": 5,
+          "wear": "shoe",
+          "space": "jumping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-jump",
+          "params": {
+            "device": "core"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-insole",
+      "device": "insole",
+      "kind": "catalogue",
+      "label": {
+        "ja": "ぜんぶから選ぶ",
+        "en": "Browse every game"
+      },
+      "description": {
+        "ja": "自由に選ぶ一覧です。通しで遊ぶコースではありません。",
+        "en": "Choose freely from this list; it is not a timed course."
+      },
+      "stops": [
+        {
+          "minutes": 3,
+          "wear": "insole",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "insole"
+          ],
+          "id": "udon",
+          "params": {
+            "device": "insole"
+          }
+        },
+        {
+          "minutes": 5,
+          "wear": "insole",
+          "space": "stepping",
+          "players": "1",
+          "modes": [
+            "insole"
+          ],
+          "id": "game-super-adventure",
+          "params": {
+            "device": "insole"
+          }
+        },
+        {
+          "minutes": 3,
+          "wear": "insole",
+          "space": "stepping",
+          "players": "1–2",
+          "modes": [
+            "insole"
+          ],
+          "id": "game-super-hurdle",
+          "params": {
+            "device": "insole"
+          }
+        },
+        {
+          "minutes": 5,
+          "wear": "insole",
+          "space": "jumping",
+          "players": "1",
+          "modes": [
+            "insole"
+          ],
+          "id": "game-super-jump",
+          "params": {
+            "device": "insole"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-none",
+      "device": "none",
+      "kind": "catalogue",
+      "label": {
+        "ja": "ぜんぶから選ぶ",
+        "en": "Browse every game"
+      },
+      "description": {
+        "ja": "自由に選ぶ一覧です。通しで遊ぶコースではありません。",
+        "en": "Choose freely from this list; it is not a timed course."
+      },
+      "stops": [
+        {
+          "minutes": 3,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard",
+            "touch"
+          ],
+          "id": "udon"
+        },
+        {
+          "minutes": 2,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-super-start"
+        },
+        {
+          "minutes": 3,
+          "wear": "none",
+          "space": "screen",
+          "players": "1–4",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-super-relay"
+        },
+        {
+          "minutes": 5,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard",
+            "touch"
+          ],
+          "id": "game-super-adventure"
+        },
+        {
+          "minutes": 4,
+          "wear": "none",
+          "space": "screen",
+          "players": "1–2",
+          "modes": [
+            "keyboard",
+            "pointer"
+          ],
+          "id": "game-super-pingpong"
+        },
+        {
+          "minutes": 3,
+          "wear": "none",
+          "space": "screen",
+          "players": "1–2",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-super-hurdle"
+        },
+        {
+          "minutes": 4,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-ddr"
+        },
+        {
+          "minutes": 3,
+          "wear": "none",
+          "space": "screen",
+          "players": "unknown",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "drum-test"
+        },
+        {
+          "minutes": 5,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard",
+            "touch"
+          ],
+          "id": "game-super-jump"
+        },
+        {
+          "minutes": 5,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-super-boxing"
+        },
+        {
+          "minutes": 3,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "pointer"
+          ],
+          "id": "game-pk"
+        },
+        {
+          "minutes": 3,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-shooting"
+        },
+        {
+          "minutes": 3,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-shooting2"
+        }
+      ]
+    }
+  ],
+  "hub": {
+    "path": "HUB/index.html",
+    "ids": [
+      "game-super-hurdle",
+      "udon",
+      "game-super-start",
+      "game-super-relay",
+      "game-super-adventure",
+      "game-super-pingpong"
+    ],
+    "sources": [
+      "HUB/index.html#GAMES",
+      "HUB/README.md"
+    ]
+  },
+  "devices": [
+    {
+      "id": "core-1",
+      "label": {
+        "ja": "CORE 1 個",
+        "en": "1 CORE"
+      },
+      "hint": {
+        "ja": "センサーが 1 つ",
+        "en": "One sensor"
+      },
+      "defaultCourse": "core-1"
+    },
+    {
+      "id": "core-2",
+      "label": {
+        "ja": "CORE 2 個",
+        "en": "2 COREs"
+      },
+      "hint": {
+        "ja": "左右に 1 個ずつ",
+        "en": "One for each side"
+      },
+      "defaultCourse": "core-2"
+    },
+    {
+      "id": "insole-1",
+      "label": {
+        "ja": "INSOLE 1 枚",
+        "en": "1 INSOLE"
+      },
+      "hint": {
+        "ja": "片足の中敷き",
+        "en": "One insole"
+      },
+      "defaultCourse": "insole-1"
+    },
+    {
+      "id": "insole",
+      "label": {
+        "ja": "INSOLE 2 枚",
+        "en": "2 INSOLEs"
+      },
+      "hint": {
+        "ja": "両足の中敷き",
+        "en": "A pair of insoles"
+      },
+      "defaultCourse": "insole"
+    },
+    {
+      "id": "none",
+      "label": {
+        "ja": "持っていません",
+        "en": "No sensor"
+      },
+      "hint": {
+        "ja": "キー / タップで体験",
+        "en": "Try keys / touch"
+      },
+      "defaultCourse": "none"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>ORPHE Ping Pong (2P)</title>
+    <title>Ping Pong Game — ORPHE CORE</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
@@ -14,77 +14,95 @@
   <link rel="stylesheet" href="../assets/css/example-shell.css">
   <script src="../assets/js/example-shell.js" data-example="GAME-PINGPONG" data-layout="stack" defer></script>
 </head>
-<body class="shell-theme shell-compact shell-pin-action pilot-pingpong">
-<main class="shell-page"><header class="shell-intro"><div><span class="shell-eyebrow">PING PONG / TWO PLAYERS</span><h1>傾けて、打ち返す。</h1><p>1人1台の ORPHE CORE で対戦します。01・02 をつなぐと、カウントダウンが始まります。<span class="shell-english" lang="en">Connect 01 and 02 to start the countdown. Tilt to return the ball.</span></p></div><button type="button" class="shell-button shell-primary" data-shell-guide>あそびかた <span lang="en">/ How to</span> ↗</button></header><div class="shell-notices" data-shell-notices><p>接続する前に、あそびかたを確認してください。</p><p class="shell-environment-copy">Chrome / Edge · iOS: Bluefy</p></div>
+<body data-feedback="off" class="shell-theme shell-compact shell-pin-action pilot-pingpong">
+<main class="shell-page">
+<header class="shell-intro">
+  <div><span class="shell-eyebrow">CORE × 2 / TWO PLAYERS</span>
+    <h1>Ping Pong Game</h1>
+    <p data-shell-only="ja">手元の CORE を前後に傾け、パドルでボールを打ち返します。</p>
+    <p data-shell-only="en" lang="en">Tilt your CORE back and forth to move your paddle and return the ball.</p>
+  </div>
+  <button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to play</span> ↗</button>
+</header>
 <div class="pingpong-connect"> <img id = "rogo"  src="rogo.png" widht="500px" height="25px" alt="">
 
       <h1 class="pilot-legacy-title">ping pong game</h1>
       
-      <div id="toolkit_placeholder1" class="my-4 shell-device-slot"><label class="pilot-connect-label" for="switch_ble0">左プレイヤー / Left player</label></div>
-      <div id="toolkit_placeholder2" class="my-4 shell-device-slot"><label class="pilot-connect-label" for="switch_ble1">右プレイヤー / Right player</label></div>
+      <div id="toolkit_placeholder1" class="my-4 shell-device-slot"><label class="pilot-connect-label" for="switch_ble0"><span data-shell-only="ja">01 左プレイヤーを接続</span><span data-shell-only="en" lang="en">01 Connect left player</span></label></div>
+      <div id="toolkit_placeholder2" class="my-4 shell-device-slot"><label class="pilot-connect-label" for="switch_ble1"><span data-shell-only="ja">02 右プレイヤーを接続</span><span data-shell-only="en" lang="en">02 Connect right player</span></label></div>
       <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
         Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
       </div>
 
   
-</div><p class="shell-note pingpong-start-note">01 は左、02 は右。両方の角度データを受信すると、3秒後に始まります。<span class="shell-english" lang="en">01 is left, 02 is right. The game starts after a three-second countdown once both send angle data.</span></p>
+</div>
+<p class="shell-note pingpong-start-note" data-shell-only="ja">それぞれのスイッチで別の CORE を選びます。両方の角度データを受信すると、3秒後に始まります。</p>
+<p class="shell-note pingpong-start-note" data-shell-only="en" lang="en">Choose a different CORE with each switch. Angle data from both starts a three-second countdown.</p>
+<div class="shell-notices" data-shell-notices></div>
+<div class="pingpong-screen-note">
+  <p data-shell-only="ja">遊ぶときはパソコンなどの大きい画面を使ってください。小さい画面ではゲーム内の文字が切れます。</p>
+  <p data-shell-only="en" lang="en">Play on a larger screen, such as a laptop. Game text is clipped on small screens.</p>
+</div>
+<div class="pingpong-stage-label"><span data-shell-only="ja">傾けて、打ち返します。</span><span data-shell-only="en" lang="en">Tilt. Return. Repeat.</span><span>3 <span data-shell-only="ja">点先取</span><span data-shell-only="en" lang="en">POINTS TO WIN</span></span></div>
 <section class="pingpong-stage" aria-label="ピンポンのゲーム画面 / Ping Pong game"><div class="pingpong-canvas-scroll shell-canvas-frame" tabindex="0" role="region" aria-label="ゲーム画面。小さい画面では横にスクロール / Game view; scroll sideways on small screens">
   <div id="p5Canvas"  ></div> <!-- p5.jsのキャンバスがここに挿入されます -->
 </div></section>
 
 
-  <p id="setumei">ORPHE COREを使った3点制のピンポンゲームです。</title> </p>
-    <p id ="en"> First to three points wins. </p>
+<details class="shell-details pingpong-reference"><summary><span data-shell-only="ja">ルールを確認する</span><span data-shell-only="en" lang="en">Rules</span></summary>
+  <p data-shell-only="ja" id="setumei">ORPHE COREを使った3点制のピンポンゲームです。</title> </p>
+    <p data-shell-only="en" lang="en" id="en"> First to three points wins. </p>
   
   
-    <p id="setumei">左右2人に分かれてORPHE COREを接続します。ORPHE COREを回転させてプレイヤーを操作し、相手自陣にボールを入れましょう。</title> </p>
-    <p id ="en"> Connect one ORPHE CORE per player. Tilt your CORE to move your paddle and send the ball past your opponent.</p>
+    <p data-shell-only="ja" id="setumei">左右2人に分かれてORPHE COREを接続します。ORPHE COREを回転させてプレイヤーを操作し、相手自陣にボールを入れましょう。</title> </p>
+    <p data-shell-only="en" lang="en" id="en"> Connect one ORPHE CORE per player. Tilt your CORE to move your paddle and send the ball past your opponent.</p>
   
-  <details class="shell-details pingpong-settings"><summary>ゲーム設定 <span lang="en">/ Game settings</span></summary>
+</details>
+  <details class="shell-details pingpong-settings"><summary><span data-shell-only="ja">ゲーム設定</span><span data-shell-only="en" lang="en">Game settings</span></summary>
   <!-- ゲーム設定用のコントロールパネル -->
   <div id="config-panel" style="margin: 20px auto; padding: 20px; background-color: #353434; border-radius: 10px; max-width: 800px;">
-    <h3 style="text-align: center; margin-bottom: 20px;">ゲーム設定 / Game Settings</h3>
+    <h3 style="text-align: center; margin-bottom: 20px;"><span data-shell-only="ja">ゲーム設定</span><span data-shell-only="en" lang="en">Game Settings</span></h3>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="ballSpeed" style="display: inline-block; width: 200px;">ボール速度 / Ball Speed:</label>
+      <label for="ballSpeed" style="display: inline-block; width: 200px;"><span data-shell-only="ja">ボール速度</span><span data-shell-only="en" lang="en">Ball Speed</span></label>
       <input type="range" id="ballSpeed" min="2" max="10" value="4" step="0.5" style="width: 300px;">
       <span id="ballSpeedValue" style="margin-left: 10px;">4</span>
     </div>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="ballSize" style="display: inline-block; width: 200px;">ボールサイズ / Ball Size:</label>
+      <label for="ballSize" style="display: inline-block; width: 200px;"><span data-shell-only="ja">ボールサイズ</span><span data-shell-only="en" lang="en">Ball Size</span></label>
       <input type="range" id="ballSize" min="10" max="40" value="20" step="5" style="width: 300px;">
       <span id="ballSizeValue" style="margin-left: 10px;">20</span>
     </div>
     
     <hr style="margin: 20px 0; border-color: #555;">
     
-    <h4 style="margin-bottom: 15px;">左プレイヤー設定 / Left Player Settings</h4>
+    <h4 style="margin-bottom: 15px;"><span data-shell-only="ja">左プレイヤー設定</span><span data-shell-only="en" lang="en">Left Player Settings</span></h4>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="leftPaddleSize" style="display: inline-block; width: 200px;">左パドルサイズ / Left Paddle:</label>
+      <label for="leftPaddleSize" style="display: inline-block; width: 200px;"><span data-shell-only="ja">左パドルサイズ</span><span data-shell-only="en" lang="en">Left Paddle</span></label>
       <input type="range" id="leftPaddleSize" min="30" max="120" value="60" step="10" style="width: 300px;">
       <span id="leftPaddleSizeValue" style="margin-left: 10px;">60</span>
     </div>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="leftSensitivity" style="display: inline-block; width: 200px;">左センサー感度 / Left Sensitivity:</label>
+      <label for="leftSensitivity" style="display: inline-block; width: 200px;"><span data-shell-only="ja">左センサー感度</span><span data-shell-only="en" lang="en">Left Sensitivity</span></label>
       <input type="range" id="leftSensitivity" min="0.5" max="2" value="1" step="0.1" style="width: 300px;">
       <span id="leftSensitivityValue" style="margin-left: 10px;">1.0</span>
     </div>
     
     <hr style="margin: 20px 0; border-color: #555;">
     
-    <h4 style="margin-bottom: 15px;">右プレイヤー設定 / Right Player Settings</h4>
+    <h4 style="margin-bottom: 15px;"><span data-shell-only="ja">右プレイヤー設定</span><span data-shell-only="en" lang="en">Right Player Settings</span></h4>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="rightPaddleSize" style="display: inline-block; width: 200px;">右パドルサイズ / Right Paddle:</label>
+      <label for="rightPaddleSize" style="display: inline-block; width: 200px;"><span data-shell-only="ja">右パドルサイズ</span><span data-shell-only="en" lang="en">Right Paddle</span></label>
       <input type="range" id="rightPaddleSize" min="30" max="120" value="60" step="10" style="width: 300px;">
       <span id="rightPaddleSizeValue" style="margin-left: 10px;">60</span>
     </div>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="rightSensitivity" style="display: inline-block; width: 200px;">右センサー感度 / Right Sensitivity:</label>
+      <label for="rightSensitivity" style="display: inline-block; width: 200px;"><span data-shell-only="ja">右センサー感度</span><span data-shell-only="en" lang="en">Right Sensitivity</span></label>
       <input type="range" id="rightSensitivity" min="0.5" max="2" value="1" step="0.1" style="width: 300px;">
       <span id="rightSensitivityValue" style="margin-left: 10px;">1.0</span>
     </div>

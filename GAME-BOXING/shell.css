@@ -38,3 +38,6 @@ body.shell-theme { background:var(--bg); }
 @media(prefers-reduced-motion:reduce) { .control-btn { transition:none; } .hit-line { animation:none; } }
 
 .boxing-toolkit .form-switch { display:flex; }
+
+/* The stack header already provides the single feedback entry point. */
+.shell-footer-links > button { display: none; }

@@ -2,8 +2,10 @@
 <html lang="ja">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
     <meta name="robots" content="noindex">
-    <title>Dynamic Sound Waveform Visualizer</title>
+    <title>Drum Game — ORPHE CORE</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/addons/p5.sound.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -16,25 +18,56 @@
     </style>
 <script src="../assets/js/site-kit.js" data-page="drum-test" defer></script>
 </head>
-<body>
-    <div >
-        <div id="content">
-        <img id = "rogo"  src="rogo.png" widht="500px" height="25px">
-        <h1>ORPHE CORE Gesture Drum</h1>
-
-        <div id="toolkit_placeholder1" class="my-4"></div>
-        <div id="toolkit_placeholder2" class="my-4"></div>
-      <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
+<body class="shell-theme drum-page">
+    <div class="drum-root">
+        <div id="content" role="main">
+        <header class="drum-intro">
+          <div class="drum-topline"><span class="drum-home" data-home-slot></span><a href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/play/" class="drum-back"><span data-shell-only="ja">← あそぶ</span><span data-shell-only="en" lang="en">← Play</span></a><span class="drum-eyebrow">ORPHE CORE ×2</span></div>
+          <div class="drum-title-row">
+            <img id="rogo" src="rogo.png" widht="500px" height="25px" alt="ORPHE">
+            <div><h1>Drum Game</h1>
+              <p data-shell-only="ja">足や手を動かして、打楽器の音を鳴らします。</p>
+              <p data-shell-only="en" lang="en">Move your feet or hands to play percussion sounds.</p>
+            </div>
+            <button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to play</span> ↗</button>
+          </div>
+        </header>
+        <section class="drum-connect" aria-label="ORPHE CORE">
+          <div class="drum-step"><span class="drum-number">01</span><div>
+            <strong data-shell-only="ja">2台の CORE をつなぎます</strong><strong data-shell-only="en" lang="en">Connect two CORE devices</strong>
+            <p data-shell-only="ja">1台ずつ選び、足や手に用意します。</p><p data-shell-only="en" lang="en">Choose one at a time for your feet or hands.</p>
+          </div></div>
+          <div class="drum-slot"><label for="switch_ble0"><span data-shell-only="ja">CORE 01 を接続</span><span data-shell-only="en" lang="en">Connect CORE 01</span></label><div id="toolkit_placeholder1" class="my-4"></div></div>
+          <div class="drum-slot"><label for="switch_ble1"><span data-shell-only="ja">CORE 02 を接続</span><span data-shell-only="en" lang="en">Connect CORE 02</span></label><div id="toolkit_placeholder2" class="my-4"></div></div>
+          <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
         Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
-      </div>
-        <div id="p5Canvas"></div> <!-- p5.jsのキャンバスがここに挿入されます -->
-
-        <!-- 現在のジェスチャー内容を表示 -->
-        <div id="gesture_status" style="font-size:1.5em; color:#fff; margin: 40px 0 10px 0;"></div>
-
+          </div>
+          <div class="shell-notices" data-shell-notices></div>
+        </section>
+        <div class="drum-motion-note"><span class="drum-number">02</span><p data-shell-only="ja">動く向きと傾きを変えて、音を探します。</p><p data-shell-only="en" lang="en">Change the direction and angle of your movement to explore the sounds.</p></div>
+        <p class="drum-mobile-note" data-shell-only="ja">模様全体を見るには、大きい画面を使ってください。スマートフォンでも接続と音の操作を試せます。</p>
+        <p class="drum-mobile-note" data-shell-only="en" lang="en">Use a larger screen to see the full patterns. You can still try the connections and motion sounds on a phone.</p>
+        <div id="p5Canvas" role="img" aria-label="Sound waveform"></div>
+        <div class="drum-space" aria-hidden="true"></div>
+        <div class="drum-bottom">
+          <aside class="drum-keyboard">
+            <span class="drum-eyebrow" data-shell-only="ja">機器なしで音を試す</span><span class="drum-eyebrow" data-shell-only="en" lang="en">TRY WITHOUT DEVICES</span>
+            <p data-shell-only="ja">パソコンの <kbd>a</kbd> 〜 <kbd>q</kbd> キーで17種類の音が鳴ります。</p>
+            <p data-shell-only="en" lang="en">Press lowercase <kbd>a</kbd> through <kbd>q</kbd> on a keyboard to try 17 sounds.</p>
+          </aside>
+          <details class="shell-details drum-details">
+            <summary><span data-shell-only="ja">動かし方・センサー表示</span><span data-shell-only="en" lang="en">Movement and sensor display</span></summary>
+            <p class="drum-caption" data-shell-only="ja">センサーが判定した動きです。接続前や動きが判定されていない間は空欄です。</p>
+            <p class="drum-caption" data-shell-only="en" lang="en">The movement detected from the sensors. Blank before connection or when no gesture is shown.</p>
+            <div id="gesture_status" style="font-size:1.5em; color:#fff; margin: 40px 0 10px 0;"></div>
         <!-- 説明文をUIの下に移動 -->
         <div id="description" style="margin-top: 400px;">
-          <p id ="en">
+          <div data-shell-only="ja">
+            <p>足や手を、前後・左右・上下へ動かします。動きの軸と CORE の傾きによって音が変わります。</p>
+            <p>センサーの X 軸と前後の傾き、Y 軸と左右の傾き、Z 軸と向きの組み合わせで音を選びます。無理のない範囲で、ゆっくり繰り返してください。</p>
+            <p>音が出ないときはページを一度クリックまたはタップし、端末の音量を確認します。接続が切れたら、ページを開き直して2台をつなぎ直してください。</p>
+          </div>
+          <p id ="en" data-shell-only="en" lang="en">
             This interactive application lets you play drum sounds using two ORPHE CORE devices and your own gestures.<br>
             The app detects acceleration and Euler angles to trigger various sounds and visualizations, creating a unique musical experience.<br>
             <b>[How gestures trigger sounds]</b><br>
@@ -46,12 +79,17 @@
             Connect your devices as instructed on the screen and enjoy making rhythms with your movements!
           </p>
         </div>
+          </details>
+        </div>
         </div>
 
     </div>
 
     <script src="scripts.js" defer ></script>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <script src="../assets/js/example-shell.js" data-example="drum_test" data-layout="dock" defer></script>
+    <link rel="stylesheet" href="shell.css">
     <script>
         
 

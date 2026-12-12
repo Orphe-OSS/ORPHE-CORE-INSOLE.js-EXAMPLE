@@ -1,0 +1,70 @@
+/* Keep the renderer's viewport and input coordinates unchanged. */
+.action-shooting { overflow: hidden; }
+.action-shooting::after { content: ''; position: fixed; inset: 10px; border: 1px solid var(--line); pointer-events: none; z-index: 1; }
+.action-shooting h1, .action-shooting h2, .action-shooting p { margin: 0; }
+.flight-intro { position: absolute; z-index: 110; top: 24px; left: 32px; width: min(440px, 42vw); }
+.flight-back { display: inline-flex; min-height: 44px; align-items: center; margin-bottom: 10px; font-size: 14px; text-decoration: none; }
+.flight-intro h1 { font: 800 34px/1.3 var(--body); margin: 8px 0 10px; letter-spacing: -.035em; }
+.flight-intro p { max-width: 29em; color: var(--soft); font-size: 14px; line-height: 1.8; }
+.flight-guide { margin-top: 16px; }
+.flight-connect { position: absolute; top: 28px; right: 28px; z-index: 210; width: 310px; padding: 18px; background: rgba(4,6,15,.94); border: 1px solid var(--line-2); border-radius: 8px; }
+.connect-title { display: flex; min-height: 44px; align-items: center; font-size: 16px; font-weight: 700; cursor: pointer; }
+.action-shooting #toolkit_placeholder1 { position: static; width: 100%; min-width: 0; margin: 0; padding: 2px 0; border: 0; background: transparent; }
+.flight-connect p { font: 13px/1.7 var(--body); color: var(--soft); margin: 6px 0 10px; }
+.flight-connect .shell-notices { padding: 8px 0 0; border-bottom: 0; }
+.flight-connect .shell-notices p { margin: 0; font-size: 12px; }
+/* The shell supplies the localized environment message; retain the SDK target. */
+.action-shooting #ble-support-message { display: none !important; }
+.action-shooting #ui-container { top: auto; bottom: 100px; left: 32px; z-index: 90; }
+.action-shooting #score { font: 600 28px/1.3 var(--mono); color: var(--lime); }
+.action-shooting #instructions { bottom: 24px; left: 32px; width: min(760px, calc(100% - 340px)); opacity: 1; text-align: left; background: rgba(4,6,15,.9); padding: 12px 16px; border-left: 2px solid var(--cyan); }
+#instructions p { color: var(--soft); font: 13px/1.7 var(--body); }
+.phone-note { display: none; }
+.action-shooting #settings-toggle { top: auto; bottom: 24px; right: 185px; min-height: 48px; font: 14px var(--body); background: var(--bg-2); border-color: var(--line-2); }
+.action-shooting #settings-panel { top: auto; bottom: 84px; right: 28px; z-index: 220; width: 310px; max-height: calc(100dvh - 380px); overflow-y: auto; padding: 20px; background: var(--bg-2); border-color: var(--line-2); }
+.setting-group label { font: 14px/1.5 var(--body); color: var(--soft); }
+.setting-group .value-display { font-family: var(--mono); color: var(--cyan); }
+.action-shooting #game-over-screen { position: fixed; padding: 20px; gap: 20px; background: rgba(4,6,15,.88); }
+.action-shooting #game-over-screen h1 { font: 800 42px/1.3 var(--body); letter-spacing: 0; color: var(--ink); margin: 0; }
+.action-shooting #final-score { font: 40px/1.4 var(--mono); color: var(--lime); margin: 0; }
+.action-shooting #restart-btn { width: auto; min-width: 180px; min-height: 52px; padding: 12px 28px; background: var(--grad); color: var(--bg); border: 0; border-radius: 5px; font: 700 18px var(--body); }
+.action-shooting:has(#game-over-screen[style*="flex"]) .flight-guide { background: var(--bg-2); color: var(--ink); border: 1px solid var(--line-2); }
+@media (max-width: 700px) {
+  .flight-intro { top: 12px; left: 20px; width: calc(100% - 40px); }
+  .flight-back { margin: 0; }
+  .flight-intro .shell-eyebrow { display: none; }
+  .flight-intro h1 { font-size: 26px; margin: 4px 0 6px; }
+  .flight-intro p { font-size: 13px; }
+  .flight-guide { margin-top: 10px; min-height: 44px; padding: 8px 14px; }
+  .flight-connect { top: 208px; left: 20px; right: 20px; width: auto; padding: 10px 14px; }
+  .flight-connect p { margin: 0 0 6px; }
+  .flight-connect .shell-notices { padding-top: 4px; }
+  .action-shooting #ui-container { left: 20px; bottom: 204px; }
+  .action-shooting #score { font-size: 21px; }
+  .action-shooting #instructions { left: 20px; bottom: 80px; width: calc(100% - 40px); padding: 8px 12px; }
+  .phone-note { display: block; margin-top: 6px !important; }
+  .action-shooting #instructions p { font-size: 12px; }
+  .action-shooting #settings-toggle { left: 20px; right: auto; bottom: 20px; }
+  .action-shooting #settings-panel { right: 20px; bottom: 80px; width: calc(100% - 40px); max-height: 45dvh; }
+  .action-shooting #game-over-screen { padding-top: 300px; padding-bottom: 165px; gap: 12px; }
+  .action-shooting #game-over-screen h1 { font-size: 28px; }
+  .action-shooting #final-score { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .action-shooting * { scroll-behavior: auto !important; transition: none !important; } }
+@media (max-width: 700px) {
+  .action-shooting .shell-launcher { left: 94px; right: auto; bottom: 20px; }
+  .action-shooting #game-over-screen { justify-content: flex-start; padding-top: 465px; overflow-y: auto; }
+  .action-shooting:has(#game-over-screen[style*="flex"]) #instructions > p:first-child { display: none; }
+}
+@media (max-width: 700px) {
+  .action-shooting .shell-launcher { left: 120px; bottom: 20px !important; }
+}
+
+/* Keep language and close buttons reachable at narrow widths and enlarged text. */
+@media (max-width: 640px) {
+  .action-shooting .shell-dialog-head { flex-wrap: wrap; }
+  .action-shooting .shell-dialog-head > .shell-eyebrow { flex: 1 0 100%; min-width: 0; overflow-wrap: anywhere; }
+}
+
+/* Moving scenery must not lower the contrast of the instructions. */
+.flight-intro::before { content: ''; position: absolute; inset: -8px; z-index: -1; background: rgba(4,6,15,.92); border-radius: 8px; }

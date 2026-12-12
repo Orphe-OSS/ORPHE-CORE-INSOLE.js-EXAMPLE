@@ -137,3 +137,16 @@ v0.5.0 toolkit settings/battery icon spans are not fully keyboard reachable; gen
 4. (2:15–3:00) Save JSON and Markdown and inspect the new results. Turn one switch off: that slot must show disconnected while the other continues. Reconnect and confirm fresh values. Record the actual firmware, devices, tester/date and any failure; no validation record is filled automatically.
 
 TODO(owner): run the physical checklist and supply supported/tested firmware; review waiver entries; decide whether the existing `v1.2.1` console eyebrow and exported `sdkVersion:'1.2.1'` should be reconciled with the actual v0.5.0 CDN. Those pre-existing version strings were left unchanged to keep report output identical. The guard owner should decide whether to include modern examples in its CLI inventory. Update legacy README connection-button wording in the documentation lane without inventing FW data.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `quaternion-validation` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073126686/summary.json`.
+- Guard: not selectable: absent from the guard CLI inventory; no waiver added. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-quaternion-validation-after.png`, `.shots/mig-quaternion-validation-mobile.png`; live public before image: `.shots/mig-quaternion-validation-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-quaternion-validation.json`.
+- Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-quaternion-validation.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

@@ -84,6 +84,7 @@ function createHexLog(prefix) {
             a.href = window.URL.createObjectURL(blob);
             a.setAttribute('download', filename);
             a.click();
+            try { window.OrpheSite && OrpheSite.track('export-csv', { count: fileBuffer.length }); } catch (_) {} // [site-kit]
             setTimeout(() => window.URL.revokeObjectURL(a.href), 1000);
         },
     };

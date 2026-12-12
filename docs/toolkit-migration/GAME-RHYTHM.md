@@ -80,3 +80,17 @@ Viewed final `.shots/rhythm-after-desktop.png`, `rhythm-after-mobile.png`, `rhyt
 - Bluetooth write differences: **none**, including raw timestamp bytes in these runs. Both write `info: [1,0,100,0,0,0,0,3,3]` then `time: [24,1,1,9,0,0,60]`, at scenario time 0. `info` is DEVICE_INFORMATION: opcode 1/settings, lr 0, LED brightness 100, motor/reserved 0, auto-run/time bytes 0, acc/gyro range indexes 3/3 (`src/profiles/core.ts:encodeCoreDeviceInformation`, `src/protocol/commands.ts`). `time` is DATE_TIME: YY/MM/DD/hh/mm/ss/10ms (`src/protocol/datetime.ts`); this is the mock clock, not a firmware date.
 - Reference `CORETOOLKIT-STARTER` run PASS: `.replay-out/run-2026-12-12T09-57-20-768Z/CORETOOLKIT-STARTER/result.json`. Same slot-0 info bytes, same 7-byte time command with last byte 70 because its setup begins 100ms later. Slot 1 has lr=1 and a later clock. No new application command was introduced.
 - `node --check GAME-RHYTHM/sketch.js` PASS; repository `check-syntax` PASS (306 scripts) and `check-links` PASS at this point.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `GAME-RHYTHM` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073108680/summary.json`.
+- Guard: WAIVED with two individually reviewed file/hash entries. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- `shell.css` hides only the duplicate feedback button in the shared footer. The stack header remains the single entry point; shared shell source is untouched. A shared-shell follow-up can centralize this policy.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-GAME-RHYTHM-after.png`, `.shots/mig-GAME-RHYTHM-mobile.png`; live public before image: `.shots/mig-GAME-RHYTHM-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-GAME-RHYTHM.json`.
+- Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback and guide. Evidence: `.preview/ui-GAME-RHYTHM.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

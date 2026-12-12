@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "2Dアクションゲーム",
+    "en": "2D Action Game"
+  },
+  "summary": {
+    "ja": "足の傾きと動きで前進・ジャンプ・後退を操作し、ゴールを目指します。",
+    "en": "Tilt and move your foot to run, jump and retreat toward the goal."
+  },
+  "placement": {
+    "ja": "足につける・1台",
+    "en": "On the foot · one CORE"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台。実機なしで矢印キーでも遊べます。",
+      "en": "One ORPHE CORE, or play without a device using arrow keys."
+    }
+  ],
+  "wear": {
+    "icon": "shoe",
+    "title": {
+      "ja": "足に装着します",
+      "en": "Wear it on your foot"
+    },
+    "text": {
+      "ja": "1台の CORE を足に装着します。反応は装着位置と動き方で変わるため、設定から調整します。",
+      "en": "Attach one CORE to your foot. Adjust settings for your placement and motion."
+    }
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01 のスイッチで接続します",
+        "en": "Connect with switch 01"
+      },
+      "text": {
+        "ja": "CORE を選びます。接続後にカウントダウンが始まります。",
+        "en": "Choose your CORE. A countdown begins after connection."
+      }
+    },
+    {
+      "title": {
+        "ja": "足の傾きと動きで操作します",
+        "en": "Use tilt and motion"
+      },
+      "text": {
+        "ja": "前傾＋動きで前進、後傾＋動きでジャンプ、大きな後傾を保つと後退します。",
+        "en": "Lean forward and move to advance, lean back and move to jump, or hold a deeper backward tilt to retreat."
+      }
+    },
+    {
+      "title": {
+        "ja": "終了したら、もう一度",
+        "en": "After game over"
+      },
+      "text": {
+        "ja": "REGAME を押すと再開します。ゴール後には再戦ボタンがないため、ページを再読み込みして接続し直します。",
+        "en": "Press REGAME after game over. After clearing the stage there is no retry button; reload and reconnect."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "動きの調整",
+        "en": "Motion settings"
+      },
+      "text": {
+        "ja": "「センサー値・動きの調整・音量」を開き、動作が反応する境目や音量を調整できます。",
+        "en": "Open Sensor values, motion settings and volume to adjust trigger thresholds and volume."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "Pitch / Accel",
+        "en": "Pitch / Accel"
+      },
+      "text": {
+        "ja": "Pitch は前後の傾き（rad）、Accel はセンサー加速度の大きさです。未接続でも 0 が表示されるため、接続と値の変化を確認してください。",
+        "en": "Pitch is the forward/backward angle in radians; Accel is sensor acceleration magnitude. Zero may appear before connection; check connection and changing values."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "START GAME を押して開始します。← → で移動、↑ でジャンプできます。",
+    "en": "Press START GAME, then use ← → to move and ↑ to jump."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "動きません",
+        "en": "No movement"
+      },
+      "text": {
+        "ja": "接続UIと受信値を確かめます。動きに合わせて設定を調整してください。",
+        "en": "Check the connection UI and received values, then adjust the thresholds to your motion."
+      }
+    },
+    {
+      "title": {
+        "ja": "接続が切れました",
+        "en": "Disconnected"
+      },
+      "text": {
+        "ja": "ゲームは接続待ちに戻ります。01 のスイッチから接続し直します。",
+        "en": "The game returns to connection waiting. Reconnect with switch 01."
+      }
+    },
+    {
+      "title": {
+        "ja": "小さい画面で遊べません",
+        "en": "Small screen"
+      },
+      "text": {
+        "ja": "ゲーム画面は900×540固定です。大きな画面を使ってください。タッチでの移動・ジャンプはありません。",
+        "en": "The game is fixed at 900 × 540. Use a larger screen; there are no touch movement or jump controls."
+      }
+    }
+  ],
+  "metricLabels": {
+    "score": {
+      "ja": "得点",
+      "en": "Score"
+    },
+    "durationS": {
+      "ja": "クリア時間（秒）",
+      "en": "Clear time (s)"
+    }
+  },
+  "sources": [
+    "README.md: 操作の考え方",
+    "index.html: CoreToolkit, onConnect, onDisconnect, settings",
+    "sketch.js: setup, handleOrpheInput, collectCoins, gameOver, reGame",
+    "../catalog.json: game-mario"
+  ]
+}

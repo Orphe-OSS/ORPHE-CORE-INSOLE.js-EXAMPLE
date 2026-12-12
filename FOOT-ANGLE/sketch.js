@@ -287,6 +287,7 @@ window.onload = function () {
 
   ble.onEvent('onStartNotify', function (uuid) {
       console.log('> Start Notify!');
+      try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'core' }); } catch (_) {} // [site-kit]
       document.getElementById(`uuid_name${ble.id}`).innerHTML = uuid;
   });
 

@@ -1,6 +1,6 @@
 # motion-basics — Toolkit connection adapter for the shipped bundle
 
-Status: migrated; final verification in progress. Physical hardware/FW not tested in this session. This is a lesson tool, not a game with a terminal result, so no game-result hook was added.
+Status: migrated; post-merge replay and browser verification complete. Physical hardware/FW not tested in this session. This is a lesson tool, not a game with a terminal result, so no game-result hook was added.
 
 ## Before / now
 
@@ -48,3 +48,17 @@ The shell was tried in dock mode and visually inspected. Its `<script data-examp
 4. **2:15–3:00 — disconnect/demo.** Turn off the top switch: state must show disconnected. Start Demo; its CORE animation, waveforms and mission progress must still work without Bluetooth. Stop Demo. Record actual FW/device/browser/confirmer/date and any differences.
 
 Toolkit API gaps: no blocking connection API gap. Toolkit-generated settings/battery/LED spans have the same keyboard-accessibility limitation as other examples. The toolkit has no page-specific lifecycle callback for begin completion; its public `onStartNotify` and reconnect/error events are used to feed the lesson's existing connection state. Shared shell's `data-example` naming collision is reported above, not worked around by editing consumer code.
+
+## Task M — post-merge verification
+
+This section supersedes earlier pending guard / verification notes; firmware and physical-device validation remain unverified.
+
+- Replay `motion-basics` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073107456/summary.json`.
+- Replay `motion-basics-demo` against `origin/develop`: **equal**. Evidence: `.replay-out/compare-1797073108680/summary.json`.
+- Guard: not selectable: absent from the guard CLI inventory; no waiver added. Full post-merge diagnostics: `.preview/guard-final.log`. Japanese reasons are in `scripts/guard/allow.json`.
+- Static syntax, links and site-kit checks pass. Final logs: `.preview/check-*-final.log`.
+- Visually reviewed 1440×900 and 390×844: `.shots/mig-motion-basics-after.png`, `.shots/mig-motion-basics-mobile.png`; live public before image: `.shots/mig-motion-basics-before.png`. Reduced full-page captures are also saved.
+- Exactly one feedback entry point at both viewports. No new horizontal document overflow. UI measurements and complete logs: `.preview/view-motion-basics.json`.
+- Final local renders have zero console errors. Public before captures may retain the existing favicon 404; their logs are separate.
+- With Bluetooth absent, the page explains the supported browsers and disables/hides connection controls. Keyboard Enter/Escape and restored focus pass for feedback; the documented shell omission remains. Evidence: `.preview/ui-motion-basics.json`. No feedback was submitted.
+- No production page was restored. The existing three-minute physical-device checklist remains the owner handoff; supply the actual or planned FW, device, tester and date before recording any hardware result.

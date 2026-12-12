@@ -1,0 +1,43 @@
+/* Keep the original 400 × 600 buffer and its existing mobile CSS scale. */
+.shooting-page .shooting-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: clamp(32px, 5vw, 80px); width: min(1040px, calc(100% - 48px)); margin: 20px auto 0; align-items: start; }
+.shooting-page .shooting-sidebar { text-align: left !important; margin-top: 0 !important; padding-top: 12px; min-width: 0; }
+.shooting-page .shooting-legacy-brand { display: none; }
+.shooting-page h1 { margin: 8px 0 16px; font: 800 clamp(30px, 3.2vw, 44px)/1.15 var(--body); letter-spacing: -.04em; }
+.shooting-page p { margin: 0; }
+.shooting-page .shooting-lead { color: var(--soft); font-size: 16px; line-height: 1.9; max-width: 28em; }
+.shooting-page .shooting-autostart { font-size: 13px; color: var(--lime); margin: 12px 0 20px; }
+.shooting-page .shooting-connect { margin: 24px 0 16px; padding: 12px 16px; }
+.shooting-page .shooting-connect label { display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.shooting-page .shooting-connect p { color: var(--soft); font-size: 13px; }
+.shooting-page #toolkit_placeholder1 { width: 100%; margin: 4px 0 0 !important; }
+.shooting-page #ble-support-message { display: none !important; } /* The localized shell notice supplies browser guidance. */
+.shooting-page .shell-notices { font-size: 13px; padding: 10px 0; }
+.shooting-page .shooting-keyboard { margin-top: 20px; }
+.shooting-page .shooting-keyboard h2 { font-size: 16px; font-weight: 700; color: var(--ink); margin: 0 0 12px; }
+.shooting-page .shooting-keyboard dl { margin: 0; display: grid; gap: 8px; }
+.shooting-page .shooting-keyboard dl > div { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 12px; font-size: 13px; }
+.shooting-page .shooting-keyboard dd { margin: 0; color: var(--soft); }
+.shooting-page kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 30px; padding: 0 8px; background: var(--bg-2); color: var(--ink); border: 1px solid var(--line-2); border-radius: 4px; font: 13px var(--mono); }
+.shooting-page .shooting-stage { min-width: 0; }
+.shooting-page .shooting-stage-label { display: flex; min-height: 32px; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--mute); }
+.shooting-page #p5Canvas { margin: 0; border: 0; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); overflow: auto; }
+.shooting-page #p5Canvas canvas { flex-shrink: 0; }
+.shooting-page .shooting-rules { width: min(1040px, calc(100% - 48px)); margin: 24px auto; }
+.shooting-page .shooting-rules p { font-size: 14px; color: var(--soft); margin: 8px 0; }
+.shooting-page .shooting-mobile-note { display: none; }
+@media (max-width: 800px) {
+ .shooting-page .shooting-workspace { display: block; width: calc(100% - 32px); margin-top: 16px; }
+ .shooting-page .shooting-sidebar { padding: 0; }
+ .shooting-page h1 { font-size: 34px; }
+ .shooting-page .shooting-lead { font-size: 14px; }
+ .shooting-page .shooting-connect { margin-top: 16px; }
+ .shooting-page .shooting-keyboard { margin: 16px 0; }
+ .shooting-page .shooting-mobile-note { display: block; border-left: 2px solid var(--lime); padding: 8px 12px; margin-bottom: 16px; background: var(--panel); color: var(--soft); font-size: 13px; }
+ .shooting-page .shooting-stage { width: 400px; max-width: 100%; margin: auto; }
+ .shooting-page .shooting-rules { width: calc(100% - 32px); }
+}
+@media (prefers-reduced-motion: reduce) {
+ .shooting-page .shell-button { transition: none; }
+}
+/* Show canvas keyboard focus outside its scroll frame. */
+.shooting-page #p5Canvas:focus-within { outline: 3px solid var(--cyan); outline-offset: 4px; }

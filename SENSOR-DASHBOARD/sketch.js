@@ -112,18 +112,27 @@ function setupCallbacks(deviceIndex) {
     const device = devices[deviceIndex];
     const kind = slots[deviceIndex].kind;
     const sideOf = () => deviceToSideMapping[deviceIndex];
+    let measurementStarted = false;
 
     device.onEvent('onConnect', () => {
         updateConnectionStatus(deviceIndex, true);
     });
 
     // Device information has been read when notifications start.
-    device.onEvent('onStartNotify', () => setupDeviceMapping(deviceIndex));
+    device.onEvent('onStartNotify', () => {
+        setupDeviceMapping(deviceIndex);
+        // Multiple characteristics may start during one toolkit connection.
+        if (!measurementStarted) {
+            measurementStarted = true;
+            try { window.OrpheSite && OrpheSite.track('measure-start', { mode: kind }); } catch (_) {} // [site-kit]
+        }
+    });
     device.onEvent('onError', () => {
         if (!device.isConnected()) updateConnectionStatus(deviceIndex, false);
     });
 
     device.onEvent('onDisconnect', () => {
+        measurementStarted = false;
         document.getElementById(`switch_ble${deviceIndex}`).checked = false;
         updateConnectionStatus(deviceIndex, false);
         // マッピングをクリア
