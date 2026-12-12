@@ -815,6 +815,7 @@ function updateEnvironment() {
 function gameOver() {
     if (isGameOver) return;
     isGameOver = true;
+    try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-SHOOTING2', outcome: 'lose', metrics: { score }, mode: 'solo' }); } catch (_) {} // [site-kit]
     bgm.pause();
 
     // Show Game Over Screen

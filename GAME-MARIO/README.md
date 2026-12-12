@@ -38,13 +38,13 @@
 ## 起動方法
 
 1. ローカルサーバを起動します。
-2. ブラウザで `examples/GAME-MARIO/` を開きます。
+2. ブラウザで `GAME-MARIO/` を開きます。
 3. 画面上部のCoreToolkit UIからORPHE COREへ接続します。
 4. 接続が完了したら、画面下部のゲーム領域で操作を確認します。
 
 GitHub Pagesでも試せます。
 
-<https://orphe-oss.github.io/ORPHE-CORE.js/examples/GAME-MARIO/>
+<https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/GAME-MARIO/>
 
 ## 操作の考え方
 
@@ -70,3 +70,14 @@ GitHub Pagesでも試せます。
 ## 関連example
 
 - [`examples/GAME-BOXING/`](../GAME-BOXING/README.md) — Boxing Game
+
+## 画面の使い方 / Page guide
+
+- 「あそびかたを見る」で手順を確認できます。`?lang=en` で新しい案内を英語に切り替えます。
+- 接続するとカウントダウンが始まります。実機なしでは **START GAME** を押し、← → で移動、↑ でジャンプします。
+- センサー値・動きの調整・音量はゲーム画面の下で開けます。未接続でも 0 が表示されるため、接続と値の変化を確認してください。
+- ゲーム画面は900×540固定です。小さい画面では図だけ横にスクロールできますが、大きな画面でのプレイをおすすめします。
+- ゲームオーバー後は **REGAME** で再開します。ゴール後には再戦ボタンがないため、再読み込みと再接続が必要です。
+- ゲームオーバー・ゴール時に結果をこのブラウザへ記録します。
+
+Open **How to play** for instructions (`?lang=en` for English). Connecting starts a countdown. Without a device, press **START GAME** and use the arrow keys. Open the panel below the game to adjust motion thresholds and volume. The fixed 900 × 540 canvas scrolls horizontally on small displays; a larger display is recommended. **REGAME** restarts after game over; after a goal, reload and reconnect. Results are stored in this browser.

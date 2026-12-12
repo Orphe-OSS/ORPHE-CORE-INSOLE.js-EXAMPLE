@@ -25,8 +25,8 @@ Starting point for gesture detection using ORPHE data.
 ## 使うデータ
 
 - オイラー角 (euler)
-- 加速度 (acc, 正規化)
-- ジャイロ (gyro)
+- 換算済み加速度（converted_acc、G）
+- 換算済みジャイロ（converted_gyro、°/s）
 
 ## 必要なORPHE CORE数
 
@@ -47,3 +47,17 @@ Starting point for gesture detection using ORPHE data.
 ## 元データ
 
 このREADMEは `examples/catalog.json` の `gesture-demo` エントリから自動生成された最小スケルトンです。手動で詳細・スクリーンショット・遊び方を加筆してください。
+
+## 使い方 / How to use
+
+1. 対応ブラウザでページを開き、ORPHE CORE 1台を足に装着します。
+2. 「01 CORE をつなぎます」のスイッチで選びます。
+3. つま先・かかと・足踏みの動きを1つずつ試し、検出回数と表示を見比べます。
+4. 受信値と直近10件の履歴は「受信値・検出履歴を見る」で開けます。Sound ON/OFF で検出音を切り替えます。
+5. 終了するときは接続スイッチを切ります。ゲーム結果の記録はありません。
+
+`?lang=en` で新しい案内を英語に切り替えます。既存スクリプトが生成する検出名・状態・履歴の言語は元のままです。接続前の IDLE や 0 は測定結果ではありません。
+
+Wear one CORE on your foot, connect using switch 01, and try toe taps, heel taps and level-foot stomps. Open the sensor/history panel to inspect values and the ten most recent detections. Sound ON/OFF controls detection sounds. Disconnect to finish. `?lang=en` switches the new guidance to English; existing runtime labels retain their original language. This continuous tool does not record game results.
+
+実装の根拠は `gesture-detector.js` の `setupOrpheCallbacks` と `GestureDetector` です。検出には、傾きだけでなく加速度のピークが必要です。接続時のモードとレンジは `index.html` の `buildCoreToolkit` の指定を使います。

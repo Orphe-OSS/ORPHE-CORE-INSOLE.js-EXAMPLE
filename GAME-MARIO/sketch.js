@@ -776,6 +776,7 @@ function collectCoins() {
         bgmA.stop();
         victorySound.play();
         score += 500;
+        try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-MARIO', outcome: 'win', metrics: { score, durationS: clearTime }, mode: 'solo' }); } catch (_) {} // [site-kit]
         if (score > hiScore) {
           hiScore = score;
           localStorage.setItem("orphe_2d_action_hi", hiScore);
@@ -1174,6 +1175,7 @@ function gameOver() {
   bgmA.stop();
   damageSound.play();
   gamestage = 2;
+  try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-MARIO', outcome: 'lose', metrics: { score }, mode: 'solo' }); } catch (_) {} // [site-kit]
 }
 
 // カウントダウン関連

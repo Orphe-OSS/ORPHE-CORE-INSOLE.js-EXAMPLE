@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>ORPHE CORE 3D Shooting</title>
+    <title>3D Shooting Game — ORPHE CORE</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <link href="../assets/css/custom.css" rel="stylesheet">
@@ -170,41 +170,58 @@
         }
     </style>
 <script src="../assets/js/site-kit.js" data-page="GAME-SHOOTING2" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <script src="../assets/js/example-shell.js" data-example="GAME-SHOOTING2" data-layout="dock" defer></script>
+  <link rel="stylesheet" href="shell.css">
 </head>
 
-<body>
+<body class="shell-theme action-shooting">
+    <header class="flight-intro">
+      <a class="flight-back" href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/play/"><span data-shell-only="ja">← あそぶ</span><span data-shell-only="en" lang="en">← Play</span></a>
+      <div class="shell-eyebrow">ORPHE CORE · 01</div>
+      <h1><span data-shell-only="ja">3Dシューティングゲーム</span><span data-shell-only="en" lang="en">3D Shooting Game</span></h1>
+      <p><span data-shell-only="ja">CORE を傾けて移動し、強い動きでショットを撃ちます。</span><span data-shell-only="en" lang="en">Tilt your CORE to steer. A strong movement fires a shot.</span></p>
+      <button type="button" class="shell-button shell-primary flight-guide" data-shell-guide><span data-shell-only="ja">あそびかたを見る</span><span data-shell-only="en" lang="en">How to play</span> ↗</button>
+    </header>
     <div id="ui-container">
         <div id="score">SCORE: 0</div>
     </div>
-    <div id="toolkit_placeholder1"></div>
+    <section class="flight-connect" aria-label="ORPHE CORE">
+      <label class="connect-title" for="switch_ble0"><span data-shell-only="ja">01　CORE をつなぎます</span><span data-shell-only="en" lang="en">01　Connect your CORE</span></label>
+      <div id="toolkit_placeholder1"></div>
+      <p><span data-shell-only="ja">02　動かさずに接続し、傾けて操作します。</span><span data-shell-only="en" lang="en">02　Connect while still, then tilt to steer.</span></p>
+      <div class="shell-notices" data-shell-notices></div>
+    </section>
     <div id="ble-support-message">Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.</div>
     <div id="instructions">
-        <p>ORPHE CORE: Tilt to Move, Tap to Shoot, C to Calibrate | Keyboard: Arrows to Move, Space to Shoot</p>
+      <p><span data-shell-only="ja">自動で進みます。矢印キーで移動、Space で射撃、C で傾きの基準を戻します。</span><span data-shell-only="en" lang="en">Play starts automatically. Arrow keys steer, Space fires, and C resets neutral tilt.</span></p>
+      <p class="phone-note"><span data-shell-only="ja">プレイには大きな画面をおすすめします。画面タッチでの移動・射撃には対応していません。</span><span data-shell-only="en" lang="en">Use a larger screen to play. Touch controls for steering and firing are not available.</span></p>
     </div>
 
-    <button id="settings-toggle">⚙️ SETTINGS</button>
-    <div id="settings-panel">
+    <button id="settings-toggle"><span data-shell-only="ja">設定</span><span data-shell-only="en" lang="en">Settings</span></button>
+    <div id="settings-panel" role="region" aria-label="Settings">
         <div class="setting-group">
-            <label>GAME SPEED</label>
+            <label for="speed-slider"><span data-shell-only="ja">ゲーム速度</span><span data-shell-only="en" lang="en">Game speed</span></label>
             <input type="range" id="speed-slider" min="0.5" max="3.0" step="0.1" value="1.0">
             <span class="value-display" id="speed-val">1.0x</span>
         </div>
         <div class="setting-group">
-            <label>PLAYER SENSITIVITY</label>
+            <label for="sens-slider"><span data-shell-only="ja">傾きの感度</span><span data-shell-only="en" lang="en">Tilt sensitivity</span></label>
             <input type="range" id="sens-slider" min="0.5" max="2.0" step="0.1" value="1.0">
             <span class="value-display" id="sens-val">1.0x</span>
         </div>
         <div class="setting-group">
-            <label>SPAWN RATE</label>
+            <label for="spawn-slider"><span data-shell-only="ja">敵・障害物の出現頻度</span><span data-shell-only="en" lang="en">Enemy / obstacle frequency</span></label>
             <input type="range" id="spawn-slider" min="0.5" max="3.0" step="0.1" value="1.0">
             <span class="value-display" id="spawn-val">1.0x</span>
         </div>
     </div>
 
     <div id="game-over-screen">
-        <h1>GAME OVER</h1>
+        <h1><span data-shell-only="ja">ゲーム終了</span><span data-shell-only="en" lang="en">Game over</span></h1>
         <div id="final-score">SCORE: 0</div>
-        <button id="restart-btn">RESTART</button>
+        <button id="restart-btn"><span data-shell-only="ja">もう一度</span><span data-shell-only="en" lang="en">Restart</span></button>
     </div>
 
     <script>

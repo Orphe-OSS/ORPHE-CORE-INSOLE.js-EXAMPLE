@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "Gesture Demo",
+    "en": "Gesture Demo"
+  },
+  "summary": {
+    "ja": "足の動きを、つま先・かかと・足踏みの3種類に分けて表示します。",
+    "en": "Classify foot movements as toe taps, heel taps and stomps."
+  },
+  "placement": {
+    "ja": "足につける・1台",
+    "en": "On the foot · one CORE"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台。検出には実機が必要です。",
+      "en": "One ORPHE CORE. A real device is required for detection."
+    }
+  ],
+  "wear": {
+    "icon": "shoe",
+    "title": {
+      "ja": "足の動きを測ります",
+      "en": "Measure foot motion"
+    },
+    "text": {
+      "ja": "CORE を足に装着します。このページは衝撃時の前後の傾きで動きを分けます。",
+      "en": "Wear the CORE on your foot. This page classifies motion using pitch at the acceleration peak."
+    }
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01 のスイッチで接続します",
+        "en": "Connect with switch 01"
+      },
+      "text": {
+        "ja": "選択画面で使う CORE を選びます。接続前の IDLE と 0 は測定結果ではありません。",
+        "en": "Choose your CORE in the chooser. IDLE and zero before connection are not measurements."
+      }
+    },
+    {
+      "title": {
+        "ja": "3つの動きを試します",
+        "en": "Try the three movements"
+      },
+      "text": {
+        "ja": "つま先を動かす、かかとを動かす、足を水平にして踏む、を1つずつ試します。",
+        "en": "Try a toe tap, a heel tap and a level-foot stomp, one at a time."
+      }
+    },
+    {
+      "title": {
+        "ja": "表示と履歴を見比べます",
+        "en": "Compare the display and history"
+      },
+      "text": {
+        "ja": "検出回数が増えたら、「受信値・検出履歴を見る」で記録を確認できます。終わるときは接続スイッチを切ります。",
+        "en": "When the detection count rises, open the sensor values and history panel. Switch off the connection to finish."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "音の切替",
+        "en": "Sound"
+      },
+      "text": {
+        "ja": "Sound ON を押すと Sound OFF に変わり、検出音が止まります。もう一度押すと戻ります。",
+        "en": "Press Sound ON to switch to Sound OFF and mute detection sounds; press again to restore them."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "受信回数 / 秒",
+        "en": "Updates / second"
+      },
+      "text": {
+        "ja": "換算済み加速度のコールバックを1秒あたりで数えた値です。センサーの仕様値ではありません。",
+        "en": "Counts converted-acceleration callbacks per second. This is not a hardware specification."
+      }
+    },
+    {
+      "title": {
+        "ja": "検出回数",
+        "en": "Detection count"
+      },
+      "text": {
+        "ja": "このページで検出した動きの回数です。履歴は直近10件を表示します。",
+        "en": "The number of gestures detected in this page. History shows the ten most recent detections."
+      }
+    },
+    {
+      "title": {
+        "ja": "傾きの区分",
+        "en": "Tilt zone"
+      },
+      "text": {
+        "ja": "TOE はつま先側、HEEL はかかと側、FLAT は中間の区分です。検出には加速度のピークも必要です。",
+        "en": "TOE, HEEL and FLAT are angle zones. Detection also requires an acceleration peak."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "Tab で接続・音・ガイドへ移動できます。足の動きを代わりに入力するキー操作はありません。",
+    "en": "Use Tab for connection, sound and guidance. There is no keyboard substitute for foot motion."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "接続できません",
+        "en": "Cannot connect"
+      },
+      "text": {
+        "ja": "対応ブラウザと CORE の電源を確かめます。選択を取り消した場合はスイッチから選び直します。",
+        "en": "Check the supported browser and CORE power. If cancelled, choose again with the switch."
+      }
+    },
+    {
+      "title": {
+        "ja": "検出されません",
+        "en": "No detection"
+      },
+      "text": {
+        "ja": "受信回数と加速度の値が変わるかを確認します。傾けるだけでは検出されません。",
+        "en": "Check that received updates and acceleration change. Tilting alone does not trigger detection."
+      }
+    },
+    {
+      "title": {
+        "ja": "違う動きとして表示されます",
+        "en": "Unexpected classification"
+      },
+      "text": {
+        "ja": "このサンプルは衝撃時の傾きで分類します。装着状態と受信した角度を見比べてください。",
+        "en": "This example classifies pitch at impact. Compare placement with the received angle."
+      }
+    }
+  ],
+  "sources": [
+    "index.html: CoreToolkit mode and range",
+    "gesture-detector.js: THRESHOLDS, GestureDetector, setupOrpheCallbacks, updateDataRate, addToHistory",
+    "README.md: necessary device count",
+    "../catalog.json: gesture-demo"
+  ]
+}

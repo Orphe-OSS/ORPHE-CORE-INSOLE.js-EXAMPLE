@@ -17,6 +17,22 @@ motion. Tilt moves the player, and a strong motion fires missiles.
 |---|---|---|---|
 | （未確認） | | | |
 
+## あそびかた
+
+- ページを開くとゲームが始まります。待機画面や開始ボタンはありません。
+- 01 の接続スイッチから ORPHE CORE を選びます。左右に傾けると移動し、振ると弾を発射します。
+- 実機なしでも ←・→ で移動、M で発射できます。
+- 敵にぶつかると終了です。Space キーで再開します。この例には得点表示はありません。
+- 再開には Space キーが必要なため、パソコンで遊んでください。ガイドを開いてもゲームは止まりません。
+
+The game begins on page load; there is no Start button. Use CORE tilt and acceleration, or the existing arrow-key and M controls. A collision ends play. Space restarts. There is no score display. Use a computer keyboard to restart; opening the guide does not pause play.
+
+接続には HTTPS / localhost と、パソコン・Android の Chrome / Edge または iOS の Bluefy が必要です。接続できないブラウザでもキーボードで遊べます。
+
+Bluetooth requires HTTPS / localhost and Chrome / Edge on desktop or Android, or Bluefy on iOS. Keyboard play remains available without Bluetooth.
+
+出典: `index.html` の接続モード、`sketch.js` の入力・終了・再開処理。`guide.json` に画面用の案内をまとめています。
+
 ## What this example shows
 
 - Use ORPHE CORE as a game controller.

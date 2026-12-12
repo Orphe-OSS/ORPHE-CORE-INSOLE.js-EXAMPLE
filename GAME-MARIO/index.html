@@ -1,18 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="ja">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
-    <title>ORPHE CORE 2D ACTION!</title>
+    <title>2D Action Game — ORPHE CORE</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
     <link rel="stylesheet" href="styles.css">
 <script src="../assets/js/site-kit.js" data-page="GAME-MARIO" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <script src="../assets/js/example-shell.js" data-example="GAME-MARIO" data-layout="stack" defer></script>
+  <link rel="stylesheet" href="shell.css">
 </head>
-<body> <img id = "rogo"  src="rogo.png" widht="500px" height="25px">
+<body class="shell-theme action-platform">
+<div class="action-page" role="main">
+<header class="action-heading"><div class="shell-eyebrow">ORPHE CORE · 01</div> <img id = "rogo"  src="rogo.png" widht="500px" height="25px">
 
-      <h1>ORPHE CORE 2D ACTION!</h1>
+      <h1><span data-shell-only="ja">2Dアクションゲーム</span><span data-shell-only="en" lang="en">2D Action Game</span></h1><p><span data-shell-only="ja">足の傾きと動きで、前進・ジャンプ・後退を操作します。</span><span data-shell-only="en" lang="en">Tilt and move your foot to go forward, jump and step back.</span></p></header><p class="action-mobile-note"><span data-shell-only="ja">大きな画面で遊んでください。ゲーム画面は横にスクロールできます。タッチでの移動・ジャンプには対応していません。</span><span data-shell-only="en" lang="en">Play on a larger screen. The game can scroll sideways; touch movement and jumping are not available.</span></p>
+<div class="action-stage"><aside class="action-sidebar">
+<section class="action-connect"><label for="switch_ble0"><span data-shell-only="ja">01　CORE をつなぎます</span><span data-shell-only="en" lang="en">01　Connect your CORE</span></label>
       
       <div id="toolkit_placeholder1" class="my-4"></div>
       <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
@@ -20,20 +29,31 @@
       </div>
 
   
-  <div id="p5Canvas"  ></div> <!-- p5.jsのキャンバスがここに挿入されます -->
+  <div class="shell-notices" data-shell-notices></div>
+  <p><span data-shell-only="ja">足に CORE を装着します。接続するとカウントダウンが始まります。</span><span data-shell-only="en" lang="en">Wear the CORE on your foot. Connecting starts the countdown.</span></p>
+</section>
+<section class="action-next"><h2><span data-shell-only="ja">02　足を動かします</span><span data-shell-only="en" lang="en">02　Move your foot</span></h2><p><span data-shell-only="ja">前傾＋動きで前進。後傾＋動きでジャンプ。大きく後傾すると後退します。</span><span data-shell-only="en" lang="en">Lean forward and move to advance; lean back and move to jump. Hold a deeper backward tilt to retreat.</span></p></section>
+<button type="button" class="shell-button" data-shell-guide><span data-shell-only="ja">あそびかたを見る</span><span data-shell-only="en" lang="en">How to play</span> ↗</button>
+<p class="action-keyboard"><span data-shell-only="ja">実機なし：START GAME を押し、← → で移動、↑ でジャンプします。</span><span data-shell-only="en" lang="en">Without a device: press START GAME, then use ← → to move and ↑ to jump.</span></p>
+</aside><section class="action-game">
+
+<div class="shell-canvas-frame shell-canvas-start action-frame" role="region" tabindex="0" aria-label="Game canvas"><div id="p5Canvas"  ></div></div></section></div> <!-- p5.jsのキャンバスがここに挿入されます -->
 
 
-  <p id="setumei">ORPHE COREを使った2Dアクションゲームです。</p>
-    <p id ="en"> This is a 2D action game using ORPHE CORE. </p> 
+<details class="shell-details action-legacy"><summary><span data-shell-only="ja">ゲームについて</span><span data-shell-only="en" lang="en">About the game</span></summary>
+  <p data-shell-only="ja" id="setumei">ORPHE COREを使った2Dアクションゲームです。</p>
+    <p data-shell-only="en" lang="en" id="en"> This is a 2D action game using ORPHE CORE. </p>
   
   
-    <p id="setumei">ORPHE COREを足に装着し、前傾+振動で前進、後傾+振動でジャンプ、大きく後傾で後退！敵を倒してゴールを目指そう！</p>
-    <p id ="en"> Attach one ORPHE CORE to your foot. Lean forward + shake to move forward, lean back + shake to jump, keep leaning back to move backward! Defeat enemies and reach the goal!</p>
+    <p data-shell-only="ja" id="setumei">ORPHE COREを足に装着し、前傾+振動で前進、後傾+振動でジャンプ、大きく後傾で後退！敵を倒してゴールを目指そう！</p>
+    <p data-shell-only="en" lang="en" id="en"> Attach one ORPHE CORE to your foot. Lean forward + shake to move forward, lean back + shake to jump, keep leaning back to move backward! Defeat enemies and reach the goal!</p>
   
+</details>
   <!-- ゲーム設定用のコントロールパネル -->
+  <details class="shell-details action-settings"><summary><span data-shell-only="ja">センサー値・動きの調整・音量</span><span data-shell-only="en" lang="en">Sensor values, motion settings and volume</span></summary><p class="action-settings-note"><span data-shell-only="ja">未接続でも 0 が表示されます。接続と値の変化を確認してください。Pitch は前後の傾き（rad）、Accel は加速度の大きさです。設定は反応する境目を変えます。</span><span data-shell-only="en" lang="en">Zero may appear before connection. Check connection and changing values. Pitch is the forward/backward angle (rad); Accel is acceleration magnitude. Settings change the trigger thresholds.</span></p>
   <div id="config-panel" style="margin: 20px auto; padding: 20px; background-color: #353434; border-radius: 10px; max-width: 800px;">
     
-    <h3 style="text-align: center; margin-bottom: 20px;">📊 センサー値モニター / Sensor Monitor</h3>
+    <h3 style="text-align: center; margin-bottom: 20px;"><span data-shell-only="ja">センサー値モニター</span><span data-shell-only="en" lang="en">Sensor Monitor</span></h3>
     
     <div style="display: flex; gap: 20px; margin-bottom: 15px;">
       <!-- ORPHE CORE -->
@@ -60,7 +80,7 @@
       
       <!-- 2台対応に戻す場合の予備表示 -->
       <div style="display: none; flex: 1; padding: 10px; background-color: #444; border-radius: 5px;">
-        <h5 style="color: #4CAF50; margin: 0 0 10px 0;">右足 / Right (Device 1)</h5>
+        <h5 style="color: #4CAF50; margin: 0 0 10px 0;"><span data-shell-only="ja">右足</span><span data-shell-only="en" lang="en">Right (Device 1)</span></h5>
         <div style="margin: 5px 0;">
           <span style="color: #aaa; display: inline-block; width: 80px;">Pitch:</span>
           <span id="pitch1" style="color: #fff; font-family: monospace;">--</span>
@@ -82,7 +102,7 @@
     </div>
     
     <div style="padding: 10px; background-color: #444; border-radius: 5px; text-align: center;">
-      <p style="margin: 5px 0; color: #aaa; font-size: 14px;">📈 入力値 / Input</p>
+      <p style="margin: 5px 0; color: #aaa; font-size: 14px;"><span data-shell-only="ja">入力値</span><span data-shell-only="en" lang="en">Input</span></p>
       <div style="display: flex; justify-content: center; gap: 30px;">
         <div>
           <span style="color: #aaa;">Pitch:</span>
@@ -99,68 +119,69 @@
     
     <hr style="margin: 20px 0; border-color: #555;">
     
-    <h3 style="text-align: center; margin-bottom: 20px;">⚙️ センサー設定 / Sensor Settings</h3>
+    <h3 style="text-align: center; margin-bottom: 20px;"><span data-shell-only="ja">センサー設定</span><span data-shell-only="en" lang="en">Sensor Settings</span></h3>
     
-    <h4 style="margin-bottom: 15px;">🏃 前進設定 / Forward Movement</h4>
+    <h4 style="margin-bottom: 15px;"><span data-shell-only="ja">前進設定</span><span data-shell-only="en" lang="en">Forward Movement</span></h4>
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="forwardPitchThreshold" style="display: inline-block; width: 300px;">前進PITCH閾値 / Forward Pitch Threshold (rad):</label>
+      <label for="forwardPitchThreshold" style="display: inline-block; width: 300px;"><span data-shell-only="ja">前進PITCH閾値</span><span data-shell-only="en" lang="en">Forward Pitch Threshold (rad):</span></label>
       <input type="range" id="forwardPitchThreshold" min="-0.5" max="0.5" value="0.0" step="0.05" style="width: 250px;">
       <span id="forwardPitchThresholdValue" style="margin-left: 10px;">0.00</span>
     </div>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="forwardAccelThreshold" style="display: inline-block; width: 300px;">前進加速度閾値 / Forward Accel Threshold:</label>
+      <label for="forwardAccelThreshold" style="display: inline-block; width: 300px;"><span data-shell-only="ja">前進加速度閾値</span><span data-shell-only="en" lang="en">Forward Accel Threshold:</span></label>
       <input type="range" id="forwardAccelThreshold" min="0.1" max="1.0" value="0.2" step="0.05" style="width: 250px;">
       <span id="forwardAccelThresholdValue" style="margin-left: 10px;">0.20</span>
     </div>
     
-    <h4 style="margin-bottom: 15px;">⬆️ ジャンプ設定 / Jump Settings</h4>
+    <h4 style="margin-bottom: 15px;"><span data-shell-only="ja">ジャンプ設定</span><span data-shell-only="en" lang="en">Jump Settings</span></h4>
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="jumpPitchThreshold" style="display: inline-block; width: 300px;">ジャンプPITCH閾値 / Jump Pitch Threshold (rad):</label>
+      <label for="jumpPitchThreshold" style="display: inline-block; width: 300px;"><span data-shell-only="ja">ジャンプPITCH閾値</span><span data-shell-only="en" lang="en">Jump Pitch Threshold (rad):</span></label>
       <input type="range" id="jumpPitchThreshold" min="-1.0" max="0.0" value="0.0" step="0.05" style="width: 250px;">
       <span id="jumpPitchThresholdValue" style="margin-left: 10px;">0.00</span>
     </div>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="jumpAccelThreshold" style="display: inline-block; width: 300px;">ジャンプ加速度閾値 / Jump Accel Threshold:</label>
+      <label for="jumpAccelThreshold" style="display: inline-block; width: 300px;"><span data-shell-only="ja">ジャンプ加速度閾値</span><span data-shell-only="en" lang="en">Jump Accel Threshold:</span></label>
       <input type="range" id="jumpAccelThreshold" min="0.1" max="2.0" value="0.5" step="0.05" style="width: 250px;">
       <span id="jumpAccelThresholdValue" style="margin-left: 10px;">0.50</span>
     </div>
     
-    <h4 style="margin-bottom: 15px;">⬅️ 後退設定 / Backward Movement</h4>
+    <h4 style="margin-bottom: 15px;"><span data-shell-only="ja">後退設定</span><span data-shell-only="en" lang="en">Backward Movement</span></h4>
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="backwardPitchThreshold" style="display: inline-block; width: 300px;">後退PITCH閾値 / Backward Pitch Threshold (rad):</label>
+      <label for="backwardPitchThreshold" style="display: inline-block; width: 300px;"><span data-shell-only="ja">後退PITCH閾値</span><span data-shell-only="en" lang="en">Backward Pitch Threshold (rad):</span></label>
       <input type="range" id="backwardPitchThreshold" min="-1.5" max="-0.3" value="-0.8" step="0.05" style="width: 250px;">
       <span id="backwardPitchThresholdValue" style="margin-left: 10px;">-0.80</span>
     </div>
     
     <hr style="margin: 20px 0; border-color: #555;">
     
-    <h4 style="margin-bottom: 15px;">🔊 音量設定 / Volume Settings</h4>
+    <h4 style="margin-bottom: 15px;"><span data-shell-only="ja">音量設定</span><span data-shell-only="en" lang="en">Volume Settings</span></h4>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="bgmVolume" style="display: inline-block; width: 250px;">BGM音量 / BGM Volume:</label>
+      <label for="bgmVolume" style="display: inline-block; width: 250px;"><span data-shell-only="ja">BGM音量</span><span data-shell-only="en" lang="en">BGM Volume:</span></label>
       <input type="range" id="bgmVolume" min="0" max="100" value="20" step="5" style="width: 300px;">
       <span id="bgmVolumeValue" style="margin-left: 10px;">20%</span>
     </div>
     
     <div class="config-item" style="margin-bottom: 15px;">
-      <label for="sfxVolume" style="display: inline-block; width: 250px;">効果音音量 / SFX Volume:</label>
+      <label for="sfxVolume" style="display: inline-block; width: 250px;"><span data-shell-only="ja">効果音音量</span><span data-shell-only="en" lang="en">SFX Volume:</span></label>
       <input type="range" id="sfxVolume" min="0" max="100" value="20" step="5" style="width: 300px;">
       <span id="sfxVolumeValue" style="margin-left: 10px;">20%</span>
     </div>
     
     <div class="config-item" style="margin-bottom: 15px; padding: 10px; background-color: #444; border-radius: 5px;">
-      <p style="margin: 5px 0; color: #fff;">🎮 操作方法 / Controls:</p>
-      <p style="margin: 5px 0; color: #ccc;">• 前傾（PITCH≥0.0）＋ 足を振る（加速度>0.2） → 前進</p>
-      <p style="margin: 5px 0; color: #ccc;">• 後傾（PITCH≤-0.4）＋ 足を振る（加速度>0.5） → ジャンプ</p>
-      <p style="margin: 5px 0; color: #ccc;">• 大きく後傾（PITCH≤-0.8）を維持 → 後退</p>
-      <p style="margin: 5px 0; color: #aaa; font-size: 14px;">• Lean forward + Shake → Move forward</p>
-      <p style="margin: 5px 0; color: #aaa; font-size: 14px;">• Lean back + Shake → Jump</p>
-      <p style="margin: 5px 0; color: #aaa; font-size: 14px;">• Keep leaning back → Move backward</p>
+      <p style="margin: 5px 0; color: #fff;"><span data-shell-only="ja">操作方法</span><span data-shell-only="en" lang="en">Controls:</span></p>
+      <p data-shell-only="ja" style="margin: 5px 0; color: #ccc;">• 前傾（PITCH≥0.0）＋ 足を振る（加速度>0.2） → 前進</p>
+      <p data-shell-only="ja" style="margin: 5px 0; color: #ccc;">• 後傾（PITCH≤設定値）＋ 足を振る（加速度>0.5） → ジャンプ</p>
+      <p data-shell-only="ja" style="margin: 5px 0; color: #ccc;">• 大きく後傾（PITCH≤-0.8）を維持 → 後退</p>
+      <p data-shell-only="en" lang="en" style="margin: 5px 0; color: #aaa; font-size: 14px;">• Lean forward + Shake → Move forward</p>
+      <p data-shell-only="en" lang="en" style="margin: 5px 0; color: #aaa; font-size: 14px;">• Lean back + Shake → Jump</p>
+      <p data-shell-only="en" lang="en" style="margin: 5px 0; color: #aaa; font-size: 14px;">• Keep leaning back → Move backward</p>
     </div>
   </div>
   
+  </details></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.1/p5.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/addons/p5.sound.min.js"></script>
 
