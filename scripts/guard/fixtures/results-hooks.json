@@ -1,0 +1,292 @@
+[
+  {
+    "file": "device-test/device-test.js",
+    "line": 219,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { count: tests.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "device-test/device-test.js",
+    "line": 238,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-done', { count: tests.length, failed }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "lab-recorder/app.js",
+    "line": 813,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { count: active.length, mode: \"fifo\" }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "lab-recorder/app.js",
+    "line": 1289,
+    "code": "try { window.OrpheSite && kind === 'csv' && OrpheSite.track('export-csv', {}); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "lab-recorder/app.js",
+    "line": 1302,
+    "code": "try { window.OrpheSite && OrpheSite.track('record-saved', { count: state.trials.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "quaternion-validation/app.js",
+    "line": 376,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: activeRun.type, count: ids.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "quaternion-validation/app.js",
+    "line": 495,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-done', { mode: run.type, count: run.deviceIds.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "fifo-vs-realtime/app.js",
+    "line": 217,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-done', { mode: r.mode, count: grandTotal }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "fifo-vs-realtime/app.js",
+    "line": 285,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'normal', count: ids.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "fifo-vs-realtime/app.js",
+    "line": 306,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'fifo', count: activeIds.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "FOOT-ANGLE/sketch.js",
+    "line": 290,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'core' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "balance-tuner/balance-tuner.js",
+    "line": 766,
+    "code": "try { window.OrpheSite && appState.audioEnabled && OrpheSite.track('audio-start', { mode: appState.audioMode }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "fifo-guide/app.js",
+    "line": 393,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: \"fifo\", count: active.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "fifo-guide/app.js",
+    "line": 466,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-done', { count: finalized }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-JUMP/main.js",
+    "line": 392,
+    "code": "try { window.OrpheSite && comp && !comp.final && OrpheSite.result({ game: 'GAME-SUPER-JUMP', outcome: 'quit', metrics: {}, mode: comp.event }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-JUMP/main.js",
+    "line": 745,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-JUMP', outcome: comp.final.best == null ? 'lose' : 'finish', metrics: comp.final.best == null ? {} : { distanceM: comp.final.best, rank: comp.final.place }, mode: comp.event }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "step-analysis/app.js",
+    "line": 697,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'demo' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "step-analysis/app.js",
+    "line": 765,
+    "code": "try { window.OrpheSite && OrpheSite.track('export-csv', { count: state.allRows.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "SENSOR-DASHBOARD/sketch.js",
+    "line": 214,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: kind }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "data-modes/app.js",
+    "line": 672,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: preset.id, count: activeIds.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "data-modes/app.js",
+    "line": 736,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-done', { mode: run.presetId, count: results.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "calibrated-pressure/sketch.js",
+    "line": 129,
+    "code": "try { window.OrpheSite && OrpheSite.track('calibration-read', { mode: 'insole' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "balance-sway/balance-sway.js",
+    "line": 1018,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: appState.runningDemo ? 'demo' : 'live' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "balance-sway/balance-sway.js",
+    "line": 1023,
+    "code": "try { window.OrpheSite && appState.trial.active && OrpheSite.track('measure-done', { count: appState.trialSamples.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "balance-sway/balance-sway.js",
+    "line": 1085,
+    "code": "try { window.OrpheSite && OrpheSite.track('export-csv', { count: rows.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "gait-report/app.js",
+    "line": 248,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: state.sessionSource }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "gait-report/app.js",
+    "line": 256,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-done', { mode: state.sessionSource }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "gait-report/app.js",
+    "line": 300,
+    "code": "try { window.OrpheSite && OrpheSite.track('export-csv', {}); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-HURDLE/main.js",
+    "line": 591,
+    "code": "try { window.OrpheSite && state === 'running' && OrpheSite.result({ game: 'GAME-SUPER-HURDLE', outcome: 'quit', metrics: {}, mode }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-HURDLE/main.js",
+    "line": 1007,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-HURDLE', outcome: mode === 'vs' && (P[0].dnf || P[1].dnf) ? 'timeout' : 'finish', metrics: mode === 'vs' ? { p1Hits: P[0].hits, p2Hits: P[1].hits, ...(P[0].dnf ? {} : { p1TimeS: P[0].runTime, p1Rank: P[0].place }), ...(P[1].dnf ? {} : { p2TimeS: P[1].runTime, p2Rank: P[1].place }) } : { timeS: P[0].runTime, hits: P[0].hits, rank: P[0].place }, mode }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "TERMINAL/index.js",
+    "line": 87,
+    "code": "try { window.OrpheSite && OrpheSite.track('export-csv', { count: fileBuffer.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "hula-motion-sonifier/app.js",
+    "line": 1892,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', {}); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "hula-motion-sonifier/app.js",
+    "line": 1901,
+    "code": "try { window.OrpheSite && recorder.isRecording && OrpheSite.track('measure-done', { count: recorder.samples.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "hula-motion-sonifier/app.js",
+    "line": 2395,
+    "code": "try { window.OrpheSite && OrpheSite.track('audio-start', {}); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "insole-core-combo/app.js",
+    "line": 328,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'fifo-core' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "insole-core-combo/app.js",
+    "line": 349,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-done', { mode: 'fifo-core' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-ADVENTURE/main.js",
+    "line": 440,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-ADVENTURE', outcome: 'lose', metrics: { distanceM: farthest, combo: p.bestCombo }, mode: gameMode }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-ADVENTURE/main.js",
+    "line": 495,
+    "code": "try { window.OrpheSite && mode === 'play' && !sim.p.finished && !sim.p.over && OrpheSite.result({ game: 'GAME-SUPER-ADVENTURE', outcome: 'quit', metrics: {}, mode: gameMode }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-ADVENTURE/main.js",
+    "line": 538,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-ADVENTURE', outcome: 'finish', metrics: { score: sim.p.score, timeS: sim.p.time, combo: sim.p.bestCombo }, mode: gameMode }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-START/main.js",
+    "line": 116,
+    "code": "try { window.OrpheSite && state === 'call' && OrpheSite.result({ game: 'GAME-SUPER-START', outcome: 'quit', metrics: {} }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-START/main.js",
+    "line": 272,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-START', outcome: 'finish', metrics: { reactionMs: ms }, mode: keyAt != null ? 'keyboard' : 'core' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-START/main.js",
+    "line": 292,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-START', outcome: result.type === 'false-start' ? 'lose' : 'timeout', metrics: result.ms == null ? {} : { reactionMs: result.ms }, mode: keyAt != null ? 'keyboard' : attempt.debug.sensorLive ? 'core' : 'keyboard' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-RELAY/main.js",
+    "line": 395,
+    "code": "try { window.OrpheSite && (state === 'race' || state === 'call' || state === 'recall') && OrpheSite.result({ game: 'GAME-SUPER-RELAY', outcome: 'quit', metrics: {}, mode: tuning.rule }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-RELAY/main.js",
+    "line": 612,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-RELAY', outcome: 'lose', metrics: {}, mode: tuning.rule }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-RELAY/main.js",
+    "line": 621,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-RELAY', outcome: 'finish', metrics: { timeS: race.time, rank: finalPlace, drops: race.drops, penaltyS: race.penalty }, mode: tuning.rule }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-PINGPONG/main.js",
+    "line": 234,
+    "code": "try { window.OrpheSite && (phase === 'play' || (phase === 'calib' && calibState?.returnTo === 'play')) && OrpheSite.result({ game: 'GAME-SUPER-PINGPONG', outcome: 'quit', metrics: {}, mode: settings.mode }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "GAME-SUPER-PINGPONG/main.js",
+    "line": 518,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-PINGPONG', outcome: coop ? (winner === 'both' ? 'win' : 'lose') : settings.mode === 'solo' ? (winner === 0 ? 'win' : 'lose') : 'finish', metrics: { p1Score: ev.score[0], p2Score: ev.score[1], rally: ev.bestRally, hits: ev.totalHits }, mode: settings.mode }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "exhibition/app.js",
+    "line": 550,
+    "code": "try { window.OrpheSite && OrpheSite.track('mode-change', { mode: swapPitchRoll ? 'swapped' : 'default' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "UDON/game.js",
+    "line": 847,
+    "code": "try { window.OrpheSite && run && !run.done && state.screen === 'play' && OrpheSite.result({ game: 'UDON', outcome: 'quit', metrics: { steps: run.count, combo: run.maxCombo, timeS: run.clock / 1000 }, mode: state.mode === 'demo' ? 'demo' : state.device }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "UDON/game.js",
+    "line": 951,
+    "code": "try { window.OrpheSite && OrpheSite.result({ game: 'UDON', outcome: run.points >= run.target - 1e-9 ? 'finish' : 'quit', metrics: { steps: run.count, combo: run.maxCombo, timeS: run.clock / 1000 }, mode: state.mode === 'demo' ? 'demo' : state.device }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "showcase/app.js",
+    "line": 633,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'realtime' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "showcase/app.js",
+    "line": 707,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'fifo', count: fifoActiveIds.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "showcase/app.js",
+    "line": 845,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'step-analysis', count: gaitActiveIds.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "music-shoe/app.js",
+    "line": 871,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'loop' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "music-shoe/app.js",
+    "line": 878,
+    "code": "try { window.OrpheSite && OrpheSite.track('record-saved', { count: this.events.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "music-shoe/lab.js",
+    "line": 100,
+    "code": "try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'lab' }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "music-shoe/lab.js",
+    "line": 128,
+    "code": "try { window.OrpheSite && OrpheSite.track('record-saved', { count: state.takes.length }); } catch (_) {} // [site-kit]"
+  },
+  {
+    "file": "music-shoe/lab.js",
+    "line": 165,
+    "code": "try { window.OrpheSite && OrpheSite.track('export-csv', { count: rows.length }); } catch (_) {} // [site-kit]"
+  }
+]

@@ -1,0 +1,32 @@
+{
+  "tags": [
+    {
+      "id": "shell-script",
+      "tag": "script",
+      "required": { "src": "../assets/js/example-shell.js", "defer": "" },
+      "dataAttributes": true,
+      "comment": "Deferred shell infrastructure uses its own OrpheShell global and shell DOM; it must not alter globals or DOM contracts used by examples. The shared implementation is reviewed separately; network loads are still checked."
+    },
+    {
+      "id": "shell-style",
+      "tag": "link",
+      "required": { "rel": "stylesheet", "href": "../assets/css/example-shell.css" },
+      "comment": "Presentation CSS adds no executable globals or parser-time DOM changes. Existing DOM contracts and resource loads remain guarded."
+    },
+    {
+      "id": "site-kit",
+      "tag": "script",
+      "required": { "src": "../assets/js/site-kit.js", "defer": "" },
+      "dataAttributes": true,
+      "replaces": { "src": "../assets/js/site-analytics.js" },
+      "comment": "Deferred kit infrastructure owns OrpheSite, not example globals. Its apply step may replace exactly the legacy analytics tag in place. The kit implementation is reviewed separately and must preserve example DOM contracts."
+    },
+    {
+      "id": "example-style",
+      "tag": "link",
+      "required": { "rel": "stylesheet" },
+      "localCSSAttribute": "href",
+      "comment": "A relative CSS path inside the example is presentation only: no globals or parser-time DOM mutation. CSS loads are still checked. Existing stylesheets retain their ordering contract."
+    }
+  ]
+}
