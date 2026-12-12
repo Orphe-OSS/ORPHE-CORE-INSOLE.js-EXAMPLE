@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "example": "SENSOR-CALIBRATION",
+    "file": "SENSOR-CALIBRATION/index.html",
+    "reason": "recorder.js:567 の動的セレクタ [data-gesture=\"${gesture}\"] は属性だけで要素を引く。data-gesture を持つ 18 個のボタンは base と head でタグ・属性・順序が完全一致（照合済み）。構造の変更は折りたたみ（details）とカード枠の追加だけで、ボタン自体と id は保持。",
+    "hash-of-diff": "ffd74a5c3b7eca197f0a204928fa8f26a604aec7c5d2bca472ed98bda73c8a8a"
+  }
+]
