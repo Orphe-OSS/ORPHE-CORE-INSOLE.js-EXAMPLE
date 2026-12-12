@@ -1,0 +1,19 @@
+/* Preserve the original container width so chart buffers retain their dimensions. */
+.visualize-page .visualize-brand { display: none; }
+.visualize-page .shell-intro { text-align: left; padding: 16px 0 24px; margin: 0; border: 0; }
+.visualize-page .shell-intro h1 { margin-bottom: 12px; }
+.visualize-page .shell-notices { margin-bottom: 24px; }
+.visualize-page .visualize-lead { color: var(--soft); max-width: 70ch; }
+.visualize-page .visualize-slot { border-top: 1px solid var(--line); padding: 16px 0; }
+.visualize-page .visualize-slot label { display: block; min-height: 44px; font-weight: 700; }
+.visualize-page .device-slot-kind { min-height: 44px; width: 100%; max-width: none; }
+.visualize-page .device-slot-toolkit { min-height: 44px; padding: 8px 0; }
+.visualize-page .visualize-chart { margin: 0 0 20px; }
+.visualize-page .visualize-chart:has(> canvas[hidden]) { display: none; }
+.visualize-page .visualize-chart figcaption { padding: 10px 14px; font-size: 14px; line-height: 1.6; }
+/* Keep the original plot background: changing it to white would hide the white series. */
+.visualize-page .visualize-chart canvas { background: #212529; }
+.visualize-page .visualize-reading { border-top: 1px solid var(--line); padding: 20px 0; margin: 24px 0; }
+.visualize-page .visualize-reading p { color: var(--soft); }
+.visualize-page footer { color: var(--mute); }
+.visualize-page select:focus-visible, .visualize-page input:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }

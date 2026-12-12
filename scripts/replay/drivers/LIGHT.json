@@ -22,7 +22,7 @@
       "waitFor": "typeof bles !== \"undefined\""
     },
     {
-      "click": "input[type=checkbox][value=\"0\"]"
+      "click": "#switch_ble0"
     },
     {
       "advance": 1000
@@ -52,5 +52,22 @@
   "screenshots": [
     0,
     2000
+  ],
+  "setupBase": [
+    {
+      "waitFor": "typeof bles !== \"undefined\""
+    },
+    {
+      "click": "input[type=checkbox][value=\"0\"]"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "label[for=btnradio3]"
+    },
+    {
+      "advance": 100
+    }
   ]
 }

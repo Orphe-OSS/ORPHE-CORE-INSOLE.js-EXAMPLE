@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 
 <head>
   <meta charset="utf-8">
@@ -10,6 +10,10 @@
   <link href="../assets/css/orphe_custom.css" rel="stylesheet">
   <link href="./style.css" rel="stylesheet">
   <link rel="stylesheet" href="./bootstrap-icons.css">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="icon" href="data:,">
+  <script src="../assets/js/example-shell.js" data-example="POSE" data-layout="stack" defer></script>
 
   <script src="./camera_utils.js" crossorigin="anonymous"></script>
   <script src="./control_utils.js" crossorigin="anonymous"></script>
@@ -20,82 +24,61 @@
 <script src="../assets/js/site-kit.js" data-page="POSE" defer></script>
 </head>
 
-<body class="text-black">
+<body class="text-black shell-theme shell-compact">
 
   <div class="container">
-    <nav class="navbar navbar-brand bg-light">
+    <header class="shell-intro pose-intro">
+      <div>
+        <p class="shell-eyebrow">POSE · CAMERA + SENSORS</p>
+        <h1><span data-shell-only="ja">カメラと CORE の動きを見る</span><span data-shell-only="en" lang="en">See camera pose and CORE motion</span></h1>
+        <p data-shell-only="ja">体の骨格と、足元の歩容指標を並べて見ます。カメラと、最大2台の ORPHE CORE を使います。</p>
+        <p data-shell-only="en" lang="en">View body landmarks alongside gait values from your feet. Use a camera and up to two ORPHE CORE sensors.</p>
+      </div>
+      <button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">使い方を読む</span><span data-shell-only="en" lang="en">Read the guide</span></button>
+    </header>
+    <div class="shell-notices" data-shell-notices></div>
+    <nav class="navbar navbar-brand bg-light pose-connections" aria-label="CORE connections">
       <div class="container-fluid">
-        <a class="navbar-brand text-black fw-normal" href="./">
-          <i class="bi bi-person-bounding-box"></i>
-          POSE
-        </a>
-        <div class="form-check form-switch">
-          <input class="form-check-input position-relative" type="checkbox" role="switch" id="switch_ble0" value=0
-            onchange="toggleCoreModule(this);">
-
-          <label class="form-check-label ms-0" for="switch_ble0">
-          </label>
-          <span class="text-muted" id="icon_bluetooth0"><i class="bi bi-bluetooth"></i></span>
-          <span class="text-muted" id="icon_reset0" value=0 title="Reset motion sensor and activity log"
-            onclick="resetCoreModule(this);"><i class=" bi bi-arrow-repeat"></i></span>
-          <span class="text-muted" id="icon_battery0">
-            <i class="bi bi-battery"></i>
-          </span>
-          <span class="text-muted" id="icon_brightness0" number=0 role="button" value=0
-            onclick="toggleBrightness(this);">
-            <i class="bi bi-brightness-alt-high position-relative">
-              <span class="position-absolute top-0 start-100 translate-middle badge text-muted bg-light"
-                style="font-size:0.2em;" id="led_number0">
-                1
-              </span>
-            </i>
-          </span>
+        <a class="navbar-brand text-black fw-normal" href="./"><i class="bi bi-person-bounding-box"></i> POSE</a>
+        <div id="toolkit_placeholder" class="pose-slots" data-shell-needs-bluetooth>
+          <section class="pose-slot">
+            <label for="switch_ble0"><span data-shell-only="ja">01 · 最初の CORE</span><span data-shell-only="en" lang="en">01 · First CORE</span></label>
+            <div id="toolkit_slot0"></div>
+          </section>
+          <section class="pose-slot">
+            <label for="switch_ble1"><span data-shell-only="ja">02 · 2台目の CORE</span><span data-shell-only="en" lang="en">02 · Second CORE</span></label>
+            <div id="toolkit_slot1"></div>
+          </section>
         </div>
-        <div class="form-check form-switch">
-          <input class="form-check-input position-relative" type="checkbox" role="switch" id="switch_ble1" value=1
-            onchange="toggleCoreModule(this);">
-
-          <label class="form-check-label ms-0" for="switch_ble">
-          </label>
-          <span class="text-muted" id="icon_bluetooth1"><i class="bi bi-bluetooth"></i></span>
-          <span class="text-muted" id="icon_reset1" value=1 title="Reset motion sensor and activity log"
-            onclick="resetCoreModule(this);"><i class="bi bi-arrow-repeat"></i></span>
-          <span class="text-muted" id="icon_battery1">
-            <i class="bi bi-battery"></i>
-          </span>
-          <span class="text-muted" id="icon_brightness1" number=0 value=1 role="button"
-            onclick="toggleBrightness(this);">
-            <i class="bi bi-brightness-alt-high position-relative">
-              <span class="position-absolute top-0 start-100 translate-middle badge text-muted bg-light"
-                style="font-size:0.2em;" id="led_number1">
-                1
-              </span>
-            </i>
-          </span>
-        </div>
-
       </div>
     </nav>
-
+    <p class="pose-note" data-shell-only="ja">ページを開くとカメラを起動します。利用を許可し、全身が映る位置に立ちます。映像が出ないときは、カメラの許可設定とネット接続を確認してください。</p>
+    <p class="pose-note" data-shell-only="en" lang="en">The camera starts when this page opens. Allow access and stand where your full body is visible. If video is missing, check camera permissions and internet access.</p>
+    <p class="pose-note" data-shell-only="ja">接続前の0は初期値です。CORE を靴に装着して数歩歩き、数値やグラフの変化を確認します。01・02は接続枠の番号です。</p>
+    <p class="pose-note" data-shell-only="en" lang="en">Zeros before connection are initial values. Mount the CORE sensors on your shoes and walk a few steps to check values and charts. 01 and 02 are connection slots.</p>
 
     <div class="container mt-4" id="main_container">
       <video class="input_video" hidden></video>
 
-      <div class="parent" id="canvas_placeholder" style="margin:0;padding:0">
+      <div class="parent pose-view" id="canvas_placeholder" style="margin:0;padding:0">
         <div class="landmark-grid-container child"></div>
       </div>
 
-      <div class="row mt-4">
+      <div class="row mt-4 pose-charts shell-light-surface">
         <div class="col-md-6">
+          <p>CORE 01 · Orientation · w / x / y / z</p>
           <canvas id="chart_quat0"></canvas>
         </div>
         <div class="col-md-6">
+          <p>CORE 02 · Orientation · w / x / y / z</p>
           <canvas id="chart_quat1"></canvas>
         </div>
         <div class="col-md-6">
+          <p>CORE 01 · Stride · x / y / z · m</p>
           <canvas id="chart_stride0"></canvas>
         </div>
         <div class="col-md-6">
+          <p>CORE 02 · Stride · x / y / z · m</p>
           <canvas id="chart_stride1"></canvas>
         </div>
       </div>
@@ -106,6 +89,7 @@
 
 
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
 
   <script src="popper.min.js" integrity="sha384-Xe+8cL9oJa6tN/veChSP7q+mnSPaj5Bcu9mPX5F5xIGE0DVittaqT5lorf0EI7Vk"
     crossorigin="anonymous"></script>

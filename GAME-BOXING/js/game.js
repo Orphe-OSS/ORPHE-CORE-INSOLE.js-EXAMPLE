@@ -411,9 +411,7 @@ class BoxingGame {
     
     // イベントリスナー設定
     setupEventListeners() {
-        // ORPHE CORE 接続ボタン
-        document.getElementById('connectLeft').addEventListener('click', () => this.connectDevice('left'));
-        document.getElementById('connectRight').addEventListener('click', () => this.connectDevice('right'));
+        this.initializeConnections();
         
         // ゲームコントロール
         document.getElementById('calibrateBtn').addEventListener('click', () => this.startCalibration());
@@ -498,124 +496,36 @@ class BoxingGame {
         }
     }
     
-    // ORPHE CORE デバイス接続（正しいAPI使用）
-    async connectDevice(side) {
-        try {
-            console.log(`${side} 接続処理開始`);
+    // Subscribe once to the toolkit objects, so reconnecting never duplicates sensor input.
+    initializeConnections() {
+        ['left', 'right'].forEach((side, slot) => {
+            const core = cores[slot];
             const statusIndicator = document.getElementById(`${side}Indicator`);
-            const connectBtn = document.getElementById(`connect${side.charAt(0).toUpperCase() + side.slice(1)}`);
-            
-            statusIndicator.textContent = '接続中...';
-            statusIndicator.className = 'status-indicator';
-            
-            // left/right を id 0/1 で明示的に区別する。両足同じ id にすると
-            // 内部状態が衝突する。
-            // setup() は不要。begin() が DEVICE_INFORMATION / DATE_TIME /
-            // SENSOR_VALUES の接続・時刻同期・notify 開始までまとめて行う。
-            // 接続イベントは constructor の events で受け取る。
-            const { OrpheCoreInsole, coreProfile } = OrpheCoreInsoleJS;
-            const core = new OrpheCoreInsole({
-                profile: coreProfile({ namePrefix: 'CR-' }),
-                id: side === 'left' ? 0 : 1,
-                events: {
-                    onScan(deviceName) {
-                        console.log(`${side} デバイス発見:`, deviceName);
-                    },
-                    onConnect(uuid) {
-                        console.log(`${side} 接続成功:`, uuid);
-                    },
-                    onError(error) {
-                        console.error(`${side} ORPHE CORE エラー:`, error);
-                        statusIndicator.textContent = '接続失敗';
-                        statusIndicator.className = 'status-indicator disconnected';
-                    },
-                },
+            const setConnection = (connected, text) => {
+                this[`${side}Core`] = connected ? core : null;
+                statusIndicator.textContent = text;
+                statusIndicator.className = `status-indicator ${connected ? 'connected' : 'disconnected'}`;
+                this.updateGameButtons();
+            };
+            buildCoreToolkit(document.getElementById(`toolkit_${side}`), `0${slot + 1}`, slot, 'SENSOR_VALUES', {
+                forceDeviceSelection: true,
+                useSharedBridge: false,
+                autoReconnect: false,
             });
-
-            // SDK が前回ペアリングしたデバイスを localStorage から復活させ、
-            // 自動 gatt.connect() を試みる。BOXING は left / right で別の
-            // デバイスを明示的に選ばせたいので、毎回ペアリングダイアログを
-            // 出すようにこの「remembered device」を破棄する。
-            // (これをしないと left / right とも同じ最後のデバイス CR-* に
-            //  接続を試みて NetworkError: Bluetooth Device is no longer in
-            //  range を吐き続ける。)
-            core.transport.forgetRememberedDevice();
-            
-            // センサー値の購読（接続ごとに新しいインスタンスなので 1 回だけ登録される）
             core.on('converted_acc', (acc) => {
                 this.onAccelData(side, acc);
             });
             core.on('converted_gyro', (gyro) => {
                 this.onGyroData(side, gyro);
             });
-            
-            console.log(`${side} begin()実行 - Bluetoothダイアログが表示されるはず`);
-            // 接続開始 - この時点でBluetoothダイアログが表示される
-            const result = await core.begin('SENSOR_VALUES');
-            console.log(`${side} begin結果:`, result);
-            
-            if (side === 'left') {
-                this.leftCore = core;
-            } else {
-                this.rightCore = core;
-            }
-            
-            statusIndicator.textContent = '接続済み';
-            statusIndicator.className = 'status-indicator connected';
-            connectBtn.textContent = '切断';
-            connectBtn.onclick = () => this.disconnectDevice(side);
-            
-            this.updateGameButtons();
-            
-            console.log(`${side} ORPHE CORE接続成功`);
-            
-        } catch (error) {
-            console.error(`${side} ORPHE CORE 接続エラー:`, error);
-            const statusIndicator = document.getElementById(`${side}Indicator`);
-            statusIndicator.textContent = '接続失敗';
-            statusIndicator.className = 'status-indicator disconnected';
-            
-            // エラーの詳細をアラートで表示
-            if (error.name === 'NotFoundError') {
-                alert('Bluetoothデバイスが見つかりませんでした。ORPHE COREの電源が入っていることを確認してください。');
-            } else if (error.name === 'SecurityError') {
-                alert('HTTPSでアクセスしてください。Bluetoothアクセスにはセキュアな接続が必要です。');
-            } else {
-                alert(`接続エラー: ${error.message}`);
-            }
-        }
-    }
-    
-    // デバイス切断
-    async disconnectDevice(side) {
-        try {
-            const core = side === 'left' ? this.leftCore : this.rightCore;
-            if (core) {
-                // reset() は disconnect() + clear() + auto-reconnect 無効化を
-                // まとめて行うため、再接続時に古い rememberedDevice 状態が
-                // 残らない。SDK の JSDoc 推奨経路でもある。
-                core.reset();
-            }
-            
-            if (side === 'left') {
-                this.leftCore = null;
-            } else {
-                this.rightCore = null;
-            }
-            
-            const statusIndicator = document.getElementById(`${side}Indicator`);
-            const connectBtn = document.getElementById(`connect${side.charAt(0).toUpperCase() + side.slice(1)}`);
-            
-            statusIndicator.textContent = '未接続';
-            statusIndicator.className = 'status-indicator disconnected';
-            connectBtn.textContent = '接続';
-            connectBtn.onclick = () => this.connectDevice(side);
-            
-            this.updateGameButtons();
-            
-        } catch (error) {
-            console.error(`${side} ORPHE CORE 切断エラー:`, error);
-        }
+            // GATT service connections happen earlier; enable play only after sensor notify starts.
+            core.onEvent('onStartNotify', (uuid) => {
+                if (uuid === 'SENSOR_VALUES') setConnection(true, '接続済み / Connected');
+            });
+            core.onEvent('onDisconnect', () => setConnection(false, '未接続 / Disconnected'));
+            core.onEvent('onError', (error) => setConnection(false,
+                error.name === 'NotFoundError' ? '未接続 / Not connected' : '接続失敗 / Failed'));
+        });
     }
     
     // 加速度データ受信処理
@@ -1246,6 +1156,7 @@ class BoxingGame {
         const totalPossibleScore = this.totalNotes * 100;
         const achievementRate = totalPossibleScore > 0 ? (this.score / totalPossibleScore * 100) : 0;
         const clearResult = achievementRate >= this.targetClearRate ? 'CLEAR!' : 'FAILED...';
+        try { window.OrpheSite && OrpheSite.result({ game: "GAME-BOXING", outcome: "finish", metrics: { score: this.score, maxCombo: this.maxCombo, totalPunches: this.punchStats.totalPunches, successfulHits: this.punchStats.successfulHits, achievementRate } }); } catch (_) {} // [site-kit]
         
         const hitRate = this.punchStats.totalPunches > 0 
             ? (this.punchStats.successfulHits / this.punchStats.totalPunches * 100).toFixed(1)

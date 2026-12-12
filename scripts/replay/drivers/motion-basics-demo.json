@@ -1,0 +1,46 @@
+{
+  "url": "motion-basics/index.html?lang=ja&step=a3&demo=1",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "motion-basics.json",
+  "setup": [
+    {
+      "waitFor": "!!window.__motionBasics",
+      "timeout": 60000
+    }
+  ],
+  "actions": [],
+  "probes": [
+    {
+      "name": "lesson",
+      "expr": "({example:{visible:!document.querySelector(\"button[data-example]\").hidden,label:document.querySelector(\"button[data-example]\").textContent,active:__motionBasics.state.exampleLeft>0},source:__motionBasics.state.source,step:__motionBasics.state.stepIndex,done:[...__motionBasics.state.done],title:document.querySelector(\"[data-title]\").textContent,mission:document.querySelector(\"[data-mission]\").className,progress:document.querySelector(\"[data-mission-fill]\").style.width,learned:!document.querySelector(\"[data-learned]\").hidden,values:[...document.querySelectorAll(\"[data-chart] .key b\")].map(e=>e.textContent),instrument:document.querySelector(\"[data-instrument]\").innerText,frame:__motionBasics.live.frame && {acc:__motionBasics.live.frame.acc,gyro:__motionBasics.live.frame.gyro,accMag:__motionBasics.live.frame.accMag,still:__motionBasics.live.frame.still,q:__motionBasics.live.frame.q}})",
+      "at": [
+        1800,
+        4200,
+        6000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "__motionBasics.state.source === \"demo\" && __motionBasics.state.done.has(\"a3\")",
+      "message": "Existing simulated CORE must still complete the shake lesson"
+    },
+    {
+      "expr": "__replay.writes.length === 0",
+      "message": "Demo must not connect or write to a physical device"
+    }
+  ],
+  "screenshots": [
+    1800,
+    4200
+  ]
+}

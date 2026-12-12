@@ -1,0 +1,139 @@
+{
+  "url": "hula-motion-sonifier/index.html",
+  "status": "ok",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "insole",
+      "model": "CR-3",
+      "side": "left",
+      "firmwarePreset": "insole-test",
+      "revision": "INSL1.1"
+    },
+    {
+      "id": 1,
+      "kind": "insole",
+      "model": "CR-3",
+      "side": "right",
+      "firmwarePreset": "insole-test",
+      "revision": "INSL1.1"
+    }
+  ],
+  "scenario": "hula-motion-sonifier.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#left-sensor-0 .sensor-value\")",
+      "timeout": 58000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "eval": "document.querySelector(\"#start-capture-trial\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "click": "#start-capture-trial"
+    },
+    {
+      "click": "[data-capture-gesture=\"kaholo\"]"
+    }
+  ],
+  "probes": [
+    {
+      "name": "feet",
+      "expr": "[\"left\",\"right\"].map(side=>({values:Object.fromEntries([\"total\",\"forefoot\",\"nonheel\",\"heel\",\"acc-x\",\"acc-y\",\"acc-z\",\"gyro-x\",\"gyro-y\",\"gyro-z\"].map(key=>[key,document.getElementById(side+\"-\"+key).textContent])),pressure:Array.from({length:6},(_,i)=>document.querySelector(\"#\"+side+\"-sensor-\"+i+\" .sensor-value\").textContent),cop:[document.getElementById(side+\"-cop-dot\").style.left,document.getElementById(side+\"-cop-dot\").style.top],revision:document.querySelector(\".insole-map.is-\"+side).dataset.revision}))",
+      "at": [
+        1800,
+        3600,
+        5800
+      ]
+    },
+    {
+      "name": "recording",
+      "expr": "Object.fromEntries([\"device-side-0\",\"device-side-1\",\"capture-trial-count\",\"capture-pressure-count\",\"capture-motion-count\",\"capture-elapsed\",\"capture-status\",\"recording-state\",\"current-gesture-name\",\"current-gesture-phase\",\"current-gesture-confidence\",\"current-gesture-reason\"].map(id=>[id,document.getElementById(id).textContent]))",
+      "at": [
+        1800,
+        3600,
+        5800
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "Number(document.getElementById(\"left-total\").textContent)>0 && Number(document.getElementById(\"right-total\").textContent)>0 && document.getElementById(\"left-acc-x\").textContent!==document.getElementById(\"right-acc-x\").textContent",
+      "message": "Both INSOLE pressure and independent IMU displays must respond to the synthetic walk"
+    },
+    {
+      "expr": "Number(document.getElementById(\"capture-pressure-count\").textContent)>500 && Number(document.getElementById(\"capture-motion-count\").textContent)>1000 && document.getElementById(\"capture-trial-count\").textContent===\"1\" && document.getElementById(\"recording-state\").textContent===\"\u505c\u6b62\u4e2d\"",
+      "message": "A real capture session must record pressure/IMU samples and finish through the stop button"
+    }
+  ],
+  "actions": [
+    {
+      "at": 0,
+      "eval": "document.querySelector(\".dashboard-grid\").scrollIntoView({behavior:\"instant\",block:\"start\"})"
+    },
+    {
+      "at": 5800,
+      "eval": "document.querySelector(\"#stop-capture-trial\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "at": 5800,
+      "click": "#stop-capture-trial"
+    }
+  ],
+  "screenshots": [
+    1800,
+    5800
+  ],
+  "notes": [
+    "Written against the unmodified page. Test-only SDK insole-test firmware fixture is not a real-device/FW validation.",
+    "Actual two-insole Web Bluetooth handshake, Mode 4 pressure + converted acceleration/gyro, UI capture start/segment/stop. DOM readouts and recording counts are the probes; no callbacks, detector or recording methods replaced.",
+    "Synthetic walking exercises pressure, CoP and IMU response. This does not validate hula recognition accuracy or sound quality. Audio is not enabled.",
+    "Base setup uses legacy switch labels; current setup uses toolkit switches. All subsequent recording actions and probes are identical."
+  ],
+  "setupBase": [
+    {
+      "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#left-sensor-0 .sensor-value\")",
+      "timeout": 58000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "label[for=\"connect-0\"]"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "label[for=\"connect-1\"]"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "eval": "document.querySelector(\"#start-capture-trial\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "click": "#start-capture-trial"
+    },
+    {
+      "click": "[data-capture-gesture=\"kaholo\"]"
+    }
+  ]
+}

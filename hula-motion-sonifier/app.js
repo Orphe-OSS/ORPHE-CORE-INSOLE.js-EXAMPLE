@@ -1142,94 +1142,59 @@
 
   function setupDevices() {
     debugLog("setupDevices() start");
-    if (typeof window.OrpheCoreInsoleJS === "undefined") {
-      debugLog("setupDevices() failed: OrpheCoreInsoleJS is undefined");
-      setGlobalStatus("orphe-core-insole.jsを読み込めませんでした。scriptのパスを確認してください。", true);
+    if (typeof window.buildInsoleToolkit !== "function" || !Array.isArray(window.insoles)) {
+      debugLog("setupDevices() failed: InsoleToolkit is unavailable");
+      setGlobalStatus("接続ツールを読み込めませんでした。ページを再読み込みしてください。 / Connection tools did not load. Reload this page.", true);
       return;
     }
 
-    const { OrpheCoreInsole, insoleProfile } = window.OrpheCoreInsoleJS;
-    state.devices = [0, 1].map((index) => new OrpheCoreInsole({
-      profile: insoleProfile(),
-      id: index,
-      events: {
-        onScan: (deviceName) => debugLog("onScan", { index, deviceName }),
-        // 旧 onConnectGATT は onConnect に統合された（characteristic ごとに uuid 付きで呼ばれる）
-        onConnect: (uuid) => {
-          debugLog("onConnect", { index, uuid });
-          updateConnectionStatus(index, true);
-        },
-        onDisconnect: () => {
-          debugLog("onDisconnect", { index });
-          updateConnectionStatus(index, false);
-          setDeviceStatus(index, "未接続");
-        },
-        onError: (error) => debugError("device.onError", error, { index }),
-        onWrite: (uuid) => debugLog("onWrite", { index, uuid }),
-        onStartNotify: (uuid) => debugLog("onStartNotify", { index, uuid }),
-      },
-    }));
+    // Keep all data consumers on the toolkit-owned devices.
+    state.devices = window.insoles;
     state.devices.forEach((device, index) => {
-      debugLog("device setup complete", { index, uuidKeys: Object.keys(device.profile.characteristics()) });
+      buildInsoleToolkit($(`toolkit-slot-${index}`), `INSOLE 0${index + 1}`, index, {
+        streamingMode: 4,
+        sensorDataMode: "realtime",
+        outputs: { sensorValues: true, stepAnalysis: false },
+        autoReconnect: false,
+        onStateChange(snapshot) {
+          if (snapshot.transitioning) {
+            if (!snapshot.connected) setDeviceStatus(index, "接続中... / Connecting");
+            return;
+          }
+          if (snapshot.lastError) {
+            updateConnectionStatus(index, false);
+            if (isBluetoothChooserCancel(snapshot.lastError)) {
+              setDeviceStatus(index, "未接続 / Not connected");
+              setGlobalStatus(`デバイス${index + 1}のBluetooth選択をキャンセルしました。`);
+            } else {
+              setDeviceStatus(index, `接続失敗: ${snapshot.lastError.message}`);
+              setGlobalStatus(`デバイス${index + 1}の接続に失敗しました: ${snapshot.lastError.message}`, true);
+            }
+            return;
+          }
+          if (snapshot.connected) {
+            // Firmware information and pressure calibration are ready only after begin completes.
+            setupDeviceSide(index);
+            updateConnectionStatus(index, true);
+            const name = device.transport.device ? device.transport.device.name : `デバイス${index + 1}`;
+            setDeviceStatus(index, `接続済み: ${name}`);
+            setGlobalStatus("SENSOR_VALUESを受信中です。まずはゆっくり動き、次に1つのステップをはっきり試してください。");
+          } else {
+            updateConnectionStatus(index, false);
+            setDeviceStatus(index, "未接続 / Not connected");
+            setGlobalStatus(`デバイス${index + 1}を切断しました。`);
+          }
+        },
+        onError: (error) => debugError("toolkit.onError", error, { index }),
+      });
+      device.onEvent("onDisconnect", () => {
+        updateConnectionStatus(index, false);
+        setDeviceStatus(index, "未接続 / Not connected");
+      });
       device.on("press", (press) => handlePressure(index, press));
       device.on("converted_acc", (acc) => handleMotion(index, "acc", acc));
       device.on("converted_gyro", (gyro) => handleMotion(index, "gyro", gyro));
     });
-  }
-
-  async function connectDevice(index) {
-    const device = state.devices[index];
-    debugLog("connectDevice() entered", {
-      index,
-      hasDeviceInstance: !!device,
-      connected: state.connected[index],
-      bluetoothDeviceName: device && device.transport.device && device.transport.device.name,
-      gattConnected: !!(device && device.transport.device && device.transport.device.gatt && device.transport.device.gatt.connected),
-    });
-    if (!device) {
-      debugLog("connectDevice() aborted: no device instance", { index });
-      return;
-    }
-
-    if (state.connected[index]) {
-      debugLog("connectDevice() disconnect branch", { index });
-      device.stop();
-      updateConnectionStatus(index, false);
-      setGlobalStatus(`デバイス${index + 1}を切断しました。`);
-      return;
-    }
-
-    if (!navigator.bluetooth) {
-      debugLog("connectDevice() aborted: navigator.bluetooth missing", { index });
-      setGlobalStatus("Web Bluetoothを利用できません。実機テストはデスクトップ版ChromeまたはEdgeで行ってください。", true);
-      return;
-    }
-
-    setDeviceStatus(index, "接続中...");
-    try {
-      debugLog("connectDevice() before begin()", { index, streamingMode: 4 });
-      await device.begin("SENSOR_VALUES", { streamingMode: 4 });
-      debugLog("connectDevice() begin() resolved", {
-        index,
-        bluetoothDeviceName: device.transport.device && device.transport.device.name,
-      });
-      setupDeviceSide(index);
-      const name = device.transport.device ? device.transport.device.name : `デバイス${index + 1}`;
-      setDeviceStatus(index, `接続済み: ${name}`);
-      setGlobalStatus("SENSOR_VALUESを受信中です。まずはゆっくり動き、次に1つのステップをはっきり試してください。");
-    } catch (error) {
-      if (isBluetoothChooserCancel(error)) {
-        debugLog("connectDevice() cancelled by user", { index });
-        updateConnectionStatus(index, false);
-        setDeviceStatus(index, "未接続");
-        setGlobalStatus(`デバイス${index + 1}のBluetooth選択をキャンセルしました。`);
-        return;
-      }
-      debugError("connectDevice() failed", error, { index });
-      updateConnectionStatus(index, false);
-      setDeviceStatus(index, `接続失敗: ${error.message}`);
-      setGlobalStatus(`デバイス${index + 1}の接続に失敗しました: ${error.message}`, true);
-    }
   }
 
   function setupDeviceSide(index) {
@@ -1310,16 +1275,11 @@
       delete state.deviceToSide[index];
       refreshSideHardwareRevision(side);
     }
-    const switchInput = $(`connect-${index}`);
     const toolkit = $(`toolkit-card-${index}`);
     const toolkitUi = $(`toolkit-ui-${index}`);
     const light = $(`device-light-${index}`);
     const activity = $(`activity-icon-${index}`);
     const stream = $(`stream-icon-${index}`);
-    if (switchInput) {
-      switchInput.checked = connected;
-      switchInput.setAttribute("aria-checked", connected ? "true" : "false");
-    }
     if (toolkit) toolkit.classList.toggle("is-connected", connected);
     if (toolkitUi) toolkitUi.classList.toggle("is-visible", connected);
     if (light) {
@@ -2570,26 +2530,6 @@
       if (element) element.addEventListener(eventName, handler);
     };
     [0, 1].forEach((index) => {
-      const connectSwitch = $(`connect-${index}`);
-      debugLog("binding connect switch", { index, found: !!connectSwitch });
-      if (!connectSwitch) return;
-      connectSwitch.addEventListener("pointerdown", (event) => {
-        debugLog("connect switch pointerdown", {
-          index,
-          isTrusted: event.isTrusted,
-          pointerType: event.pointerType,
-          button: event.button,
-        });
-      });
-      connectSwitch.addEventListener("click", (event) => {
-        debugLog("connect switch click", {
-          index,
-          isTrusted: event.isTrusted,
-          button: event.button,
-          checked: event.currentTarget.checked,
-        });
-        connectDevice(index);
-      });
       bind(`side-${index}`, "change", (event) => setManualSide(index, event.target.value));
     });
     bind("enable-audio", "click", enableAudio);

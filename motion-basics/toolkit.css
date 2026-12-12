@@ -1,0 +1,39 @@
+/* Keep the lesson theme/layout; scope all connection styling to Toolkit's mount. */
+.motion-toolkit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.motion-toolkit > label { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 600; }
+#toolkit_placeholder .form-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#toolkit_placeholder .form-check-label:empty { display: none; }
+#switch_ble0 { appearance: none; position: relative; width: 48px; height: 44px; margin: 0; border: 1px solid var(--border); border-radius: 24px; background: var(--raised); cursor: pointer; }
+#switch_ble0::before { content: ''; position: absolute; width: 24px; height: 24px; top: 9px; left: 3px; border-radius: 50%; background: var(--ink); }
+#switch_ble0:checked { background: var(--ok); }
+#switch_ble0:checked::before { left: 19px; background: var(--on-accent); }
+#switch_ble0:disabled { opacity: .45; cursor: wait; }
+#switch_ble0:focus-visible { outline: 2px solid var(--axis-z); outline-offset: 3px; }
+#toolkit_placeholder #ui0 { display: inline-flex; align-items: center; }
+#toolkit_placeholder #ui0[style*="hidden"] { display: none; }
+#toolkit_placeholder [id^="icon_"] { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--muted); cursor: pointer; }
+#toolkit_placeholder [role="button"]:focus-visible { outline: 2px solid var(--axis-z); outline-offset: 2px; border-radius: 6px; }
+#toolkit_placeholder .bi { font-style: normal; font-size: 20px; }
+#toolkit_placeholder .bi-activity::before { content: '∿'; }
+#toolkit_placeholder [class*="bi-battery"]::before { content: '▰'; }
+#toolkit_placeholder .bi-brightness-alt-high::before { content: '☀'; }
+#toolkit_placeholder .bi-gear::before { content: '⚙'; }
+#toolkit_placeholder .bi-broadcast::before { content: '↔'; }
+#toolkit_placeholder #freq0, #toolkit_placeholder #led_number0 { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font: 9px/1.2 ui-monospace, monospace; white-space: nowrap; }
+/* Use the repository's existing Bootstrap JS for the SDK-generated modal. No extra CSS/font CDN. */
+#settings_modal0 { display: none; position: fixed; inset: 0; z-index: 1060; overflow: auto; padding: 24px 16px; text-align: left; }
+#settings_modal0 .modal-dialog { width: min(480px, 100%); margin: 24px auto; }
+#settings_modal0 .modal-content { color: var(--ink); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+#settings_modal0 .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#settings_modal0 .modal-title { margin: 0; font-size: 17px; }
+#settings_modal0 .btn-close { min-width: 44px; min-height: 44px; padding: 0; }
+#settings_modal0 .btn-close::before { content: '×'; font-size: 24px; }
+#settings_modal0 .form-floating { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; }
+#settings_modal0 label { display: block; color: var(--muted); font-size: 13px; }
+#settings_modal0 select { width: 100%; min-height: 44px; color: var(--ink); background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: inherit; }
+#settings_modal0 .d-grid { display: grid; gap: 12px; margin-top: 20px; }
+#settings_modal0 input[type="range"] { width: 100%; min-height: 44px; }
+#settings_modal0 button { min-height: 44px; white-space: normal; }
+.modal-backdrop { position: fixed; inset: 0; z-index: 1050; background: #0009; }
+body.modal-open { overflow: hidden; }
+@media (max-width: 760px) { .motion-toolkit { max-width: 100%; } }

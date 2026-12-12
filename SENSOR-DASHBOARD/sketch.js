@@ -65,11 +65,28 @@ renderSensorGrid(1);
 //--------------------------------------------------
 const slots = [0, 1].map(id => buildDeviceSlot(document.getElementById(`slot${id}`), id, {
     storageKey: 'sensor-dashboard',
-    toolkit: false,
+    title: `接続 / Connect ${id + 1}`,
+    toolkit: true,
+    coreNotification: 'STEP_ANALYSIS',
+    coreToolkitOptions: { autoReconnect: false, useSharedBridge: false },
+    insoleToolkitOptions: { streamingMode: 4, autoReconnect: false, useSharedBridge: false },
     defaultKind: 'insole',
 }));
 const devices = slots.map(slot => slot.device);
 const isConnected = [false, false];
+
+// Set the toolkit's connection mode before its switch change handler runs.
+slots.forEach(slot => {
+    const control = document.getElementById(`switch_ble${slot.id}`);
+    control.setAttribute('aria-label', `接続 / Connect ${slot.kind === 'core' ? 'ORPHE CORE' : 'ORPHE INSOLE'} ${slot.id + 1}`);
+    slot.toolkitHost.querySelector('label').htmlFor = control.id;
+    control.disabled = !navigator.bluetooth;
+    if (slot.kind === 'core') {
+        control.addEventListener('change', () => {
+            control.setAttribute('notification', document.getElementById(`char${slot.id}`).value);
+        }, true);
+    }
+});
 
 // mount_position とデバイスインデックスのマッピング
 // mount_position bit0: 0=left, 1=right
@@ -100,7 +117,14 @@ function setupCallbacks(deviceIndex) {
         updateConnectionStatus(deviceIndex, true);
     });
 
+    // Device information has been read when notifications start.
+    device.onEvent('onStartNotify', () => setupDeviceMapping(deviceIndex));
+    device.onEvent('onError', () => {
+        if (!device.isConnected()) updateConnectionStatus(deviceIndex, false);
+    });
+
     device.onEvent('onDisconnect', () => {
+        document.getElementById(`switch_ble${deviceIndex}`).checked = false;
         updateConnectionStatus(deviceIndex, false);
         // マッピングをクリア
         const side = deviceToSideMapping[deviceIndex];
@@ -193,31 +217,6 @@ setupCallbacks(1);
 //--------------------------------------------------
 // 接続・切断
 //--------------------------------------------------
-function connectDevice(deviceIndex) {
-    const device = devices[deviceIndex];
-    const kind = slots[deviceIndex].kind;
-    if (isConnected[deviceIndex]) {
-        device.reset();
-        updateConnectionStatus(deviceIndex, false);
-        return;
-    }
-    // CORE は notification type を選べる。INSOLE は SENSOR_VALUES 固定
-    const begin = kind === 'core'
-        ? device.begin(document.getElementById(`char${deviceIndex}`).value)
-        : device.begin('SENSOR_VALUES');
-    begin
-        .then(() => {
-            const deviceName = device.transport.device ? device.transport.device.name : 'Unknown';
-            console.log(`Device ${deviceIndex + 1} connected: ${deviceName}`);
-            // begin() 実行後、profile.device_information を参照して左右を決める
-            setupDeviceMapping(deviceIndex);
-        })
-        .catch(error => {
-            console.error(`Device ${deviceIndex + 1} connection error:`, error);
-            alert(`Device ${deviceIndex + 1} connection failed: ` + error.message);
-        });
-}
-
 // CORE のみ: 姿勢（クォータニオン計算）をリセット
 function resetAttitude(deviceIndex) {
     if (slots[deviceIndex].kind !== 'core') return; // resetAttitude は CORE のコマンド

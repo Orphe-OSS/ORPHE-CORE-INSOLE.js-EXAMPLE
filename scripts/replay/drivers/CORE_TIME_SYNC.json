@@ -17,7 +17,7 @@
       "timeout": 60000
     },
     {
-      "click": "button[onclick=\"activateNotify();\"]"
+      "click": "#switch_ble0"
     },
     {
       "advance": 1000
@@ -57,7 +57,32 @@
     6000
   ],
   "notes": [
-    "UI selectors: button[onclick=\"activateNotify();\"], button[onclick=\"getCoreTime();\"], button[onclick=\"doAdjustCoreTime();\"]. Probe IDs #acc, #timestamp, #result. Time-sync writes are motion-independent; acceleration probe must change in the stand control. Virtual clock epoch is a fixture, not a physical device clock claim."
+    "UI selectors: button[onclick=\"activateNotify();\"], button[onclick=\"getCoreTime();\"], button[onclick=\"doAdjustCoreTime();\"]. Probe IDs #acc, #timestamp, #result. Time-sync writes are motion-independent; acceleration probe must change in the stand control. Virtual clock epoch is a fixture, not a physical device clock claim.",
+    "Migration: setupBase keeps the original notification button. Only the connection selector changes; virtual timing, scenario, probes and assertions are identical. autoReconnect/useSharedBridge are explicitly false to preserve the original direct connection."
   ],
-  "status": "ok"
+  "status": "ok",
+  "setupBase": [
+    {
+      "waitFor": "document.readyState === 'complete' && typeof core !== 'undefined'",
+      "timeout": 60000
+    },
+    {
+      "click": "button[onclick=\"activateNotify();\"]"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "button[onclick=\"getCoreTime();\"]"
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "button[onclick=\"doAdjustCoreTime();\"]"
+    },
+    {
+      "advance": 200
+    }
+  ]
 }

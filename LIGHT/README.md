@@ -22,9 +22,9 @@
 
 Connect a CORE with switch 01 (02 for an optional second device), choose a light pattern, and use OFF to turn the light off. Turn the connection switch off when finished.
 
-接続操作を始めると操作欄が有効になりますが、接続成功を示すものではありません。取り消した場合はスイッチを切ってからやり直します。明るさ調整は、下記 Issues に記載された既知の課題です。
+Toolkitの接続スイッチを使います。通知の開始後に操作欄が有効になり、切断時に無効になります。取り消した場合はスイッチをもう一度入れてやり直します。明るさ調整は、下記 Issues に記載された既知の課題です。
 
-Controls become enabled before connection finishes. If you cancel, turn the switch off before retrying. Brightness control has the known issue recorded below.
+Use the Toolkit connection switch. Controls become enabled after notifications start and are disabled on disconnection. If you cancel, turn the switch on again. Brightness control has the known issue recorded below.
 
 上部の「あそびかた / How to」から、必要なもの・操作・対処方法を確認できます。ガイドの事実の出典は `guide.json` の `sources` に記載しています。
 

@@ -27,13 +27,13 @@
       "advance": 100
     },
     {
-      "click": "#connectLeft"
+      "click": "#switch_ble0"
     },
     {
       "advance": 1000
     },
     {
-      "click": "#connectRight"
+      "click": "#switch_ble1"
     },
     {
       "advance": 1000
@@ -77,13 +77,41 @@
   "notes": [
     "Selectors: #connectLeft, #connectRight, #startBtn. Result/HUD #score, #totalPunches, #successfulHits, #achievementRate.",
     "Different 4/3 Hz lateral translations generate threshold-crossing sensor punches. Default maxAcceleration=10 permits start without calibration; calibration not covered.",
-    "Completion alert is recorded in __replayAlerts and dismissed by initSource to avoid blocking the virtual timer. Full text is probed; final screenshot is the completed HUD, not the native modal. No scoring, sensor callback or game function is replaced."
+    "Completion alert is recorded in __replayAlerts and dismissed by initSource to avoid blocking the virtual timer. Full text is probed; final screenshot is the completed HUD, not the native modal. No scoring, sensor callback or game function is replaced.",
+    "setupBase retains old left/right buttons; current setup connects toolkit slots 0/1 with identical timing. Game inputs and probes are unchanged."
   ],
   "initSource": "window.__replayAlerts=[]; window.alert=message=>window.__replayAlerts.push(String(message));",
   "actions": [
     {
       "at": 0,
       "eval": "document.querySelector(\"#gameArea\").scrollIntoView({behavior:\"instant\",block:\"start\"})"
+    }
+  ],
+  "setupBase": [
+    {
+      "waitFor": "document.readyState === \"complete\" && window.boxingGame",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#connectLeft"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#connectRight"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "eval": "document.querySelector(\"#startBtn\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "click": "#startBtn"
     }
   ]
 }

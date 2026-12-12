@@ -18,7 +18,7 @@
 
 
 <body class="bg-dark shell-theme shell-compact pilot-light">
-<main class="shell-page"><header class="shell-intro"><div><span class="shell-eyebrow">LIGHT / FIRST CONNECTION</span><h1>光を変える。</h1><p>つないで、選んで、光を見ます。ORPHE CORE 1台から試せます。<span class="shell-english" lang="en">Connect, choose a pattern, and watch your CORE light up. Start with one device.</span></p></div><button type="button" class="shell-button shell-primary" data-shell-guide>あそびかた <span lang="en">/ How to</span> ↗</button></header><div class="shell-notices" data-shell-notices><p>接続する前に、あそびかたを確認してください。</p><p class="shell-environment-copy">Chrome / Edge · iOS: Bluefy</p></div>
+<main class="shell-page"><header class="shell-intro"><div><span class="shell-eyebrow">LIGHT / FIRST CONNECTION</span><h1 data-shell-only="ja">光を変える。</h1><h1 data-shell-only="en" lang="en">Change the light.</h1><p data-shell-only="ja">つないで、選んで、光を見ます。ORPHE CORE 1台から試せます。</p><p data-shell-only="en" lang="en">Connect, choose a pattern, and watch your CORE light up. Start with one device.</p></div><button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to</span> ↗</button></header><div class="shell-notices" data-shell-notices><p>接続する前に、あそびかたを確認してください。</p><p class="shell-environment-copy">Chrome / Edge · iOS: Bluefy</p></div>
 
   <div class="container-sm mt-2 pilot-legacy-brand">
     <nav class="navbar fixed-top navbar-light bg-base position-relative">
@@ -46,8 +46,8 @@
               <h1 class="card-title">01 <small style="font-size:1.0rem;">ORPHE CORE &nbsp;&nbsp;&nbsp;&nbsp;</small>
               </h1>
               <div class="form-check form-switch light-connect" data-shell-needs-bluetooth>
-                <input class="form-check-input" type="checkbox" id="light-connect-0" value=0 onclick="toggleConnect(this);" role="switch">
-                <label for="light-connect-0">接続 <span lang="en">/ Connect</span></label>
+                <label for="switch_ble0"><span data-shell-only="ja">接続</span><span data-shell-only="en" lang="en">Connect</span></label>
+                <div id="toolkit_placeholder"></div>
               </div>
             </div>
 
@@ -79,7 +79,7 @@
             </div>
 
             <div class="input-group align-items-center mt-4">
-              <label for="slider0">明るさ <span lang="en">/ Brightness</span></label>
+              <label for="slider0"><span data-shell-only="ja">明るさ</span><span data-shell-only="en" lang="en">Brightness</span></label>
               <div class="form-control bg-secondary" style="border-width:0px">
                 <input type="range" class="form-range" min="0" max="255" step="1" id="slider0" disabled>
               </div>
@@ -96,8 +96,8 @@
               <h1 class="card-title">02 <small style="font-size:1.0rem;">ORPHE CORE &nbsp;&nbsp;&nbsp;&nbsp;</small>
               </h1>
               <div class="form-check form-switch light-connect" data-shell-needs-bluetooth>
-                <input class="form-check-input" type="checkbox" id="light-connect-1" value=1 onclick="toggleConnect(this);" role="switch">
-                <label for="light-connect-1">接続 <span lang="en">/ Connect</span></label>
+                <label for="switch_ble1"><span data-shell-only="ja">接続</span><span data-shell-only="en" lang="en">Connect</span></label>
+                <div id="toolkit_placeholder1"></div>
               </div>
             </div>
 
@@ -129,7 +129,7 @@
             </div>
 
             <div class="input-group align-items-center mt-4">
-              <label for="slider1">明るさ <span lang="en">/ Brightness</span></label>
+              <label for="slider1"><span data-shell-only="ja">明るさ</span><span data-shell-only="en" lang="en">Brightness</span></label>
               <div class="form-control bg-secondary" style="border-width:0px">
                 <input type="range" class="form-range" min="0" max="255" step="1" id="slider1" disabled>
               </div>
@@ -147,7 +147,7 @@
     </div> -->
 
 
-    <p class="shell-note">まずは 01〜05 で光を試してください。明るさ調整は既知の課題として README に記録しています。<span class="shell-english" lang="en">Start with patterns 01–05. Brightness control has a known issue recorded in the README.</span></p>
+    <p class="shell-note" data-shell-only="ja">まずは 01〜05 で光を試してください。明るさ調整は既知の課題として README に記録しています。実機がないときは、ガイドと操作欄を確認できます。音は出ません。</p><p class="shell-note" data-shell-only="en" lang="en">Start with patterns 01–05. Brightness control has a known issue recorded in the README. Without a device, you can explore the guide and controls. This page has no sound.</p>
     <hr>
     <footer class="text-center small">
       &copy; 2022 Tetsuaki BABA
@@ -158,6 +158,7 @@
 </main>
   <script type="text/javascript" src="../assets/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="./sketch.js"></script>
 
 

@@ -12,8 +12,15 @@ export async function names(args) {
   if (!selected.length) throw new Error('Supply an example name or --all');
   return selected.map(safeName);
 }
-export async function readDriver(name) {
-  const driver=JSON.parse(await readFile(join(ROOT,'scripts/replay/drivers',safeName(name)+'.json'),'utf8'));
+export function resolveDriver(driver,{variant='current'}={}) {
+  if(!['current','base'].includes(variant))throw new Error('Unknown driver variant: '+variant);
+  // An explicit empty/false override is meaningful; never fall back by truthiness.
+  const resolved=Object.fromEntries(Object.entries(driver).filter(([key])=>!key.endsWith('Base')));
+  if(variant==='base')for(const [key,value] of Object.entries(driver))if(key.endsWith('Base'))resolved[key.slice(0,-4)]=value;
+  return resolved;
+}
+export async function readDriver(name,options={}) {
+  const driver=resolveDriver(JSON.parse(await readFile(join(ROOT,'scripts/replay/drivers',safeName(name)+'.json'),'utf8')),options);
   if(!driver.url || !driver.probes?.length || !driver.assertions?.length) throw new Error(name+': url, probes and driving assertions are required');
   if(driver.url.startsWith('/') || driver.url.includes('..') || /^\w+:/.test(driver.url))throw new Error('Driver URL must stay inside worktree');
   return driver;
@@ -36,6 +43,7 @@ function actionSteps(action, clock) {
   return [action];
 }
 export async function buildJob(name,driver,options={}) {
+  driver=resolveDriver(driver,options);
   const clock=options.clock||driver.clock||'real';
   let scenario=typeof driver.scenario==='string'?JSON.parse(await readFile(join(ROOT,'scripts/replay/scenarios',driver.scenario),'utf8')):driver.scenario;
   if(options.recording) {const {readRecording}=await import('./recordings.mjs');scenario=await readRecording(options.recording,{format:options.format||'auto'});}
@@ -64,7 +72,7 @@ export async function buildJob(name,driver,options={}) {
 }
 export function errorLines(logs=[]) { return logs.filter(l=>/^\[(exception|error|log:error)\]/.test(l)); }
 export async function runDriver(name,options={}) {
-  const driver=await readDriver(name),tag=options.tag||new Date().toISOString().replace(/[^\w-]/g,'-');
+  const driver=await readDriver(name,options),tag=options.tag||new Date().toISOString().replace(/[^\w-]/g,'-');
   const out=resolve(options.out||join(ROOT,'.replay-out',tag,name));await mkdir(out,{recursive:true});
   const job=await buildJob(name,driver,{...options,tag});
   let result;
