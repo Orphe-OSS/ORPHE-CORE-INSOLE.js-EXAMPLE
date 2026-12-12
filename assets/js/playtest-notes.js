@@ -14,7 +14,7 @@
 //
 // 保存先:
 //   1) localStorage 'sv-playtest-notes'（同じブラウザならゲームをまたいで一覧できる）
-//   2) 親ページ（ランチャー）が window.__orpheHub.addNote(note) を持っていれば、そちらにも送る（同一オリジンのときだけ）
+//   2) 親ページ（ランチャー）があれば、そちらにも送る（同一オリジンは __orpheHub.addNote、別オリジンは postMessage {type:'sv-note'}）
 // 書き出し: パネルの「一覧」から Markdown コピー / JSON ダウンロード。PLAYTEST.md に改善ループの回し方。
 (function (root) {
   'use strict';
@@ -23,11 +23,15 @@
   const S = { game: 'UNKNOWN', title: '', open: false, last: null, ui: null, corner: 'bottom-left', fun: 0, feel: 0, tags: new Set() };
 
   // ---------- 保存 ----------
+  // localStorage が使えない環境（サンドボックスの iframe など）でも、このページを開いている間は一覧できるようにメモリにも持つ
+  let mem = null;
   function loadAll() {
-    try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; }
+    try { const v = JSON.parse(localStorage.getItem(KEY) || '[]'); if (Array.isArray(v)) { mem = v; return v.slice(); } } catch (e) { /* 使えない */ }
+    return (mem || []).slice();
   }
   function saveAll(list) {
-    try { localStorage.setItem(KEY, JSON.stringify(list.slice(-500))); } catch (e) { /* 容量超え・無効 */ }
+    mem = list.slice(-500);
+    try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* 容量超え・無効 */ }
   }
   function hub() {
     try {
@@ -35,6 +39,29 @@
     } catch (e) { /* 別オリジン */ }
     return null;
   }
+  // 親ページへ送る。同一オリジンなら直接、別オリジン（試遊ページのサンドボックス等）でも postMessage で届ける。
+  // 親が受け取ると {type:'sv-note-ack', id, ok} が返ってくる。
+  const acks = new Map();
+  function sendToParent(note, onSent) {
+    const done = typeof onSent === 'function' ? onSent : () => {};
+    if (root.parent === root) { done(null, ''); return false; }   // 単体で開いている: 親なし
+    const h = hub();
+    if (h && typeof h.addNote === 'function') {
+      try { Promise.resolve(h.addNote(note)).then((r) => done(r !== false, ''), (e) => done(false, String(e && e.message || e))); return true; }
+      catch (e) { /* 下の postMessage へ */ }
+    }
+    try {
+      acks.set(note.id, done);
+      setTimeout(() => { if (acks.has(note.id)) { acks.delete(note.id); done(false, '親ページから返事がありません'); } }, 8000);
+      root.parent.postMessage({ type: 'sv-note', note: JSON.parse(JSON.stringify(note)) }, '*');
+      return true;
+    } catch (e) { acks.delete(note.id); done(false, String(e && e.message || e)); return false; }
+  }
+  root.addEventListener('message', (e) => {
+    const d = e.data;
+    if (!d || d.type !== 'sv-note-ack' || e.source !== root.parent) return;
+    const cb = acks.get(d.id); if (cb) { acks.delete(d.id); cb(!!d.ok, d.msg || ''); }
+  });
 
   // ---------- 文脈 ----------
   function inputMode() {
@@ -58,11 +85,10 @@
     };
   }
 
-  function addNote(fields) {
+  function addNote(fields, onSent) {
     const note = Object.assign({ id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: new Date().toISOString() }, context(), fields);
     const list = loadAll(); list.push(note); saveAll(list);
-    const h = hub();
-    if (h && typeof h.addNote === 'function') { try { h.addNote(note); } catch (e) { /* 親で失敗しても手元には残る */ } }
+    sendToParent(note, onSent);
     return note;
   }
 
@@ -203,9 +229,15 @@
     bSave.addEventListener('click', () => {
       const text = ta.value.trim();
       if (!text && !S.fun && !S.feel && !S.tags.size) { ta.focus(); return; }
-      addNote({ fun: S.fun, feel: S.feel, tags: [...S.tags], text });
+      bSave.disabled = true; bSave.textContent = '保存中…';
+      addNote({ fun: S.fun, feel: S.feel, tags: [...S.tags], text }, (ok, msg) => {
+        // ok: true=共有の保存先に届いた / null=単体ページ（このブラウザだけ）/ false=届かなかった
+        const label = ok === true ? '保存しました（共有の保存先にも送信）' : ok === null ? '保存しました（このブラウザ）' : '共有の保存先に届きませんでした。このブラウザには残っています。一覧→「Markdownでコピー」で送ってください';
+        bSave.textContent = ok === false ? '保存（このブラウザのみ）' : label;
+        ctx.textContent = ok === false ? label + (msg ? `（${msg}）` : '') : ctx.textContent;
+        setTimeout(() => { bSave.disabled = false; bSave.textContent = '保存'; if (ok !== false) close(); }, ok === false ? 2500 : 900);
+      });
       ta.value = ''; S.tags.clear(); tags.querySelectorAll('button').forEach((b) => b.classList.remove('on'));
-      bSave.textContent = '保存しました'; setTimeout(() => { bSave.textContent = '保存'; close(); }, 650);
       refreshCount();
     });
     bList.addEventListener('click', () => { list.classList.toggle('on'); renderList(); });
