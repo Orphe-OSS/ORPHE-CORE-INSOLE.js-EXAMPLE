@@ -33,9 +33,11 @@ Two players control upper and lower runners with one ORPHE CORE each.
 - プレイヤー2（下）：Dで加速、Wでジャンプ。
 - Esc：準備画面に戻ります。
 
-## 既知の制限・数値の見方
+## ハードルの判定・数値の見方
 
-現在の衝突判定では、ハードル付近で接触回数が増え続け、進みにくくなります。同じ模擬センサー入力による試験でも、最初のハードル付近で減速し続ける挙動が再現されています。表示更新ではゲームの物理・衝突処理を変更していません。通常の操作で完走して結果・再試行まで進む経路は未確認です。実装上は両者の完走後に結果が出ます。
+ハードルは10台で、1台につき1回だけ判定します。ランナーがハードルに届く瞬間に、足の高さがバー（0.84 m）以上なら越えられます。届かなければ接触が1回増え、約1秒ほとんど進めなくなります。ジャンプの最高点は約1.32 m、バーより高くいられる時間は約0.49秒です。両者が走り終えると結果が出ます。
+
+以前の版は、ジャンプの最高点（0.78 m）がバーより低く、さらにハードルの前後0.5 mにいる間は毎フレーム接触を数えていたため、越えることも進むこともできませんでした。3Dのハードル（1台につき1回判定）と同じ決まりに直し、ハードルの間隔が画面で見えるよう縮尺も変えています。
 
 mは残り距離、Hitsは接触回数、Timeは経過秒数です。速度はcm/秒、横のバーはスタミナです。加速度の初期基準は0.3 Gで、重力を含む値と比べるため静止中でも進む場合があります。このページには基準の調整用スライダーはありません。
 
@@ -44,11 +46,11 @@ mは残り距離、Hitsは接触回数、Timeは経過秒数です。速度はcm
 - SDK読み込み：ORPHE-CORE-INSOLE.js v0.5.0（既存のCDN参照）。
 - CoreToolkitの開始モード：`STEP_ANALYSIS_AND_SENSOR_VALUES`。
 - ゲーム入力：`converted_acc` の大きさと `euler.pitch`。コードは初回の角度を保持しますが、ジャンプの比較には現在の角度を使っています。
-- 結果フック：両者完走時に勝者番号・勝者の秒数・各プレイヤーの接触回数を共通サイトキットへ渡します。機器名・個人名は渡しません。現在のリプレイでは完走に到達していません。
+- 結果フック：両者完走時に勝者番号・勝者の秒数・各プレイヤーの接触回数を共通サイトキットへ渡します。機器名・個人名は渡しません。
 
 ## 確認状況
 
-DOM・スクリプト・資産の保持チェックと、画面の表示確認を行います。既存のリプレイドライバーは `partial`（入力・ジャンプ診断のみ）です。実機での接続、足の操作、切断・再接続、完走経路は別途確認が必要です。「動作確認済み FW」欄は更新していません。
+キーボード操作の自動試験で、時機よく跳ぶ走者は接触0回で、一度も跳ばない走者は接触10回で、どちらも完走して結果が出ることを確認しています。実機での接続、足の操作でのジャンプの間合い、切断・再接続は別途確認が必要です。「動作確認済み FW」欄は更新していません。
 
 ## English instructions
 
@@ -60,11 +62,11 @@ DOM・スクリプト・資産の保持チェックと、画面の表示確認�
 
 Keyboard: Player 1 → accelerates and ↑ jumps; Player 2 D accelerates and W jumps. A computer screen is recommended.
 
-**Known limitation:** the existing collision logic repeatedly counts hits near a hurdle and slows progress. Synthetic sensor replay reproduces this at the first hurdle. Physics and collision code are unchanged in this presentation update. A normal complete race and retry remain unverified. The implementation shows results only after both players finish.
+**Hurdle rule:** each of the ten hurdles is judged once, at the moment the runner reaches it. You clear it if your feet are at or above the 0.84 m bar; otherwise one hit is counted and you barely move for about a second. The jump peaks at about 1.32 m and stays above the bar for about 0.49 s. Results appear after both players finish. (Earlier versions could not be cleared: the jump peaked at 0.78 m, below the bar, and every frame within 0.5 m of a hurdle counted as another hit.)
 
 Distance is in m, time in seconds and speed in cm/s. The horizontal bar shows stamina. The default acceleration threshold is 0.3 G against magnitude including gravity, so a still device may accelerate. There are no sensitivity sliders on this page.
 
-The existing SDK v0.5.0 starts `STEP_ANALYSIS_AND_SENSOR_VALUES` and listens to `converted_acc` and `euler`. The result hook sends only numeric winner, time and hit counts to the shared site kit; no device or personal names. The existing replay is marked `partial`, covering input and jumps, not a completed race. Real-device behavior and firmware are unverified.
+The existing SDK v0.5.0 starts `STEP_ANALYSIS_AND_SENSOR_VALUES` and listens to `converted_acc` and `euler`. The result hook sends only numeric winner, time and hit counts to the shared site kit; no device or personal names. An automated keyboard run confirms that a runner who jumps on time finishes with 0 hits and one who never jumps finishes with 10. Real-device jump timing and firmware are unverified.
 
 ## 関連するゲーム / Related examples
 

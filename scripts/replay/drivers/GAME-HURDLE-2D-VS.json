@@ -1,6 +1,6 @@
 {
   "url": "GAME-HURDLE-2D-VS/index.html",
-  "status": "partial",
+  "status": "ok",
   "clock": "virtual",
   "seed": 42,
   "devices": [
@@ -51,11 +51,11 @@
   "probes": [
     {
       "name": "race",
-      "expr": "({players:[player1,player2].map(p=>({state:p.state,finished:p.finished,time:p.finishTime,hits:p.hits,ground:p.isGround,stamina:p.stamina,distance:p.position})),lastJump:lastJumpTime.slice(),result:[\"winner-time\",\"p1-final-time\",\"p2-final-time\"].map(id=>document.getElementById(id).textContent)})",
+      "expr": "({players:[player1,player2].map(p=>({state:p.state,finished:p.finished,time:p.finishTime,hits:p.hits,judged:p.judgedHurdles?p.judgedHurdles.size:null,ground:p.isGround,stamina:p.stamina,distance:p.position})),lastJump:lastJumpTime.slice(),gameState,result:[\"winner-time\",\"p1-final-time\",\"p2-final-time\",\"p1-final-hits\",\"p2-final-hits\"].map(id=>document.getElementById(id).textContent)})",
       "at": [
         2000,
         10000,
-        12000
+        70000
       ]
     }
   ],
@@ -63,16 +63,25 @@
     {
       "expr": "lastJumpTime[0] > 0 && lastJumpTime[1] > 0 && lastJumpTime[0] !== lastJumpTime[1]",
       "message": "Distinct sensor pitch must trigger jumps for both players"
+    },
+    {
+      "expr": "player1.finished && player2.finished && gameState === 'finished'",
+      "message": "Both runners must finish the 110 m race from sensor input alone"
+    },
+    {
+      "expr": "player1.hits <= 10 && player2.hits <= 10 && player1.judgedHurdles.size === 10 && player2.judgedHurdles.size === 10",
+      "message": "Each of the ten hurdles is judged exactly once per runner"
     }
   ],
   "screenshots": [
     2000,
-    12000
+    10000,
+    70000
   ],
   "notes": [
-    "Selectors: #switch_ble0, #switch_ble1, #start-btn; observed result text #winner-time, #p1-final-time, #p2-final-time.",
+    "Selectors: #switch_ble0, #switch_ble1, #start-btn; observed result text #winner-time, #p1-final-time, #p2-final-time, #p1-final-hits, #p2-final-hits.",
     "Both CORE fixtures use different pitch periods/amplitudes. No keyboard movement or direct game calls.",
-    "Default accel threshold is 0.3 G against magnitude including gravity; stand can accelerate. Jump history, collisions and race records distinguish motion."
-  ],
-  "reason": "Existing collision bug prevents a normal result: max ballistic jump height 5^2/(2*16)=0.78125 m is below 0.84 m hurdle; every frame inside 0.5 m calls hitHurdle again. Observed 510 hits at 10 s and first hurdle stall. Input/jump diagnostics only."
+    "Default accel threshold is 0.3 G against magnitude including gravity; stand can accelerate.",
+    "Since the hurdle rule fix (one judgement per hurdle, reachable jump height) the scenario runs to the result screen. The page differs from origin/develop by design, so compare --base origin/develop is expected to differ; use self-check for determinism and the assertions for the rule."
+  ]
 }

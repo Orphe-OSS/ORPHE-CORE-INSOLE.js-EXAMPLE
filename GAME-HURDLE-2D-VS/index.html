@@ -140,10 +140,10 @@
       </div>
     </div>
     <div class="race-start">
-      <div class="race-step"><span data-shell-only="ja">02 動きを試します</span><span data-shell-only="en" lang="en">02 Try the controls</span></div>
+      <div class="race-step"><span data-shell-only="ja">02 レースを始めます</span><span data-shell-only="en" lang="en">02 Start the race</span></div>
       <div class="btn" id="start-btn" style="display: inline-block;"><button type="button" class="race-primary"><span data-shell-only="ja">始める</span><span data-shell-only="en" lang="en">Start</span></button></div>
-      <p class="race-status"><span data-shell-only="ja">完走に既知の問題があります。</span><span data-shell-only="en" lang="en">Known issue affects finishing.</span></p>
-      <button type="button" class="race-guide" id="race-guide" data-shell-guide><span data-shell-only="ja">あそびかた・注意点</span><span data-shell-only="en" lang="en">How to & limitations</span></button>
+      <p class="race-status"><span data-shell-only="ja">ハードルの手前で跳びます。</span><span data-shell-only="en" lang="en">Jump just before each hurdle.</span></p>
+      <button type="button" class="race-guide" id="race-guide" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to play</span></button>
     </div>
   </div>
   <p class="race-mobile-note"><span data-shell-only="ja">このゲームは大きな画面向けです。2つのコースと数値が見えるパソコンでお試しください。</span><span data-shell-only="en" lang="en">Designed for a larger screen. Use a computer to see both lanes and their readings.</span></p>
@@ -154,9 +154,9 @@
   <div class="race-below">
     <div class="shell-notices" data-shell-notices></div>
     <p class="race-keyboard"><span data-shell-only="ja">キーボードでも試せます。上：→で加速、↑でジャンプ。下：Dで加速、Wでジャンプ。Escでやり直します。</span><span data-shell-only="en" lang="en">Keyboard: upper lane → to accelerate, ↑ to jump; lower lane D to accelerate, W to jump. Esc resets.</span></p>
-    <details class="shell-details" open><summary><span data-shell-only="ja">ハードルで進みにくくなる場合</span><span data-shell-only="en" lang="en">If a hurdle blocks progress</span></summary>
-      <p data-shell-only="ja">現在の衝突判定では、ハードル付近で接触回数が増え続け、進みにくくなる問題があります。動きの確認後はEscで戻れます。レースを楽しむ場合は、<a href="../GAME-HURDLE-VS/">110mハードル 2人対戦</a>もお試しください。</p>
-      <p data-shell-only="en" lang="en">The current collision logic can repeatedly count hits near a hurdle and slow progress. Press Esc after checking the controls. For a race, try <a href="../GAME-HURDLE-VS/">110m Hurdle VS</a>.</p>
+    <details class="shell-details"><summary><span data-shell-only="ja">ハードルの越え方</span><span data-shell-only="en" lang="en">Clearing a hurdle</span></summary>
+      <p data-shell-only="ja">ハードルは10台です。ランナーがハードルに届く瞬間に、足がバーより高ければ越えられます。低いと接触が1回増え、約1秒ほとんど進めなくなります。ハードルがランナーの体ひとつ分ほど先に来たら跳ぶのが目安です。</p>
+      <p data-shell-only="en" lang="en">There are ten hurdles. You clear one if your feet are above the bar at the moment the runner reaches it. If not, one hit is counted and you barely move for about a second. Jump when the hurdle is about one body width ahead of the runner.</p>
     </details>
     <details class="shell-details"><summary><span data-shell-only="ja">数値の見方・このゲームについて</span><span data-shell-only="en" lang="en">Readings & about this game</span></summary>
       <p data-shell-only="ja">mは残り距離、Hitsは接触回数、Timeは秒です。ランナーの下には速度（cm/秒）が表示されます。横のバーは加速に使うスタミナです。</p>
@@ -202,7 +202,9 @@
     const HURDLE_HEIGHT_M = 0.84;
 
     // Physics
-    const JUMP_V0 = 5.0;
+    // Was 5.0: the peak (V0^2 / 2g = 0.78 m) stayed below the 0.84 m hurdle, so no jump could clear one.
+    // 6.5 gives a 1.32 m peak and about 0.49 s above the bar, the same margin as the 3D hurdle games.
+    const JUMP_V0 = 6.5;
     const GRAVITY = 16.0;
     const BASE_SPEED = 0.0;
     const MAX_SPEED = 12.0;
@@ -218,12 +220,14 @@
     const STAMINA_BLOCK_THRESHOLD = 0.08;
 
     // 2D Display constants
-    const PIXELS_PER_METER = 10;  // 1m = 10px
+    // Was 10: the ten hurdles were drawn 11 px apart, a continuous fence with no visible gap to time a jump.
+    const PIXELS_PER_METER = 30;  // 1m = 30px
     const PLAYER_SCREEN_X = 400;  // Player固定X位置
     const PLAYER_SIZE = 64;        // キャラクターサイズ
     const GROUND_Y1 = 250;         // Player1 地面Y座標
     const GROUND_Y2 = 480;         // Player2 地面Y座標
-    const JUMP_PIXEL_SCALE = 30;   // ジャンプ高さのピクセル倍率
+    // The hurdle bar is drawn 50 px above the ground: scale the jump so that what is seen is what is judged.
+    const JUMP_PIXEL_SCALE = 50 / HURDLE_HEIGHT_M;   // ジャンプ高さのピクセル倍率
 
     // ORPHE thresholds
     window.player1Thresholds = { accel: 0.3, pitch: 0.1 };
@@ -380,6 +384,7 @@
         this.state = 'ready';
         this.stamina = STAMINA_MAX;
         this.hits = 0;
+        this.judgedHurdles = new Set();
         this.runTime = 0;
         this.finishTime = 0;
         this.finished = false;
@@ -640,15 +645,17 @@
     }
 
     // Collision detection
+    // Each hurdle is judged once per runner, at the moment the runner reaches the bar (the rule the 3D
+    // hurdle games use). Before, every frame within 0.5 m counted as a new hit and cut the speed again,
+    // so a runner was held at the first hurdle with the hit count rising without end.
     function checkHurdleCollision(player) {
+      if (!player.judgedHurdles) player.judgedHurdles = new Set();
       for (let i = 0; i < HURDLES; i++) {
+        if (player.judgedHurdles.has(i)) continue;
         const hurdlePos = FIRST_HURDLE_M + i * HURDLE_SPACING_M;
-        const hurdleDist = Math.abs(player.position - hurdlePos);
-
-        if (hurdleDist < 0.5 && player.jumpY < HURDLE_HEIGHT_M) {
-          player.hitHurdle();
-          return;
-        }
+        if (player.position < hurdlePos) return; // hurdles are in order: the rest are still ahead
+        player.judgedHurdles.add(i);
+        if (player.jumpY < HURDLE_HEIGHT_M) player.hitHurdle();
       }
     }
 

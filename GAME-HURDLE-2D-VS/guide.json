@@ -5,8 +5,8 @@
     "en": "2D Hurdle VS"
   },
   "summary": {
-    "ja": "足を動かして加速し、前後に傾けてジャンプします。現在、ハードル付近で進みにくくなる問題があります。",
-    "en": "Move your foot to accelerate and tilt it to jump. A known collision issue currently slows progress near hurdles."
+    "ja": "足を動かして加速し、前後に傾けてジャンプします。10台のハードルを越えて110mを走ります。",
+    "en": "Move your foot to accelerate and tilt it to jump. Clear ten hurdles over 110 m."
   },
   "placement": {
     "ja": "2人・1人1台",
@@ -67,12 +67,12 @@
     },
     {
       "title": {
-        "ja": "確認後はEscで戻ります",
-        "en": "Press Esc to reset"
+        "ja": "2人とも走り終えると結果が出ます",
+        "en": "Results appear when both finish"
       },
       "text": {
-        "ja": "ハードル付近で接触回数が増え続ける場合は、Escで準備画面に戻します。現在、完走を確認できていません。",
-        "en": "If hits repeatedly increase near a hurdle, press Esc to return to ready. A complete race has not been verified."
+        "ja": "勝者のタイムと、それぞれの接触回数が出ます。途中でやり直すときは Esc で準備画面に戻ります。",
+        "en": "You see the winner's time and each runner's hits. Press Esc to return to ready at any time."
       }
     }
   ],
@@ -129,12 +129,12 @@
   "troubleshooting": [
     {
       "title": {
-        "ja": "ハードル付近で進みません",
-        "en": "Progress stalls near a hurdle"
+        "ja": "ハードルに当たってしまいます",
+        "en": "I keep hitting the hurdles"
       },
       "text": {
-        "ja": "現在の衝突判定では接触回数が増え続け、進みにくくなる問題があります。Escで戻れます。端末や装着だけが原因とは限りません。",
-        "en": "The current collision logic can repeatedly count hits and slow progress near a hurdle. Press Esc to reset. This may be a game issue, not your device or placement."
+        "ja": "ランナーがハードルに届く瞬間に、足がバーより高い必要があります。ハードルが体ひとつ分ほど先に来たら跳びます。当たると接触が1回増え、約1秒ほとんど進めません。",
+        "en": "Your feet must be above the bar at the moment the runner reaches the hurdle. Jump when it is about one body width ahead. A hit is counted once and you barely move for about a second."
       }
     },
     {
@@ -199,7 +199,7 @@
   "sources": [
     "README.md: Required devices",
     "index.html: Player.update, checkHurdleCollision, startGame, render, setupDataCallbacks, keyboard handlers",
-    "../scripts/replay/drivers/GAME-HURDLE-2D-VS.json: partial status and collision diagnosis",
+    "../scripts/replay/drivers/GAME-HURDLE-2D-VS.json: a complete race with ten hurdles judged once each",
     "../catalog.json: game-hurdle-2d-vs",
     "../gallery.js: game-hurdle-2d-vs Japanese title"
   ]

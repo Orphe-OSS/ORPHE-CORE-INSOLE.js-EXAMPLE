@@ -22,7 +22,7 @@ body:not([data-shell-lang]) [data-shell-only="en"] { display: none; }
 .race-page .btn:hover { transform: none; }
 .race-primary { width: 100%; min-height: 48px; padding: 12px 18px; border: 0; border-radius: 4px; background: var(--grad); color: var(--bg); font: 700 15px/1.5 var(--body); cursor: pointer; }
 .race-guide { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--soft); font: 13px/1.5 var(--body); text-decoration: underline; text-underline-offset: 4px; }
-.race-status { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--pink); }
+.race-status { margin: 6px 0 0; font-size: 12px; line-height: 1.5; color: var(--mute, #9fb0d0); }
 .race-page #game-container { margin: 0 auto; border-color: var(--line-2); box-shadow: none; }
 .race-below { width: min(1160px, calc(100% - 40px)); margin: 18px auto 90px; }
 .race-keyboard { font-size: 13px; color: var(--soft); margin: 16px 0; }
