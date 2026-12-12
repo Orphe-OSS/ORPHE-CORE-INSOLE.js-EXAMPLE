@@ -231,6 +231,7 @@ function startAttract() {
 }
 
 function enterLobby() {
+  try { window.OrpheSite && (phase === 'play' || (phase === 'calib' && calibState?.returnTo === 'play')) && OrpheSite.result({ game: 'GAME-SUPER-PINGPONG', outcome: 'quit', metrics: {}, mode: settings.mode }); } catch (_) {} // [site-kit]
   saveRaw('abandoned');   // a match left half-way is still worth looking at
   phase = 'lobby';
   paused = false; timeScale = 1; finishState = null; calibState = null; countdown = null;
@@ -514,6 +515,7 @@ function finishMatch(ev) {
   phase = 'finish';
   const coop = settings.mode === 'coop';
   const winner = ev.winner;
+  try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-PINGPONG', outcome: coop ? (winner === 'both' ? 'win' : 'lose') : settings.mode === 'solo' ? (winner === 0 ? 'win' : 'lose') : 'finish', metrics: { p1Score: ev.score[0], p2Score: ev.score[1], rally: ev.bestRally, hits: ev.totalHits }, mode: settings.mode }); } catch (_) {} // [site-kit]
   world.setGuide(0, null); world.setGuide(1, null); world.clearItems(); world.focusOn(null);
   for (const p of sim.paddles) p.guard = false;
   ui.hint(null); ui.banner(null); ui.rally(0);

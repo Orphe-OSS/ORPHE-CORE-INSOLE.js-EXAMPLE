@@ -588,6 +588,7 @@ window.saveScoreToRanking = saveScoreToRanking;
 
 // Reset game function (preserves ORPHE CORE connection)
 function resetGame() {
+  try { window.OrpheSite && state === 'running' && OrpheSite.result({ game: 'GAME-SUPER-HURDLE', outcome: 'quit', metrics: {}, mode }); } catch (_) {} // [site-kit]
   if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = 0; }
   // Reset game state
   state = 'ready';
@@ -1003,6 +1004,7 @@ function onRaceFinish() {
     })),
   });
   ui.setScreen('finish');
+  try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-HURDLE', outcome: mode === 'vs' && (P[0].dnf || P[1].dnf) ? 'timeout' : 'finish', metrics: mode === 'vs' ? { p1Hits: P[0].hits, p2Hits: P[1].hits, ...(P[0].dnf ? {} : { p1TimeS: P[0].runTime, p1Rank: P[0].place }), ...(P[1].dnf ? {} : { p2TimeS: P[1].runTime, p2Rank: P[1].place }) } : { timeS: P[0].runTime, hits: P[0].hits, rank: P[0].place }, mode }); } catch (_) {} // [site-kit]
   audio.stopRace();
   audio.setCrowd(1, 0);
   audio.setMusic('off', 0.15);

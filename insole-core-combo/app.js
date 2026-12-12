@@ -325,6 +325,7 @@ window.onload = function () {
     results.forEach((ok, i) => { if (ok) Recorder.fifoActiveIds.push(ids[i]); });
 
     Recorder.recording = true;  // ここからCORE行の収集開始
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'fifo-core' }); } catch (_) {} // [site-kit]
     Recorder.startedAt = performance.now();
     Recorder.windowStartMs = Date.now();
     Recorder.svAtStart = notifyDebug.SENSOR_VALUES || 0;  // 収録窓内のSV受信数計測用
@@ -345,6 +346,7 @@ window.onload = function () {
       recordAutoStopTimer = null;
     }
     Recorder.recording = false;  // CORE行の収集停止
+    try { window.OrpheSite && OrpheSite.track('measure-done', { mode: 'fifo-core' }); } catch (_) {} // [site-kit]
     Recorder.windowStopMs = Date.now();
     {
       // CORE受信の切り分け: 収録窓内に SV notify が何回来て、行が何行できたか。

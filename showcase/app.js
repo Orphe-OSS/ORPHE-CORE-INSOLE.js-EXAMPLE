@@ -630,6 +630,7 @@ window.onload = function () {
             recordDownload.disabled = Recorder.rows.length === 0;
         } else {
             Recorder.start();
+            try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'realtime' }); } catch (_) {} // [site-kit]
             this.classList.replace('btn-danger', 'btn-outline-danger');
             recordDownload.disabled = true;
         }
@@ -703,6 +704,7 @@ window.onload = function () {
         }
         fifoRunning = true;
         fifoStartedAt = performance.now();
+        try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'fifo', count: fifoActiveIds.length }); } catch (_) {} // [site-kit]
         fifoToggle.disabled = false;
         fifoToggle.classList.replace('btn-primary', 'btn-danger');
         updateFifoToggleLabel();
@@ -840,6 +842,7 @@ window.onload = function () {
         }
         gaitRunning = true;
         gaitDisplayDirty = true;
+        try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'step-analysis', count: gaitActiveIds.length }); } catch (_) {} // [site-kit]
         gaitToggle.disabled = false;
         gaitToggle.classList.replace('btn-primary', 'btn-danger');
         updateGaitToggleLabel();

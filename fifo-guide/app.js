@@ -390,6 +390,7 @@
     state.startedAt = Date.now();
     setPhase("recording");
     log("success", "logStarted", { count: active.length });
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: "fifo", count: active.length }); } catch (_) {} // [site-kit]
     state.tickTimer = root.setInterval(onTick, 100);
     state.stopTimer = root.setTimeout(() => stopRecording("duration"), state.plannedMs);
   }
@@ -462,6 +463,7 @@
     }
     finalizeRun();
     setPhase("done");
+    try { window.OrpheSite && OrpheSite.track('measure-done', { count: finalized }); } catch (_) {} // [site-kit]
   }
 
   function clearTimers() {

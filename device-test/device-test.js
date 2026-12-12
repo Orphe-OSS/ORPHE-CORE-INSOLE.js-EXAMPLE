@@ -216,6 +216,7 @@ function renderRows() {
 renderRows();
 
 async function runAll() {
+  try { window.OrpheSite && OrpheSite.track('measure-start', { count: tests.length }); } catch (_) {} // [site-kit]
   $('btnRun').disabled = true;
   results = [];
   for (var i = 0; i < tests.length; i++) {
@@ -234,6 +235,7 @@ async function runAll() {
   $('btnRun').disabled = false;
   $('btnCopy').disabled = false;
   var failed = results.filter(function (r) { return !r.ok; }).length;
+  try { window.OrpheSite && OrpheSite.track('measure-done', { count: tests.length, failed }); } catch (_) {} // [site-kit]
   log(failed === 0 ? '=== 自動テスト全て PASS ===' : '=== 自動テスト ' + failed + ' 件 FAIL ===', failed > 0);
 }
 

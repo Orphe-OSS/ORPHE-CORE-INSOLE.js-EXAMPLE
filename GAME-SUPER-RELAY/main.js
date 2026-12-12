@@ -392,6 +392,7 @@ async function refreshRecCount() {
 }
 
 function toTitle() {
+  try { window.OrpheSite && (state === 'race' || state === 'call' || state === 'recall') && OrpheSite.result({ game: 'GAME-SUPER-RELAY', outcome: 'quit', metrics: {}, mode: tuning.rule }); } catch (_) {} // [site-kit]
   // a race that was under way is kept, marked as abandoned; one that never started is dropped
   if (recorder.active) { if (gunFired) recorder.end(runSummary({ abandoned: true })); else recorder.cancel(); }
   state = 'title';
@@ -608,6 +609,7 @@ function endRace(now) {
   if (zoneMarks) zoneMarks.group.visible = false;
   if (race.dq) {
     finalPlace = null;
+    try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-RELAY', outcome: 'lose', metrics: {}, mode: tuning.rule }); } catch (_) {} // [site-kit]
     stage.audio.setMusic('off', 0.3);
     stage.audio.setCrowd(0.2, 0);
     stage.world.setExcitement(0.15, 0.01);
@@ -616,6 +618,7 @@ function endRace(now) {
   }
   // rivals are calibrated to their target time, so the final order is known now
   finalPlace = 1 + teams.filter((t) => (t.time ?? t.targetTime) < race.time).length;
+  try { window.OrpheSite && OrpheSite.result({ game: 'GAME-SUPER-RELAY', outcome: 'finish', metrics: { timeS: race.time, rank: finalPlace, drops: race.drops, penaltyS: race.penalty }, mode: tuning.rule }); } catch (_) {} // [site-kit]
   const best = readBest();
   const isBest = best == null || race.time < best;
   if (isBest) { try { localStorage.setItem(BEST_KEY, String(race.time)); } catch { /* ignore */ } }
