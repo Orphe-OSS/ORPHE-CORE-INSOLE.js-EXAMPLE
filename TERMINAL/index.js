@@ -84,6 +84,7 @@ function createHexLog(prefix) {
             a.href = window.URL.createObjectURL(blob);
             a.setAttribute('download', filename);
             a.click();
+            try { window.OrpheSite && OrpheSite.track('export-csv', { count: fileBuffer.length }); } catch (_) {} // [site-kit]
             setTimeout(() => window.URL.revokeObjectURL(a.href), 1000);
         },
     };
@@ -97,12 +98,23 @@ let number_of_lost_data = 0;
 
 const slot = buildDeviceSlot(document.getElementById('slot0'), 0, {
     storageKey: 'terminal',
-    toolkit: false,
-    defaultKind: 'insole',
+    toolkit: true,
+    title: '接続 / Connect',
+    coreNotification: 'STEP_ANALYSIS',
+    coreToolkitOptions: { autoReconnect: false, useSharedBridge: false },
+    insoleToolkitOptions: { streamingMode: 4, autoReconnect: false, useSharedBridge: false },
+    defaultKind: 'core',
 });
 const kind = slot.kind;
 const device = slot.device;
 const deviceLabel = DEVICE_LABELS[kind];
+slot.select.id = 'device-kind';
+const deviceKindLabel = document.createElement('label');
+deviceKindLabel.htmlFor = slot.select.id;
+deviceKindLabel.textContent = new URLSearchParams(location.search).get('lang') === 'en'
+    ? 'Device: CORE / INSOLE' : 'デバイス：CORE / INSOLE を選びます';
+slot.select.before(deviceKindLabel);
+slot.select.removeAttribute('aria-label');
 
 const diLog = createHexLog('di');
 const dtLog = createHexLog('dt');
@@ -115,7 +127,6 @@ function formatNumber(number) {
 // ─── UI ──────────────────────────────────────────────────────────
 
 function setConnectionUI(state) {
-    const connectButton = document.querySelector('#connectButton');
     const connectionStatus = document.querySelector('#connectionStatus');
     const labels = {
         connected: ['Disconnect', `Connected (${deviceLabel})`, 'connected'],
@@ -125,8 +136,7 @@ function setConnectionUI(state) {
         failed: ['Connect Device', 'Connection Failed', 'disconnected'],
         error: ['Connect Device', 'Disconnected (Error)', 'disconnected'],
     };
-    const [button, status, className] = labels[state];
-    connectButton.textContent = button;
+    const [, status, className] = labels[state];
     connectionStatus.textContent = status;
     connectionStatus.className = className;
     // 接続中は begin のオプションを変えられないようにする
@@ -205,12 +215,27 @@ device.onEvent('onConnect', () => {
     setConnectionUI('connected');
 });
 
+device.onEvent('onStartNotify', () => {
+    if (device.profile.device_information) renderInfoTable(device.profile.device_information);
+});
+
+device.onEvent('onError', error => {
+    // Raw read/write errors must not change the terminal's playback state.
+    if (!connectionSwitch.disabled || !connectionSwitch.checked) return;
+    is_connected = false;
+    is_playing = false;
+    // A missing GATT service after selection is a failure, not chooser cancellation.
+    const cancelled = error?.name === 'NotFoundError' && !device.transport.device;
+    setConnectionUI(cancelled ? 'disconnected' : 'failed');
+});
+
 device.onEvent('onDisconnect', () => {
+    document.getElementById('switch_ble0').checked = false;
     const wasConnected = is_connected;
     is_connected = false;
     is_playing = false;
     setConnectionUI('disconnected');
-    // 自分で切断したとき（connectDevice で先に is_connected=false にする）は通知しない
+    // The toolkit switch clears this flag before an intentional disconnect.
     if (wasConnected) {
         alert(`${deviceLabel}との接続が切れました`);
     }
@@ -305,45 +330,26 @@ async function read(dom, characteristic = 'DEVICE_INFORMATION') {
 
 // ─── 接続 ─────────────────────────────────────────────────────────
 
-async function connectDevice() {
-    if (is_connected) {
+const connectionSwitch = document.getElementById('switch_ble0');
+connectionSwitch.setAttribute('aria-label', `接続 / Connect ${deviceLabel}`);
+slot.toolkitHost.querySelector('label').htmlFor = connectionSwitch.id;
+connectionSwitch.disabled = !navigator.bluetooth;
+// Configure the public toolkit path before its own switch handler runs.
+connectionSwitch.addEventListener('change', () => {
+    if (!connectionSwitch.checked) {
         setConnectionUI('disconnecting');
-        // 先に切断状態にしておく（onDisconnect は非同期に届くことがあり、自分で切った場合は通知しない）
         is_connected = false;
         is_playing = false;
-        try {
-            await device.reset();
-            setConnectionUI('disconnected');
-        } catch (error) {
-            console.error('Disconnect error:', error);
-            setConnectionUI('error');
-        }
         return;
     }
-
-    setConnectionUI('connecting');
-    try {
-        if (kind === 'core') {
-            await device.begin(document.querySelector('#coreNotification').value);
-        } else {
-            const streamingMode = Number(document.querySelector('#insoleStreamingMode').value);
-            await device.begin('SENSOR_VALUES', { streamingMode });
-        }
-        // begin() が onConnect を呼ばない場合に備えて手動で更新
-        if (!is_connected) {
-            is_connected = true;
-            is_playing = true;
-            document.querySelector('#button_ar_pause').textContent = 'Pause';
-        }
-        setConnectionUI('connected');
-        // begin() の中で読んだデバイス情報があればテーブルに出しておく
-        if (device.profile.device_information) renderInfoTable(device.profile.device_information);
-    } catch (error) {
-        console.error('Connection error:', error);
-        is_connected = false;
-        is_playing = false;
-        setConnectionUI('failed');
+    if (kind === 'core') {
+        connectionSwitch.setAttribute('notification', document.querySelector('#coreNotification').value);
+    } else {
+        // Session operations are queued: this mode change completes before connect().
+        getInsoleToolkitSession(0).setStreamingMode(Number(document.querySelector('#insoleStreamingMode').value))
+            .catch(() => setConnectionUI('failed'));
     }
-}
+    setConnectionUI('connecting');
+}, true);
 
 initUI();

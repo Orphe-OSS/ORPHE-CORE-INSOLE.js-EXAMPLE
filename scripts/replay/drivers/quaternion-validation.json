@@ -1,0 +1,140 @@
+{
+  "url": "quaternion-validation/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "insole",
+      "model": "CR-3",
+      "side": "left",
+      "firmwarePreset": "insole-test",
+      "revision": "INSL1.1"
+    },
+    {
+      "id": 1,
+      "kind": "insole",
+      "model": "CR-3",
+      "side": "right",
+      "firmwarePreset": "insole-test",
+      "revision": "INSL1.1"
+    }
+  ],
+  "scenario": "quaternion-validation-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState==='complete' && document.querySelector('#liveStatus0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "actions": [
+    {
+      "at": 12000,
+      "eval": "document.querySelector('#staticMinutes').value='0.1'; document.querySelector('#startStatic').click(); true"
+    },
+    {
+      "at": 19000,
+      "eval": "document.querySelector('#rotationDevice').value='both'; document.querySelector('#startRotation').click(); true"
+    },
+    {
+      "at": 23000,
+      "eval": "document.querySelector('#finishRotation').click(); true"
+    },
+    {
+      "at": 24000,
+      "eval": "document.querySelector('#mode3Seconds').value='5'; document.querySelector('#runMode3').click(); true"
+    },
+    {
+      "at": 30000,
+      "eval": "document.querySelector('#startWalk').click(); true"
+    },
+    {
+      "at": 34000,
+      "eval": "document.querySelector('#finishWalk').click(); document.querySelector('#downloadJson').click(); document.querySelector('#downloadMarkdown').click(); true"
+    }
+  ],
+  "probes": [
+    {
+      "name": "visible-diagnostics",
+      "expr": "({live:[...document.querySelectorAll('#liveMetrics tr')].map(r=>[...r.cells].map(c=>c.textContent)),active:document.querySelector('#activeTitle').textContent,elapsed:document.querySelector('#activeElapsed').textContent,results:[...document.querySelectorAll('#resultsBody tr')].map(r=>[...r.cells].map(c=>c.textContent))})",
+      "at": [
+        2000,
+        12000,
+        18000,
+        23000,
+        26000,
+        30000,
+        34000
+      ]
+    },
+    {
+      "name": "exported-reports",
+      "expr": "Promise.all(window.__reportBlobs.map(b=>b.text()))",
+      "at": [
+        34000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "document.querySelectorAll('#resultsBody tr').length === 5 && [...document.querySelectorAll('#liveMetrics tr')].every(r=>r.textContent.includes('LIVE'))",
+      "message": "Both INSOLE streams must drive all five diagnostic workflows."
+    },
+    {
+      "expr": "[0,1].every(i=>document.querySelector('#liveMode'+i).textContent==='4') && document.querySelector('#resultsBody').textContent.includes('quat 0')",
+      "message": "Mode 3 regression must record stopped quaternion and restore both devices to mode 4."
+    },
+    {
+      "expr": "window.__reportBlobs.length===2 && document.querySelector('#resultsBody').textContent.includes('norm 1.')",
+      "message": "Generate JSON and Markdown reports from real page results with normalized quaternion input."
+    }
+  ],
+  "screenshots": [
+    2000,
+    12000,
+    30000,
+    34000
+  ],
+  "initSource": "window.__reportBlobs=[]; const replayCreateObjectURL=URL.createObjectURL.bind(URL); URL.createObjectURL=function(blob){window.__reportBlobs.push(blob);return replayCreateObjectURL(blob);};",
+  "notes": [
+    "Written against the unmodified page before toolkit migration. UI clicks drive auto smoke, 6-second static, both-slot rotation, 5-second mode-3 regression and walk recording. DOM probes and native Blob exports observe actual app outcomes; no private app state, sensor callback or metric is injected.",
+    "Controlled yaw tilts are synthetic input, not a physical rotation or loop certification. Firmware bytes are SDK test fixtures only. CSV File System Access API is not exercised. createObjectURL instrumentation observes and preserves the original download call.",
+    "Current setup clicks the toolkit switches; setupBase uses the old connect buttons. All post-connection timing, scenarios, probes, exports and assertions remain identical."
+  ],
+  "setupBase": [
+    {
+      "waitFor": "document.readyState==='complete' && document.querySelector('#liveStatus0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#connect0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#connect1"
+    },
+    {
+      "advance": 1000
+    }
+  ]
+}

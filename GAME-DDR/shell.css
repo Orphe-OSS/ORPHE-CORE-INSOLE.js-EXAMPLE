@@ -1,0 +1,70 @@
+/* Keep the original 600 × 800 drawing and coordinate system; only arrange its surroundings. */
+.step-beat { --text: var(--ink); --muted: var(--mute); --surface: var(--bg-2); --surface-2: var(--bg-2); --border: var(--line); --accent: var(--cyan); }
+.step-beat > .beat-layout { max-width: 1160px; display: grid; grid-template-columns: minmax(0, 1fr) 602px; gap: 16px 32px; padding: 24px 20px; align-items: start; }
+.beat-intro { grid-column: 1; text-align: left; padding: 0 0 16px; margin: 0; border-color: var(--line); }
+.beat-intro h1 { font: 400 clamp(36px, 4vw, 48px)/1.05 'BebasNeue', var(--display); letter-spacing: .02em; margin: 12px 0 16px; color: var(--ink); }
+.beat-intro .description, .beat-intro .description-en { font: 600 20px/1.65 var(--body); color: var(--ink); margin: 0; text-wrap: pretty; }
+.beat-keyboard { color: var(--mute); font-size: 14px; margin: 12px 0 0; }
+.beat-layout h2 { color: var(--ink); font: 700 16px/1.6 var(--body); margin: 0; }
+.beat-hint { font: 14px/1.8 var(--body); color: var(--soft); margin: 0; }
+.beat-connect { grid-column: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 18px; border: 1px solid var(--line); border-radius: 8px; margin: 0; background: var(--panel); }
+.beat-connect > h2, .beat-connect > p, .beat-connect > .alert { grid-column: 1 / -1; }
+.beat-connect .toolkit-box { min-width: 0; padding: 10px; width: auto; }
+.toolkit-box > label { display: flex; align-items: center; min-height: 44px; color: var(--cyan); font-size: 14px; font-weight: 700; cursor: pointer; }
+.step-beat #controls { grid-column: 1; display: grid; grid-template-columns: auto 1fr; gap: 10px 16px; justify-content: stretch; margin: 0 !important; }
+#controls > h2, #controls > p, #controls > button { grid-column: 1 / -1; }
+.step-beat .chart-label { font: 14px/1.5 var(--body); color: var(--soft); }
+.step-beat .chart-select { min-height: 44px; }
+.step-beat .game-btn { font: 700 16px/1.5 var(--body); min-height: 48px; padding: 10px 20px; letter-spacing: 0; background: var(--grad); color: var(--bg); border: 1px solid transparent; }
+.step-beat .game-btn:hover { filter: brightness(1.08); }
+.step-beat .game-btn-quit { background: transparent; border-color: var(--pink); color: var(--pink); }
+.beat-screen-note { font: 13px/1.7 var(--body); color: var(--mute); margin: 0; }
+.beat-stage { grid-column: 2; grid-row: 1 / span 5; overflow: auto; width: 100%; border-radius: 6px; }
+.step-beat #game-container { width: 602px; margin: 0; }
+.step-beat #gameCanvas { width: 600px; height: 800px; max-width: none; flex: none; box-sizing: content-box; }
+.step-beat #score-panel { grid-column: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; padding: 18px 12px; margin: 0; }
+.step-beat .score-item { min-width: 0; }
+.step-beat .score-item .label { font: 13px/1.5 var(--mono); letter-spacing: 0; }
+.step-beat .score-item .value { font: 30px/1.2 var(--mono); }
+.step-beat .judgment-perfect { color: #f5d36a !important; }
+.step-beat .judgment-great { color: #87db97 !important; }
+.step-beat .judgment-good { color: #8dcaff !important; }
+.step-beat .judgment-miss { color: var(--pink) !important; }
+.beat-status { grid-column: 1; font-size: 13px; }
+.beat-instructions { grid-column: 1 / -1; grid-row: 6; }
+.beat-settings { grid-column: 1 / -1; grid-row: 7; }
+.step-beat .shell-details { margin: 0; }
+.step-beat #instructions, .step-beat #settings-panel { margin: 0; border: 0; padding: 12px 0; background: none; }
+.step-beat #instructions > h3, .step-beat #settings-panel > h3 { display: none; }
+.step-beat .control-method h4 { font: 700 17px/1.6 var(--body); color: var(--ink); }
+.step-beat .control-method li, .step-beat .note, .step-beat .note-en, .step-beat .setting-item label, .step-beat .setting-item span { font-family: var(--body); }
+.step-beat .setting-item label { color: var(--soft); }
+@media (max-width: 1020px) {
+  .step-beat > .beat-layout { grid-template-columns: minmax(0, 1fr); max-width: 660px; gap: 20px; }
+  .beat-stage, .beat-instructions, .beat-settings, .beat-status { grid-column: 1; grid-row: auto; }
+  .beat-stage { scroll-margin-top: 88px; }
+  .beat-intro h1 { font-size: 40px; }
+}
+@media (max-width: 480px) {
+  .step-beat > .beat-layout { padding: 20px 16px; }
+  .beat-connect { grid-template-columns: 1fr; }
+  .beat-connect .toolkit-box { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .beat-intro .description, .beat-intro .description-en { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { .step-beat *, .step-beat *::before, .step-beat *::after { scroll-behavior: auto !important; transition: none !important; } }
+/* Toolkit reserves hidden settings before connection; keep them mounted without an empty card. */
+.beat-connect [id^="core_toolkit"] { position: relative; }
+.beat-connect [id^="core_toolkit"] > [id^="ui"][style*="hidden"] { position: absolute; }
+/* A compact preparation column keeps the score beside the field on a laptop. */
+.beat-intro { padding-bottom: 12px; }
+.beat-intro h1 { font-size: 42px; margin: 8px 0 12px; }
+.beat-intro .description, .beat-intro .description-en { font-size: 18px; line-height: 1.65; }
+.beat-keyboard { margin-top: 8px; }
+.beat-connect .toolkit-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.step-beat #score-panel { grid-template-columns: repeat(6, 1fr); padding: 14px 8px; gap: 8px; }
+.step-beat .score-item .label { font-size: 11px; }
+.step-beat .score-item .value { font-size: 26px; }
+@media (max-width: 480px) {
+  .step-beat #score-panel { grid-template-columns: repeat(3, 1fr); gap: 16px 8px; }
+  .beat-intro h1 { font-size: 38px; }
+}

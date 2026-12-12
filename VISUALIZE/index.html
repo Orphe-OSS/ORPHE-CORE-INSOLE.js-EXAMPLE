@@ -9,16 +9,20 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.3/font/bootstrap-icons.css">
   <link href="../assets/css/orphe_insole.css" rel="stylesheet">
-  <script src="../assets/js/site-analytics.js"></script>
+  <script src="../assets/js/site-kit.js" data-page="VISUALIZE" defer></script>
   <style>
     .device-slot-kind { max-width: 14rem; margin-bottom: 0.5rem; }
   </style>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <script src="../assets/js/example-shell.js" data-example="VISUALIZE" data-layout="stack" defer></script>
+  <link rel="stylesheet" href="shell.css">
 </head>
 
-<body class="bg-dark text-light">
+<body class="bg-dark text-light shell-theme visualize-page">
 
   <div class="container mt-3">
-    <nav class="navbar navbar-dark position-relative">
+    <nav class="navbar navbar-dark position-relative visualize-brand">
       <a class="navbar-brand mb-0 h1 d-flex align-items-center gap-2" href="../index.html">
         <img src="../assets/images/orphe.svg" alt="ORPHE" height="24">
         <span>VISUALIZE</span>
@@ -26,26 +30,83 @@
       <span class="position-absolute top-25 end-0 badge bg-secondary p-1" style="font-size:0.7em;">Version 2.0</span>
     </nav>
 
+    <header class="shell-intro">
+      <div>
+        <span class="shell-eyebrow">VISUALIZE / MOTION IN VIEW</span>
+        <h1 data-shell-only="ja">動きを、線で見ます。</h1>
+        <h1 data-shell-only="en" lang="en">See motion take shape.</h1>
+        <p class="visualize-lead" data-shell-only="ja">種類を選び、つないで、ゆっくり動かします。ORPHE CORE と ORPHE INSOLE を、最大2台並べて見られます。</p>
+        <p class="visualize-lead" data-shell-only="en" lang="en">Choose a device type, connect, and move slowly. Compare up to two ORPHE CORE or ORPHE INSOLE devices.</p>
+      </div>
+      <button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">見かた・使いかた</span><span data-shell-only="en" lang="en">How to read & use</span> ↗</button>
+    </header>
+    <div class="shell-notices" data-shell-notices></div>
+    <p class="shell-note" data-shell-only="ja">空のグラフは未受信です。線が動き始めたら受信しています。実機がなくても、ガイドとグラフの枠を確認できます。音は出ません。</p>
+    <p class="shell-note" data-shell-only="en" lang="en">Empty charts mean no data has arrived. Moving lines show incoming values. Without a device, explore the guide and chart frames. This page has no sound.</p>
+
     <div class="row">
       <div class="col-md-6" id="panel0">
-        <div id="toolkit0" class="mb-2"></div>
-        <canvas id="chart0_press"></canvas>
-        <canvas id="chart0_acc"></canvas>
-        <canvas id="chart0_gyro"></canvas>
-        <canvas id="chart0_quat"></canvas>
-        <canvas id="chart0_euler"></canvas>
+        <div class="visualize-slot" data-shell-needs-bluetooth>
+          <label for="switch_ble0"><span data-shell-only="ja">01 · 種類を選んで接続します</span><span data-shell-only="en" lang="en">01 · Choose a type and connect</span></label>
+          <div id="toolkit0" class="mb-2"></div>
+        </div>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">圧力 / 6か所の生の値</span><span data-shell-only="en" lang="en">Pressure / six raw channels</span></figcaption>
+          <canvas id="chart0_press"></canvas>
+        </figure>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">加速度 / 動きの強さ・正規化した値</span><span data-shell-only="en" lang="en">Acceleration / normalized motion values</span></figcaption>
+          <canvas id="chart0_acc"></canvas>
+        </figure>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">角速度 / 回転の速さ・正規化した値</span><span data-shell-only="en" lang="en">Angular velocity / normalized rotation</span></figcaption>
+          <canvas id="chart0_gyro"></canvas>
+        </figure>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">姿勢 / 4つの値で表します</span><span data-shell-only="en" lang="en">Orientation / four quaternion values</span></figcaption>
+          <canvas id="chart0_quat"></canvas>
+        </figure>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">傾き / 角度・ラジアン</span><span data-shell-only="en" lang="en">Tilt / Euler angles in radians</span></figcaption>
+          <canvas id="chart0_euler"></canvas>
+        </figure>
       </div>
 
       <div class="col-md-6" id="panel1">
-        <div id="toolkit1" class="mb-2"></div>
-        <canvas id="chart1_press"></canvas>
-        <canvas id="chart1_acc"></canvas>
-        <canvas id="chart1_gyro"></canvas>
-        <canvas id="chart1_quat"></canvas>
-        <canvas id="chart1_euler"></canvas>
+        <div class="visualize-slot" data-shell-needs-bluetooth>
+          <label for="switch_ble1"><span data-shell-only="ja">02 · 種類を選んで接続します</span><span data-shell-only="en" lang="en">02 · Choose a type and connect</span></label>
+          <div id="toolkit1" class="mb-2"></div>
+        </div>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">圧力 / 6か所の生の値</span><span data-shell-only="en" lang="en">Pressure / six raw channels</span></figcaption>
+          <canvas id="chart1_press"></canvas>
+        </figure>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">加速度 / 動きの強さ・正規化した値</span><span data-shell-only="en" lang="en">Acceleration / normalized motion values</span></figcaption>
+          <canvas id="chart1_acc"></canvas>
+        </figure>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">角速度 / 回転の速さ・正規化した値</span><span data-shell-only="en" lang="en">Angular velocity / normalized rotation</span></figcaption>
+          <canvas id="chart1_gyro"></canvas>
+        </figure>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">姿勢 / 4つの値で表します</span><span data-shell-only="en" lang="en">Orientation / four quaternion values</span></figcaption>
+          <canvas id="chart1_quat"></canvas>
+        </figure>
+        <figure class="visualize-chart shell-light-surface">
+          <figcaption><span data-shell-only="ja">傾き / 角度・ラジアン</span><span data-shell-only="en" lang="en">Tilt / Euler angles in radians</span></figcaption>
+          <canvas id="chart1_euler"></canvas>
+        </figure>
       </div>
     </div>
 
+    <div class="visualize-reading">
+      <h2 data-shell-only="ja">グラフの見かた</h2><h2 data-shell-only="en" lang="en">Reading the charts</h2>
+      <p data-shell-only="ja">横軸は受信サンプルの番号で、直近100件を表示します。加速度・角速度はセンサーの範囲で正規化した値です。圧力は体重ではありません。</p>
+      <p data-shell-only="en" lang="en">The horizontal axis is the sample index; the latest 100 are shown. Acceleration and angular velocity are normalized to the sensor range. Pressure is not body weight.</p>
+      <p data-shell-only="ja">01 / 02 は接続欄の番号です。デバイスの左右設定が読み取れると、左を左列、右を右列に並べ替えます。終了時は接続スイッチを切ります。</p>
+      <p data-shell-only="en" lang="en">01 / 02 identify connection slots. Once side settings are available, the left device moves to the left column and the right to the right. Turn off the switches when finished.</p>
+    </div>
     <hr>
     <footer class="text-center small">
       &copy; 2026 ORPHE Inc.

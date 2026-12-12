@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 
 <head>
   <meta charset="utf-8">
@@ -10,18 +10,26 @@
   <link href="../assets/css/orphe_custom.css" rel="stylesheet">
   <link href="./style.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="AIRWALKER" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <script src="../assets/js/example-shell.js" data-example="AIRWALKER" data-layout="stack" defer></script>
+  <link rel="stylesheet" href="shell.css">
 </head>
 
-<body class="text-black">
-  <div class="container">
-    <nav class="navbar bg-light">
+<body class="text-black shell-theme air-page">
+  <div class="container air-content" role="main">
+    <header class="air-intro"><div class="shell-eyebrow">CORE / MOVEMENT DASHBOARD</div><h1>Air Walker</h1><p data-shell-only="ja">足を動かして、動きの大きさと歩数の変化を見ます。</p><p data-shell-only="en" lang="en">Move your foot and watch your activity and step count change.</p><div class="air-meta">ORPHE CORE × 1 · <span data-shell-only="ja">接続すると、受信した動きで更新します。</span><span data-shell-only="en" lang="en">Updates as movement data arrives after connection.</span></div></header>
+    <nav class="navbar bg-light air-connect">
+<div class="air-connect-heading"><div><div class="shell-eyebrow">01 / CONNECT</div><h2><span data-shell-only="ja">CORE を1台つなぎます</span><span data-shell-only="en" lang="en">Connect one CORE</span></h2></div><button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">使い方を確認</span><span data-shell-only="en" lang="en">Quick guide</span> ↗</button></div>
+<ol class="air-steps"><li><span data-shell-only="ja">01 のスイッチで CORE を選びます。</span><span data-shell-only="en" lang="en">Choose a CORE with switch 01.</span></li><li><span data-shell-only="ja">足を動かし、数字を確かめます。</span><span data-shell-only="en" lang="en">Move your foot and watch the values.</span></li></ol>
       <div class="container-fluid" id="CoreToolkit_placeholder">
 
-        <a class="navbar-brand text-black" href="#">
+        <details class="shell-details air-version"><summary><span data-shell-only="ja">サンプルの更新情報</span><span data-shell-only="en" lang="en">Sample version</span></summary><a class="navbar-brand text-black" href="#">
           <i class="bi bi-activity"></i>
-          AirWalker <span style="font-size:0.6em" id="last_modified"></span>
-        </a>
+          Air Walker <span style="font-size:0.6em" id="last_modified"></span>
+        </a></details>
+        <label class="air-connect-label" for="switch_ble0"><span data-shell-only="ja">01 · ORPHE CORE を接続</span><span data-shell-only="en" lang="en">01 · Connect ORPHE CORE</span></label>
 
         <!-- <div class="form-check form-switch">
           <input class="form-check-input" type="checkbox" role="switch" id="flexSwitchCheckChecked"
@@ -34,6 +42,7 @@
     Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
   </div>
 
+    <div class="shell-notices" data-shell-notices></div>
     </nav>
 
     <!-- <div class="col-12 mt-4">
@@ -57,11 +66,12 @@
     </script>
 
 
-    <div class="row">
-      <div class="col-lg-3 col-md-6 canvas-preview">
+    <div class="air-readout-heading"><div class="shell-eyebrow">02 / MOVE</div><p data-shell-only="ja">0 は初期値です。活動量は動きの大きさ、歩数はこのページの判定値です。</p><p data-shell-only="en" lang="en">Zero is the initial value. Activity shows movement intensity; steps are counted by this page.</p></div>
+    <div class="row air-dashboard">
+      <div class="col-lg-3 col-md-6 canvas-preview air-gauge">
         <div class="card mt-4">
           <div class="card-header">
-            Activity
+            <span data-shell-only="ja">活動量</span><span data-shell-only="en" lang="en">Activity</span>
           </div>
           <div class="card-body">
             <p class="text-center" id="p_activity"></p>
@@ -70,79 +80,80 @@
           </div>
         </div>
       </div>
-      <div class="col-lg-3 col-md-6 col-sm-12">
+      <div class="col-lg-3 col-md-6 col-sm-12 air-stat">
         <div class="card mt-4">
           <div class="card-header bg-primary">
-            Steps/Cycles
+            <span data-shell-only="ja">歩数・回数</span><span data-shell-only="en" lang="en">Steps / cycles</span>
           </div>
 
           <div class="card-body bg-primary">
             <p class="text-center" style="font-size:3em;margin:-0.3em 0em;white-space: nowrap;" id="p_steps">
               0 </p>
 
-            <div class="input-group mb-0 mt-3 input-group-sm ">
 
-              <span class="input-group-text bg-light text-dark">Threshold</span>
+
+
+
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-12 air-stat">
+        <div class=" card mt-4">
+          <div class="card-header bg-warning">
+            <span data-shell-only="ja">熱量の換算値</span><span data-shell-only="en" lang="en">Energy estimate</span> <small>[cal]</small>
+          </div>
+          <div class="card-body bg-warning">
+            <p class="text-center" style="font-size:3em;margin:-0.3em 0em;white-space: nowrap;" id="p_calories">0 </p>
+
+
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-3 col-md-6 col-sm-12 air-stat">
+        <div class=" card mt-4">
+          <div class="card-header bg-dark text-white">
+            <span data-shell-only="ja">距離の換算値</span><span data-shell-only="en" lang="en">Distance estimate</span> <small>[km]</small>
+          </div>
+          <div class="card-body bg-dark text-white">
+            <p class="text-center" style="font-size:3em;margin:-0.3em 0em;white-space: nowrap;" id="p_distance">0</p>
+
+          </div>
+        </div>
+      </div>
+<div class="col-12 air-settings-column"><details class="shell-details air-settings"><summary><span data-shell-only="ja">検出・換算の設定</span><span data-shell-only="en" lang="en">Detection &amp; conversion settings</span></summary><p data-shell-only="ja">最初は初期値で試せます。変更はこのブラウザに保存されます。↻ は各項目の初期値に戻します。</p><p data-shell-only="en" lang="en">Start with the defaults. Changes are saved in this browser. Each ↻ restores that field’s default.</p><div class="air-settings-grid"><div class="air-setting"><label for="threshold"><span data-shell-only="ja">判定の割合</span><span data-shell-only="en" lang="en">Threshold</span></label><div class="input-group mb-0 mt-3 input-group-sm ">
+
+              <span class="input-group-text bg-light text-dark"><span data-shell-only="ja">割合</span><span data-shell-only="en" lang="en">Threshold</span></span>
 
               <input type="number" class="form-control text-black bg-light" value="70" id="threshold"
                 onchange="saveParameters();">
 
               <span class="input-group-text bg-light text-dark">%</span>
               <button onclick="resetParameters('#threshold',70);" class="btn btn-light" type="button"
-                style="border-color:#CCCCCC"><i class="bi bi-arrow-repeat"></i></button>
-            </div>
-
-
-            <div class="input-group mb-0 mt-1 input-group-sm ">
-              <span class="input-group-text bg-light text-dark">Interval</span>
+                style="border-color:#CCCCCC"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span class="air-visually-hidden" data-shell-only="ja">初期値に戻す</span><span class="air-visually-hidden" data-shell-only="en" lang="en">Restore default</span></button>
+            </div><p data-shell-only="ja">動きを数える基準です。直近の最大値に対する割合です。</p><p data-shell-only="en" lang="en">A percentage of the recent maximum used to count movement.</p></div><div class="air-setting"><label for="interval"><span data-shell-only="ja">最短の間隔</span><span data-shell-only="en" lang="en">Interval</span></label><div class="input-group mb-0 mt-1 input-group-sm ">
+              <span class="input-group-text bg-light text-dark"><span data-shell-only="ja">間隔</span><span data-shell-only="en" lang="en">Interval</span></span>
               <input type="number" class="form-control text-black bg-light" value="500" id="interval"
                 onchange="saveParameters();">
               <span class="input-group-text bg-light text-dark">ms</span>
               <button onclick="resetParameters('#interval',500);" class="btn btn-light" type="button"
-                style="border-color:#CCCCCC"><i class="bi bi-arrow-repeat"></i></button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-3 col-md-6 col-sm-12">
-        <div class=" card mt-4">
-          <div class="card-header bg-warning">
-            Calorie [cal]
-          </div>
-          <div class="card-body bg-warning">
-            <p class="text-center" style="font-size:3em;margin:-0.3em 0em;white-space: nowrap;" id="p_calories">0 </p>
-
-            <div class="input-group mb-0 mt-3 input-group-sm">
-              <span class="input-group-text bg-light text-dark">calorie/step</span>
+                style="border-color:#CCCCCC"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span class="air-visually-hidden" data-shell-only="ja">初期値に戻す</span><span class="air-visually-hidden" data-shell-only="en" lang="en">Restore default</span></button>
+            </div><p data-shell-only="ja">次のカウントまで待つ時間です。単位はミリ秒です。</p><p data-shell-only="en" lang="en">Minimum time between counts, in milliseconds.</p></div><div class="air-setting"><label for="cal_per_step"><span data-shell-only="ja">1回あたりの熱量</span><span data-shell-only="en" lang="en">Energy per count</span></label><div class="input-group mb-0 mt-3 input-group-sm">
+              <span class="input-group-text bg-light text-dark"><span data-shell-only="ja">cal / 回</span><span data-shell-only="en" lang="en">calorie/step</span></span>
               <input type="number" class="form-control text-black bg-light" step=0.00001 value="0.14285"
                 id="cal_per_step" onchange="saveParameters();">
               <button onclick="resetParameters('#cal_per_step',0.14285);" class="btn btn-light" type="button"
-                style="border-color:#CCCCCC"><i class="bi bi-arrow-repeat"></i></button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-lg-3 col-md-6 col-sm-12">
-        <div class=" card mt-4">
-          <div class="card-header bg-dark text-white">
-            Distance [km]
-          </div>
-          <div class="card-body bg-dark text-white">
-            <p class="text-center" style="font-size:3em;margin:-0.3em 0em;white-space: nowrap;" id="p_distance">0</p>
-            <div class="input-group mb-0 mt-3 input-group-sm ">
-              <span class="input-group-text bg-light text-dark">km/step</span>
+                style="border-color:#CCCCCC"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span class="air-visually-hidden" data-shell-only="ja">初期値に戻す</span><span class="air-visually-hidden" data-shell-only="en" lang="en">Restore default</span></button>
+            </div><p data-shell-only="ja">カウント数に掛ける係数です。実測した消費熱量ではありません。</p><p data-shell-only="en" lang="en">A multiplier for the count, not measured energy expenditure.</p></div><div class="air-setting"><label for="km_per_step"><span data-shell-only="ja">1回あたりの距離</span><span data-shell-only="en" lang="en">Distance per count</span></label><div class="input-group mb-0 mt-3 input-group-sm ">
+              <span class="input-group-text bg-light text-dark"><span data-shell-only="ja">km / 回</span><span data-shell-only="en" lang="en">km/step</span></span>
               <input type="number" class="form-control text-black bg-light" step='0.00001' value="0.00356"
                 id="km_per_step" onchange="saveParameters();">
               <button onclick="resetParameters('#km_per_step',0.00356);" class="btn btn-light" type="button"
-                style="border-color:#CCCCCC"><i class="bi bi-arrow-repeat"></i></button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-sm-12">
-        <div class="card mt-4">
-          <div class="card-header">Workout <button
-              class="position-absolute end-0 top-0 btn btn-outline-secondary btn-sm" onclick="eraseTodayWorkout();"><i
+                style="border-color:#CCCCCC"><i class="bi bi-arrow-repeat" aria-hidden="true"></i><span class="air-visually-hidden" data-shell-only="ja">初期値に戻す</span><span class="air-visually-hidden" data-shell-only="en" lang="en">Restore default</span></button>
+            </div><p data-shell-only="ja">カウント数に掛ける係数です。実測した移動距離ではありません。</p><p data-shell-only="en" lang="en">A multiplier for the count, not measured travel distance.</p></div></div></details></div>
+      <div class="col-md-6 col-sm-12 air-workout">
+        <details class="shell-details air-history"><summary><span data-shell-only="ja">今日の記録・履歴</span><span data-shell-only="en" lang="en">Today &amp; history</span></summary><div class="card mt-4">
+          <div class="card-header"><span data-shell-only="ja">今日の記録</span><span data-shell-only="en" lang="en">Today</span> <button
+              class="position-absolute end-0 top-0 btn btn-outline-secondary btn-sm" onclick="eraseTodayWorkout();" aria-describedby="air-erase-warning"><span data-shell-only="ja">記録を消す</span><span data-shell-only="en" lang="en">Erase data</span> <i
                 class="bi bi-trash"></i></button>
             <script>
               function eraseTodayWorkout() {
@@ -159,16 +170,17 @@
               }
             </script>
           </div>
+          <div id="air-erase-warning" class="air-erase-warning"><span data-shell-only="ja">「記録を消す」は、このサイトのほかのページを含むブラウザ内の保存データも消去します。</span><span data-shell-only="en" lang="en">Erase data also clears this browser’s saved data for other pages on this site.</span></div>
           <p class="card-text">
-          <div class="card-body">
+          <div class="card-body air-table-scroll" tabindex="0" role="region" aria-label="Workout data"><p class="air-table-note" data-shell-only="ja">表は横にスクロールできます。</p><p class="air-table-note" data-shell-only="en" lang="en">Scroll horizontally to see the full table.</p>
             <table class="table small text-dark" id="table_today_workout">
               <thead>
                 <tr>
-                  <th class="th-workout" scope="col">Date</th>
-                  <th class="th-workout" scope="col">Steps</th>
-                  <th class="th-workout" scope="col">Calories</th>
-                  <th class="th-workout" scope="col">Distance</th>
-                  <th class="th-workout" scope="col">Time</th>
+                  <th class="th-workout" scope="col"><span data-shell-only="ja">日付</span><span data-shell-only="en" lang="en">Date</span></th>
+                  <th class="th-workout" scope="col"><span data-shell-only="ja">歩数</span><span data-shell-only="en" lang="en">Steps</span></th>
+                  <th class="th-workout" scope="col"><span data-shell-only="ja">熱量</span><span data-shell-only="en" lang="en">Calories</span></th>
+                  <th class="th-workout" scope="col"><span data-shell-only="ja">距離</span><span data-shell-only="en" lang="en">Distance</span></th>
+                  <th class="th-workout" scope="col"><span data-shell-only="ja">時間</span><span data-shell-only="en" lang="en">Time</span></th>
                 </tr>
               </thead>
               <tbody>
@@ -199,7 +211,7 @@
                 <h2 class="accordion-header" id="headingOne">
                   <button class="accordion-button  text-dark bg-light" type="button" data-bs-toggle="collapse"
                     data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                    History
+                    <span data-shell-only="ja">過去の記録</span><span data-shell-only="en" lang="en">History</span>
                   </button>
                 </h2>
                 <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne"
@@ -208,11 +220,11 @@
                     <table class="table small  text-dark" id="table_history">
                       <thead>
                         <tr>
-                          <th style="text-align:center; width:25%" scope="col">Date</th>
-                          <th style="text-align:center; width:25%" scope="col">Steps</th>
-                          <th style="text-align:center; width:25%" scope="col">Calories</th>
-                          <th style="text-align:center; width:25%" scope="col">Distance</th>
-                          <th style="text-align:center; width:25%" scope="col">Time</th>
+                          <th style="text-align:center; width:25%" scope="col"><span data-shell-only="ja">日付</span><span data-shell-only="en" lang="en">Date</span></th>
+                          <th style="text-align:center; width:25%" scope="col"><span data-shell-only="ja">歩数</span><span data-shell-only="en" lang="en">Steps</span></th>
+                          <th style="text-align:center; width:25%" scope="col"><span data-shell-only="ja">熱量</span><span data-shell-only="en" lang="en">Calories</span></th>
+                          <th style="text-align:center; width:25%" scope="col"><span data-shell-only="ja">距離</span><span data-shell-only="en" lang="en">Distance</span></th>
+                          <th style="text-align:center; width:25%" scope="col"><span data-shell-only="ja">時間</span><span data-shell-only="en" lang="en">Time</span></th>
                         </tr>
                       </thead>
                       <tbody id="tbody_history">
@@ -225,7 +237,7 @@
             </p>
           </div>
         </div>
-      </div>
+      </details></div>
 
       <!-- <div class="col-md-6 col-sm-12">
         <div class="card mt-4">
@@ -259,9 +271,9 @@
       </div> -->
     </div>
     <hr>
-    <footer>
+    <details class="shell-details air-credits"><summary><span data-shell-only="ja">クレジット</span><span data-shell-only="en" lang="en">Credits</span></summary><footer>
       <p class="text-center small text-muted">&copy;2022 Tetsuaki BABA</p>
-    </footer>
+    </footer></details>
   </div>
 
 

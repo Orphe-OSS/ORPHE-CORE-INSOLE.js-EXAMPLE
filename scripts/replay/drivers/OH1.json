@@ -1,0 +1,66 @@
+{
+  "url": "OH1/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "oh1-motion.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === 'complete' && document.querySelector('#switch_ble0')",
+      "timeout": 60000
+    },
+    {
+      "advance": 200
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "behavior",
+      "expr": "({core:[0,1].map(i=>Object.fromEntries(['acc','quat','stride'].map(p=>[p,document.getElementById(p+i).textContent]))),heartRate:document.querySelector('#bpm').textContent})",
+      "at": [
+        1800,
+        5600
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "Math.abs(Number(document.querySelector('#acc1').textContent))>0 || Number(document.querySelector('#quat1').textContent)<1",
+      "message": "Synthetic motion must drive page behavior"
+    }
+  ],
+  "screenshots": [
+    0,
+    5600
+  ],
+  "notes": [
+    "Partial: CORE telemetry only; mock has no OH1 heart-rate service 0x180d / characteristic 0x2a37. #startOH1 not clicked because an ORPHE fixture cannot represent OH1. UI selectors #switch_ble0/#switch_ble1; probe IDs #acc0/#acc1/#quat0/#quat1/#stride0/#stride1/#bpm."
+  ],
+  "status": "partial",
+  "reason": "CORE telemetry is covered; no OH1 heart-rate fixture (service 0x180d, characteristic 0x2a37)."
+}

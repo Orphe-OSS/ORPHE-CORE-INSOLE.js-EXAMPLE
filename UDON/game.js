@@ -844,6 +844,7 @@
   }
 
   function goTitle() {
+    try { window.OrpheSite && run && !run.done && state.screen === 'play' && OrpheSite.result({ game: 'UDON', outcome: 'quit', metrics: { steps: run.count, combo: run.maxCombo, timeS: run.clock / 1000 }, mode: state.mode === 'demo' ? 'demo' : state.device }); } catch (_) {} // [site-kit]
     clearTimeout(state.finishTimer);
     cancelCalibration();
     recStop('title', currentRun());   // とちゅうでやめたときのきろくも残す（数えられなかった原因を調べるのに、いちばん役に立つ）
@@ -947,6 +948,7 @@
     run.done = true;
     settleRhythm(true);   // まだ判定していない最後のふみも、最大コンボに入れる
     recStop(run.points >= run.target - 1e-9 ? 'finish' : 'quit', run);
+    try { window.OrpheSite && OrpheSite.result({ game: 'UDON', outcome: run.points >= run.target - 1e-9 ? 'finish' : 'quit', metrics: { steps: run.count, combo: run.maxCombo, timeS: run.clock / 1000 }, mode: state.mode === 'demo' ? 'demo' : state.device }); } catch (_) {} // [site-kit]
     hideAssist();
     scene.boil.t = 0;
     showScreen('boil');

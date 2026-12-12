@@ -341,42 +341,36 @@
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js"></script>
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="SENSOR-CALIBRATION" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <link rel="stylesheet" href="shell.css">
+  <script src="../assets/js/example-shell.js" data-example="SENSOR-CALIBRATION" data-layout="stack" data-play-selector="#recording-overlay[style*='flex']" defer></script>
 </head>
-<body>
-  <div class="header">
+<body class="shell-theme calibration-page">
+  <div class="header" role="banner">
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
-      <h1><i class="bi bi-Activity"></i> ORPHE CORE Sensor Calibration Tool</h1>
-      <div id="toolkit_placeholder"></div>
+      <div class="cal-intro"><span class="shell-eyebrow">RECORD / INSPECT</span><h1><i class="bi bi-Activity"></i> Sensor Calibration</h1><p><span data-shell-only="ja">歩く・足を動かす動作を、名前付きのデータとして記録します。</span><span data-shell-only="en" lang="en">Record walking and foot movements as named sensor samples.</span></p></div>
+      <section class="cal-connect"><label for="switch_ble0"><span class="cal-step">01</span><span data-shell-only="ja">CORE を接続します</span><span data-shell-only="en" lang="en">Connect your CORE</span></label><div id="toolkit_placeholder"></div><div class="shell-notices" data-shell-notices></div></section>
     </div>
     <div id="ble-support-message" class="alert alert-warning mt-3 mb-0" style="display:none;">
       Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
     </div>
   </div>
 
-  <div class="main-container">
+  <div class="main-container" role="main">
     <div class="left-panel">
-      <!-- Instructions -->
-      <div class="instructions">
-        <h3><i class="bi bi-info-circle"></i> 使い方</h3>
-        <ol>
-          <li>ORPHE COREを接続</li>
-          <li>記録したいジェスチャーボタンをクリック</li>
-          <li>3秒間のカウントダウン後、ジェスチャーを実行</li>
-          <li>自動的に記録が停止</li>
-          <li>複数回記録してJSONエクスポート</li>
-        </ol>
-      </div>
-
+      <details class="shell-details cal-how"><summary><span data-shell-only="ja">記録の流れ・使い方</span><span data-shell-only="en" lang="en">Recording flow and help</span></summary><div class="instructions"><h3><i class="bi bi-info-circle"></i><span data-shell-only="ja">1回の動きを記録します</span><span data-shell-only="en" lang="en">Record one movement</span></h3><ol><li><span data-shell-only="ja">上部で ORPHE CORE を接続します。</span><span data-shell-only="en" lang="en">Connect ORPHE CORE above.</span></li><li><span data-shell-only="ja">装着位置と記録時間を確認します。</span><span data-shell-only="en" lang="en">Check placement and duration.</span></li><li><span data-shell-only="ja">動作を選び、1秒のカウントダウンを待ちます。</span><span data-shell-only="en" lang="en">Choose a movement and wait for the one-second countdown.</span></li><li><span data-shell-only="ja">REC 表示中に動きます。自動で停止します。</span><span data-shell-only="en" lang="en">Move during REC. Recording stops automatically.</span></li><li><span data-shell-only="ja">記録を確認して JSON で書き出します。</span><span data-shell-only="en" lang="en">Review and export JSON.</span></li></ol><button class="shell-button" type="button" data-shell-guide><span data-shell-only="ja">詳しい使い方</span><span data-shell-only="en" lang="en">Open full guide</span></button></div></details>
       <!-- Device Config (User Selection) -->
+      <details class="shell-details cal-settings"><summary><span data-shell-only="ja">02 記録の設定</span><span data-shell-only="en" lang="en">02 Recording settings</span></summary>
       <div class="panel">
-        <h2><i class="bi bi-gear"></i> Device Configuration</h2>
+        <h2><i class="bi bi-gear"></i> <span data-shell-only="ja">記録条件</span><span data-shell-only="en" lang="en">Recording configuration</span></h2>
 
         <!-- Row 1: Core Version & Mount Position -->
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
           <div>
             <label for="select-core-version" style="display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 5px;">
-              CORE Version / バージョン
+              <span data-shell-only="ja">CORE の種類</span><span data-shell-only="en" lang="en">CORE version</span>
             </label>
             <select id="select-core-version" class="form-select" style="background: rgba(255,255,255,0.1); border: 1px solid #555; color: #fff; padding: 8px 12px; border-radius: 5px; width: 100%;" onchange="updateUserDeviceConfig()">
               <option value="CORE 2.0">CORE 2.0</option>
@@ -385,7 +379,7 @@
           </div>
           <div>
             <label for="select-mount-position" style="display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 5px;">
-              Mount Position / 装着位置
+              <span data-shell-only="ja">装着位置</span><span data-shell-only="en" lang="en">Placement</span>
             </label>
             <select id="select-mount-position" class="form-select" style="background: rgba(255,255,255,0.1); border: 1px solid #555; color: #fff; padding: 8px 12px; border-radius: 5px; width: 100%;" onchange="updateUserDeviceConfig()">
               <option value="Left Instep">左足背部 / Left Instep</option>
@@ -400,7 +394,7 @@
         <!-- Row 2: Notification Type -->
         <div style="margin-bottom: 15px;">
           <label for="select-notify-type" style="display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 5px;">
-            Notification Type / 通知タイプ
+            <span data-shell-only="ja">通知の種類</span><span data-shell-only="en" lang="en">Notification type</span>
           </label>
           <select id="select-notify-type" class="form-select" style="background: rgba(255,255,255,0.1); border: 1px solid #555; color: #fff; padding: 8px 12px; border-radius: 5px; width: 100%;" onchange="applyNotificationType()">
             <option value="STEP_ANALYSIS_AND_SENSOR_VALUES" selected>STEP_ANALYSIS_AND_SENSOR_VALUES（歩行解析＋センサー値）</option>
@@ -413,7 +407,7 @@
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
           <div>
             <label for="select-acc-range" style="display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 5px;">
-              Accelerometer Range / 加速度レンジ
+              <span data-shell-only="ja">加速度の測定範囲</span><span data-shell-only="en" lang="en">Acceleration range</span>
             </label>
             <select id="select-acc-range" class="form-select" style="background: rgba(255,255,255,0.1); border: 1px solid #555; color: #fff; padding: 8px 12px; border-radius: 5px; width: 100%;" onchange="applySensorRange()">
               <option value="2">±2G（高精度・低動作）</option>
@@ -424,7 +418,7 @@
           </div>
           <div>
             <label for="select-gyro-range" style="display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 5px;">
-              Gyroscope Range / ジャイロレンジ
+              <span data-shell-only="ja">回転の測定範囲</span><span data-shell-only="en" lang="en">Gyroscope range</span>
             </label>
             <select id="select-gyro-range" class="form-select" style="background: rgba(255,255,255,0.1); border: 1px solid #555; color: #fff; padding: 8px 12px; border-radius: 5px; width: 100%;" onchange="applySensorRange()">
               <option value="250">±250°/s（低速回転）</option>
@@ -438,7 +432,7 @@
         <!-- Row 4: Recording Duration -->
         <div style="margin-bottom: 15px;">
           <label for="select-recording-duration" style="display: block; font-size: 0.85rem; color: #aaa; margin-bottom: 5px;">
-            Recording Duration / 録音時間
+            <span data-shell-only="ja">記録時間</span><span data-shell-only="en" lang="en">Recording duration</span>
           </label>
           <select id="select-recording-duration" class="form-select" style="background: rgba(255,255,255,0.1); border: 1px solid #555; color: #fff; padding: 8px 12px; border-radius: 5px; width: 100%;">
             <option value="500">0.5秒</option>
@@ -451,13 +445,15 @@
 
         <div style="font-size: 0.8rem; color: #888; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 5px;">
           <i class="bi bi-info-circle"></i>
-          設定を変更すると自動的にデバイスに反映されます。記録前に正しい設定を選択してください。
+          <span data-shell-only="ja">装着位置を確認します。接続中の通知・レンジ変更は機器に反映されます。</span><span data-shell-only="en" lang="en">Check placement. Notification and range changes while connected affect the device.</span>
         </div>
       </div>
 
+      </details>
       <!-- Device Info (Auto-detected) -->
+      <details class="shell-details cal-info"><summary><span data-shell-only="ja">機器情報を確認します</span><span data-shell-only="en" lang="en">Device information</span></summary>
       <div class="panel">
-        <h2><i class="bi bi-cpu"></i> Device Information (Auto-detected)</h2>
+        <h2><i class="bi bi-cpu"></i> <span data-shell-only="ja">機器からの情報</span><span data-shell-only="en" lang="en">Device readouts</span></h2>
         <div class="device-info">
           <div class="info-item">
             <div class="label">Detected Core</div>
@@ -486,134 +482,135 @@
         </div>
       </div>
 
+      </details>
       <!-- Gesture Recording -->
       <div class="panel">
-        <h2><i class="bi bi-record-circle"></i> Record Gestures</h2>
+        <h2><i class="bi bi-record-circle"></i> <span data-shell-only="ja">03 動作を選んで記録します</span><span data-shell-only="en" lang="en">03 Choose a movement to record</span></h2><p class="cal-caption"><span data-shell-only="ja">押すと1秒後に始まります。REC の表示中に動きます。</span><span data-shell-only="en" lang="en">Starts one second after pressing. Move while REC is shown.</span></p>
         <div class="gesture-buttons">
 
           <!-- 基本動作 / Basic Actions -->
-          <div class="gesture-category">🧍 基本動作 / Basic</div>
+          <div class="gesture-category"><span data-shell-only="ja">基本動作</span><span data-shell-only="en" lang="en">Basic</span></div>
 
           <button class="gesture-btn" data-gesture="idle" onclick="startRecording('idle')">
             <div class="icon">🧍</div>
-            <div class="name">静止 / Idle</div>
+            <div class="name"><span data-shell-only="ja">静止</span><span data-shell-only="en" lang="en">Idle</span></div>
             <div class="count" id="count-idle">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="walk" onclick="startRecording('walk')">
             <div class="icon">🚶</div>
-            <div class="name">歩行 / Walk</div>
+            <div class="name"><span data-shell-only="ja">歩行</span><span data-shell-only="en" lang="en">Walk</span></div>
             <div class="count" id="count-walk">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="run" onclick="startRecording('run')">
             <div class="icon">🏃</div>
-            <div class="name">ランニング / Run</div>
+            <div class="name"><span data-shell-only="ja">ランニング</span><span data-shell-only="en" lang="en">Run</span></div>
             <div class="count" id="count-run">0</div>
           </button>
 
           <!-- ステップ方向 / Step Directions -->
-          <div class="gesture-category">🧭 ステップ方向 / Directions</div>
+          <div class="gesture-category"><span data-shell-only="ja">ステップ方向</span><span data-shell-only="en" lang="en">Directions</span></div>
 
           <button class="gesture-btn" data-gesture="step_forward" onclick="startRecording('step_forward')">
             <div class="icon">⬆️</div>
-            <div class="name">前ステップ / Forward</div>
+            <div class="name"><span data-shell-only="ja">前ステップ</span><span data-shell-only="en" lang="en">Forward</span></div>
             <div class="count" id="count-step_forward">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="step_backward" onclick="startRecording('step_backward')">
             <div class="icon">⬇️</div>
-            <div class="name">後ステップ / Backward</div>
+            <div class="name"><span data-shell-only="ja">後ステップ</span><span data-shell-only="en" lang="en">Backward</span></div>
             <div class="count" id="count-step_backward">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="step_left" onclick="startRecording('step_left')">
             <div class="icon">⬅️</div>
-            <div class="name">左ステップ / Left</div>
+            <div class="name"><span data-shell-only="ja">左ステップ</span><span data-shell-only="en" lang="en">Left</span></div>
             <div class="count" id="count-step_left">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="step_right" onclick="startRecording('step_right')">
             <div class="icon">➡️</div>
-            <div class="name">右ステップ / Right</div>
+            <div class="name"><span data-shell-only="ja">右ステップ</span><span data-shell-only="en" lang="en">Right</span></div>
             <div class="count" id="count-step_right">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="step_in_place" onclick="startRecording('step_in_place')">
             <div class="icon">🔄</div>
-            <div class="name">足踏み / In Place</div>
+            <div class="name"><span data-shell-only="ja">足踏み</span><span data-shell-only="en" lang="en">In Place</span></div>
             <div class="count" id="count-step_in_place">0</div>
           </button>
 
           <!-- 着地パターン / Landing Patterns -->
-          <div class="gesture-category">👟 着地パターン / Landing</div>
+          <div class="gesture-category"><span data-shell-only="ja">着地パターン</span><span data-shell-only="en" lang="en">Landing</span></div>
 
           <button class="gesture-btn" data-gesture="toe_tap" onclick="startRecording('toe_tap')">
             <div class="icon">🩰</div>
-            <div class="name">つま先トン / Toe Tap</div>
+            <div class="name"><span data-shell-only="ja">つま先トン</span><span data-shell-only="en" lang="en">Toe Tap</span></div>
             <div class="count" id="count-toe_tap">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="heel_tap" onclick="startRecording('heel_tap')">
             <div class="icon">🦶</div>
-            <div class="name">踵トン / Heel Tap</div>
+            <div class="name"><span data-shell-only="ja">踵トン</span><span data-shell-only="en" lang="en">Heel Tap</span></div>
             <div class="count" id="count-heel_tap">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="stomp" onclick="startRecording('stomp')">
             <div class="icon">💥</div>
-            <div class="name">踏みつけ / Stomp</div>
+            <div class="name"><span data-shell-only="ja">踏みつけ</span><span data-shell-only="en" lang="en">Stomp</span></div>
             <div class="count" id="count-stomp">0</div>
           </button>
 
           <!-- キック / Kicks -->
-          <div class="gesture-category">🦵 キック / Kicks</div>
+          <div class="gesture-category"><span data-shell-only="ja">キック</span><span data-shell-only="en" lang="en">Kicks</span></div>
 
           <button class="gesture-btn" data-gesture="kick_low" onclick="startRecording('kick_low')">
             <div class="icon">🦵</div>
-            <div class="name">ローキック / Low</div>
+            <div class="name"><span data-shell-only="ja">ローキック</span><span data-shell-only="en" lang="en">Low</span></div>
             <div class="count" id="count-kick_low">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="kick_mid" onclick="startRecording('kick_mid')">
             <div class="icon">🦿</div>
-            <div class="name">ミドルキック / Mid</div>
+            <div class="name"><span data-shell-only="ja">ミドルキック</span><span data-shell-only="en" lang="en">Mid</span></div>
             <div class="count" id="count-kick_mid">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="kick_high" onclick="startRecording('kick_high')">
             <div class="icon">🥋</div>
-            <div class="name">ハイキック / High</div>
+            <div class="name"><span data-shell-only="ja">ハイキック</span><span data-shell-only="en" lang="en">High</span></div>
             <div class="count" id="count-kick_high">0</div>
           </button>
 
           <!-- ジャンプ / Jumps -->
-          <div class="gesture-category">🦘 ジャンプ / Jumps</div>
+          <div class="gesture-category"><span data-shell-only="ja">ジャンプ</span><span data-shell-only="en" lang="en">Jumps</span></div>
 
           <button class="gesture-btn" data-gesture="jump" onclick="startRecording('jump')">
             <div class="icon">🦘</div>
-            <div class="name">ジャンプ / Jump</div>
+            <div class="name"><span data-shell-only="ja">ジャンプ</span><span data-shell-only="en" lang="en">Jump</span></div>
             <div class="count" id="count-jump">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="hop" onclick="startRecording('hop')">
             <div class="icon">🐇</div>
-            <div class="name">軽いホップ / Hop</div>
+            <div class="name"><span data-shell-only="ja">軽いホップ</span><span data-shell-only="en" lang="en">Hop</span></div>
             <div class="count" id="count-hop">0</div>
           </button>
 
           <button class="gesture-btn" data-gesture="jump_forward" onclick="startRecording('jump_forward')">
             <div class="icon">⤴️</div>
-            <div class="name">前ジャンプ / Fwd Jump</div>
+            <div class="name"><span data-shell-only="ja">前ジャンプ</span><span data-shell-only="en" lang="en">Fwd Jump</span></div>
             <div class="count" id="count-jump_forward">0</div>
           </button>
 
           <!-- カスタム / Custom -->
-          <div class="gesture-category">✨ カスタム / Custom</div>
+          <div class="gesture-category"><span data-shell-only="ja">カスタム</span><span data-shell-only="en" lang="en">Custom</span></div>
 
           <button class="gesture-btn" data-gesture="custom" onclick="startRecording(prompt('Gesture name:') || 'custom')">
             <div class="icon">✨</div>
-            <div class="name">カスタム入力 / Custom</div>
+            <div class="name"><span data-shell-only="ja">カスタム入力</span><span data-shell-only="en" lang="en">Custom</span></div>
             <div class="count" id="count-custom">0</div>
           </button>
 
@@ -622,16 +619,16 @@
 
       <!-- Export -->
       <div class="panel">
-        <h2><i class="bi bi-download"></i> Export Data</h2>
+        <h2><i class="bi bi-download"></i> <span data-shell-only="ja">04 書き出します</span><span data-shell-only="en" lang="en">04 Export</span></h2>
         <div class="export-section">
           <button class="export-btn primary" onclick="exportAllJSON()">
-            <i class="bi bi-file-earmark-code"></i> Export All (JSON)
+            <i class="bi bi-file-earmark-code"></i> <span data-shell-only="ja">まとめて保存（JSON）</span><span data-shell-only="en" lang="en">Export all (JSON)</span>
           </button>
           <button class="export-btn secondary" onclick="exportForAI()">
-            <i class="bi bi-robot"></i> Export for AI (Markdown)
+            <i class="bi bi-robot"></i> <span data-shell-only="ja">解析用に保存</span><span data-shell-only="en" lang="en">Export for analysis</span>
           </button>
           <button class="export-btn secondary" onclick="clearAllRecordings()">
-            <i class="bi bi-trash"></i> Clear All
+            <i class="bi bi-trash"></i> <span data-shell-only="ja">すべて削除</span><span data-shell-only="en" lang="en">Clear all</span>
           </button>
         </div>
       </div>
@@ -640,8 +637,8 @@
     <div class="right-panel">
       <!-- Real-time Sensor Display -->
       <div class="panel">
-        <h2><i class="bi bi-graph-up"></i> Real-time Sensor Data</h2>
-        <div class="sensor-display">
+        <h2><i class="bi bi-graph-up"></i> <span data-shell-only="ja">動きのモニター</span><span data-shell-only="en" lang="en">Motion monitor</span></h2><p class="cal-caption"><span data-shell-only="ja">未接続の数値は初期表示です。</span><span data-shell-only="en" lang="en">Values before connection are initial values.</span></p>
+        <details class="shell-details cal-values"><summary><span data-shell-only="ja">数値を詳しく見ます</span><span data-shell-only="en" lang="en">Detailed sensor values</span></summary><div class="sensor-display">
           <div class="sensor-row">
             <span class="name">Acceleration (G)</span>
             <span class="values" id="acc-values">X: 0.00, Y: 0.00, Z: 0.00</span>
@@ -672,6 +669,8 @@
           </div>
         </div>
 
+        </details>
+        <div class="cal-graph-scroll" tabindex="0" role="region" aria-label="Sensor graphs">
         <!-- Acceleration Graph -->
         <div style="margin-top: 15px;">
           <div style="color: #aaa; font-size: 0.9rem; margin-bottom: 5px;">Acceleration Magnitude</div>
@@ -687,11 +686,12 @@
             <canvas id="gyroGraph"></canvas>
           </div>
         </div>
+        </div>
       </div>
 
       <!-- Recordings List -->
       <div class="panel">
-        <h2><i class="bi bi-collection"></i> Recordings (<span id="total-recordings">0</span>)</h2>
+        <h2><i class="bi bi-collection"></i> <span data-shell-only="ja">このブラウザの記録</span><span data-shell-only="en" lang="en">Records in this browser</span> (<span id="total-recordings">0</span>)</h2>
         <div class="recordings-list" id="recordings-list">
           <div style="color: #888; text-align: center; padding: 20px;">
             No recordings yet. Click a gesture button to start recording.

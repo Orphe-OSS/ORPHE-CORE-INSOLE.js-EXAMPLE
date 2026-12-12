@@ -1,0 +1,284 @@
+{
+  "sprint-desktop": {
+    "ok": true,
+    "results": {
+      "play": {
+        "distance": 25.20750000000001,
+        "speed": 10,
+        "stamps": 21,
+        "time": 3.0249999999999932,
+        "active": true,
+        "results": []
+      },
+      "result": {
+        "distance": 60,
+        "speed": 9.835,
+        "stamps": 44,
+        "time": 6.575000000000026,
+        "active": false,
+        "results": [
+          {
+            "game": "ASSET-KIT-SPRINT",
+            "outcome": "win",
+            "metrics": {
+              "durationS": 6.58,
+              "distanceM": 60,
+              "steps": 44
+            },
+            "mode": "keyboard"
+          }
+        ]
+      },
+      "layout": {
+        "overflow": false,
+        "resultVisible": true,
+        "disabled": [
+          true,
+          true
+        ]
+      }
+    },
+    "shots": [
+      ".shots/polish-sprint-desktop-opening.png",
+      ".shots/polish-sprint-desktop-play.png",
+      ".shots/polish-sprint-desktop-result.png"
+    ],
+    "logs": []
+  },
+  "sprint-mobile": {
+    "ok": true,
+    "results": {
+      "play": {
+        "distance": 25.20750000000001,
+        "speed": 10,
+        "stamps": 21,
+        "time": 3.0249999999999932,
+        "active": true,
+        "results": []
+      },
+      "result": {
+        "distance": 60,
+        "speed": 9.835,
+        "stamps": 44,
+        "time": 6.575000000000026,
+        "active": false,
+        "results": [
+          {
+            "game": "ASSET-KIT-SPRINT",
+            "outcome": "win",
+            "metrics": {
+              "durationS": 6.58,
+              "distanceM": 60,
+              "steps": 44
+            },
+            "mode": "keyboard"
+          }
+        ]
+      },
+      "layout": {
+        "overflow": false,
+        "resultVisible": true,
+        "disabled": [
+          true,
+          true
+        ]
+      }
+    },
+    "shots": [
+      ".shots/polish-sprint-mobile-opening.png",
+      ".shots/polish-sprint-mobile-play.png",
+      ".shots/polish-sprint-mobile-result.png"
+    ],
+    "logs": []
+  },
+  "gym-jump-desktop": {
+    "ok": true,
+    "results": {
+      "play": {
+        "takeoff": 3.049999999999993,
+        "height": 1.3714285714285754,
+        "replay": -1,
+        "time": 3.4749999999999917,
+        "active": true,
+        "results": []
+      },
+      "result": {
+        "takeoff": 3.049999999999993,
+        "height": 1.3714285714285754,
+        "replay": -1,
+        "time": 4.349999999999994,
+        "active": false,
+        "results": [
+          {
+            "game": "ASSET-KIT-GYM-JUMP",
+            "outcome": "finish",
+            "metrics": {
+              "heightM": 1.37,
+              "reactionS": 0.05,
+              "durationS": 4.35
+            },
+            "mode": "keyboard"
+          }
+        ]
+      },
+      "layout": {
+        "overflow": false,
+        "resultVisible": true,
+        "disabled": [
+          true,
+          true
+        ]
+      }
+    },
+    "shots": [
+      ".shots/polish-gym-jump-desktop-opening.png",
+      ".shots/polish-gym-jump-desktop-play.png",
+      ".shots/polish-gym-jump-desktop-result.png",
+      ".shots/polish-gym-jump-desktop-replay.png"
+    ],
+    "logs": []
+  },
+  "gym-jump-mobile": {
+    "ok": true,
+    "results": {
+      "play": {
+        "takeoff": 3.049999999999993,
+        "height": 1.3714285714285754,
+        "replay": -1,
+        "time": 3.4749999999999917,
+        "active": true,
+        "results": []
+      },
+      "result": {
+        "takeoff": 3.049999999999993,
+        "height": 1.3714285714285754,
+        "replay": -1,
+        "time": 4.349999999999994,
+        "active": false,
+        "results": [
+          {
+            "game": "ASSET-KIT-GYM-JUMP",
+            "outcome": "finish",
+            "metrics": {
+              "heightM": 1.37,
+              "reactionS": 0.05,
+              "durationS": 4.35
+            },
+            "mode": "keyboard"
+          }
+        ]
+      },
+      "layout": {
+        "overflow": false,
+        "resultVisible": true,
+        "disabled": [
+          true,
+          true
+        ]
+      }
+    },
+    "shots": [
+      ".shots/polish-gym-jump-mobile-opening.png",
+      ".shots/polish-gym-jump-mobile-play.png",
+      ".shots/polish-gym-jump-mobile-result.png",
+      ".shots/polish-gym-jump-mobile-replay.png"
+    ],
+    "logs": []
+  },
+  "future-step-desktop": {
+    "ok": true,
+    "results": {
+      "play": {
+        "combo": 10,
+        "best": 10,
+        "hits": 10,
+        "next": 10,
+        "time": 8.000000000000046,
+        "active": true,
+        "results": []
+      },
+      "result": {
+        "combo": 24,
+        "best": 24,
+        "hits": 24,
+        "next": 24,
+        "time": 17.25000000000009,
+        "active": false,
+        "results": [
+          {
+            "game": "ASSET-KIT-FUTURE-STEP",
+            "outcome": "finish",
+            "metrics": {
+              "score": 24,
+              "maxCombo": 24,
+              "durationS": 17.25
+            },
+            "mode": "keyboard"
+          }
+        ]
+      },
+      "layout": {
+        "overflow": false,
+        "resultVisible": true,
+        "disabled": [
+          true,
+          true
+        ]
+      }
+    },
+    "shots": [
+      ".shots/polish-future-step-desktop-opening.png",
+      ".shots/polish-future-step-desktop-play.png",
+      ".shots/polish-future-step-desktop-result.png"
+    ],
+    "logs": []
+  },
+  "future-step-mobile": {
+    "ok": true,
+    "results": {
+      "play": {
+        "combo": 10,
+        "best": 10,
+        "hits": 10,
+        "next": 10,
+        "time": 8.000000000000046,
+        "active": true,
+        "results": []
+      },
+      "result": {
+        "combo": 24,
+        "best": 24,
+        "hits": 24,
+        "next": 24,
+        "time": 17.25000000000009,
+        "active": false,
+        "results": [
+          {
+            "game": "ASSET-KIT-FUTURE-STEP",
+            "outcome": "finish",
+            "metrics": {
+              "score": 24,
+              "maxCombo": 24,
+              "durationS": 17.25
+            },
+            "mode": "keyboard"
+          }
+        ]
+      },
+      "layout": {
+        "overflow": false,
+        "resultVisible": true,
+        "disabled": [
+          true,
+          true
+        ]
+      }
+    },
+    "shots": [
+      ".shots/polish-future-step-mobile-opening.png",
+      ".shots/polish-future-step-mobile-play.png",
+      ".shots/polish-future-step-mobile-result.png"
+    ],
+    "logs": []
+  }
+}

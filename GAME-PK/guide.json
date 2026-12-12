@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "Penalty Kick Game",
+    "en": "Penalty Kick Game"
+  },
+  "summary": {
+    "ja": "足につけた ORPHE CORE の動きで、5本のシュートの強さと方向を決めます。",
+    "en": "Use the motion of an ORPHE CORE worn on your foot to control the power and direction of five shots."
+  },
+  "placement": {
+    "ja": "足につける",
+    "en": "On the foot"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台。実機がない場合はマウスでも遊べます。",
+      "en": "One ORPHE CORE. You can also play with a mouse without a device."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "足につけて使います",
+      "en": "Wear it on your foot"
+    },
+    "text": {
+      "ja": "README の装着方法は足への装着です。01 で使う CORE を選びます。",
+      "en": "The README specifies wearing the CORE on your foot. Select that CORE with 01."
+    },
+    "icon": "shoe"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01 で接続します",
+        "en": "Connect with 01"
+      },
+      "text": {
+        "ja": "スイッチを入れ、使う CORE を選びます。マウスで遊ぶ場合は接続せずに進めます。",
+        "en": "Turn on the switch and select your CORE. Skip connection to play with a mouse."
+      }
+    },
+    {
+      "title": {
+        "ja": "スタートを押します",
+        "en": "Press Start"
+      },
+      "text": {
+        "ja": "CORE 接続時は、3・2・1・GO! の表示が終わってから足を振ります。",
+        "en": "With CORE connected, swing your foot after the 3–2–1–GO! display finishes."
+      }
+    },
+    {
+      "title": {
+        "ja": "次のシュートへ進みます",
+        "en": "Take the next shot"
+      },
+      "text": {
+        "ja": "1本の結果が出たら Space キーかゲーム画面のクリックで進みます。5本で終了です。",
+        "en": "After each shot result, press Space or click the field to continue. A match ends after five shots."
+      }
+    },
+    {
+      "title": {
+        "ja": "もう一度遊びます",
+        "en": "Play again"
+      },
+      "text": {
+        "ja": "結果画面の「もう一度」を押します。得点と残り本数がリセットされます。",
+        "en": "Use Play again on the result screen to reset the score and remaining shots."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "足の振りで強さと方向が変わります",
+        "en": "Swing to control power and direction"
+      },
+      "text": {
+        "ja": "加速度の大きさが強さに、受信した角度が方向に使われます。",
+        "en": "Acceleration magnitude controls power; received angles control direction."
+      },
+      "icon": "kick"
+    },
+    {
+      "title": {
+        "ja": "マウスで試せます",
+        "en": "Try it with a mouse"
+      },
+      "text": {
+        "ja": "センサーを接続せずにスタートし、画面をドラッグして狙い、離してシュートします。",
+        "en": "Start without a sensor. Drag on the field to aim, then release to shoot."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "Tab と Enter で開始ボタンや設定を操作できます。Space は次のシュート、R はリセットです。照準をキーボードだけで動かす機能はありません。",
+    "en": "Use Tab and Enter for buttons and settings. Space advances to the next shot; R resets. Keyboard-only aiming is not available."
+  },
+  "numbers": [
+    {
+      "title": {
+        "ja": "得点・残り・成功率",
+        "en": "Score, shots and accuracy"
+      },
+      "text": {
+        "ja": "5本のうちのゴール数、残り本数、打った本数に対する成功率です。",
+        "en": "Goals scored, shots remaining, and goals as a percentage of shots taken."
+      }
+    },
+    {
+      "title": {
+        "ja": "受信値の初期表示",
+        "en": "Initial readings"
+      },
+      "text": {
+        "ja": "接続前の 0 は初期値です。加速度の大きさは G、左右の向きと前後の傾きは rad（ラジアン）です。",
+        "en": "Zero before connection is an initial value. Acceleration magnitude is in G; yaw and pitch are in radians."
+      }
+    },
+    {
+      "title": {
+        "ja": "検出する加速度",
+        "en": "Acceleration threshold"
+      },
+      "text": {
+        "ja": "初期設定は 3.0 G です。設定を上げると、より大きな加速度でキックを検出します。",
+        "en": "The initial value is 3.0 G. Higher values require a larger acceleration to detect a kick."
+      }
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "CORE が選択画面に出ません",
+        "en": "CORE is missing from the chooser"
+      },
+      "text": {
+        "ja": "端末の Bluetooth と CORE の電源を確認します。取り消した場合は01のスイッチから選び直します。",
+        "en": "Check Bluetooth and CORE power. If you cancelled, select again using switch 01."
+      }
+    },
+    {
+      "title": {
+        "ja": "接続したのに反応しません",
+        "en": "Connected but not responding"
+      },
+      "text": {
+        "ja": "カウントダウンの終了を待ちます。「受信値とセンサー設定」を開いて、足の動きで値が変わるか確認します。",
+        "en": "Wait for the countdown to finish. Open Sensor readings and settings and check whether values change with movement."
+      }
+    },
+    {
+      "title": {
+        "ja": "接続が切れました",
+        "en": "Disconnected"
+      },
+      "text": {
+        "ja": "01 で接続し直してください。試合をやり直す場合はページを再読み込みして接続します。",
+        "en": "Reconnect with 01. To start a fresh match, reload the page and connect again."
+      }
+    }
+  ],
+  "metricLabels": {
+    "score": {
+      "ja": "得点",
+      "en": "Score"
+    },
+    "shots": {
+      "ja": "打った本数",
+      "en": "Shots taken"
+    }
+  },
+  "sources": [
+    "README.md: overview, required CORE count",
+    "index.html: setupDataCallbacks, processKick, slider handlers, start/restart handlers",
+    "game_3d.js: resize, setupInput, nextShot, startCountdown, gameOver",
+    "../catalog.json: game-pk"
+  ]
+}

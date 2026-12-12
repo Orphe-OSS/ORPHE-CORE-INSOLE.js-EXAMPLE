@@ -1,12 +1,7 @@
-// ORPHE CORE 連携部分（index.html の connect ボタンが ble.begin('SENSOR_VALUES') を呼ぶ）
-const { OrpheCoreInsole, coreProfile } = OrpheCoreInsoleJS;
-var ble = new OrpheCoreInsole({
-  profile: coreProfile({ namePrefix: 'CR-' }),
-  id: 0,
-  events: {
-    onError(error) { console.error(error); },
-  },
-});
+// Keep the existing sensor consumers bound to the toolkit-owned CORE.
+var ble = cores[0];
+// Preserve the original direct connection; shared-bridge IDs consume the game's random stream.
+buildCoreToolkit(document.getElementById('toolkit_placeholder'), '01', 0, 'SENSOR_VALUES', { useSharedBridge: false, autoReconnect: false });
 var euler = {
   pitch: 0,
   roll: 0,
@@ -121,6 +116,7 @@ function playGame() {
   let elapsedTime = (millis() - startTime) / 1000;
   if (elapsedTime >= GAME_DURATION) {
     game_state = state.GAME_CLEAR;
+    try { window.OrpheSite && OrpheSite.result({ game: "GAME-RHYTHM", outcome: "finish", metrics: { score, maxCombo, durationS: GAME_DURATION } }); } catch (_) {} // [site-kit]
     return;
   }
 

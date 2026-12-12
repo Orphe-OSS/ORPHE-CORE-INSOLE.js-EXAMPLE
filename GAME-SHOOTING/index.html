@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>ORPHE CORE Shooting Game</title>
+    <title>Shooting Game — ORPHE CORE</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -12,21 +12,57 @@
     <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="GAME-SHOOTING" defer></script>
+    <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <script src="../assets/js/example-shell.js" data-example="GAME-SHOOTING" data-layout="stack" defer></script>
+    <link rel="stylesheet" href="shell.css">
 </head>
-<body>
-    <div style="text-align:center; margin-top:30px;">
-        <img src="rogo.png" style="width:180px; margin-bottom:10px;">
-        <h1>ORPHE CORE Shooting Game</h1>
-        <p>ORPHE COREをコントローラーにして、左右の傾きで自機を動かし、振動でミサイルを発射！<br>
-        敵を撃ち落とし、ハイスコアを目指そう！<br>
-        ※キーボードの左右矢印や「m」キーでも操作できます。</p>
+<body class="shell-theme shell-compact shooting-page" data-feedback="off">
+<main class="shooting-workspace">
+    <div class="shooting-sidebar" style="text-align:center; margin-top:30px;">
+        <img class="shooting-legacy-brand" src="rogo.png" style="width:180px; margin-bottom:10px;" alt="ORPHE">
+        <span class="shell-eyebrow">CORE × 1 / TILT &amp; FIRE</span>
+        <h1>Shooting Game</h1>
+        <p class="shooting-lead" data-shell-only="ja">CORE を左右に傾けて移動し、振って弾を発射します。</p>
+        <p class="shooting-lead" data-shell-only="en" lang="en">Tilt your CORE to move left and right. Shake it to fire.</p>
+        <p class="shooting-autostart" data-shell-only="ja">ページを開くとゲームが始まります。</p>
+        <p class="shooting-autostart" data-shell-only="en" lang="en">The game starts as soon as this page opens.</p>
+        <button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to play</span> ↗</button>
+        <section class="shooting-connect shell-card">
+          <label for="switch_ble0"><span data-shell-only="ja">01 CORE を接続します</span><span data-shell-only="en" lang="en">01 Connect your CORE</span></label>
+          <p data-shell-only="ja">スイッチを入れ、手元の CORE を選びます。</p>
+          <p data-shell-only="en" lang="en">Turn on the switch and choose your CORE.</p>
         <div id="toolkit_placeholder1" class="my-4"></div>
       <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
         Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
       </div>
+        </section>
+        <div class="shell-notices" data-shell-notices></div>
+        <section class="shooting-keyboard">
+          <h2><span data-shell-only="ja">実機なしでも遊べます</span><span data-shell-only="en" lang="en">Play without a device</span></h2>
+          <dl>
+            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd><span data-shell-only="ja">左右に移動します</span><span data-shell-only="en" lang="en">Move left / right</span></dd></div>
+            <div><dt><kbd>M</kbd></dt><dd><span data-shell-only="ja">弾を発射します</span><span data-shell-only="en" lang="en">Fire</span></dd></div>
+            <div><dt><kbd>Space</kbd></dt><dd><span data-shell-only="ja">終了後に再開します</span><span data-shell-only="en" lang="en">Restart after game over</span></dd></div>
+          </dl>
+        </section>
+        <div class="shooting-mobile-note">
+          <p data-shell-only="ja">パソコンで遊んでください。スマートフォンでも接続できますが、終了後の再開には Space キーが必要です。</p>
+          <p data-shell-only="en" lang="en">Play on a computer. You can connect on a phone, but restarting requires the Space key.</p>
+        </div>
     </div>
-    <div id="p5Canvas" style="display:flex; justify-content:center;"></div>
+    <section class="shooting-stage" aria-label="Shooting Game">
+      <div class="shooting-stage-label"><span data-shell-only="ja">白い自機を動かして、赤い敵を避けます。</span><span data-shell-only="en" lang="en">Move the white player. Avoid red enemies.</span></div>
+      <div id="p5Canvas" class="shell-canvas-frame shell-canvas-start" style="display:flex; justify-content:center;"></div>
+    </section>
+</main>
+<details class="shell-details shooting-rules"><summary><span data-shell-only="ja">ルールと再開方法</span><span data-shell-only="en" lang="en">Rules and restarting</span></summary>
+  <p data-shell-only="ja">敵にぶつかると終了です。Game Over が出たら Space キーで再開します。この例には得点表示はありません。</p>
+  <p data-shell-only="en" lang="en">A collision ends the game. Press Space after Game Over to restart. This example has no score display.</p>
+  <p data-shell-only="ja">CORE での移動は左右の傾き、発射は加速度を使います。接続がない場合もキーボードで操作できます。</p>
+  <p data-shell-only="en" lang="en">CORE movement uses roll; firing uses acceleration. Keyboard controls work without a connection.</p>
+</details>
     <script>
       // orphe-core-insole-toolkit.js creates the shared bles array (OrpheCoreInsole). Use the same instance in
       // sketch.js so connected sensor callbacks reach the game input.

@@ -1,0 +1,12 @@
+{
+ "ok": true,
+ "results": {
+  "viewerGLB": {
+   "bytes": 829116,
+   "bones": 17,
+   "maxVertexError": 5.103298138284074e-8
+  }
+ },
+ "shots": [],
+ "logs": []
+}

@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "動きをグラフで見ます",
+    "en": "See motion as charts"
+  },
+  "summary": {
+    "ja": "ORPHE CORE と ORPHE INSOLE の動きや圧力を、最大2台並べて見られます。",
+    "en": "Compare motion and pressure from up to two ORPHE CORE or ORPHE INSOLE devices."
+  },
+  "placement": {
+    "ja": "1〜2台・混在できます",
+    "en": "1–2 devices; mixed types supported"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE または ORPHE INSOLE を1〜2台使います。",
+      "en": "Use one or two ORPHE CORE or ORPHE INSOLE devices."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "まず静止して、ゆっくり動かします",
+      "en": "Start still, then move slowly"
+    },
+    "text": {
+      "ja": "CORE は手元でゆっくり傾けて試せます。圧力のグラフは INSOLE を選んだ欄だけに表示されます。",
+      "en": "Try slowly tilting a CORE by hand. Pressure charts appear only in slots set to INSOLE."
+    },
+    "icon": "tilt"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "種類を選びます",
+        "en": "Choose the device type"
+      },
+      "text": {
+        "ja": "各欄で ORPHE CORE / ORPHE INSOLE を選びます。変更するとページを再読み込みします。",
+        "en": "Choose ORPHE CORE or ORPHE INSOLE in each slot. Changing type reloads the page."
+      }
+    },
+    {
+      "title": {
+        "ja": "スイッチを入れます",
+        "en": "Turn on the switch"
+      },
+      "text": {
+        "ja": "01 から接続します。2台目を使うときは 02 も接続します。線が動き始めたら、値を受信しています。",
+        "en": "Connect slot 01, then 02 if needed. Moving chart lines indicate incoming values."
+      },
+      "icon": "connect"
+    },
+    {
+      "title": {
+        "ja": "グラフを見ます",
+        "en": "Watch the charts"
+      },
+      "text": {
+        "ja": "まず静止し、次にゆっくり傾けます。終了時は各スイッチを切ります。音は出ません。",
+        "en": "Stay still, then tilt slowly. Turn off each switch when finished. This page has no sound."
+      },
+      "icon": "tilt"
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "01 / 02",
+        "en": "01 / 02"
+      },
+      "text": {
+        "ja": "番号は接続欄を表します。デバイスに左右の設定がある場合は、それに合わせて列が並び替わります。",
+        "en": "Numbers identify connection slots. Columns reorder using the side setting read from each device."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "加速度・角速度",
+        "en": "Acceleration and angular velocity"
+      },
+      "text": {
+        "ja": "加速度（動きの強さ）と角速度（回転の速さ）は、センサーの範囲で正規化した値です。G や度/秒の表示ではありません。",
+        "en": "Acceleration and angular velocity are normalized to the sensor range, not displayed in G or degrees per second."
+      }
+    },
+    {
+      "title": {
+        "ja": "姿勢・角度",
+        "en": "Orientation and angles"
+      },
+      "text": {
+        "ja": "Quaternion は姿勢を表す4つの値です。Euler は傾きを表す3つの角度で、単位は rad（ラジアン）です。",
+        "en": "Quaternion represents orientation with four values. Euler shows three angles in radians."
+      }
+    },
+    {
+      "title": {
+        "ja": "圧力・横軸",
+        "en": "Pressure and horizontal axis"
+      },
+      "text": {
+        "ja": "圧力は6か所の生の値です。体重ではありません。横軸は受信サンプルの番号で、直近100件を表示します。",
+        "en": "Pressure shows six raw channels, not body weight. The horizontal axis is the received sample index; the latest 100 are shown."
+      }
+    },
+    {
+      "title": {
+        "ja": "空のグラフ",
+        "en": "Empty charts"
+      },
+      "text": {
+        "ja": "接続前の空欄は未受信です。ゼロを測ったという意味ではありません。実機がなくてもガイドとグラフの枠を確認できます。",
+        "en": "Empty charts before connection mean no data has arrived, not a measured zero. Without a device you can inspect the guide and chart frames."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "Tab で接続欄を選び、Space でスイッチを操作します。値の変化には実機が必要です。",
+    "en": "Use Tab to reach connection controls and Space to toggle switches. A physical device is needed for changing values."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "選択を取り消しました",
+        "en": "Chooser cancelled"
+      },
+      "text": {
+        "ja": "接続スイッチをもう一度入れ、使うデバイスを選びます。",
+        "en": "Turn the connection switch on again and choose your device."
+      }
+    },
+    {
+      "title": {
+        "ja": "線が動きません",
+        "en": "Charts are not moving"
+      },
+      "text": {
+        "ja": "選んだ種類と実機が合っているか確認します。一度切断してからつなぎ直します。INSOLE は初期設定の mode 4 で全グラフの値を受信します。",
+        "en": "Check that the selected type matches the device. Disconnect and reconnect. The default INSOLE mode 4 supplies all chart fields."
+      }
+    },
+    {
+      "title": {
+        "ja": "左右が逆に見えます",
+        "en": "Sides look reversed"
+      },
+      "text": {
+        "ja": "番号だけで左右を決めず、接続した実機と設定を確認してください。並び順はデバイスの左右設定から決まります。",
+        "en": "Check the connected devices and their side settings. Slot numbers alone do not indicate left or right."
+      }
+    }
+  ],
+  "sources": [
+    "README.md: device table, usage, notes",
+    "sketch.js: buildDeviceSlot options; makeLineChart; ChartFeed; sideOf; createFeeds",
+    "../assets/js/device-slot.js: createDevice toolkit branch; readKind; buildDeviceSlot",
+    "../catalog.json: visualize"
+  ]
+}

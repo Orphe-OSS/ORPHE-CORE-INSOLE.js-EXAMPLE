@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "センサーダッシュボード",
+    "en": "Sensor Dashboard"
+  },
+  "summary": {
+    "ja": "ORPHE CORE / ORPHE INSOLE の値と靴の姿勢を表示します。",
+    "en": "View sensor values and shoe orientation from ORPHE CORE / ORPHE INSOLE."
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE / ORPHE INSOLE、最大2台です。",
+      "en": "Up to two ORPHE CORE / ORPHE INSOLE devices."
+    }
+  ],
+  "steps": [
+    {
+      "text": {
+        "ja": "機種と通知種別を選び、接続スイッチを入れます。",
+        "en": "Choose the device type and notification mode, then turn on its connection switch."
+      }
+    },
+    {
+      "text": {
+        "ja": "左右を確認して動かします。値と靴の姿勢が更新されます。",
+        "en": "Check the left/right assignment and move the sensor. Values and shoe orientation update."
+      }
+    },
+    {
+      "text": {
+        "ja": "終了するときは接続スイッチを切ります。",
+        "en": "Turn the connection switch off when finished."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "Tab と Space で接続スイッチを操作できます。値の表示には実機が必要です。",
+    "en": "Use Tab and Space on the connection switch. Sensor values require a device."
+  },
+  "sources": [
+    "README.md",
+    "sketch.js"
+  ]
+}

@@ -252,35 +252,47 @@
       border-radius: 5px;
     }
   </style>
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="GESTURE-DEMO" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <script src="../assets/js/example-shell.js" data-example="GESTURE-DEMO" data-layout="stack" defer></script>
+  <link rel="stylesheet" href="shell.css">
 </head>
-<body>
-  <div class="container">
-    <header>
+<body class="shell-theme action-gesture">
+  <div class="container" role="main">
+    <header class="gesture-heading"><div><div class="shell-eyebrow">FOOT GESTURES · ORPHE CORE</div>
       <h1><i class="bi bi-lightning-charge"></i> Gesture Demo</h1>
-      <p>ORPHE COREで足のジェスチャーをリアルタイム検出</p>
+      <p><span data-shell-only="ja">足につけた CORE で、つま先・かかと・足踏みの動きを見分けます。</span><span data-shell-only="en" lang="en">Wear a CORE on your foot to distinguish toe taps, heel taps and stomps.</span></p></div><button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">使い方を見る</span><span data-shell-only="en" lang="en">How to use</span> ↗</button>
     </header>
 
+    <div class="gesture-layout"><aside class="gesture-setup">
     <!-- Connection -->
-    <div class="panel">
+    <div class="panel gesture-connect">
+      <label class="gesture-connect-title" for="switch_ble0"><span data-shell-only="ja">01　CORE をつなぎます</span><span data-shell-only="en" lang="en">01　Connect your CORE</span></label>
+      <p class="gesture-note"><span data-shell-only="ja">1台を足に装着し、スイッチから選びます。</span><span data-shell-only="en" lang="en">Wear one CORE on your foot and choose it with the switch.</span></p>
       <div id="toolkit_placeholder"></div>
       <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
         Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
       </div>
     </div>
 
+    <div class="shell-notices" data-shell-notices></div>
+    <section class="gesture-motions"><h2><span data-shell-only="ja">02　3つの動きを試します</span><span data-shell-only="en" lang="en">02　Try three movements</span></h2>
+      <ol><li><span data-shell-only="ja">つま先で、トンと動かします。</span><span data-shell-only="en" lang="en">Tap with your toe.</span></li><li><span data-shell-only="ja">かかとで、トンと動かします。</span><span data-shell-only="en" lang="en">Tap with your heel.</span></li><li><span data-shell-only="ja">足を水平にして、足踏みします。</span><span data-shell-only="en" lang="en">Keep the foot level and stomp.</span></li></ol>
+      <p class="gesture-note"><span data-shell-only="ja">動きを1つずつ試し、表示を見比べます。</span><span data-shell-only="en" lang="en">Try one movement at a time and compare the display.</span></p>
+    </section></aside><section class="gesture-observation" aria-label="Gesture detection">
     <!-- Status Bar -->
     <div class="status-bar">
       <div class="status-item">
-        <div class="label">Connection</div>
+        <div class="label"><span data-shell-only="ja">接続</span><span data-shell-only="en" lang="en">Connection</span></div>
         <div class="value" id="connection-status" style="color: #f44336;">Disconnected</div>
       </div>
       <div class="status-item">
-        <div class="label">Data Rate</div>
+        <div class="label"><span data-shell-only="ja">受信回数 / 秒</span><span data-shell-only="en" lang="en">Updates / second</span></div>
         <div class="value" id="data-rate">0 Hz</div>
       </div>
       <div class="status-item">
-        <div class="label">Detections</div>
+        <div class="label"><span data-shell-only="ja">検出回数</span><span data-shell-only="en" lang="en">Detections</span></div>
         <div class="value" id="detection-count">0</div>
       </div>
       <div class="status-item">
@@ -292,7 +304,7 @@
     </div>
 
     <!-- Main Gesture Display -->
-    <div class="panel gesture-display" id="gesture-display">
+    <div class="panel gesture-display" id="gesture-display" role="status" aria-live="polite">
       <div class="gesture-icon" id="gesture-icon">
         <i class="bi bi-three-dots"></i>
       </div>
@@ -300,27 +312,29 @@
       <div class="gesture-jp" id="gesture-jp">COREを接続してください</div>
     </div>
 
+    <p class="gesture-note observation-note"><span data-shell-only="ja">接続前の IDLE と 0 は初期表示です。音が不要なときは Sound ON を押します。</span><span data-shell-only="en" lang="en">IDLE and zero before connection are initial values. Press Sound ON to mute.</span></p></section></div>
+    <details class="shell-details gesture-details"><summary><span data-shell-only="ja">受信値・検出履歴を見る</span><span data-shell-only="en" lang="en">View sensor values and detection history</span></summary><p class="gesture-note"><span data-shell-only="ja">傾きだけでは検出しません。動きの強さと、そのときの足の傾きから判定します。</span><span data-shell-only="en" lang="en">Tilt alone does not trigger detection. Classification uses movement strength and the foot angle at that moment.</span></p>
     <!-- Sensor Values -->
     <div class="panel">
-      <h2 style="margin-bottom: 15px; font-size: 1rem; color: #888;">Sensor Values</h2>
+      <h2 style="margin-bottom: 15px; font-size: 1rem; color: #888;"><span data-shell-only="ja">センサーの値</span><span data-shell-only="en" lang="en">Sensor values</span></h2>
       <div class="sensor-values">
         <div class="sensor-card">
-          <div class="label">Acc Magnitude</div>
+          <div class="label"><span data-shell-only="ja">加速度の大きさ（G）</span><span data-shell-only="en" lang="en">Acceleration magnitude (G)</span></div>
           <div class="value" id="acc-mag">0.00 G</div>
         </div>
         <div class="sensor-card">
-          <div class="label">Pitch (足の傾き)</div>
+          <div class="label"><span data-shell-only="ja">前後の傾き（度）</span><span data-shell-only="en" lang="en">Pitch (degrees)</span></div>
           <div class="value" id="pitch-angle">0.0°</div>
         </div>
         <div class="sensor-card">
-          <div class="label">Detection Zone</div>
+          <div class="label"><span data-shell-only="ja">傾きの区分</span><span data-shell-only="en" lang="en">Tilt zone</span></div>
           <div class="value" id="detection-zone">-</div>
         </div>
       </div>
 
       <!-- History -->
       <div class="history">
-        <h3>Recent Gestures</h3>
+        <h3><span data-shell-only="ja">最近の検出</span><span data-shell-only="en" lang="en">Recent detections</span></h3>
         <div class="history-list" id="history-list">
           <span style="color: #666;">No gestures detected yet</span>
         </div>
@@ -331,7 +345,7 @@
         Waiting for sensor data...
       </div>
     </div>
-  </div>
+  </details></div>
 
   <!-- Scripts -->
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>

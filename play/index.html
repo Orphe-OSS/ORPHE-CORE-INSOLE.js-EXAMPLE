@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>あそぶ | ORPHE Play</title>
+  <meta name="description" content="ORPHE CORE・ORPHE INSOLE で遊ぶゲームを、持っているデバイスと順番から選べます。キーボードで遊べるコースもあります。">
+  <link rel="canonical" href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/play/">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../assets/css/gallery.css">
+  <link rel="stylesheet" href="play.css">
+  <script>if(new URLSearchParams(location.search).get('kiosk')==='1')document.documentElement.classList.add('kiosk');</script>
+</head>
+<body>
+  <a class="skip" href="#courses" data-ja="コースを選ぶ" data-en="Skip to courses">コースを選ぶ</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../">ORPHE <small>PLAY</small></a>
+    <nav class="doors" aria-label="ORPHE">
+      <a data-door="start" href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/#start-in-3-minutes" data-ja="はじめる" data-en="Get started">はじめる</a>
+      <a data-door="play" href="./" aria-current="page" data-ja="あそぶ" data-en="Play">あそぶ</a>
+      <a data-door="build" href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/#start-building" data-ja="つくる" data-en="Build">つくる</a>
+    </nav>
+    <button type="button" class="language" id="languageToggle">English</button>
+  </div></header>
+  <main id="main" class="wrap">
+    <section id="courses" aria-labelledby="playTitle">
+      <div class="play-intro"><p class="eyebrow">MOVE. PLAY. REPEAT.</p>
+        <h1 id="playTitle">持っているもので、遊ぼう。</h1>
+        <p class="lead" data-ja="足や手の動きで遊ぶゲームです。まず、持っているセンサーの数を選びます。" data-en="Games for your feet and hands. First choose how many sensors you have.">足や手の動きで遊ぶゲームです。まず、持っているセンサーの数を選びます。</p>
+      </div>
+      <div id="courseChoices" class="course-choices" role="group" aria-label="持っているもの / What you have"></div>
+      <p id="bluetoothNotice" class="browser-note" hidden></p>
+      <div id="quickStart" aria-live="polite"></div>
+      <div class="quick-links"><a href="#coursePicker" class="text-link" data-ja="コースを選ぶ ↓" data-en="Choose a course ↓">コースを選ぶ ↓</a><a href="#classroom" class="text-link" data-ja="授業・展示の準備 ↓" data-en="Plan a class / event ↓">授業・展示の準備 ↓</a><a href="#before" class="text-link" data-ja="接続・装着の準備 ↓" data-en="Connection & mounting ↓">接続・装着の準備 ↓</a></div>
+      <div id="coursePicker" class="course-picker" role="group" aria-label="コース / Courses"></div>
+      <div id="courseContent" aria-busy="true"><p class="empty" role="status" data-ja="コースを読み込んでいます…" data-en="Loading your courses…">コースを読み込んでいます…</p></div>
+      <noscript><p class="empty">コースの表示には JavaScript が必要です。 / Enable JavaScript to see courses.</p></noscript>
+    </section>
+    <section id="classroom" class="classroom" aria-labelledby="classroomTitle">
+      <p class="eyebrow">PLAN A CLASS</p><h2 id="classroomTitle" data-ja="30 人・CORE 10 個なら" data-en="30 students, 10 COREs">30 人・CORE 10 個なら</h2>
+      <p data-ja="運営案：3 人ずつ 10 組に分け、1 組に CORE 1 個と画面 1 台を用意します。遊ぶ・応援する・操作する役を交代します。端末が少ない場合は、組ごと交代してください。" data-en="Suggested plan: ten groups of three, each with one CORE and one screen. Rotate player, supporter and screen operator. With fewer screens, take turns by group.">運営案：3 人ずつ 10 組に分け、1 組に CORE 1 個と画面 1 台を用意します。遊ぶ・応援する・操作する役を交代します。端末が少ない場合は、組ごと交代してください。</p>
+      <p data-ja="号砲 3 分 → リレー 4 分 → 座ってピンポン 4 分。時間は試遊枠の提案で、全員が終える時間ではありません。接続・装着・交代の時間は別に取ります。" data-en="Reaction 3 min → relay 4 min → seated ping pong 4 min. These are proposed trial slots, not enough time guaranteed for everyone. Allow extra time for connections, mounting and changeovers.">号砲 3 分 → リレー 4 分 → 座ってピンポン 4 分。時間は試遊枠の提案で、全員が終える時間ではありません。接続・装着・交代の時間は別に取ります。</p>
+      <p data-ja="椅子と、手足が机や人に当たらない場所を用意します。必要な面積と教室での実施は未確認です。授業前に先生が同じ配置で試してください。" data-en="Provide chairs and room for hands and feet to clear desks and people. Floor area and classroom operation are unverified. Rehearse with your actual layout before class.">椅子と、手足が机や人に当たらない場所を用意します。必要な面積と教室での実施は未確認です。授業前に先生が同じ配置で試してください。</p>
+      <a class="button" id="classroomKiosk" href="?course=classroom&kiosk=1" data-ja="この 3 本を展示モードで開く →" data-en="Open these three in event view →">この 3 本を展示モードで開く →</a>
+    </section>
+    <section id="before" class="before" aria-labelledby="beforeTitle">
+      <div class="section-head"><div><p class="eyebrow">READY TO PLAY</p><h2 id="beforeTitle" data-ja="遊ぶ前に、ここだけ。" data-en="A little preparation. A lot of play.">遊ぶ前に、ここだけ。</h2></div><a class="text-link outbound" data-door="start" href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/#start-in-3-minutes" data-ja="つなぎ方を見る →" data-en="How to connect →">つなぎ方を見る →</a></div>
+      <div class="checklist">
+        <article><span class="check-icon" aria-hidden="true">01 / POWER</span><h3 data-ja="充電と Bluetooth" data-en="Charge & Bluetooth">充電と Bluetooth</h3><p data-ja="デバイスを充電し、使う端末の Bluetooth をオンにします。" data-en="Charge the sensors and turn on Bluetooth on your phone or computer.">デバイスを充電し、使う端末の Bluetooth をオンにします。</p></article>
+        <article><span class="check-icon" aria-hidden="true">02 / BROWSER</span><h3 data-ja="対応ブラウザで開く" data-en="Use a supported browser">対応ブラウザで開く</h3><p data-ja="PC・Android は Chrome / Edge、iOS は Bluefy。接続できないブラウザでも、デバイスなしコースは試せます。" data-en="Chrome / Edge on desktop or Android; Bluefy on iOS. Try the no-device course in browsers without Bluetooth access.">PC・Android は Chrome / Edge、iOS は Bluefy。接続できないブラウザでも、デバイスなしコースは試せます。</p></article>
+        <article><span class="check-icon" aria-hidden="true">03 / SOUND</span><h3 data-ja="音が出るか確認" data-en="Check the sound">音が出るか確認</h3><p data-ja="音量を調整し、ゲームの開始ボタンを押します。合図やリズムを聞ける状態にします。" data-en="Set a comfortable volume and press the game's start button so you can hear its cues.">音量を調整し、ゲームの開始ボタンを押します。合図やリズムを聞ける状態にします。</p></article>
+        <article><span class="check-icon" aria-hidden="true">04 / SPACE</span><h3 data-ja="動ける場所をつくる" data-en="Make room to move">動ける場所をつくる</h3><p data-ja="まわりを片づけ、すべらない床で遊びます。ゲームごとの「動く場所」を確認してください。" data-en="Clear the area and use a non-slip floor. Check the movement listed for each game.">まわりを片づけ、すべらない床で遊びます。ゲームごとの「動く場所」を確認してください。</p></article>
+      </div>
+      <div class="mounts">
+        <article><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M25 23l34 8 15 23 42 13q17 5 16 14H19V52z"/><path d="M63 50l18-8 15 12-20 9z" class="sensor"/><path d="M48 43l25 26m-17-33l25 26"/></svg><div><h3 data-ja="靴につける" data-en="On your shoes">靴につける</h3><p data-ja="足で遊ぶ CORE は、足の甲に固定します。INSOLE は靴の中へ。詳しい取り付け方は「はじめる」で確認できます。" data-en="Secure CORE on the instep for foot games. Place INSOLE inside your shoes. Get started shows the mounting details.">足で遊ぶ CORE は、足の甲に固定します。INSOLE は靴の中へ。詳しい取り付け方は「はじめる」で確認できます。</p></div></article>
+        <article><svg viewBox="0 0 160 90" aria-hidden="true"><path d="M57 84l-13-33q-5-15 5-15 5 0 14 16V23q0-9 8-9 8 0 8 9v26-29q0-9 8-9 8 0 8 9v29-22q0-8 8-8 8 0 8 8v24-13q0-8 8-8 8 0 8 8v20q0 19-15 26"/><rect class="sensor" x="71" y="43" width="33" height="19" rx="6"/></svg><div><h3 data-ja="手に持つ" data-en="In your hands">手に持つ</h3><p data-ja="リアクションやリレーは CORE 1 個を手に持ちます。ボクシングは左右の手に 1 個ずつ。周囲に当たらない場所で遊びます。" data-en="Hold one CORE for reaction and relay games, or one in each hand for boxing. Keep clear of people and objects.">リアクションやリレーは CORE 1 個を手に持ちます。ボクシングは左右の手に 1 個ずつ。周囲に当たらない場所で遊びます。</p></div></article>
+      </div>
+      <div class="trouble"><h3 data-ja="うまく動かないとき" data-en="If something isn't working">うまく動かないとき</h3>
+        <details><summary data-ja="接続できません" data-en="I can't connect">接続できません</summary><p data-ja="端末の Bluetooth と対応ブラウザを確認します。一度ページを再読み込みしてから、接続をやり直してください。" data-en="Check Bluetooth and your browser. Reload the page and reconnect.">端末の Bluetooth と対応ブラウザを確認します。一度ページを再読み込みしてから、接続をやり直してください。</p></details>
+        <details><summary data-ja="キーを押しても反応しません" data-en="The keyboard doesn't respond">キーを押しても反応しません</summary><p data-ja="ゲーム画面をクリックしてから操作します。開始ボタンや「デバイスなし」のモードを選ぶ必要があるゲームもあります。" data-en="Click the game area first. Some games need you to press Start or choose their no-device mode.">ゲーム画面をクリックしてから操作します。開始ボタンや「デバイスなし」のモードを選ぶ必要があるゲームもあります。</p></details>
+        <details><summary data-ja="うどんで足踏みが数えられません" data-en="Udon isn't counting my steps">うどんで足踏みが数えられません</summary><p data-ja="「したく」で「ふみ心地（感度）」を変えます。「ためしふみ」のメーターが線をこえるか確かめてください。" data-en="Adjust sensitivity in preparation. Use the practice-step meter to check that your steps cross the line.">「したく」で「ふみ心地（感度）」を変えます。「ためしふみ」のメーターが線をこえるか確かめてください。</p></details>
+        <details><summary data-ja="ゲームを替えると接続が切れます" data-en="Switching games disconnects my sensors">ゲームを替えると接続が切れます</summary><p data-ja="CORE は、対応ゲームを接続ハブの中で切り替えられます。ハブを閉じたり再読み込みすると接続は切れます。INSOLE はゲームごとにつなぎ直します。" data-en="For CORE, switch supported games inside the connection hub. Closing or reloading the hub disconnects them. INSOLE needs reconnecting in each game.">CORE は、対応ゲームを接続ハブの中で切り替えられます。ハブを閉じたり再読み込みすると接続は切れます。INSOLE はゲームごとにつなぎ直します。</p></details>
+      </div>
+    </section>
+    <section class="event-band" id="events"><div><p class="eyebrow">EVENTS & CLASSES</p><h2 data-ja="みんなで、次々に遊ぶ。" data-en="Keep the whole room playing.">みんなで、次々に遊ぶ。</h2><p class="muted" data-ja="大きなタイルと「つぎへ」ボタンの展示モードです。CORE の対応ゲームは、接続ハブを使います。" data-en="An event view with big tiles and a Next button. Supported CORE games use the connection hub.">大きなタイルと「つぎへ」ボタンの展示モードです。CORE の対応ゲームは、接続ハブを使います。</p></div><a class="button" id="kioskLink" href="?kiosk=1" data-ja="展示モードを開く →" data-en="Open event view →">展示モードを開く →</a></section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner"><a class="brand" href="../">ORPHE</a><a href="../" data-ja="すべてのサンプル" data-en="All examples">すべてのサンプル</a><a class="outbound" data-door="build" href="https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js/#start-building" data-ja="自分でもつくる" data-en="Build your own">自分でもつくる</a><button type="button" id="feedback" data-ja="不具合・要望" data-en="Feedback">不具合・要望</button><p id="feedbackStatus" role="status"></p></div></footer>
+  <dialog id="resetDialog"><h2 data-ja="このコースのスタンプをリセットしますか？" data-en="Reset this course's stamps?">このコースのスタンプをリセットしますか？</h2><p data-ja="訪問と結果の表示を最初からにします。ゲーム側の結果は削除しません。" data-en="Start the visit and result display again. Results saved by games are kept.">訪問と結果の表示を最初からにします。ゲーム側の結果は削除しません。</p><form method="dialog"><button value="cancel" data-ja="戻る" data-en="Cancel">戻る</button><button value="reset" data-ja="リセットする" data-en="Reset">リセットする</button></form></dialog>
+  <dialog id="stage" class="stage" hidden aria-label="Game player"><div class="stage-bar"><button id="stageBack" type="button" data-ja="← コースへ" data-en="← Course">← コースへ</button><p id="stageName" role="status"></p><a id="stageStandalone" target="_blank" rel="noopener">単独で開く ↗</a><button id="stageNext" type="button" class="primary" data-ja="つぎのゲームへ →" data-en="Next game →">つぎのゲームへ →</button></div><p class="stage-hint" id="stageHint"></p><div id="frameHost"></div><p id="stageError" role="status"></p></dialog>
+  <script src="../assets/js/site-kit.js" data-page="play" data-feedback="off" defer></script>
+  <script type="module" src="play.js"></script>
+</body>
+</html>

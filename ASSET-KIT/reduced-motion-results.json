@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "results": {
+    "reduced": {
+      "motion": false,
+      "turntable": false,
+      "hero": "\u52d5\u304d\u3092\u518d\u751f"
+    }
+  },
+  "shots": [],
+  "logs": []
+}

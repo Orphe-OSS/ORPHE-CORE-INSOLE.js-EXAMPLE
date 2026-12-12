@@ -1,0 +1,114 @@
+/* The full-width, 70vh/min-600px game container is a rendering contract. */
+.race-page { position: relative; }
+.race-page h1 { color: var(--ink); background: none; -webkit-text-fill-color: currentColor; text-shadow: none; }
+.race-intro { min-height: 68px; padding: 8px 260px 8px 24px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid var(--line); }
+.race-intro h1 { margin: 0; font: 700 28px/1.15 var(--display); text-align: left; letter-spacing: .02em; }
+.race-intro p { margin: 4px 0 0; color: var(--soft); font-size: 13px; }
+.race-back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; white-space: nowrap; font-size: 14px; }
+.race-guide { margin-left: auto; white-space: nowrap; }
+.race-old-copy { display: none !important; }
+.race-page #config-panel { display: grid; grid-template-columns: 190px 1fr; align-items: start; gap: 8px 24px; max-width: none; margin: 0 !important; padding: 8px 24px; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: var(--bg-2); }
+.race-page #config-panel > h3 { margin: 8px 0; text-align: left; font: 600 15px/1.6 var(--body); color: var(--soft); }
+.race-page .toolkit-container { margin: 0; gap: 24px; grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.race-page .player-toolkits { display: grid; grid-template-columns: 155px minmax(0,1fr); align-items: center; padding: 0; background: transparent; border-radius: 0; border-left: 2px solid var(--cyan); padding-left: 12px; min-width: 0; }
+.race-page .player-toolkits + .player-toolkits { border-color: var(--lime); }
+.race-page .player-toolkits h4 { margin: 0; color: var(--ink); text-align: left; font-size: 13px; }
+.race-page .player-toolkits label { display: inline-flex; align-items: center; min-height: 44px; }
+.race-page [id^="toolkit_p"] { min-width: 0; }
+.race-page [id^="toolkit_p"] .form-check { margin: 0; }
+.race-page [id^="toolkit_p"] > div { flex-wrap: wrap; }
+.race-page .race-motion { grid-column: 1 / -1; padding: 0; margin: 0; border: 0; background: transparent; }
+.race-page .race-motion summary { font-size: 12px; min-height: 44px; padding: 0; color: var(--mute); }
+.race-page .race-motion[open] summary { min-height: 44px; }
+/* Closed details can retain child rectangles; keep hidden sliders out of overlay placement. */
+.race-page .race-motion:not([open]) > div { display: none; }
+.race-motion div[style*="font-size: 9px"], .race-motion div[style*="font-size: 11px"], .race-motion label, .race-motion span { font-size: 13px !important; color: var(--soft) !important; }
+.race-motion input { min-width: 0; min-height: 44px; }
+.race-page #game-container { margin: 0; outline: 1px solid var(--line); outline-offset: -1px; }
+.race-page .player-canvas-container { border: 0; }
+.race-page .player-label { font: 600 14px/1.4 var(--body); color: var(--bg); border-radius: 4px; text-shadow: none; background: var(--cyan) !important; }
+.race-page .player-canvas-container + .player-canvas-container .player-label { background: var(--lime) !important; }
+.race-page .hud { background: rgba(4,6,15,.9); color: var(--ink); font-size: 13px; border-radius: 4px; }
+.race-page .hud .row { display: flex; flex-wrap: nowrap; gap: 4px; margin: 0; }
+.race-page .hud .row > * { width: auto; padding: 0; }
+.race-page .big-timer { background: rgba(4,6,15,.9); font-family: var(--mono); font-size: 28px; border-radius: 4px; }
+.race-page .race-start { position: absolute; top: 12px; right: 24px; margin: 0 !important; }
+.race-page .race-start > p { display: none; }
+.race-page #start-btn, .race-page #retry { padding: 0 !important; margin: 0; border: 0; background: none; transform: none; }
+.race-action { min-height: 48px; padding: 10px 24px; background: var(--grad); border: 0; border-radius: 4px; color: var(--bg); font: 800 16px/1.5 var(--body); cursor: pointer; }
+.race-action:hover { filter: brightness(1.08); }
+.race-page .btn:hover { transform: none; }
+.race-support { max-width: 1120px; margin: 24px auto; padding: 0 24px; }
+.race-support .shell-details { margin: 12px 0; }
+.race-support .description { text-align: left; padding: 0; line-height: 1.8; }
+.race-page #sensor-config-panel { margin: 0 !important; padding: 16px 0 !important; background: none !important; border: 0 !important; }
+.race-page .sensor-monitor { background: var(--bg-2); }
+.race-page .sensor-box { min-width: 0; background: var(--panel); }
+.race-page .config-item { display: grid; grid-template-columns: minmax(160px,1fr) minmax(80px,2fr) 100px; gap: 12px; }
+.race-page .config-item label, .race-page .config-item input { width: 100%; margin: 0; }
+.race-page .config-item input { min-height: 44px; }
+.race-page .config-item span { color: var(--cyan); background: var(--bg-2); border-color: var(--line); }
+.race-note { color: var(--soft); font-size: 14px; margin: 16px 0; }
+.race-mobile-note { display: none; }
+.race-page #ble-support-message { grid-column: 1 / -1; margin: 4px 0 !important; font-size: 13px; }
+/* Keep the existing result elements and metrics; fit the dialog in the viewport. */
+.race-page #finish-layer { background: rgba(4,6,15,.86); padding: 16px; overflow-y: auto; }
+.race-page #finish-layer .card { min-width: 0 !important; width: min(640px,100%); padding: 24px !important; max-height: calc(100dvh - 32px); overflow-y: auto; animation: none; }
+.race-page #finish-layer h1 { font: 700 36px/1.2 var(--display) !important; animation: none; }
+.race-page #finish-layer .card > p { font-size: 64px !important; color: var(--lime) !important; text-shadow: none !important; margin: 12px 0 !important; }
+.race-page #world-record-comparison { border: 1px solid var(--line) !important; background: var(--panel) !important; margin: 12px 0 !important; padding: 12px !important; }
+.race-page #finish-layer .card > div[style*="display: grid"] { margin: 12px 0 !important; padding: 12px !important; }
+.race-page #finish-layer .card p { color: var(--soft); }
+.race-page footer { font-size: 13px; padding-bottom: 80px !important; }
+@media (max-width: 1100px) {
+ .race-intro { gap: 12px; }
+ .race-page #config-panel { grid-template-columns: 1fr; gap: 0; }
+ .race-page #config-panel > h3 { margin: 0 0 4px; }
+}
+@media (max-width: 700px) {
+ .race-intro { padding: 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+ .race-intro > div { grid-column: 1 / -1; grid-row: 2; }
+ .race-intro h1 { font-size: 32px; }
+ .race-intro p { font-size: 15px; }
+ .race-page .race-start { position: static; margin: 16px !important; }
+ .race-page #config-panel { padding: 12px 16px; }
+ .race-page .toolkit-container { grid-template-columns: 1fr; gap: 12px; }
+ .race-page .player-toolkits { grid-template-columns: 140px minmax(0,1fr); }
+ .race-page .race-motion summary { min-height: 44px; display: flex; align-items: center; }
+ .race-mobile-note { display: block; padding: 12px 16px; font-size: 14px; color: var(--soft); border-bottom: 1px solid var(--line); }
+ .race-page .player-label { font-size: 12px; white-space: nowrap; }
+ .race-page .big-timer { font-size: 22px; }
+ .race-support { padding: 0 16px; }
+ .race-page .config-item { grid-template-columns: 1fr 90px; }
+ .race-page .config-item label { grid-column: 1/-1; }
+ .race-page .sensor-monitor > div[style*="display: flex"] { flex-direction: column; }
+ .race-page #finish-layer .card { padding: 16px !important; }
+ .race-page #finish-layer h1 { font-size: 28px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .race-page *, .race-page *::before, .race-page *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media (min-width: 1101px) {
+ .race-page .player-toolkits { grid-template-columns: 140px minmax(135px,1fr) 150px; }
+ .race-page .race-motion { grid-column: auto; }
+ .race-page .race-motion summary { display: flex; align-items: center; }
+ .race-page .race-motion[open] { grid-column: 1/-1; }
+}
+.race-page .big-timer { right: auto; left: 10px; }
+.race-page #ble-support-message { display: none !important; }
+.race-page .race-browser { display: none; }
+.race-page.shell-no-bluetooth .race-browser { display: block; margin: 0; padding: 8px 24px; color: var(--soft); font-size: 13px; border-bottom: 1px solid var(--line); }
+@media (min-width: 1101px) {
+ .race-intro { min-height: 64px; padding-top: 4px; padding-bottom: 4px; }
+ .race-intro h1 { font-size: 26px; }
+ .race-intro p { font-size: 13px; line-height: 1.4; }
+ .race-page #config-panel { padding-top: 4px; padding-bottom: 4px; }
+ .race-page .race-start { top: 8px; }
+}
+/* The legacy fixed result layer includes controls behind it; reserve space for help. */
+.race-page:has(#finish-layer[style*="grid"]) #orphe-sk-root .orphe-sk-float { top: auto !important; bottom: max(16px, env(safe-area-inset-bottom)) !important; }
+@media (max-width: 700px) {
+ .race-page #finish-layer { padding-bottom: 128px; }
+ .race-page #finish-layer .card { max-height: calc(100dvh - 144px); }
+}

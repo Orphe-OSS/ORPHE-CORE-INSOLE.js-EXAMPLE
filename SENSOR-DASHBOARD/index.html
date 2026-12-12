@@ -2,12 +2,16 @@
 <html lang="en">
 
 <head>
+    <link rel="icon" href="data:,">
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>Sensor Dashboard — ORPHE CORE / INSOLE</title>
     <link rel="stylesheet" href="../assets/css/orphe_insole.css">
-    <script src="../assets/js/site-analytics.js"></script>
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <link rel="stylesheet" href="toolkit.css">
+    <script src="../assets/js/example-shell.js" data-example="SENSOR-DASHBOARD" data-layout="dock" defer></script>
+    <script src="../assets/js/site-kit.js" data-page="SENSOR-DASHBOARD" defer></script>
     <style>
         .side-selector,
         .device-slot-kind {
@@ -93,6 +97,7 @@
 
         <div class="main-content dashboard-layout">
             <!-- 接続操作（スロットごと） -->
+            <p class="connection-help" data-shell-notices></p>
             <div class="connection-controls">
                 <div class="slot-panel" id="slot-panel-0">
                     <div class="slot-row">
@@ -102,7 +107,7 @@
                             <option value="1">Right Foot</option>
                         </select>
                     </div>
-                    <button onclick="connectDevice(0);" id="connect-btn-0" class="device-connection-button">
+                    <div id="connect-btn-0" class="device-connection-button" role="status">
                         <div class="device-name-display">
                             <span class="status-indicator" id="status-indicator-0"></span>
                             <span>DEVICE 1</span>
@@ -111,7 +116,7 @@
                         <div id="device-side-info-0" class="device-position-info">
                             Position: <span id="device-position-0">—</span>
                         </div>
-                    </button>
+                    </div>
                     <div class="slot-row core-only">
                         <select id="char0" class="side-selector" aria-label="notification type">
                             <option selected value="STEP_ANALYSIS">STEP_ANALYSIS</option>
@@ -131,7 +136,7 @@
                             <option value="1" selected>Right Foot</option>
                         </select>
                     </div>
-                    <button onclick="connectDevice(1);" id="connect-btn-1" class="device-connection-button">
+                    <div id="connect-btn-1" class="device-connection-button" role="status">
                         <div class="device-name-display">
                             <span class="status-indicator" id="status-indicator-1"></span>
                             <span>DEVICE 2</span>
@@ -140,7 +145,7 @@
                         <div id="device-side-info-1" class="device-position-info">
                             Position: <span id="device-position-1">—</span>
                         </div>
-                    </button>
+                    </div>
                     <div class="slot-row core-only">
                         <select id="char1" class="side-selector" aria-label="notification type">
                             <option selected value="STEP_ANALYSIS">STEP_ANALYSIS</option>
@@ -171,6 +176,7 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
     <script src="../assets/js/device-slot.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toxiclibsjs/0.1.3/toxiclibs.min.js"
         integrity="sha512-XXs22VoCpwSw/DSIaY5YXMBLEp2CFA7vQO+GzNxFk8kmhabcHgXYpU7gFDij7+VLmoDfW3F3y5bu0O9r7REP2A=="

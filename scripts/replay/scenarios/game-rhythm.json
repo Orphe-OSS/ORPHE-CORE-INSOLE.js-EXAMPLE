@@ -1,0 +1,15 @@
+{
+  "duration": 32000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "tilt",
+      "params": {
+        "axis": "roll",
+        "period": 2.4,
+        "amplitude": 0.45
+      }
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+[
+  {
+    "name": "verified-udon",
+    "run": {
+      "url": "UDON/",
+      "timeoutMs": 180000,
+      "steps": [
+        {
+          "wait": 1400
+        },
+        {
+          "eval": "document.querySelector(\"#btnDemo\").click()"
+        },
+        {
+          "wait": 300
+        },
+        {
+          "eval": "document.querySelector(\"#btnGo\").click()"
+        },
+        {
+          "wait": 1500
+        },
+        {
+          "eval": "window.reviewKeys=setInterval(()=>{for(const key of ['f','j'])window.dispatchEvent(new KeyboardEvent('keydown',{key,code:'Key'+key.toUpperCase(),bubbles:true}));},250)"
+        },
+        {
+          "wait": 25000
+        },
+        {
+          "eval": "clearInterval(window.reviewKeys)"
+        },
+        {
+          "wait": 5000
+        },
+        {
+          "eval": "({result:document.querySelector(\"#resultName\").textContent,stage:document.querySelector(\"#udon-stage\")?.dataset})",
+          "as": "result"
+        },
+        {
+          "shot": "verified-udon.png"
+        },
+        {
+          "eval": "document.body.innerText.slice(0,1400)",
+          "as": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "verified-relay",
+    "run": {
+      "url": "GAME-SUPER-RELAY/",
+      "timeoutMs": 180000,
+      "steps": [
+        {
+          "wait": 1400
+        },
+        {
+          "key": "Enter"
+        },
+        {
+          "waitFor": "window.relayDebug?.phase===\"fired\"",
+          "timeout": 20000
+        },
+        {
+          "wait": 250
+        },
+        {
+          "key": "Space",
+          "type": "down"
+        },
+        {
+          "eval": "(()=>{let held=true;window.reviewKeys=setInterval(()=>{const r=relayDebug.race;if(!r)return;const down=!r.awaiting;if(down!==held){held=down;window.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:' ',code:'Space',bubbles:true}));}},80)})()"
+        },
+        {
+          "wait": 50000
+        },
+        {
+          "eval": "clearInterval(window.reviewKeys);({state:relayDebug.state,phase:relayDebug.phase,s:relayDebug.race?.s,finished:relayDebug.race?.finished})",
+          "as": "result"
+        },
+        {
+          "key": "Space",
+          "type": "up"
+        },
+        {
+          "wait": 3500
+        },
+        {
+          "shot": "verified-relay.png"
+        },
+        {
+          "eval": "document.body.innerText.slice(0,1400)",
+          "as": "text"
+        }
+      ]
+    }
+  },
+  {
+    "name": "verified-ddr",
+    "run": {
+      "url": "GAME-DDR/",
+      "timeoutMs": 180000,
+      "steps": [
+        {
+          "wait": 1400
+        },
+        {
+          "eval": "document.querySelector(\"#startBtn\").click()"
+        },
+        {
+          "wait": 4200
+        },
+        {
+          "key": "ArrowLeft"
+        },
+        {
+          "key": "ArrowDown"
+        },
+        {
+          "key": "ArrowUp"
+        },
+        {
+          "key": "ArrowRight"
+        },
+        {
+          "wait": 55000
+        },
+        {
+          "wait": 55000
+        },
+        {
+          "wait": 12000
+        },
+        {
+          "eval": "({state:game.state(),time:game.audioManager.getCurrentTime()})",
+          "as": "result"
+        },
+        {
+          "shot": "verified-ddr.png"
+        },
+        {
+          "eval": "document.body.innerText.slice(0,1400)",
+          "as": "text"
+        }
+      ]
+    }
+  }
+]

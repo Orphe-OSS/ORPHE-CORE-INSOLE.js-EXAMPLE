@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 
 <head>
   <meta charset="utf-8">
@@ -10,43 +10,50 @@
   <link href="../assets/css/orphe_custom.css" rel="stylesheet">
   <link href="./style.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.9.1/font/bootstrap-icons.css">
-<script src="../assets/js/site-analytics.js"></script>
+<script src="../assets/js/site-kit.js" data-page="CORETOOLKIT-STARTER" defer></script>
+  <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/css/example-shell.css">
+  <script src="../assets/js/example-shell.js" data-example="CORETOOLKIT-STARTER" data-layout="stack" defer></script>
+  <link rel="stylesheet" href="shell.css">
 </head>
 
-<body class="bg-dark text-light">
-    <div class="container">
-      <nav class="navbar bg-dark" style="font-size:1.2em;"> 
+<body class="bg-dark text-light shell-theme starter-page">
+    <div class="container starter-content" role="main">
+    <div class="row mt-4 starter-intro">
+      <div class="col-sm-12">
+        <div class="shell-eyebrow">CORE / SENSOR STARTER</div><h1>CoreToolkit Starter</h1>
+<p data-shell-only="ja">CORE を傾けたり歩いたりして、体の動きを数値で確かめます。</p><p data-shell-only="en" lang="en">Tilt your CORE or walk to see your movement as sensor values.</p>
+      <div class="starter-meta">ORPHE CORE × 2 · <span data-shell-only="ja">センサー表示・開発のひな形</span><span data-shell-only="en" lang="en">Sensor monitor &amp; development template</span></div>
+      </div>
+    </div>
+
+      <nav class="navbar bg-dark starter-connect" aria-label="ORPHE CORE" style="font-size:1.2em;">
+<div class="starter-connect-head"><div><div class="shell-eyebrow">01 / CONNECT</div><h2><span data-shell-only="ja">2台の CORE をつなぎます</span><span data-shell-only="en" lang="en">Connect your two COREs</span></h2></div><button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">使い方を確認</span><span data-shell-only="en" lang="en">Quick guide</span> ↗</button></div>
+<ol class="starter-steps"><li><span data-shell-only="ja">スイッチを入れ、CORE を選びます。</span><span data-shell-only="en" lang="en">Turn on a switch and choose a CORE.</span></li><li><span data-shell-only="ja">もう一方も、別の CORE を選びます。</span><span data-shell-only="en" lang="en">Choose the other CORE with the second switch.</span></li><li><span data-shell-only="ja">下の表を開き、数値の変化を見ます。</span><span data-shell-only="en" lang="en">Open the tables below and watch the values.</span></li></ol>
         <div id='toolkit_placeholder' class="container-fluid justify-content-between" style="padding:0px;margin:0px;">
           <!--<p class="align-bottom">SIMPLE VISUALIZATION SERIES</p>  --> 
-          <img src="../assets/images/orphe.svg" alt="" height="24"></div>
+          <img src="../assets/images/orphe.svg" alt="" height="24"><label class="starter-slot-label starter-slot-0" for="switch_ble0"><span data-shell-only="ja">01 · 1台目を接続</span><span data-shell-only="en" lang="en">01 · Connect first CORE</span></label><label class="starter-slot-label starter-slot-1" for="switch_ble1"><span data-shell-only="ja">02 · 2台目を接続</span><span data-shell-only="en" lang="en">02 · Connect second CORE</span></label></div>
           <!-- 本当はテキストとロゴを右に表示したい and テキストを真ん中揃えしたい -->      
         <div id="ble-support-message" class="alert alert-warning my-3" style="display:none;">
     Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
   </div>
 
-      </nav>
-
-    <div class="row mt-4">
-      <div class="col-sm-12">
-        <h1>SENSING FEET, CHANGING EVERYTHING.</h1>
-        <p>
-          Analyze every step. Life becomes art. This template project is the base program for everyone to hack ORPHE at will. 
-          More information on this project can be found at https://orphe-oss.github.io/ORPHE-CORE.js.
-        </p>
-      </div>
-    </div>
+      <div class="shell-notices" data-shell-notices></div>
+    </nav>
 
     <div class="container-sm mt-4">
-      <div id="canvas_placeholder">
+      <div class="starter-preview-heading"><div class="shell-eyebrow">02 / CANVAS</div><h2><span data-shell-only="ja">ここから、自分の表現へ。</span><span data-shell-only="en" lang="en">A space for your own creation.</span></h2><p data-shell-only="ja">灰色は開発用のひな形です。センサーで変化する描画はありません。枠内をスクロールできます。</p><p data-shell-only="en" lang="en">This canvas is a development placeholder. It has no sensor-driven graphics. Scroll within the frame.</p></div>
+      <div id="canvas_placeholder" class="starter-preview shell-light-surface" tabindex="0" role="region" aria-label="p5.js canvas">
       </div>
       <!-- <button id="stopNotifications" class="btn btn-light">Stop Notify</button> -->
       <hr>
   
+      <details class="shell-details starter-values"><summary><span class="starter-detail-number">03</span> <span data-shell-only="ja">センサーの数値を見る</span><span data-shell-only="en" lang="en">View sensor values</span></summary><p data-shell-only="ja">空欄は、その値がまだ表示されていない状態です。Acc は加速度（G）、Euler は角度、Quat は姿勢です。</p><p data-shell-only="en" lang="en">Blank cells have no displayed value yet. Acc is acceleration in G, Euler is angles, and Quat is orientation.</p>
       <div class="row small">
         <div class="col-6">
           <div class="card text-white bg-dark mt-4" style="font-size:0.5em">
             <div class="card-header">
-              Device Name: <span id="device_name0"> </span> (<span id="uuid_name0"> </span>)
+              <strong class="starter-table-slot">01</strong> <span data-shell-only="ja">接続先：</span><span data-shell-only="en" lang="en">Device:</span> <span id="device_name0"> </span> (<span id="uuid_name0"> </span>)
             </div>
   
             <div class="card-body">
@@ -62,14 +69,14 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Quat</th>
+                    <th scope="row">Quat<small><span data-shell-only="ja">姿勢</span><span data-shell-only="en" lang="en">Orientation</span></small></th>
                     <td id="sq0_w"></td>
                     <td id="sq0_x"></td>
                     <td id="sq0_y"></td>
                     <td id="sq0_z"></td>
                   </tr>
                   <tr>
-                    <th scope="row">Euler</th>
+                    <th scope="row">Euler<small><span data-shell-only="ja">角度</span><span data-shell-only="en" lang="en">Angles</span></small></th>
                     <td></td>
                     <td id="el0_x"></td>
                     <td id="el0_y"></td>
@@ -90,14 +97,14 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Gyro</th>
+                    <th scope="row">Gyro<small><span data-shell-only="ja">回転</span><span data-shell-only="en" lang="en">Rotation</span></small></th>
                     <td></td>
                     <td id="svg0_x"></td>
                     <td id="svg0_y"></td>
                     <td id="svg0_z"></td>
                   </tr>
                   <tr>
-                    <th scope="row">Acc</th>
+                    <th scope="row">Acc<small><span data-shell-only="ja">加速度 · G</span><span data-shell-only="en" lang="en">Acceleration · G</span></small></th>
                     <td></td>
                     <td id="sva0_x"></td>
                     <td id="sva0_y"></td>
@@ -132,14 +139,14 @@
                 <thead>
                   <tr class="align-middle">
                     <th scope="col" style="width:30%"></th>
-                    <th scope="col" style="width:17%; font-size:0.1em">type</th>
-                    <th scope="col" style="width:17%; font-size:0.1em">direc</th>
-                    <th scope="col" style="width:17%; font-size:0.1em">cals</th>
-                    <th scope="col" style="width:17%; font-size:0.1em">dist</th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">種別</span><span data-shell-only="en" lang="en">type</span></th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">方向</span><span data-shell-only="en" lang="en">direc</span></th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">熱量</span><span data-shell-only="en" lang="en">cals</span></th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">距離</span><span data-shell-only="en" lang="en">dist</span></th>
                   </tr>
                 </thead>
                 <tr>
-                  <th scope="row">Gait</th>
+                  <th scope="row">Gait<small><span data-shell-only="ja">歩容</span><span data-shell-only="en" lang="en">Gait</span></small></th>
                   <td id="gait0_w"></td>
                   <td id="gait0_x"></td>
                   <td id="gait0_y"></td>
@@ -151,7 +158,7 @@
                 <thead>
                   <tr class="align-middle">
                     <th scope="col" style="width:30%"></th>
-                    <th scope="col" style="width:17%; font-size:0.1em">Foot Angle</th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">足角度</span><span data-shell-only="en" lang="en">Foot angle</span></th>
                     <th scope="col" style="width:17%">X</th>
                     <th scope="col" style="width:17%">Y</th>
                     <th scope="col" style="width:17%">Z</th>
@@ -171,7 +178,7 @@
                 <thead>
                   <tr class="align-middle">
                     <th scope="col" style="width:30%"></th>
-                    <th scope="col" style="width:17%; font-size:0.1em">Landing Impact</th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">接地衝撃</span><span data-shell-only="en" lang="en">Impact</span></th>
                     <th scope="col" style="width:17%">X</th>
                     <th scope="col" style="width:17%">Y</th>
                     <th scope="col" style="width:17%">Z</th>
@@ -195,7 +202,7 @@
         <div class="col-6">
           <div class="card text-white bg-dark mt-4" style="font-size:0.5em">
             <div class="card-header">
-              Device Name: <span id="device_name1"> </span> (<span id="uuid_name1"> </span>)
+              <strong class="starter-table-slot">02</strong> <span data-shell-only="ja">接続先：</span><span data-shell-only="en" lang="en">Device:</span> <span id="device_name1"> </span> (<span id="uuid_name1"> </span>)
             </div>
   
             <div class="card-body">
@@ -211,14 +218,14 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Quat</th>
+                    <th scope="row">Quat<small><span data-shell-only="ja">姿勢</span><span data-shell-only="en" lang="en">Orientation</span></small></th>
                     <td id="sq1_w"></td>
                     <td id="sq1_x"></td>
                     <td id="sq1_y"></td>
                     <td id="sq1_z"></td>
                   </tr>
                   <tr>
-                    <th scope="row">Euler</th>
+                    <th scope="row">Euler<small><span data-shell-only="ja">角度</span><span data-shell-only="en" lang="en">Angles</span></small></th>
                     <td></td>
                     <td id="el1_x"></td>
                     <td id="el1_y"></td>
@@ -239,14 +246,14 @@
                 </thead>
                 <tbody>
                   <tr>
-                    <th scope="row">Gyro</th>
+                    <th scope="row">Gyro<small><span data-shell-only="ja">回転</span><span data-shell-only="en" lang="en">Rotation</span></small></th>
                     <td></td>
                     <td id="svg1_x"></td>
                     <td id="svg1_y"></td>
                     <td id="svg1_z"></td>
                   </tr>
                   <tr>
-                    <th scope="row">Acc</th>
+                    <th scope="row">Acc<small><span data-shell-only="ja">加速度 · G</span><span data-shell-only="en" lang="en">Acceleration · G</span></small></th>
                     <td></td>
                     <td id="sva1_x"></td>
                     <td id="sva1_y"></td>
@@ -281,14 +288,14 @@
                 <thead>
                   <tr class="align-middle">
                     <th scope="col" style="width:30%"></th>
-                    <th scope="col" style="width:17%; font-size:0.1em">type</th>
-                    <th scope="col" style="width:17%; font-size:0.1em">direc</th>
-                    <th scope="col" style="width:17%; font-size:0.1em">cals</th>
-                    <th scope="col" style="width:17%; font-size:0.1em">dist</th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">種別</span><span data-shell-only="en" lang="en">type</span></th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">方向</span><span data-shell-only="en" lang="en">direc</span></th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">熱量</span><span data-shell-only="en" lang="en">cals</span></th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">距離</span><span data-shell-only="en" lang="en">dist</span></th>
                   </tr>
                 </thead>
                 <tr>
-                  <th scope="row">Gait</th>
+                  <th scope="row">Gait<small><span data-shell-only="ja">歩容</span><span data-shell-only="en" lang="en">Gait</span></small></th>
                   <td id="gait1_w"></td>
                   <td id="gait1_x"></td>
                   <td id="gait1_y"></td>
@@ -300,7 +307,7 @@
                 <thead>
                   <tr class="align-middle">
                     <th scope="col" style="width:30%"></th>
-                    <th scope="col" style="width:17%; font-size:0.1em">Foot Angle</th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">足角度</span><span data-shell-only="en" lang="en">Foot angle</span></th>
                     <th scope="col" style="width:17%">X</th>
                     <th scope="col" style="width:17%">Y</th>
                     <th scope="col" style="width:17%">Z</th>
@@ -320,7 +327,7 @@
                 <thead>
                   <tr class="align-middle">
                     <th scope="col" style="width:30%"></th>
-                    <th scope="col" style="width:17%; font-size:0.1em">Landing Impact</th>
+                    <th scope="col" style="width:17%; font-size:0.1em"><span data-shell-only="ja">接地衝撃</span><span data-shell-only="en" lang="en">Impact</span></th>
                     <th scope="col" style="width:17%">X</th>
                     <th scope="col" style="width:17%">Y</th>
                     <th scope="col" style="width:17%">Z</th>
@@ -343,10 +350,12 @@
         </div>
       </div>
   
-      <hr>
+      </details>
+      <details class="shell-details starter-credits"><summary><span data-shell-only="ja">クレジット</span><span data-shell-only="en" lang="en">Credits</span></summary>
       <footer class="text-center small">
         &copy; 2022 Tetsuaki BABA
       </footer>
+      </details>
   
     </div>
 

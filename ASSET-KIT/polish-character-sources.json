@@ -1,0 +1,13 @@
+{
+  "assets/vs-kit/characters/mascot.js": "fb44a3bfcbd79b1eb42c6032212ed4771819dac8005513292e2b0931a9fa4a8c",
+  "assets/vs-kit/characters/skeleton.js": "dab10671890d42c63c565f7ec1b07532680d1c2e2e3f7c2a27b1284ce5f4d7e9",
+  "assets/vs-kit/characters/_controller.js": "f20d7422945bcd3558dc14cf3e6737df4aa302d98f89818a9cc632bdc026b364",
+  "assets/vs-kit/characters/_shared.js": "e9eac1df2b0e2c479af27b00a8d048fbf85cc15695e2978999808166ef925490",
+  "assets/vs-kit/characters/crowd-person.js": "fd23b06675ada1c5f9093822025a486dce1165b10c6e4bb10e63812288bd0531",
+  "assets/vs-kit/characters/index.js": "2d8a4fa6fc5d34fc5be874f3be92ff0c4655acd2ddd749eaf1ec680753c14b1f",
+  "assets/vs-kit/characters/rival-hologram.js": "79bba050cf22da54cdf91debcc1a98810b37d55446901dc67a7dc56f436d3429",
+  "assets/vs-kit/characters/robot.js": "ccdf744c6764d2912df21cb43f9b902bc66e8958d546571660a51771331bee34",
+  "assets/vs-kit/characters/athlete.js": "6e72ade15cd6a19f652026c586cbbe10e51aa40d25270fada3062830ebb5de65",
+  "assets/vs-kit/characters/motion.js": "7de2d52944f6e95156379ef951a04b11a37057ff89de724e17e9d49d291326de",
+  "assets/vs-kit/characters/official.js": "c83f223b573d05455ccd980ca912c2a74ce0ffd43be30c25724554129baa3fe9"
+}

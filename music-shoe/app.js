@@ -868,12 +868,14 @@ const Loop = {
       this.events = []; this.length = 0;
       this.startCtxTime = this.now();
       this.mode = 'REC';
+      try { window.OrpheSite && OrpheSite.track('measure-start', { mode: 'loop' }); } catch (_) {} // [site-kit]
     } else if (this.mode === 'REC') {
       this.length = Math.max(0.5, this.now() - this.startCtxTime);
       this.closeDanglingNotes();
       this.startCtxTime = this.now();
       this.startScheduler();
       this.mode = 'PLAY';
+      try { window.OrpheSite && OrpheSite.track('record-saved', { count: this.events.length }); } catch (_) {} // [site-kit]
     } else if (this.mode === 'PLAY') {
       this.mode = 'OVERDUB';
     } else if (this.mode === 'OVERDUB') {

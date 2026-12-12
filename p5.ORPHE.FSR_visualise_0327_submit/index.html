@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
   <head>
     <meta charset="utf-8">
     <meta name="robots" content="noindex">
-    <title>ORPHE FSR / INSOLE Visualiser (p5.js)</title>
+    <title>FSR Visualise — ORPHE</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.1/p5.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.1/addons/p5.sound.min.js"></script>
     <!-- CSS only -->
@@ -19,12 +19,30 @@
     />
     <link rel="stylesheet" type="text/css" href="style.css" />
     <meta charset="utf-8" />
-  <script src="../assets/js/site-analytics.js"></script>
+  <script src="../assets/js/site-kit.js" data-page="p5-ORPHE-FSR-visualise-0327-submit" defer></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="../assets/images/orphe.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <link rel="stylesheet" href="shell.css">
+    <script src="../assets/js/example-shell.js" data-example="p5.ORPHE.FSR_visualise_0327_submit" data-layout="stack" defer></script>
   </head>
 
-  <body class="text-black">
-    <div class="container">
-      <nav class="navbar bg-light" style="font-size:1.2em;">
+  <body class="text-black shell-theme fsr-page">
+    <div class="container fsr-layout" role="main">
+
+
+      <div class="row mt-4 fsr-intro">
+        <div class="col-sm-8">
+          <span class="shell-eyebrow">SPECIAL INPUT / PROTOTYPE</span><h1>FSR Visualise</h1>
+          <p>
+            <span data-shell-only="ja">専用のFSR（圧力センサー）に力を加え、円と音量の変化を見ます。</span><span data-shell-only="en" lang="en">Apply force to the dedicated FSR pressure sensors and watch the circles and sound levels change.</span>
+          </p>
+          <p class="fsr-caution"><span data-shell-only="ja">専用入力の試作例です。通常の ORPHE CORE・ORPHE INSOLE との適合は未確認です。</span><span data-shell-only="en" lang="en">This prototype needs a dedicated input. Compatibility with standard ORPHE CORE or ORPHE INSOLE is unverified.</span></p><button type="button" class="shell-button shell-primary" data-shell-guide><span data-shell-only="ja">使い方を確認します</span><span data-shell-only="en" lang="en">Read the guide</span> ↗</button>
+        </div>
+      </div>
+
+            <nav class="navbar bg-light fsr-connect" style="font-size:1.2em;">
+        <h2><span data-shell-only="ja">01 センサーを接続します</span><span data-shell-only="en" lang="en">01 Connect the sensors</span></h2><p><span data-shell-only="ja">01は左の図、02は右の図に対応します。</span><span data-shell-only="en" lang="en">01 feeds the left diagram; 02 feeds the right.</span></p><div class="fsr-slot-labels"><label for="switch_ble0"><span data-shell-only="ja">01 左の図</span><span data-shell-only="en" lang="en">01 Left diagram</span></label><label for="switch_ble1"><span data-shell-only="ja">02 右の図</span><span data-shell-only="en" lang="en">02 Right diagram</span></label></div>
         <div
           id="toolkit_placeholder"
           class="container-fluid justify-content-between"
@@ -34,45 +52,39 @@
     Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
   </div>
 
+        <div class="shell-notices" data-shell-notices></div>
       </nav>
-
-      <div class="row mt-4">
-        <div class="col-sm-8">
-          <h1>ORPHE INSOLE TEST PROGRAM Ver.1.0</h1>
-          <p>
-            This is a demonstration program using an ORPHE CORE 3.0 board and a pressure sensor FSR, applying the ORPHE CORE js program to divert the quaternion values (w,x,y,z) to the four FSR values, respectively.
-          </p>
-        </div>
-      </div>
-
+      <details class="shell-details fsr-readouts"><summary><span data-shell-only="ja">02 受信した数値を見ます</span><span data-shell-only="en" lang="en">02 View received values</span></summary><p class="fsr-note"><span data-shell-only="ja">空欄は未受信です。数値はこのデモの入力値です。</span><span data-shell-only="en" lang="en">Empty fields mean no received value. Numbers are this demo’s input values.</span></p>
       <div class="row mt-4">
         <div class="col-6">
           <h3>CORE01</h3>
           <span id="status0" class="bg-secondary text-white">OFFILINE</span>
           <ul>
-            <li>FSR LEFT: <span id="quatw0"></span></li>
-            <li>FSR TOE: <span id="quatx0"></span></li>
-            <li>FSR RIGHT: <span id="quaty0"></span></li>
-            <li>FSR HEEL: <span id="quatz0"></span></li>
-            <li>FSR TOTAL: <span id="fsr_total0"></span></li>
+            <li><span data-shell-only="ja">左部</span><span data-shell-only="en" lang="en">Left</span> <span id="quatw0"></span></li>
+            <li><span data-shell-only="ja">つま先</span><span data-shell-only="en" lang="en">Toe</span> <span id="quatx0"></span></li>
+            <li><span data-shell-only="ja">右部</span><span data-shell-only="en" lang="en">Right</span> <span id="quaty0"></span></li>
+            <li><span data-shell-only="ja">かかと</span><span data-shell-only="en" lang="en">Heel</span> <span id="quatz0"></span></li>
+            <li><span data-shell-only="ja">合計</span><span data-shell-only="en" lang="en">Total</span> <span id="fsr_total0"></span></li>
           </ul>
         </div>
         <div class="col-6">
           <h3>CORE02</h3>
           <span id="status1" class="bg-secondary text-white">OFFLINE</span>
           <ul>
-            <li>FSR LEFT: <span id="quatw1"></span></li>
-            <li>FSR TOE: <span id="quatx1"></span></li>
-            <li>FSR RIGHT: <span id="quaty1"></span></li>
-            <li>FSR HEEL: <span id="quatz1"></span></li>
-            <li>FSR TOTAL: <span id="fsr_total1"></span></li>
+            <li><span data-shell-only="ja">左部</span><span data-shell-only="en" lang="en">Left</span> <span id="quatw1"></span></li>
+            <li><span data-shell-only="ja">つま先</span><span data-shell-only="en" lang="en">Toe</span> <span id="quatx1"></span></li>
+            <li><span data-shell-only="ja">右部</span><span data-shell-only="en" lang="en">Right</span> <span id="quaty1"></span></li>
+            <li><span data-shell-only="ja">かかと</span><span data-shell-only="en" lang="en">Heel</span> <span id="quatz1"></span></li>
+            <li><span data-shell-only="ja">合計</span><span data-shell-only="en" lang="en">Total</span> <span id="fsr_total1"></span></li>
           </ul>
         </div>
       </div>
       
-      <div class="row">
+      </details>
+      <div class="row fsr-stage"><h2><span data-shell-only="ja">入力に応じて、図と音が変わります</span><span data-shell-only="en" lang="en">Input changes the diagram and sound</span></h2><p class="fsr-mobile-note"><span data-shell-only="ja">図の全体を見るには大きな画面が必要です。小さな画面では枠内を横にスクロールできます。</span><span data-shell-only="en" lang="en">Use a larger screen to see the whole diagram. On a small screen, scroll horizontally inside the frame.</span></p><div class="fsr-scroll" tabindex="0" role="region" aria-label="FSR diagram">
         <div class="col-8 m-0 p-0" id="canvas_placeholder">
           
+        </div>
         </div>
       </div>
     </div>

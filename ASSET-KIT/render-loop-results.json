@@ -1,0 +1,22 @@
+{
+ "ok": true,
+ "results": {
+  "animation": {
+   "time": 0.5834,
+   "playing": true
+  },
+  "game": {
+   "combo": 0,
+   "best": 0,
+   "hits": 0,
+   "next": 0,
+   "time": 0.9167000000000002,
+   "active": true
+  }
+ },
+ "shots": [
+  ".shots/viewer-stage-final.png",
+  ".shots/viewer-future-step-final.png"
+ ],
+ "logs": []
+}

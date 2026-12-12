@@ -138,6 +138,7 @@ function draw() {
       if (leftScore >= maxScore || rightScore >= maxScore) {
         whistleSound.play(); // 勝利時にホイッスル音を再生
         gamestage = 2;
+        try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-PINGPONG', outcome: 'finish', metrics: { leftScore, rightScore }, mode: '2p' }); } catch (_) {} // [site-kit]
       } else {
         startGame();
       }

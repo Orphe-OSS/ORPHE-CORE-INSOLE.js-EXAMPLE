@@ -1,0 +1,70 @@
+/* The game owns a fixed 900 x 540 buffer; only its surrounding layout changes. */
+.action-page { width: min(1280px, calc(100% - 48px)); margin: auto; }
+.action-platform h1, .action-platform h2, .action-platform p { margin: 0; }
+.action-heading { padding: 16px 0 20px; }
+.action-heading #rogo { display: none; }
+.action-heading h1 { font: 800 32px/1.3 var(--body); margin: 3px 0 6px; letter-spacing: -.035em; }
+.action-heading p { color: var(--soft); font-size: 14px; }
+.action-stage { display: grid; grid-template-columns: minmax(250px,1fr) 902px; gap: 24px; align-items: start; }
+.action-sidebar { display: grid; gap: 18px; }
+.action-connect { border: 1px solid var(--line-2); border-radius: 8px; padding: 16px; background: var(--panel); }
+.action-connect > label { display: flex; min-height: 44px; align-items: center; font-weight: 700; cursor: pointer; }
+.action-platform #toolkit_placeholder1 { width: 100%; margin: 4px 0 !important; }
+.action-platform #ble-support-message { display: none !important; }
+.action-connect .shell-notices { padding: 10px 0; margin: 8px 0; font-size: 13px; }
+.action-sidebar p { color: var(--soft); font-size: 13px; line-height: 1.8; }
+.action-next h2 { font: 700 16px/1.6 var(--body); margin-bottom: 8px; color: var(--ink); }
+.action-keyboard { border-left: 2px solid var(--cyan); padding-left: 12px; }
+.action-game { min-width: 0; }
+.action-platform #p5Canvas { width: 900px; margin: 0; }
+.action-platform #p5Canvas canvas { display: block; max-width: none; }
+.action-frame { border-radius: 8px; background: #87ceeb; padding: 0; }
+.action-mobile-note { display: none; }
+.action-platform .shell-details { margin: 20px 0; }
+.action-platform .shell-details > summary { min-height: 52px; padding: 12px 0; }
+.action-platform #config-panel { max-width: none !important; padding: 0 !important; margin: 20px 0 0 !important; background: transparent !important; }
+#config-panel .config-item { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+#config-panel .config-item label { width: 300px !important; font-size: 14px; color: var(--soft); }
+#config-panel .config-item input { flex: 1; min-width: 180px; }
+#config-panel .config-item > span { font-family: var(--mono); color: var(--cyan) !important; min-width: 5em; }
+#config-panel h3, #config-panel h4 { text-align: left !important; font: 700 19px/1.5 var(--body); color: var(--ink); margin: 24px 0 12px !important; }
+#config-panel h5 { font: 700 16px/1.5 var(--body); color: var(--lime) !important; }
+#config-panel span[style*="color: #aaa"], #config-panel p[style*="color: #aaa"] { color: var(--soft) !important; }
+#config-panel .config-item:last-child { display: block; }
+.action-settings-note, .action-legacy p { font-size: 14px; color: var(--soft); line-height: 1.8; margin: 12px 0 !important; }
+/* Both p5 buttons retain their runtime visibility, position and handlers. */
+.action-platform > button:not(.shell-button) { background: var(--grad) !important; color: var(--bg) !important; font: 800 18px/1.3 var(--body) !important; min-height: 48px; border-radius: 5px !important; padding: 14px 24px !important; z-index: 2; }
+@media (max-width: 1220px) {
+  .action-stage { grid-template-columns: 1fr; }
+  .action-sidebar { grid-template-columns: minmax(260px,1fr) 1fr; }
+  .action-sidebar > .shell-button { align-self: start; }
+  .action-mobile-note { display: block; margin: 0 0 14px !important; color: var(--soft); font-size: 14px; }
+  .action-frame { overflow: auto; }
+}
+@media (max-width: 640px) {
+  .action-page { width: calc(100% - 32px); }
+  .action-heading { padding-top: 20px; }
+  .action-heading h1 { font-size: 28px; }
+  .action-sidebar { grid-template-columns: 1fr; }
+  .action-sidebar .shell-button { justify-self: start; }
+  #config-panel .config-item label { width: 100% !important; }
+  #config-panel .config-item input { width: calc(100% - 80px) !important; min-width: 0; }
+  #config-panel > div[style*="text-align: center"] > div { flex-wrap: wrap; gap: 12px !important; }
+  /* Keep both existing actions reachable when the fixed canvas center is offscreen. */
+  .action-platform > button:not(.shell-button) { position: fixed !important; left: 16px !important; top: auto !important; bottom: 16px !important; transform: none !important; max-width: calc(100% - 158px); font-size: 14px !important; z-index: 1020; }
+}
+@media (prefers-reduced-motion: reduce) { .action-platform * { scroll-behavior: auto !important; transition: none !important; } }
+.action-platform .shell-details { scroll-margin-top: 88px; }
+@media (min-width: 1221px) {
+  .action-platform #orphe-sk-root .orphe-sk-float { top: 90px !important; bottom: auto !important; }
+}
+@media (max-width: 640px) {
+  .action-platform > button:not(.shell-button):has(~ button:not(.shell-button)) { bottom: 76px !important; }
+}
+
+/* Keep language and close buttons reachable at narrow widths and enlarged text. */
+@media (max-width: 640px) {
+  .action-platform .shell-dialog-head { flex-wrap: wrap; }
+  .action-platform .shell-dialog-head > .shell-eyebrow { flex: 1 0 100%; min-width: 0; overflow-wrap: anywhere; }
+}
+.action-platform #pitchAvg, .action-platform #accMax { color: var(--cyan) !important; }

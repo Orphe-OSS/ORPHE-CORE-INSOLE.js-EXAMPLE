@@ -1,0 +1,210 @@
+{
+  "url": "TERMINAL/index.html?slot0=insole&lang=ja",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "insole",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "initSource": "window.__terminalExports=[]; const originalObjectURL=URL.createObjectURL.bind(URL); URL.createObjectURL=function(blob){if(blob.type==='text/csv')blob.text().then(text=>__terminalExports.push(text));return originalObjectURL(blob);};",
+  "scenario": {
+    "duration": 1200,
+    "timeline": [
+      {
+        "at": 0,
+        "device": 0,
+        "motion": "tilt",
+        "params": {
+          "axis": "pitch",
+          "period": 1.6,
+          "amplitude": 0.8
+        }
+      }
+    ]
+  },
+  "setup": [
+    {
+      "waitFor": "typeof device !== 'undefined' && document.readyState === 'complete'"
+    },
+    {
+      "eval": "document.querySelector('#coreNotification').value='STEP_ANALYSIS_AND_SENSOR_VALUES'; document.querySelector('#insoleStreamingMode').value='3'; true"
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "waitFor": "device.profile.device_information !== null"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "waitFor": "is_connected && device.profile.device_information !== null"
+    }
+  ],
+  "actions": [
+    {
+      "at": 200,
+      "eval": "document.querySelector('#send_message').value='02,01,02'; document.querySelector('#send_date_time_message').value='18,01,01,09,00,00,00'; true"
+    },
+    {
+      "at": 200,
+      "eval": "document.querySelector(\"button[onclick='send(this);']\").scrollIntoView({block:'center'}); true"
+    },
+    {
+      "at": 200,
+      "click": "button[onclick='send(this);']"
+    },
+    {
+      "at": 200,
+      "eval": "document.querySelector(\"button[onclick=\\\"send(this, 'DATE_TIME');\\\"]\").scrollIntoView({block:'center'}); true"
+    },
+    {
+      "at": 200,
+      "click": "button[onclick=\"send(this, 'DATE_TIME');\"]"
+    },
+    {
+      "at": 200,
+      "eval": "document.querySelector(\"button[onclick='read(this);']\").scrollIntoView({block:'center'}); true"
+    },
+    {
+      "at": 200,
+      "click": "button[onclick='read(this);']"
+    },
+    {
+      "at": 200,
+      "eval": "document.querySelector(\"button[onclick=\\\"read(this, 'DATE_TIME');\\\"]\").scrollIntoView({block:'center'}); true"
+    },
+    {
+      "at": 200,
+      "click": "button[onclick=\"read(this, 'DATE_TIME');\"]"
+    },
+    {
+      "at": 400,
+      "eval": "document.querySelector(\"#button_ar_pause\").scrollIntoView({block:'center'}); true"
+    },
+    {
+      "at": 400,
+      "click": "#button_ar_pause"
+    },
+    {
+      "at": 600,
+      "eval": "document.querySelector(\"#button_ar_pause\").scrollIntoView({block:'center'}); true"
+    },
+    {
+      "at": 600,
+      "click": "#button_ar_pause"
+    },
+    {
+      "at": 1000,
+      "eval": "document.querySelector(\"#button_ar_download\").scrollIntoView({block:'center'}); true"
+    },
+    {
+      "at": 1000,
+      "click": "#button_ar_download"
+    },
+    {
+      "at": 1100,
+      "waitFor": "__terminalExports.length === 1",
+      "timeout": 10000
+    },
+    {
+      "at": 1120,
+      "eval": "document.querySelector(\"#button_ar_clear\").scrollIntoView({block:'center'}); true"
+    },
+    {
+      "at": 1120,
+      "click": "#button_ar_clear"
+    }
+  ],
+  "probes": [
+    {
+      "name": "hex",
+      "expr": "Object.fromEntries([...document.querySelectorAll('textarea')].map(n=>[n.id,n.value]))",
+      "at": [
+        200,
+        400,
+        600,
+        1000,
+        1200
+      ]
+    },
+    {
+      "name": "info",
+      "expr": "document.querySelector('#di_table_body').textContent",
+      "at": [
+        200,
+        1200
+      ]
+    },
+    {
+      "name": "counts",
+      "expr": "Object.fromEntries([...document.querySelectorAll('.buffer-info span')].map(n=>[n.id,n.textContent]))",
+      "at": [
+        200,
+        400,
+        600,
+        1000,
+        1200
+      ]
+    },
+    {
+      "name": "exports",
+      "expr": "__terminalExports",
+      "at": [
+        1100
+      ]
+    },
+    {
+      "name": "play-state",
+      "expr": "({is_connected,is_playing,number_of_lost_data})",
+      "at": [
+        400,
+        600,
+        1200
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "__terminalExports.length===1 && __terminalExports[0].includes(',') && Number(document.querySelector('#ar_buffer_size').textContent)>0",
+      "message": "Received packets must reach both exported CSV and the resumed/cleared display"
+    },
+    {
+      "expr": "document.querySelector('#di_textarea_recv').value.length>0 && document.querySelector('#dt_textarea_recv').value.length>0",
+      "message": "Device information and time reads must both display hex"
+    },
+    {
+      "expr": "__replay.writes.some(w=>w.bytes.join(',')==='2,1,2')",
+      "message": "Manual hex LED write must reach the device"
+    }
+  ],
+  "screenshots": [
+    0,
+    1000
+  ],
+  "setupBase": [
+    {
+      "waitFor": "typeof device !== 'undefined' && document.readyState === 'complete'"
+    },
+    {
+      "eval": "document.querySelector('#coreNotification').value='STEP_ANALYSIS_AND_SENSOR_VALUES'; document.querySelector('#insoleStreamingMode').value='3'; true"
+    },
+    {
+      "click": "#connectButton"
+    },
+    {
+      "waitFor": "device.profile.device_information !== null"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "waitFor": "is_connected && device.profile.device_information !== null"
+    }
+  ]
+}

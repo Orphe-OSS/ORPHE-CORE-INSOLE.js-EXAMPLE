@@ -6,29 +6,51 @@
     <meta name="robots" content="noindex">
     <title>ORPHE FIGHT CORE</title>
     <link rel="stylesheet" href="css/style.css">
-<script src="../assets/js/site-analytics.js"></script>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <link rel="stylesheet" href="shell.css">
+    <script src="../assets/js/example-shell.js" data-example="GAME-BOXING" data-layout="stack" defer></script>
+<script src="../assets/js/site-kit.js" data-page="GAME-BOXING" defer></script>
 </head>
-<body>
+<body class="shell-theme shell-compact">
     <div class="game-container">
         <header class="game-header">
             <h1>ORPHE FIGHT CORE 🥊</h1>
-            <div class="connection-status">
+            <div class="boxing-intro">
+                <div>
+                    <h2 data-shell-only="ja">左右のパンチを、リズムに合わせます。</h2>
+                    <h2 data-shell-only="en" lang="en">Punch left and right with the rhythm.</h2>
+                    <p data-shell-only="ja">01は左手、02は右手です。COREを接続して「ゲーム開始」を押します。</p>
+                    <p data-shell-only="en" lang="en">01 is your left hand; 02 is your right. Connect your CORE sensors, then press Start (ゲーム開始).</p>
+                </div>
+                <button type="button" class="shell-button" data-shell-guide><span data-shell-only="ja">あそびかた</span><span data-shell-only="en" lang="en">How to play</span></button>
+            </div>
+            <div class="connection-status" id="toolkit_placeholder" data-shell-needs-bluetooth>
                 <div class="device-status" id="leftStatus">
                     <span class="status-label">左手:</span>
                     <span class="status-indicator" id="leftIndicator">未接続</span>
-                    <button id="connectLeft" class="connect-btn">接続</button>
+                    <label for="switch_ble0">01 · Left</label>
+                    <div class="boxing-toolkit" id="toolkit_left"></div>
                 </div>
                 <div class="device-status" id="rightStatus">
                     <span class="status-label">右手:</span>
                     <span class="status-indicator" id="rightIndicator">未接続</span>
-                    <button id="connectRight" class="connect-btn">接続</button>
+                    <label for="switch_ble1">02 · Right</label>
+                    <div class="boxing-toolkit" id="toolkit_right"></div>
                 </div>
             </div>
+            <div class="shell-notices" data-shell-notices></div>
         </header>
 
         <main class="game-main">
+                <div class="game-control-section">
+                    <h3>ゲームコントロール</h3>
+                    <button id="startBtn" class="control-btn start-btn" disabled>ゲーム開始</button>
+                    <button id="pauseBtn" class="control-btn pause-btn" disabled>一時停止</button>
+                    <button id="resetBtn" class="control-btn reset-btn">リセット</button>
+                </div>
             <!-- ゲーム画面 -->
-            <div class="game-area" id="gameArea">
+            <div class="game-area" id="gameArea" data-shell-playfield>
                 <!-- 音ゲー風ノーツエリア -->
                 <div class="notes-area" id="notesArea">
                     <div class="note-lane left-lane">
@@ -103,6 +125,8 @@
 
             <!-- センサーデータ表示 -->
             <div class="sensor-panel">
+                <p class="boxing-note" data-shell-only="ja">未接続で10秒たつと模擬データが表示されます。実測ではありません。パンチ力はゲーム内の指標です。</p>
+                <p class="boxing-note" data-shell-only="en" lang="en">After 10 seconds without a connection, charts show simulated data. This is not measurement. Punch power is a game indicator.</p>
                 <div class="sensor-section">
                     <h3>左手センサーデータ</h3>
                     <div class="chart-container">
@@ -139,13 +163,10 @@
                     </div>
                 </div>
                 
-                <div class="game-control-section">
-                    <h3>ゲームコントロール</h3>
-                    <button id="startBtn" class="control-btn start-btn" disabled>ゲーム開始</button>
-                    <button id="pauseBtn" class="control-btn pause-btn" disabled>一時停止</button>
-                    <button id="resetBtn" class="control-btn reset-btn">リセット</button>
-                </div>
 
+
+                <details class="boxing-settings">
+                    <summary><span data-shell-only="ja">設定を開きます</span><span data-shell-only="en" lang="en">Settings</span></summary>
                 <div class="settings-section">
                     <h3>設定</h3>
                     <div class="setting-item">
@@ -187,6 +208,7 @@
                         <span id="targetIntervalValue">3.0</span> 秒
                     </div>
                 </div>
+                </details>
             </div>
         </main>
     </div>
@@ -195,6 +217,7 @@
     <script src="js/chart.js"></script>
     <!-- ORPHE-CORE-INSOLE.js（CORE / INSOLE 共通 SDK） -->
     <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
     <script src="js/game.js"></script>
 <script src="../assets/js/home-button.js"></script>
 </body>

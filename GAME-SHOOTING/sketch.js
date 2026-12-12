@@ -17,6 +17,8 @@ function setup() {
     player.move(euler.roll * 5);
   });
   ble.on('acc', function (_acc) {
+    // Notifications continue after game over; stop creating inactive missiles.
+    if (isGameOver) return;
     let sum = sqrt(_acc.x * _acc.x + _acc.y * _acc.y + _acc.z * _acc.z);
     if (sum > 0.1) {
       missiles.push(new Missile(player.x, player.y));
@@ -86,6 +88,7 @@ function handleRestartKey(event) {
 
 function gameOver() {
   isGameOver = true;
+  try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-SHOOTING', outcome: 'lose', metrics: { enemiesRemaining: enemies.length, missilesRemaining: missiles.length }, mode: '1p' }); } catch (_) {} // [site-kit]
 }
 
 function restartGame() {

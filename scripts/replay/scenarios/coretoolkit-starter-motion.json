@@ -1,0 +1,33 @@
+{
+  "seed": 42,
+  "duration": 6000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "walk",
+      "params": {
+        "cadence": 120,
+        "steps": 8,
+        "stride": 0.62,
+        "angle": 0.6,
+        "pronation": 0.2,
+        "pronationDegrees": 15
+      }
+    },
+    {
+      "at": 0,
+      "device": 1,
+      "motion": "walk",
+      "params": {
+        "cadence": 90,
+        "steps": 6,
+        "stride": 0.35,
+        "angle": -0.4,
+        "phase": 0.35,
+        "pronation": -0.3,
+        "pronationDegrees": -12
+      }
+    }
+  ]
+}

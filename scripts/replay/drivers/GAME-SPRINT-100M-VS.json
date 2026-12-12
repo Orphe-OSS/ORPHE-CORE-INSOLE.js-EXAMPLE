@@ -1,0 +1,86 @@
+{
+  "url": "GAME-SPRINT-100M-VS/index.html",
+  "status": "ok",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "game-sprint-100m-vs.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#switch_ble0\") && window.player1 && window.player2",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "eval": "document.querySelector(\"#start-btn\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "click": "#start-btn"
+    },
+    {
+      "advance": 4000
+    }
+  ],
+  "probes": [
+    {
+      "name": "race",
+      "expr": "({players:[player1,player2].map(p=>({steps:p.stepCount,lastStep:p.lastStep,state:p.state,distance:-p.camera.position.z,time:p.finishTime})),result:[\"winner-time\",\"p1-final-time\",\"p2-final-time\"].map(id=>document.getElementById(id).textContent)})",
+      "at": [
+        2000,
+        10000,
+        14000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "player1.stepCount>10 && player2.stepCount>10 && player1.stepCount!==player2.stepCount",
+      "message": "Both players must take different numbers of sensor-driven steps"
+    },
+    {
+      "expr": "player1.finished || player2.finished",
+      "message": "Sprint must reach result"
+    },
+    {
+      "expr": "__sprintErrors.length === 0",
+      "message": "Sensor-driven steps must not throw or log SDK callback errors"
+    }
+  ],
+  "screenshots": [
+    2000,
+    14000
+  ],
+  "notes": [
+    "Selectors: #switch_ble0, #switch_ble1, #start-btn; result #winner-time, #p1-final-time, #p2-final-time.",
+    "Player 1/2 receive 3/2 Hz vertical translation; no keyboard stepping.",
+    "Undefined playStep call removed; explicit console/error assertion covers SDK-caught step exceptions. Scenario unchanged."
+  ],
+  "initSource": "window.__sprintErrors = []; window.addEventListener(\"error\", e => __sprintErrors.push(e.message)); const sprintConsoleError = console.error; console.error = function (...args) { __sprintErrors.push(args.map(String).join(\" \")); sprintConsoleError.apply(this, args); };"
+}

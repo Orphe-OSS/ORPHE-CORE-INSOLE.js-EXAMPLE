@@ -669,6 +669,7 @@ async function startRun() {
     }
     logEvent(null, `${preset.label} / ${runProfile.label} / ${Number(dom.duration.value) / 1000}s started`, 'success');
     setRunState('running', `${preset.label} measurement active`);
+    try { window.OrpheSite && OrpheSite.track('measure-start', { mode: preset.id, count: activeIds.length }); } catch (_) {} // [site-kit]
 }
 
 async function finishRun(reason = 'manual') {
@@ -732,6 +733,7 @@ async function finishRun(reason = 'manual') {
             );
         }
         currentRun = null;
+        try { window.OrpheSite && OrpheSite.track('measure-done', { mode: run.presetId, count: results.length }); } catch (_) {} // [site-kit]
         renderHistory();
         renderDownloads();
         logEvent(null, `${run.preset.label} stopped (${reason})`, 'success');

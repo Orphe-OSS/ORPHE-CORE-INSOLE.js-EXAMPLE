@@ -126,6 +126,7 @@ async function refetchCalibration(id) {
   try {
     // 失敗しても例外は出ず null。そのときは既定係数で換算される
     await insole.commands.fetchPressureCalibrations();
+    try { window.OrpheSite && OrpheSite.track('calibration-read', { mode: 'insole' }); } catch (_) {} // [site-kit]
   } finally {
     refetching[id] = false;
   }

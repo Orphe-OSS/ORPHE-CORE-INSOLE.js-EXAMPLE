@@ -1,0 +1,105 @@
+{
+  "url": "device-test/index.html?lang=ja",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "insole",
+      "side": "left"
+    }
+  ],
+  "scenario": {
+    "duration": 24000,
+    "timeline": [
+      {
+        "at": 0,
+        "device": 0,
+        "motion": "tilt",
+        "params": {
+          "axis": "pitch",
+          "period": 3.2,
+          "amplitude": 0.6
+        }
+      }
+    ]
+  },
+  "setup": [
+    {
+      "waitFor": "typeof insole !== 'undefined' && document.readyState === 'complete'"
+    },
+    {
+      "click": "#btnConnect"
+    },
+    {
+      "waitFor": "insole.profile.device_information !== null"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "waitFor": "!document.querySelector('#btnRun').disabled"
+    }
+  ],
+  "actions": [
+    {
+      "at": 0,
+      "click": "#btnRun"
+    }
+  ],
+  "probes": [
+    {
+      "name": "results",
+      "expr": "results",
+      "at": [
+        24000
+      ]
+    },
+    {
+      "name": "table",
+      "expr": "document.querySelector('#testRows').textContent",
+      "at": [
+        24000
+      ]
+    },
+    {
+      "name": "metrics",
+      "expr": "Object.fromEntries([...document.querySelectorAll('#live b')].map(e=>[e.id,e.textContent]))",
+      "at": [
+        24000
+      ]
+    },
+    {
+      "name": "counters",
+      "expr": "counters",
+      "at": [
+        24000
+      ]
+    },
+    {
+      "name": "report",
+      "expr": "buildReport()",
+      "at": [
+        24000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "results.length===8 && results.every(r=>r && r.ok)",
+      "message": "All eight original diagnostics must finish and pass"
+    },
+    {
+      "expr": "counters.press>1000 && counters.quat>1000 && counters.lost===1",
+      "message": "Parsing must drive the rate checks; stopping and restarting notifications must expose the one intentional serial gap"
+    },
+    {
+      "expr": "__replay.writes.filter(w=>w.characteristic==='info' && w.bytes[0]===13).map(w=>w.bytes[1]).join(',') === '4,3,4'",
+      "message": "The actual mode transitions under test must be written"
+    }
+  ],
+  "screenshots": [
+    0,
+    24000
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "Sensor Calibration",
+    "en": "Sensor Calibration"
+  },
+  "summary": {
+    "ja": "歩く・足を動かす動作を、名前付きのセンサーデータとして記録します。",
+    "en": "Record walking and foot movements as named sensor samples."
+  },
+  "placement": {
+    "ja": "ORPHE CORE 1台",
+    "en": "One ORPHE CORE"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台と、Bluetooth対応ブラウザを使います。",
+      "en": "One ORPHE CORE and a Web Bluetooth browser."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "記録する位置を選びます",
+      "en": "Choose the recorded placement"
+    },
+    "text": {
+      "ja": "設定の装着位置を、実際の左足・右足・手持ちに合わせます。",
+      "en": "Match the placement setting to the actual left foot, right foot or handheld position."
+    }
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01 接続します",
+        "en": "01 Connect"
+      },
+      "text": {
+        "ja": "上の ORPHE CORE スイッチを入れ、機器を選びます。",
+        "en": "Turn on the ORPHE CORE switch and select the device."
+      }
+    },
+    {
+      "title": {
+        "ja": "02 設定を確認します",
+        "en": "02 Check the settings"
+      },
+      "text": {
+        "ja": "「記録の設定」で装着位置と記録時間を確認します。記録時間の初期値は1秒です。",
+        "en": "Open Recording settings to check placement and duration. The default recording duration is one second."
+      }
+    },
+    {
+      "title": {
+        "ja": "03 動作を選びます",
+        "en": "03 Choose a movement"
+      },
+      "text": {
+        "ja": "動作ボタンを押すと1秒のカウントダウンが始まります。REC の表示中に動きます。",
+        "en": "Press a movement button. After a one-second countdown, move while REC is shown."
+      }
+    },
+    {
+      "title": {
+        "ja": "04 記録を保存します",
+        "en": "04 Keep the recording"
+      },
+      "text": {
+        "ja": "記録は自動で停止します。このブラウザに残り、JSONからまとめて書き出せます。",
+        "en": "Recording stops automatically. Samples stay in this browser and can be exported together as JSON."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "ボタンは記録の開始です",
+        "en": "Buttons start a recording"
+      },
+      "text": {
+        "ja": "歩行・足踏み・キックなどから、記録する動作を選びます。",
+        "en": "Choose the movement to record, such as walking, stepping in place or kicking."
+      }
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "0 と未受信",
+        "en": "Zero and no data"
+      },
+      "text": {
+        "ja": "接続前の数値は初期表示です。記録後は一覧の件数と Samples を確認します。",
+        "en": "Values before connection are initial values. Check the list count and Samples after recording."
+      }
+    },
+    {
+      "title": {
+        "ja": "レンジ設定",
+        "en": "Sensor ranges"
+      },
+      "text": {
+        "ja": "接続中に加速度・ジャイロのレンジを変えると、機器への設定書込みが行われます。",
+        "en": "Changing acceleration or gyroscope ranges while connected writes settings to the device."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "Tabで選び、Enterで動作ボタンを押せます。キーボードからセンサーデータを作る機能はありません。",
+    "en": "Use Tab and Enter for movement buttons. Keyboard input does not generate sensor data."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "記録が始まりません",
+        "en": "Recording does not start"
+      },
+      "text": {
+        "ja": "接続スイッチと接続状態を確認します。未接続では記録できません。",
+        "en": "Check the switch and connection status. Recording requires a connection."
+      }
+    },
+    {
+      "title": {
+        "ja": "表示が止まりました",
+        "en": "Values stopped updating"
+      },
+      "text": {
+        "ja": "接続を確認し、切れていたらスイッチから接続し直します。",
+        "en": "Check the connection and reconnect with the switch if needed."
+      }
+    },
+    {
+      "title": {
+        "ja": "グラフが画面より広いです",
+        "en": "Graphs are wider than the screen"
+      },
+      "text": {
+        "ja": "狭い画面ではグラフの枠だけを横にスクロールできます。",
+        "en": "On a narrow screen, scroll horizontally inside the graph frame."
+      }
+    }
+  ],
+  "sources": [
+    "README.md: required CORE count",
+    "index.html: configuration, gesture buttons, buildCoreToolkit",
+    "recorder.js: CONFIG, startRecording, initGraphs, stopRecording, saveRecordings, applySensorRange"
+  ]
+}

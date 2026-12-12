@@ -1,0 +1,26 @@
+{
+  "duration": 8000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "tilt",
+      "params": {
+        "axis": "pitch",
+        "period": 3.2,
+        "amplitude": 0.8
+      }
+    },
+    {
+      "at": 0,
+      "device": 1,
+      "motion": "tilt",
+      "params": {
+        "axis": "pitch",
+        "period": 2.4,
+        "phase": 0.5,
+        "amplitude": 0.8
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "Move Your Feet",
+    "en": "Move Your Feet"
+  },
+  "summary": {
+    "ja": "両足を10秒間動かして、音と模様の変化を楽しみます。",
+    "en": "Move both feet for 10 seconds and enjoy the changing sound and patterns."
+  },
+  "placement": {
+    "ja": "両足・CORE 2台",
+    "en": "Both feet · 2 CORE devices"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 2台。両足に1台ずつ用意します。",
+      "en": "Two ORPHE CORE devices, one on each foot."
+    },
+    {
+      "ja": "プレイにはパソコンなどの大きい画面を使います。",
+      "en": "Use a larger screen, such as a laptop, to play."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "両足に用意します",
+      "en": "One on each foot"
+    },
+    "text": {
+      "ja": "01・02 は別々の CORE を選びます。このサンプルは2台分の動きを合計します。",
+      "en": "Select a different CORE for 01 and 02. This example adds movement from both devices."
+    },
+    "icon": "shoe"
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01・02 を接続します",
+        "en": "Connect 01 and 02"
+      },
+      "text": {
+        "ja": "それぞれのスイッチを入れ、使う CORE を選びます。2台がつながると START が表示されます。",
+        "en": "Turn on each switch and select a CORE. START appears when both connect."
+      }
+    },
+    {
+      "title": {
+        "ja": "START を押します",
+        "en": "Press START"
+      },
+      "text": {
+        "ja": "音が鳴り、10秒間の計測が始まります。無理のない範囲で両足を動かします。",
+        "en": "Sound plays and a 10-second measurement begins. Move both feet within a comfortable range."
+      }
+    },
+    {
+      "title": {
+        "ja": "結果を見ます",
+        "en": "Read the result"
+      },
+      "text": {
+        "ja": "動きの量と S・A・B・C・D の評価を表示します。RETRY でもう一度始めます。",
+        "en": "The page shows a movement total and an S, A, B, C or D grade. Press RETRY to start again."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "足の動き → 音と模様",
+        "en": "Foot movement → sound and patterns"
+      },
+      "text": {
+        "ja": "加速度の変化を合計して、模様と音の間隔を変えます。",
+        "en": "Changes in acceleration are added to control the patterns and sound intervals."
+      },
+      "icon": "step"
+    }
+  ],
+  "numbers": [
+    {
+      "title": {
+        "ja": "結果の数値",
+        "en": "Movement total"
+      },
+      "text": {
+        "ja": "サンプル内で集計した動きの量です。距離や消費カロリーの値ではありません。",
+        "en": "This is the movement total computed by the example, not a distance or calorie measurement."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "接続スイッチとガイドは Tab で移動できます。センサー入力のキーボード代用はありません。START・RETRY はクリックまたはタップで操作します。",
+    "en": "Use Tab for the connection switches and guide. There is no keyboard substitute for sensor input. Click or tap START and RETRY."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "START が出ません",
+        "en": "START does not appear"
+      },
+      "text": {
+        "ja": "2台の接続欄を確認します。選択を取り消した場合は、スイッチを切ってもう一度選びます。",
+        "en": "Check both connection controls. If you cancelled the chooser, switch off and try again."
+      }
+    },
+    {
+      "title": {
+        "ja": "途中で接続が切れました",
+        "en": "Disconnected during play"
+      },
+      "text": {
+        "ja": "ページを開き直し、2台をつなぎ直してから計測してください。",
+        "en": "Reload the page and reconnect both devices before measuring again."
+      }
+    },
+    {
+      "title": {
+        "ja": "小さい画面で文字が切れます",
+        "en": "Text is clipped on a small screen"
+      },
+      "text": {
+        "ja": "ゲーム内の文字は固定サイズです。大きい画面で開いてください。",
+        "en": "Game text uses a fixed size. Open this page on a larger screen."
+      }
+    }
+  ],
+  "metricLabels": {
+    "score": {
+      "ja": "動きの量",
+      "en": "Movement total"
+    }
+  },
+  "sources": [
+    "index.html: original instructions and a1.png / a2.png",
+    "scripts.js: connectedIds, acc subscription, startGame, endGame",
+    "sketch.js: setup, onButtonClicked, draw, playSound",
+    "README.md: 必要なORPHE CORE数",
+    "../catalog.json: move-your-feet"
+  ]
+}

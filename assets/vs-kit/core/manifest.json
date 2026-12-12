@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "parts": [
+    "characters/index.js",
+    "venues/index.js",
+    "props/index.js",
+    "env/index.js"
+  ],
+  "modules": [
+    {
+      "file": "characters/athlete.js",
+      "id": "character-athlete"
+    },
+    {
+      "file": "characters/crowd-person.js",
+      "id": "character-crowd-person"
+    },
+    {
+      "file": "characters/mascot.js",
+      "id": "character-mascot"
+    },
+    {
+      "file": "characters/official.js",
+      "id": "character-official"
+    },
+    {
+      "file": "characters/rival-hologram.js",
+      "id": "character-rival-hologram"
+    },
+    {
+      "file": "characters/robot.js",
+      "id": "character-robot"
+    },
+    {
+      "file": "venues/athletics-stadium.js",
+      "id": "venue-athletics-stadium"
+    },
+    {
+      "file": "venues/boxing-hall.js",
+      "id": "venue-boxing-hall"
+    },
+    {
+      "file": "venues/future-arena.js",
+      "id": "venue-future-arena"
+    },
+    {
+      "file": "venues/gymnasium.js",
+      "id": "venue-gymnasium"
+    },
+    {
+      "file": "venues/street-course.js",
+      "id": "venue-street-course"
+    },
+    {
+      "file": "venues/training-room.js",
+      "id": "venue-training-room"
+    },
+    {
+      "file": "props/agility-ladder.js",
+      "id": "prop-agility-ladder"
+    },
+    {
+      "file": "props/balance-board.js",
+      "id": "prop-balance-board"
+    },
+    {
+      "file": "props/banner.js",
+      "id": "prop-banner"
+    },
+    {
+      "file": "props/barrier-fence.js",
+      "id": "prop-barrier-fence"
+    },
+    {
+      "file": "props/basketball-hoop.js",
+      "id": "prop-basketball-hoop"
+    },
+    {
+      "file": "props/basketball.js",
+      "id": "prop-basketball"
+    },
+    {
+      "file": "props/bench.js",
+      "id": "prop-bench"
+    },
+    {
+      "file": "props/camera-crane.js",
+      "id": "prop-camera-crane"
+    },
+    {
+      "file": "props/camera-drone.js",
+      "id": "prop-camera-drone"
+    },
+    {
+      "file": "props/checkpoint-ring.js",
+      "id": "prop-checkpoint-ring"
+    },
+    {
+      "file": "props/confetti-cannon.js",
+      "id": "prop-confetti-cannon"
+    },
+    {
+      "file": "props/core.js",
+      "id": "prop-core"
+    },
+    {
+      "file": "props/countdown-lights.js",
+      "id": "prop-countdown-lights"
+    },
+    {
+      "file": "props/distance-board.js",
+      "id": "prop-distance-board"
+    },
+    {
+      "file": "props/dumbbells.js",
+      "id": "prop-dumbbells"
+    },
+    {
+      "file": "props/finish-tape.js",
+      "id": "prop-finish-tape"
+    },
+    {
+      "file": "props/flag.js",
+      "id": "prop-flag"
+    },
+    {
+      "file": "props/footprint-markers.js",
+      "id": "prop-footprint-markers"
+    },
+    {
+      "file": "props/high-jump.js",
+      "id": "prop-high-jump"
+    },
+    {
+      "file": "props/hurdle.js",
+      "id": "prop-hurdle"
+    },
+    {
+      "file": "props/insole.js",
+      "id": "prop-insole"
+    },
+    {
+      "file": "props/jump-rope.js",
+      "id": "prop-jump-rope"
+    },
+    {
+      "file": "props/lane-cones.js",
+      "id": "prop-lane-cones"
+    },
+    {
+      "file": "props/led-screen.js",
+      "id": "prop-led-screen"
+    },
+    {
+      "file": "props/medal.js",
+      "id": "prop-medal"
+    },
+    {
+      "file": "props/paddle.js",
+      "id": "prop-paddle"
+    },
+    {
+      "file": "props/podium.js",
+      "id": "prop-podium"
+    },
+    {
+      "file": "props/punch-pads.js",
+      "id": "prop-punch-pads"
+    },
+    {
+      "file": "props/punching-bag.js",
+      "id": "prop-punching-bag"
+    },
+    {
+      "file": "props/racket.js",
+      "id": "prop-racket"
+    },
+    {
+      "file": "props/relay-baton.js",
+      "id": "prop-relay-baton"
+    },
+    {
+      "file": "props/scoreboard.js",
+      "id": "prop-scoreboard"
+    },
+    {
+      "file": "props/shoe-core.js",
+      "id": "prop-shoe-core"
+    },
+    {
+      "file": "props/soccer-ball.js",
+      "id": "prop-soccer-ball"
+    },
+    {
+      "file": "props/soccer-goal.js",
+      "id": "prop-soccer-goal"
+    },
+    {
+      "file": "props/speaker-stack.js",
+      "id": "prop-speaker-stack"
+    },
+    {
+      "file": "props/speed-ball.js",
+      "id": "prop-speed-ball"
+    },
+    {
+      "file": "props/starting-blocks.js",
+      "id": "prop-starting-blocks"
+    },
+    {
+      "file": "props/table-tennis-ball.js",
+      "id": "prop-table-tennis-ball"
+    },
+    {
+      "file": "props/table-tennis-table.js",
+      "id": "prop-table-tennis-table"
+    },
+    {
+      "file": "props/takeoff-board.js",
+      "id": "prop-takeoff-board"
+    },
+    {
+      "file": "props/target-panels.js",
+      "id": "prop-target-panels"
+    },
+    {
+      "file": "props/tennis-ball.js",
+      "id": "prop-tennis-ball"
+    },
+    {
+      "file": "props/tennis-net.js",
+      "id": "prop-tennis-net"
+    },
+    {
+      "file": "props/timing-gate.js",
+      "id": "prop-timing-gate"
+    },
+    {
+      "file": "props/trophy.js",
+      "id": "prop-trophy"
+    },
+    {
+      "file": "props/volleyball-net.js",
+      "id": "prop-volleyball-net"
+    },
+    {
+      "file": "props/volleyball.js",
+      "id": "prop-volleyball"
+    },
+    {
+      "file": "props/water-bottle.js",
+      "id": "prop-water-bottle"
+    },
+    {
+      "file": "props/yoga-mat.js",
+      "id": "prop-yoga-mat"
+    },
+    {
+      "file": "env/camera-flashes.js",
+      "id": "env-camera-flashes"
+    },
+    {
+      "file": "env/crowd.js",
+      "id": "env-crowd"
+    },
+    {
+      "file": "env/ground-fog.js",
+      "id": "env-ground-fog"
+    },
+    {
+      "file": "env/light-beams.js",
+      "id": "env-light-beams"
+    },
+    {
+      "file": "env/light-boxing.js",
+      "id": "env-light-boxing"
+    },
+    {
+      "file": "env/light-future.js",
+      "id": "env-light-future"
+    },
+    {
+      "file": "env/light-gymnasium.js",
+      "id": "env-light-gymnasium"
+    },
+    {
+      "file": "env/light-stadium.js",
+      "id": "env-light-stadium"
+    },
+    {
+      "file": "env/light-street.js",
+      "id": "env-light-street"
+    },
+    {
+      "file": "env/light-training.js",
+      "id": "env-light-training"
+    },
+    {
+      "file": "env/particles.js",
+      "id": "env-particles"
+    },
+    {
+      "file": "env/sky.js",
+      "id": "env-sky"
+    },
+    {
+      "file": "env/weather.js",
+      "id": "env-weather"
+    }
+  ]
+}

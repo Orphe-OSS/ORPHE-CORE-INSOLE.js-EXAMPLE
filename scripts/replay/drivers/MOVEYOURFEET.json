@@ -1,0 +1,70 @@
+{
+  "url": "MOVEYOURFEET/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "move.json",
+  "setup": [
+    {
+      "waitFor": "document.querySelector(\"#switch_ble0\") && document.readyState === \"complete\"",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "advance": 50
+    },
+    {
+      "eval": "button.elt.dataset.replayTarget=\"start\"; button.elt.scrollIntoView({behavior:\"instant\",block:\"center\"}); true"
+    },
+    {
+      "click": "[data-replay-target=start]"
+    }
+  ],
+  "probes": [
+    {
+      "name": "movement",
+      "expr": "({totalMovement,score:score_num,grade:score_ABCD||null,active:gameActive,stage:gamepar})",
+      "at": [
+        2000,
+        10500
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "score_num>0",
+      "message": "Sensor acceleration must produce a finished movement score"
+    }
+  ],
+  "screenshots": [
+    0,
+    10500
+  ]
+}

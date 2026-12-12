@@ -1,18 +1,21 @@
-const { OrpheCoreInsole, coreProfile } = OrpheCoreInsoleJS;
-
-// ORPHE CORE を生成する（chooser の条件は名前が 'CR-' で始まるデバイス）
-function createCore(id) {
-    return new OrpheCoreInsole({
-        profile: coreProfile({ namePrefix: 'CR-' }),
-        id,
-        events: {
-            onError(error) { console.error(error); },
-        },
-    });
+// Use the toolkit-owned devices; keep the LED command consumers below unchanged.
+const bles = window.cores;
+for (let id = 0; id < 2; id++) {
+    buildCoreToolkit(document.getElementById(id ? 'toolkit_placeholder1' : 'toolkit_placeholder'),
+        '', id, 'STEP_ANALYSIS', { autoReconnect: false, useSharedBridge: false });
+    bles[id].onEvent('onStartNotify', () => setLightControls(id, true));
+    bles[id].onEvent('onDisconnect', () => setLightControls(id, false));
 }
+guardCoreToolkitBluetooth({ coreIds: [0, 1] });
 
-// 複数orphe coreを利用する場合は配列つかうと便利
-const bles = [createCore(0), createCore(1)];
+function setLightControls(id, connected) {
+    // Only enable commands after the SDK has started notifications.
+    document.querySelector(`#slider${id}`).disabled = !connected;
+    if (connected) document.querySelector(`#btnradio${id * 6 + 1}`).checked = true;
+    for (let i = 6 * id; i < 6 + 6 * id; i++) {
+        document.querySelector(`#btnradio${i}`).disabled = !connected;
+    }
+}
 
 
 function sendLEDMessage(dom) {
@@ -27,29 +30,6 @@ function sendLEDMessage(dom) {
     }
 }
 
-
-function toggleConnect(dom) {
-    console.log("toggleConnect(): ", dom.value);
-    // ble
-    if (dom.checked) {
-        // 初めてつなぐ時はbegin()で
-        bles[dom.value].begin().catch(console.error);
-        document.querySelector(`#slider${dom.value}`).disabled = false;
-        document.querySelector(`#btnradio${dom.value * 6 + 1}`).checked = true;
-        for (let i = 0 + 6 * dom.value; i < 6 + 6 * dom.value; i++) {
-            document.querySelector(`#btnradio${i}`).disabled = false;
-        }
-    }
-    else {
-        // 解除
-        bles[dom.value].stop();
-        document.querySelector(`#slider${dom.value}`).disabled = true;
-        for (let i = 0 + 6 * dom.value; i < 6 + 6 * dom.value; i++) {
-            document.querySelector(`#btnradio${i}`).disabled = true;
-        }
-    }
-
-}
 
 document.querySelector('#slider0').addEventListener('change', function () {
     bles[0].commands.setLEDBrightness(Number(this.value)).catch(console.error);

@@ -45,7 +45,8 @@ let coreEuler = { pitch: 0, roll: 0, yaw: 0 };
 let coreNeutralEuler = null;
 const orpheTiltLimit = 0.8;
 const orpheTiltGain = 0.85;
-const orpheShotThreshold = 1.5;
+const orpheShotThreshold = 1.5; // G, matching the SDK's converted_acc field.
+let pendingOrpheShot = false;
 
 // Shared Resources
 const resources = {};
@@ -207,10 +208,12 @@ function init() {
                 yaw: _euler.yaw - coreNeutralEuler.yaw
             };
         });
-        window.ble.on('acc', function (_acc) {
+        window.ble.on('converted_acc', function (_acc) {
+            if (isGameOver) return;
             let sum = Math.sqrt(_acc.x * _acc.x + _acc.y * _acc.y + _acc.z * _acc.z);
             if (sum > orpheShotThreshold) {
-                shoot();
+                // Latch short impulses; mesh/audio work belongs to the next rendered frame.
+                pendingOrpheShot = true;
             }
         });
     }
@@ -738,7 +741,8 @@ function updateEnemies() {
 
                 // Score based on type
                 const points = e.userData.type === 4 ? 1000 : (e.userData.type === 5 ? 800 : (e.userData.type === 3 ? 300 : 100));
-                score += points;
+                // A collision may already have finalized the result in this frame.
+                if (!isGameOver) score += points;
                 document.getElementById('score').innerText = `SCORE: ${score}`;
                 break;
             }
@@ -815,6 +819,7 @@ function updateEnvironment() {
 function gameOver() {
     if (isGameOver) return;
     isGameOver = true;
+    try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-SHOOTING2', outcome: 'lose', metrics: { score }, mode: 'solo' }); } catch (_) {} // [site-kit]
     bgm.pause();
 
     // Show Game Over Screen
@@ -841,6 +846,7 @@ function resetGame() {
     score = 0;
     isGameOver = false;
     lastShotTime = 0;
+    pendingOrpheShot = false;
     botTargetX = 0;
     botTargetY = 0;
     coreEuler = { pitch: 0, roll: 0, yaw: 0 };
@@ -869,6 +875,10 @@ function animate() {
     requestAnimationFrame(animate);
 
     if (!isGameOver) {
+        if (pendingOrpheShot) {
+            pendingOrpheShot = false;
+            shoot();
+        }
         updatePlayer();
         updateBullets();
         updateEnemies();
@@ -878,7 +888,8 @@ function animate() {
         updateParticles();
 
         // Survival Score
-        score++;
+        // Collision handlers above may have finalized the result during this frame.
+        if (!isGameOver) score++;
         if (score % 10 === 0) {
             document.getElementById('score').innerText = `SCORE: ${score}`;
         }

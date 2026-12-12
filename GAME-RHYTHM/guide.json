@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "傾けて、星をリズムに合わせます",
+    "en": "Tilt the star into the rhythm"
+  },
+  "summary": {
+    "ja": "ORPHE COREの傾きで星を左右に動かします。流れてくる丸と重ねて、30秒間の得点を競います。",
+    "en": "Tilt ORPHE CORE to move the star sideways. Meet the falling notes and score over 30 seconds."
+  },
+  "placement": {
+    "ja": "傾きで操作します",
+    "en": "Tilt control"
+  },
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台が必要です。",
+      "en": "Requires one ORPHE CORE."
+    }
+  ],
+  "steps": [
+    {
+      "title": {
+        "ja": "01 を接続します",
+        "en": "Connect 01"
+      },
+      "text": {
+        "ja": "スイッチをオンにしてCOREを選びます。傾きのデータを受け取るとSTART画面になります。",
+        "en": "Turn on the switch and choose a CORE. The START screen appears after orientation data arrives."
+      }
+    },
+    {
+      "title": {
+        "ja": "STARTを押します",
+        "en": "Press START"
+      },
+      "text": {
+        "ja": "画面内のSTARTをクリック／タップします。星と丸が重なると自動で得点が入り、音が出ます。足踏みは判定に使っていません。",
+        "en": "Click or tap START inside the game. Overlapping the star and notes scores automatically and plays a sound. Stepping is not used for scoring."
+      }
+    },
+    {
+      "title": {
+        "ja": "30秒で結果が出ます",
+        "en": "Results after 30 seconds"
+      },
+      "text": {
+        "ja": "Scoreは得点、Max Comboは連続で取れた最大回数です。Rキーでやり直します。",
+        "en": "Score is the total; Max Combo is the longest streak. Press R to restart."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "左右に傾けます",
+        "en": "Tilt sideways"
+      },
+      "text": {
+        "ja": "星の位置を見ながらCOREの傾きを変えます。接続を終えるときは01をオフにします。",
+        "en": "Change the tilt while watching the star. Turn off 01 to disconnect."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "接続とガイドはキーボードで操作できます。開始は画面内STARTのクリック／タップ、終了後の再開はRキーです。Spaceでも重なった丸を判定できます。実機なしでは開始できません。",
+    "en": "Connection and guide support keyboard use. Start by clicking or tapping START; press R after finishing to restart. Space can also judge overlapping notes. A sensor is required to start."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "STARTが出ません",
+        "en": "START is missing"
+      },
+      "text": {
+        "ja": "下の「接続中」は初期表示でも出ます。上の接続状態を確認し、切断されていたら01から接続し直します。",
+        "en": "The canvas says “connecting” even in its initial state. Check the connection status above and reconnect with 01 if disconnected."
+      }
+    },
+    {
+      "title": {
+        "ja": "画面が横に収まりません",
+        "en": "The game is wider than the screen"
+      },
+      "text": {
+        "ja": "ゲームは400×600の固定サイズです。小さい画面ではゲーム枠だけ横にスクロールできます。",
+        "en": "The game stays at 400 × 600. On a small screen, scroll sideways inside the game frame."
+      }
+    }
+  ],
+  "audio": true,
+  "metricLabels": {
+    "score": {
+      "ja": "得点",
+      "en": "Score"
+    },
+    "maxCombo": {
+      "ja": "最大コンボ",
+      "en": "Max combo"
+    }
+  },
+  "sources": [
+    "sketch.js: euler listener, playGame, judgeStep, keyPressed, showReadyScreen",
+    "README.md: example metadata",
+    "../docs/EXAMPLE-INVENTORY.md: GAME-RHYTHM"
+  ]
+}

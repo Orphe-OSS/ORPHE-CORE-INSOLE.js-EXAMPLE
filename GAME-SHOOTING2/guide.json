@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "title": {
+    "ja": "3Dシューティングゲーム",
+    "en": "3D Shooting Game"
+  },
+  "summary": {
+    "ja": "CORE を傾けて機体を動かし、強い動きでショットを撃ちます。",
+    "en": "Tilt your CORE to steer and use a strong movement to fire."
+  },
+  "placement": {
+    "ja": "CORE 1台・キーボードでも操作できます",
+    "en": "One CORE · keyboard controls available"
+  },
+  "audio": true,
+  "needs": [
+    {
+      "ja": "ORPHE CORE 1台。接続せずに矢印キーと Space でも遊べます。",
+      "en": "One ORPHE CORE, or play without a device using arrows and Space."
+    }
+  ],
+  "wear": {
+    "title": {
+      "ja": "傾きの基準を決めます",
+      "en": "Set your neutral tilt"
+    },
+    "text": {
+      "ja": "接続後の最初の角度が基準になります。動かさずに接続し、操作しにくいときは C キーで基準を戻します。",
+      "en": "The first angle received becomes neutral. Connect while still; press C to recalibrate if steering feels off."
+    }
+  },
+  "steps": [
+    {
+      "title": {
+        "ja": "01 のスイッチを入れます",
+        "en": "Turn on switch 01"
+      },
+      "text": {
+        "ja": "使う CORE を選びます。ゲームは接続前から自動で進みます。",
+        "en": "Choose your CORE. The game already runs before connection."
+      }
+    },
+    {
+      "title": {
+        "ja": "傾けて、撃ちます",
+        "en": "Steer and fire"
+      },
+      "text": {
+        "ja": "CORE の傾きで上下左右に移動し、強い動きで射撃します。敵や障害物に当たると終了します。",
+        "en": "Tilt to move in both axes; a strong movement fires. Collisions with enemies or obstacles end the game."
+      }
+    },
+    {
+      "title": {
+        "ja": "もう一度遊びます",
+        "en": "Play again"
+      },
+      "text": {
+        "ja": "終了画面の「もう一度」か Space を押します。接続は維持されます。",
+        "en": "Press Restart or Space on the result screen. The connection is kept."
+      }
+    }
+  ],
+  "controls": [
+    {
+      "title": {
+        "ja": "設定",
+        "en": "Settings"
+      },
+      "text": {
+        "ja": "ゲーム速度・傾きの感度・出現頻度を変更できます。設定中もゲームは進みます。",
+        "en": "Adjust speed, tilt sensitivity and spawn frequency. The game continues while settings are open."
+      }
+    }
+  ],
+  "keyboard": {
+    "ja": "矢印：移動／Space：射撃・終了後の再開／C：傾きの基準を戻す／S：設定／B：自動操作の切替。キー入力で音楽の再生も試みます。",
+    "en": "Arrows: steer. Space: fire / restart. C: neutral tilt. S: settings. B: automatic play. Key input also attempts to start music."
+  },
+  "troubleshooting": [
+    {
+      "title": {
+        "ja": "接続が取り消されました",
+        "en": "Connection cancelled"
+      },
+      "text": {
+        "ja": "01 のスイッチから選び直します。CORE を使わずに、キーボードでも操作できます。",
+        "en": "Use switch 01 to choose again, or play with the keyboard."
+      }
+    },
+    {
+      "title": {
+        "ja": "小さい画面では操作しにくいです",
+        "en": "Small-screen play"
+      },
+      "text": {
+        "ja": "大きな画面をおすすめします。画面タッチで移動・射撃する機能はありません。",
+        "en": "A larger screen is recommended. Touch steering and firing are not implemented."
+      }
+    }
+  ],
+  "metricLabels": {
+    "score": {
+      "ja": "得点",
+      "en": "Score"
+    }
+  },
+  "sources": [
+    "README.md: 操作の考え方",
+    "index.html: CoreToolkit SENSOR_VALUES",
+    "main.js: init, gameOver, resetGame, animate",
+    "../catalog.json: game-shooting2"
+  ]
+}

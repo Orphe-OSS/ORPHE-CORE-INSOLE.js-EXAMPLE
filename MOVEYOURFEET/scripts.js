@@ -66,6 +66,7 @@ function startGame() {
 
     
   gameActive = true;  // ゲームをアクティブに設定
+  try { window.OrpheSite && window.OrpheSite.feedback.hide(); } catch (_) {} // [site-kit]
   //document.getElementById('connectionStatus').innerHTML = "";
   //document.getElementById('startButton').style.visibility = 'hidden';
   //document.getElementById('retryButton').style.visibility = 'hidden';
@@ -95,6 +96,8 @@ function startGame() {
   gameTimer = setTimeout(() => {
       clearInterval(timerId);
       endGame();
+      try { window.OrpheSite && window.OrpheSite.result({ game: 'MOVEYOURFEET', outcome: 'finish', metrics: { score: score_num }, mode: '2-core' }); } catch (_) {} // [site-kit]
+      try { window.OrpheSite && window.OrpheSite.feedback.show(); } catch (_) {} // [site-kit]
   }, 10000);
 }
 

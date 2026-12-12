@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "title": {"ja": "カメラと CORE の動きを見る", "en": "See camera pose and CORE motion"},
+  "summary": {"ja": "カメラの骨格推定と、最大2台の CORE の歩容指標を並べて見ます。", "en": "View camera-based body landmarks alongside gait values from up to two CORE sensors."},
+  "placement": {"ja": "カメラ + ORPHE CORE 最大2台", "en": "Camera + up to 2 ORPHE CORE sensors"},
+  "needs": [
+    {"ja": "カメラの利用許可とインターネット接続が必要です。ページを開くとカメラを起動します。", "en": "Camera permission and internet access are required. The camera starts when the page opens."},
+    {"ja": "CORE なしでもカメラの経路を使えます。歩容指標には CORE が必要です。", "en": "The camera can run without a CORE. Gait values require a CORE."}
+  ],
+  "wear": {"icon": "shoe", "text": {"ja": "歩容指標は靴に取り付けた CORE で確かめます。01・02は接続枠の番号です。どちらの足を選んだか確認してください。", "en": "Check gait values with CORE sensors mounted on your shoes. 01 and 02 identify connection slots; check which foot you selected."}},
+  "steps": [
+    {"title": {"ja": "カメラを許可します", "en": "Allow the camera"}, "text": {"ja": "カメラの前で全身が映る位置に立ちます。映像と骨格が表示されるか確認します。", "en": "Stand where your full body is visible to the camera. Check for the video and body landmarks."}},
+    {"icon": "connect", "title": {"ja": "CORE を接続します", "en": "Connect your CORE sensors"}, "text": {"ja": "CORE 01、必要なら CORE 02 のスイッチを入れます。同じ機器を両方の枠で選ばないでください。", "en": "Turn on CORE 01 and optionally CORE 02. Do not select the same device in both slots."}},
+    {"icon": "step", "title": {"ja": "歩いて数値を見ます", "en": "Walk and observe"}, "text": {"ja": "周囲を確かめて数歩歩きます。Stride と Pronation の値や下段のグラフが変わるか確認します。", "en": "Check the space around you, then walk a few steps. Look for changes in Stride, Pronation and the lower charts."}}
+  ],
+  "controls": [{"text": {"ja": "CORE はスイッチを切ると切断します。カメラはページを閉じると終了します。", "en": "Turn off each switch to disconnect the CORE sensors. Close the page to stop the camera."}}],
+  "keyboard": {"ja": "Tab で接続スイッチを選び、Space で切り替えます。カメラへの入力は体の動きです。", "en": "Use Tab to reach a connection switch and Space to toggle it. Move your body for camera input."},
+  "numbers": [
+    {"title": {"ja": "Stride / 歩幅の各成分", "en": "Stride components"}, "text": {"ja": "映像上の値は cm、下段グラフは受信した m の値です。接続前の0は初期値です。", "en": "Values over the video use cm; the lower charts use received values in m. Zeros before connection are initial values."}},
+    {"title": {"ja": "Pronation / 足の傾き", "en": "Pronation / foot tilt"}, "text": {"ja": "映像上の x・y・z は角度（deg）です。上段グラフは姿勢のクォータニオン（w・x・y・z）です。", "en": "The video's x/y/z values are angles in degrees. The upper charts show orientation quaternions (w/x/y/z)."}}
+  ],
+  "troubleshooting": [
+    {"text": {"ja": "カメラを拒否した場合は、ブラウザのカメラ設定を許可にして再読み込みします。映像・骨格が出ない場合はネット接続とカメラを使う他のアプリを確認します。", "en": "If camera access was denied, allow it in browser settings and reload. If video or landmarks are missing, check internet access and other apps using the camera."}},
+    {"text": {"ja": "CORE の選択を取り消した場合は、再度スイッチを入れます。受信が止まった場合は一度切ってつなぎ直し、数歩歩きます。", "en": "If device selection was cancelled, turn the switch on again. If values stop, disconnect, reconnect and walk a few steps."}}
+  ],
+  "sources": ["POSE/index.html: camera and two original connection slots", "POSE/sketch.js: setup / draw / stride and pronation callbacks / config_quat / config_stride", "POSE/README.md: Runtime assets", "docs/EXAMPLE-INVENTORY.md: POSE"]
+}

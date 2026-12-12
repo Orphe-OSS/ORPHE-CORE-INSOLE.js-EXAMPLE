@@ -1,0 +1,69 @@
+{
+  "url": "GAME-SHOOTING2/index.html",
+  "status": "ok",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    }
+  ],
+  "scenario": "game-shooting2.json",
+  "setup": [
+    {
+      "waitFor": "document.readyState === \"complete\" && document.querySelector(\"#switch_ble0\") && typeof player!==\"undefined\" && !!player",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "game",
+      "expr": "({over:isGameOver,score,lastShot:lastShotTime,x:player.position.x,y:player.position.y,shots:bullets.length,final:document.getElementById(\"final-score\").textContent})",
+      "at": [
+        1000,
+        2000,
+        6000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "lastShotTime>0",
+      "message": "Hand-scale sensor impulses must fire lasers"
+    },
+    {
+      "expr": "isGameOver",
+      "message": "Reach game over and final score"
+    },
+    {
+      "expr": "document.getElementById(\"final-score\").textContent === `SCORE: ${score}`",
+      "message": "Displayed final score must equal the counted score after collision"
+    },
+    {
+      "expr": "OrpheSite.history(\"GAME-SHOOTING2\")[0].metrics.score === score",
+      "message": "Saved result must equal the final counted score"
+    }
+  ],
+  "screenshots": [
+    2000,
+    6000
+  ],
+  "notes": [
+    "Selectors: #switch_ble0; observed #final-score. No bot mode, keyboard firing or page function calls.",
+    "Synthetic recorded-like 100 Hz hand input: smooth 160 ms impulses, peak resultant 2.2 G, 0.8 s spacing, modest two-axis tilt. This is authored input, not a physical-device recording. Firing uses converted_acc in G; the old normalized trigger required >24 G at range 16.",
+    "Game-world player coordinates prove sensor steering; no CSS/layout probes.",
+    "Final-score and saved-result assertions are retained to guard score consistency with the new hand-motion scenario."
+  ]
+}

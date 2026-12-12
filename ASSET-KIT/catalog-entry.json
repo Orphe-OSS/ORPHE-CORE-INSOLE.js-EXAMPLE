@@ -1,0 +1,37 @@
+{
+  "id": "asset-kit",
+  "title": "Virtual Sports Asset Kit",
+  "path": "ASSET-KIT/",
+  "type": "web-app",
+  "status": "public",
+  "audience": [
+    "developer",
+    "student",
+    "research"
+  ],
+  "value": "Browse, customise and compose procedural characters, venues, props and environments for ORPHE virtual sports. Export GLB, PNG or a complete HTML starter.",
+  "topics": [
+    "virtual-sports",
+    "threejs",
+    "procedural-assets",
+    "developer-tool"
+  ],
+  "data": [],
+  "devices": 0,
+  "validation": [
+    "viewer-browser-contract-checks"
+  ],
+  "category": "developer-tool",
+  "difficulty": "intermediate",
+  "featured": false,
+  "thumbnail": "ASSET-KIT/thumbnail.jpg",
+  "sort_order": 510,
+  "links": {
+    "demo": "ASSET-KIT/index.html",
+    "source": "ASSET-KIT/"
+  },
+  "requires_device": false,
+  "device_count": 0,
+  "needs_real_device_validation": false,
+  "device": "both"
+}

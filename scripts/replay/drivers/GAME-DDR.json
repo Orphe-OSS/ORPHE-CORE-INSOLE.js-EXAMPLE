@@ -1,0 +1,75 @@
+{
+  "url": "GAME-DDR/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "ddr.json",
+  "setup": [
+    {
+      "waitFor": "document.querySelector(\"#switch_ble0\") && document.readyState === \"complete\"",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "waitFor": "game.state() === \"ready\""
+    },
+    {
+      "click": "#startBtn"
+    },
+    {
+      "wait": 500
+    },
+    {
+      "until": "game.state() === \"playing\""
+    }
+  ],
+  "probes": [
+    {
+      "name": "score",
+      "expr": "({score:game.playerManager.score,combo:game.playerManager.combo,gaits:game.orpheData.gaits})",
+      "at": [
+        2000,
+        6000,
+        10500
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "game.playerManager.score>0",
+      "message": "Step Analysis must hit chart notes"
+    }
+  ],
+  "screenshots": [
+    0,
+    10500
+  ],
+  "mediaClock": true
+}

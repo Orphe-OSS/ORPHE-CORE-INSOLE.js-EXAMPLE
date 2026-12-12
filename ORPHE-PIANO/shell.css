@@ -1,0 +1,63 @@
+/* Dark controls frame the existing light artwork. Its grid tracks and canvas sizes stay intact. */
+body.piano-page { --text: var(--ink); --muted: var(--mute); --panel-solid: var(--bg-2); background: var(--bg); color: var(--ink); font-family: var(--body); color-scheme: dark; }
+.piano-page .brand { color: var(--ink); }
+.piano-connect { display: flex; align-items: center; gap: 16px; padding: 0 12px; outline: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.piano-device-labels { display: flex; gap: 14px; flex: none; }
+.piano-device-labels label { display: inline-flex; align-items: center; height: 44px; margin-block: -3px; font: 600 12px/1.5 var(--body); color: var(--cyan); cursor: pointer; }
+.piano-page .toolkit { gap: 12px; }
+.piano-page .ble-alert { border-color: var(--line-2); background: var(--bg-2); color: var(--soft); font: 14px/1.7 var(--body); }
+.piano-page .control-panel { overflow-y: auto; background: var(--bg-2); box-shadow: none; backdrop-filter: none; }
+.piano-page .kicker { font: 600 12px/1.5 var(--display); letter-spacing: .14em; color: var(--cyan); }
+.piano-page h1 { color: var(--ink); font: 700 34px/1.15 var(--body); letter-spacing: -.03em; }
+.piano-lead { font: 600 17px/1.7 var(--body); margin: 14px 0; color: var(--ink); text-wrap: pretty; }
+.piano-step { font: 600 13px/1.7 var(--body); color: var(--soft); margin: 0; }
+.piano-page .transport { grid-template-columns: 1fr 1fr; }
+.piano-page #soundToggle { grid-column: 1 / -1; }
+.piano-page .icon-button { min-height: 44px; padding: 8px 10px; border-color: var(--line-2); background: transparent; color: var(--ink); font: 600 14px/1.5 var(--body); }
+.piano-page .icon-button.primary { background: var(--grad); color: var(--bg); border-color: transparent; }
+.piano-page .icon-button.is-active { background: var(--bg-2); color: var(--lime); border-color: var(--lime); }
+.piano-page :focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+.piano-help { color: var(--mute); font: 13px/1.75 var(--body); margin: 0; }
+.piano-page .shell-details { padding: 0; margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: transparent; }
+.piano-page .shell-details summary { min-height: 44px; padding: 12px 0; color: var(--ink); font: 600 14px/1.6 var(--body); cursor: pointer; }
+.piano-page .field { margin: 8px 0 16px; font: 14px/1.5 var(--body); color: var(--soft); }
+.piano-page .field select { min-height: 44px; background: var(--bg); color: var(--ink); border-color: var(--line-2); }
+.piano-page .field input[type="range"] { min-height: 44px; accent-color: var(--cyan); }
+.piano-page .scene-readout, .piano-page .foot-readout { background: var(--panel); }
+.piano-page .foot-readouts { margin-top: 14px; }
+.piano-page .scene-readout span, .piano-page .foot-readout span { color: var(--mute); }
+.piano-page #sampleStatus::after { color: var(--lime); }
+.piano-page .scene-meter-track { background: var(--line); }
+.piano-page .scene-meter-track span { background: var(--grad); }
+.piano-page .side-chip { color: var(--bg); }
+.piano-page .key { color: var(--soft); }
+.piano-page .key small { color: var(--mute); }
+.piano-page .key.is-hot { color: var(--ink); background: rgba(182,255,60,.14); }
+.piano-page .key.is-hot small { color: var(--soft); }
+.piano-guide-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.piano-guide-row a { display: inline-flex; align-items: center; min-height: 44px; color: var(--cyan); font-size: 14px; text-decoration: none; }
+.piano-page .shell-notices { font-size: 12px; }
+@media (max-width: 980px) {
+  .piano-page .control-panel { grid-row: 1; overflow: visible; }
+  .piano-page #pianoCanvas { grid-row: 2; }
+}
+@media (max-width: 620px) {
+  .piano-connect { width: 100%; flex-wrap: wrap; gap: 4px 16px; padding: 4px 12px; }
+  .piano-device-labels { width: 100%; justify-content: space-between; }
+  .piano-page .toolkit { flex-wrap: wrap; width: 100%; gap: 8px; }
+  .piano-page h1 { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .piano-page *, .piano-page *::before, .piano-page *::after { scroll-behavior: auto !important; transition: none !important; } }
+/* The legacy audio control queries spans; localized presentation uses neutral inline elements. */
+.piano-page b[data-shell-only] { font-weight: inherit; }
+/* Reserve a navigation strip instead of floating help over the artwork or settings. */
+body.piano-page #orphe-sk-root .orphe-sk-float { top: 10px !important; bottom: auto !important; left: 310px !important; right: auto !important; }
+body.piano-page .shell-launcher { top: 8px; bottom: auto !important; left: 440px; right: auto; }
+@media (max-width: 980px) {
+  .piano-page .topbar { padding-top: 56px; }
+  body.piano-page #orphe-sk-root .orphe-sk-float { top: 8px !important; left: auto !important; right: 12px !important; }
+  body.piano-page .shell-launcher { top: 8px; left: auto; right: 140px; }
+}
+@media (max-width: 620px) {
+  .piano-device-labels, .piano-page .toolkit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+}
