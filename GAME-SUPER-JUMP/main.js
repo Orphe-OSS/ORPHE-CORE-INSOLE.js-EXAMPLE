@@ -41,6 +41,11 @@ const SLOW_CHARGE = 0.03;       // while the player is really in the air and the
 const SLOW_TOUCH = 0.2, SLOW_STANCE = 0.15, TOUCH_LEAD = 0.09;   // around a contact of the triple jump (game s before the touch)
 const CLOCK_SEC = 40;           // time allowed on the runway
 const QUIET_G = 2.4, QUIET_MS = 220;   // the stamping has to stop for this long before a sensor take-off is listened for
+// "JUMP!" is shown this long (real seconds) before the toe reaches the line: seeing it, bending the knees and
+// leaving the floor takes about that. Shown the moment the stamping stopped, it sent first-time players off the
+// floor metres before the board (real-device review, 2026-12-11).
+// (Late is a foul and early only costs centimetres, so it errs on the early side. Not yet tuned on a device.)
+const CUE_LEAD_S = 0.75;
 const CHARGE_TIMEOUT_MS = 1400; // a take-off whose landing never comes
 const KEY_MAX_HOLD_MS = 900;
 const LAND_Q = 0.8;             // how far the legs reach in the landing pose
@@ -93,15 +98,20 @@ const ahead = () => Math.min(0.05, Math.max(0, (performance.now() - frameAt) / 1
 // when they are back its height is known (launch). Between the two the game all but stops.
 //   sensor   jumpdetect.js on each foot; the first foot to leave is the one that is measured
 //   key      down = take-off, up = landing: the height is the one of a free flight that long
-const jump = { source: null, foot: null, at: 0, cm: null, shownAt: -1e9, armed: false, zoneAt: 0, loudAt: 0, lastTick: 0 };
+const jump = { source: null, foot: null, at: 0, cm: null, shownAt: -1e9, armed: false, cued: false, zoneAt: 0, loudAt: 0, lastTick: 0 };
 const detectors = [new JumpDetector(), new JumpDetector()];
 const clocks = [new SerialClock(), new SerialClock()];
 const r1 = (v) => (Number.isFinite(v) ? Math.round(v * 10) / 10 : null);
 function resetJump() {
-  jump.source = null; jump.foot = null; jump.cm = null; jump.armed = false; jump.shownAt = -1e9;
+  jump.source = null; jump.foot = null; jump.cm = null; jump.armed = false; jump.cued = false; jump.shownAt = -1e9;
   for (const d of detectors) d.disarm();
   $('jp-power').classList.remove('show', 'charging', 'locked');
   $('stage').classList.remove('charge');
+}
+/** Real seconds until the toe reaches the foul line, at the slowed clock of the take-off zone. */
+function secondsToLine() {
+  const d = Math.max(0, -sim.s), v = Math.max(sim.v, 0.1);
+  return Math.max(0, d - SLOW_LAST_M) / (v * SLOW_ZONE) + Math.min(d, SLOW_LAST_M) / (v * SLOW_LAST);
 }
 /** The feet left the floor. Returns false when it meant nothing where the jumper is. */
 function doTakeoff(source, foot = null, aheadSec = null) {
@@ -496,13 +506,13 @@ function handle(events) {
       stage.world.setExcitement(0.55, 0.05);
     } else if (e.type === 'zone') {
       if (!e.armed) { popup('TOO SLOW', 'bad', 'スピードが足りない'); continue; }
-      jump.zoneAt = now; jump.armed = false;
+      jump.zoneAt = now; jump.armed = false; jump.cued = false;
       audio.timeWarp(-1);
       stage.view.warp = 1.3;
       $('stage').classList.add('slow');
       restart($('warp-fx'), 'go');
       $('jp-boardcam').classList.add('show');
-      banner('TAKE-OFF ZONE', '足ぶみを止めて、板の上で 高くジャンプ！', 'zone');
+      banner('TAKE-OFF ZONE', '足ぶみを止めて、JUMP! の合図を待とう', 'zone');
       stage.world.setExcitement(0.8, 0.12);
     } else if (e.type === 'takeoff') {
       audio.board(e.just, e.foul);
@@ -1059,6 +1069,12 @@ function update(now, dt) {
       if (zone && !jump.armed && (!sensorFresh(now) || now - Math.max(jump.zoneAt, jump.loudAt) > QUIET_MS)) {
         jump.armed = true;
         for (const d of detectors) d.disarm();
+        // (without a sensor this happens at once: the zone banner, which says the same, is left to be read)
+        if (secondsToLine() > CUE_LEAD_S && now - jump.zoneAt > 700) banner('READY', 'まだ！ 板が近づくまで待って…', 'zone');
+      }
+      // the cue to jump comes at the board, not when the stamping stopped (a jump is listened for all the same)
+      if (zone && jump.armed && !jump.cued && secondsToLine() <= CUE_LEAD_S) {
+        jump.cued = true;
         banner('JUMP!', 'いまだ！ 高くジャンプ！', 'zone go');
       }
     } else if (sim.phase === 'charge') {
