@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>ORPHE STEP BEAT</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
@@ -10,40 +11,52 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
     <link rel="stylesheet" href="style.css">
 <script src="../assets/js/site-kit.js" data-page="GAME-DDR" defer></script>
+    <link rel="stylesheet" href="../assets/css/example-shell.css">
+    <link rel="stylesheet" href="shell.css">
+    <script src="../assets/js/example-shell.js" data-example="GAME-DDR" data-layout="stack" data-play-selector="#quitBtn[style*='inline-block']" defer></script>
 </head>
-<body>
-    <div class="container-fluid">
-        <header>
+<body class="shell-theme shell-compact step-beat">
+    <div class="container-fluid beat-layout" role="main">
+        <header class="beat-intro">
+            <span class="shell-eyebrow"><span data-shell-only="ja">リズム × ステップ</span><span data-shell-only="en" lang="en">RHYTHM × STEP</span></span>
             <h1>ORPHE STEP BEAT</h1>
-            <p class="description">ORPHE COREを使ったリズムゲームです。流れてくる矢印のタイミングに合わせてステップしましょう！</p>
-            <p class="description-en">A rhythm game using ORPHE CORE. Step to the beat of falling arrows!</p>
+            <p class="description" data-shell-only="ja">矢印が枠に重なる瞬間に、前後左右へ小さくステップします。</p>
+            <p class="description-en" data-shell-only="en" lang="en">Take small steps forward, back, left and right as each arrow meets its outline.</p>
+            <p class="beat-keyboard"><span data-shell-only="ja">実機がなくても、矢印キーで遊べます。</span><span data-shell-only="en" lang="en">No sensors? Play with the arrow keys.</span></p>
         </header>
 
         <!-- ORPHE CORE Toolkit UI -->
-        <div class="toolkit-container">
-            <div id="toolkit_placeholder1" class="toolkit-box"></div>
-            <div id="toolkit_placeholder2" class="toolkit-box"></div>
+        <div class="toolkit-container beat-connect">
+            <h2><span data-shell-only="ja">01　CORE をつなぎます</span><span data-shell-only="en" lang="en">01　Connect your CORE devices</span></h2>
+            <p class="beat-hint"><span data-shell-only="ja">両足に1台ずつ装着し、設定の LEFT / RIGHT を履く足に合わせます。</span><span data-shell-only="en" lang="en">Wear one on each foot. Match LEFT / RIGHT in settings to the foot wearing it.</span></p>
+            <div id="toolkit_placeholder1" class="toolkit-box"><label for="switch_ble0"><span data-shell-only="ja">01 を接続</span><span data-shell-only="en" lang="en">Connect 01</span></label></div>
+            <div id="toolkit_placeholder2" class="toolkit-box"><label for="switch_ble1"><span data-shell-only="ja">02 を接続</span><span data-shell-only="en" lang="en">Connect 02</span></label></div>
       <div id="ble-support-message" class="alert alert-warning mx-4" style="display:none;">
-        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
+        <span data-shell-only="ja">このブラウザでは CORE に接続できません。矢印キーで遊べます。</span><span data-shell-only="en" lang="en">CORE connection is unavailable in this browser. You can still use the arrow keys.</span>
       </div>
         </div>
 
         <!-- Game Controls (moved here) -->
         <div id="controls" style="margin: 20px 0;">
-            <label class="chart-label" for="chartSelect">難易度 / Difficulty</label>
+            <h2><span data-shell-only="ja">02　難易度を選んで始めます</span><span data-shell-only="en" lang="en">02　Choose a level and start</span></h2>
+            <label class="chart-label" for="chartSelect"><span data-shell-only="ja">難易度</span><span data-shell-only="en" lang="en">Difficulty</span></label>
             <select id="chartSelect" class="chart-select">
                 <option value="sample">Easy</option>
                 <option value="medium">Normal</option>
                 <option value="hard">Hard</option>
             </select>
-            <button id="startBtn" class="game-btn">START GAME</button>
-            <button id="quitBtn" class="game-btn game-btn-quit" style="display:none;">QUIT GAME</button>
-            <button id="restartBtn" class="game-btn" style="display:none;">RESTART</button>
+            <button id="startBtn" class="game-btn"><span data-shell-only="ja">はじめる</span><span data-shell-only="en" lang="en">START GAME</span></button>
+            <button id="quitBtn" class="game-btn game-btn-quit" style="display:none;"><span data-shell-only="ja">終了する</span><span data-shell-only="en" lang="en">QUIT GAME</span></button>
+            <button id="restartBtn" class="game-btn" style="display:none;"><span data-shell-only="ja">もう一度</span><span data-shell-only="en" lang="en">RESTART</span></button>
+            <p class="beat-hint"><span data-shell-only="ja">音が出ます。3秒のカウントダウン後に始まります。</span><span data-shell-only="en" lang="en">Sound is on. Play begins after a three-second countdown.</span></p>
+            <p class="beat-screen-note"><span data-shell-only="ja">画面は縦に長いため、大きな画面で遊んでください。スマートフォンにタッチ用の矢印ボタンはありません。</span><span data-shell-only="en" lang="en">Use a larger screen for the tall playfield. There are no touch arrow buttons on phones.</span></p>
         </div>
 
         <!-- Game Canvas -->
-        <div id="game-container">
+        <div class="beat-stage" tabindex="0" role="region" aria-label="ゲーム画面 / Playfield"><div id="game-container">
             <canvas id="gameCanvas"></canvas>
+        </div>
+
         </div>
 
         <!-- Score Display -->
@@ -75,57 +88,60 @@
         </div>
 
         <!-- Instructions -->
-        <div id="instructions">
-            <h3>操作方法 / Controls</h3>
+        <details class="shell-details beat-instructions"><summary><span data-shell-only="ja">ステップとキーの操作を見る</span><span data-shell-only="en" lang="en">Step and keyboard controls</span></summary><div id="instructions">
+            <h3><span data-shell-only="ja">操作方法</span><span data-shell-only="en" lang="en">Controls</span></h3>
             <div class="control-methods">
                 <div class="control-method">
-                    <h4>キーボード / Keyboard</h4>
+                    <h4><span data-shell-only="ja">キーボード</span><span data-shell-only="en" lang="en">Keyboard</span></h4>
                     <ul>
-                        <li><kbd>←</kbd> 左 / Left</li>
-                        <li><kbd>↑</kbd> 上 / Up</li>
-                        <li><kbd>↓</kbd> 下 / Down</li>
-                        <li><kbd>→</kbd> 右 / Right</li>
+                        <li><kbd>←</kbd> <span data-shell-only="ja">左</span><span data-shell-only="en" lang="en">Left</span></li>
+                        <li><kbd>↑</kbd> <span data-shell-only="ja">前</span><span data-shell-only="en" lang="en">Forward</span></li>
+                        <li><kbd>↓</kbd> <span data-shell-only="ja">後ろ</span><span data-shell-only="en" lang="en">Back</span></li>
+                        <li><kbd>→</kbd> <span data-shell-only="ja">右</span><span data-shell-only="en" lang="en">Right</span></li>
                     </ul>
                 </div>
                 <div class="control-method">
                     <h4>ORPHE CORE</h4>
                     <ul>
-                        <li>前へステップ: ↑</li>
-                        <li>後ろへステップ: ↓</li>
-                        <li>左へステップ: ←</li>
-                        <li>右へステップ: →</li>
-                        <li>左右は CORE の LEFT/RIGHT 設定で判定します</li>
-                        <li>コツ: 足を大きく広げず、小さくステップすると判定されやすくなります</li>
+                        <li><span data-shell-only="ja">前へステップ：↑</span><span data-shell-only="en" lang="en">Step forward: ↑</span></li>
+                        <li><span data-shell-only="ja">後ろへステップ：↓</span><span data-shell-only="en" lang="en">Step back: ↓</span></li>
+                        <li><span data-shell-only="ja">左へステップ：←</span><span data-shell-only="en" lang="en">Step left: ←</span></li>
+                        <li><span data-shell-only="ja">右へステップ：→</span><span data-shell-only="en" lang="en">Step right: →</span></li>
+                        <li><span data-shell-only="ja">左右は CORE の LEFT / RIGHT 設定で判定します。</span><span data-shell-only="en" lang="en">Left and right use the CORE’s LEFT / RIGHT setting.</span></li>
+                        <li><span data-shell-only="ja">足を大きく広げず、小さくステップします。</span><span data-shell-only="en" lang="en">Keep your steps small rather than spreading your feet wide.</span></li>
                     </ul>
                 </div>
             </div>
-            <p class="note">※ 流れてくる矢印が、判定位置の枠にぴったり重なるタイミングで入力してください。ノーツがないときの入力はミスにならず、枠が薄く光るだけです</p>
-            <p class="note-en">* Step when the arrow exactly covers its outline in the step zone. Inputs with no note nearby are not a miss.</p>
+            <p class="note" data-shell-only="ja">※ 流れてくる矢印が、判定位置の枠にぴったり重なるタイミングで入力してください。ノーツがないときの入力はミスにならず、枠が薄く光るだけです</p>
+            <p class="note-en" data-shell-only="en" lang="en">* Step when the arrow exactly covers its outline in the step zone. Inputs with no note nearby are not a miss.</p>
         </div>
 
+        </details>
+
         <!-- Game Settings -->
-        <div id="settings-panel">
-            <h3>ゲーム設定 / Game Settings</h3>
+        <details class="shell-details beat-settings"><summary><span data-shell-only="ja">速度・判定・音量を調整する</span><span data-shell-only="en" lang="en">Speed, timing and volume</span></summary><div id="settings-panel">
+            <h3><span data-shell-only="ja">ゲーム設定</span><span data-shell-only="en" lang="en">Game settings</span></h3>
             
             <div class="setting-item">
-                <label for="noteSpeed">ノート速度 / Note Speed:</label>
+                <label for="noteSpeed"><span data-shell-only="ja">矢印の速さ（px/秒）</span><span data-shell-only="en" lang="en">Arrow speed (px/s)</span></label>
                 <input type="range" id="noteSpeed" min="200" max="600" value="400" step="50">
                 <span id="noteSpeedValue">400</span>
             </div>
 
             <div class="setting-item">
-                <label for="judgeWindow">判定の厳しさ / Judge Window:</label>
+                <label for="judgeWindow"><span data-shell-only="ja">判定の幅（ミリ秒）</span><span data-shell-only="en" lang="en">Timing window (ms)</span></label>
                 <input type="range" id="judgeWindow" min="50" max="200" value="150" step="10">
                 <span id="judgeWindowValue">150ms</span>
             </div>
 
             <div class="setting-item">
-                <label for="volume">音量 / Volume:</label>
+                <label for="volume"><span data-shell-only="ja">音量</span><span data-shell-only="en" lang="en">Volume</span></label>
                 <input type="range" id="volume" min="0" max="100" value="70" step="5">
                 <span id="volumeValue">70%</span>
             </div>
 
-        </div>
+        </div></details>
+        <div class="shell-notices beat-status" data-shell-notices></div>
     </div>
 
     <!-- Scripts -->

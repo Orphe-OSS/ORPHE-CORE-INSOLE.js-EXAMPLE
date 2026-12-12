@@ -292,6 +292,7 @@ function setupUI() {
     if (quitBtn) {
         quitBtn.addEventListener('click', () => {
             console.log('⏹️ QUIT button clicked');
+            try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-DDR', outcome: 'quit', metrics: { score: playerManager.score, maxCombo: playerManager.maxCombo }, mode: 'rhythm' }); } catch (_) {} // [site-kit]
             endGame();
         });
         console.log('  ✅ Quit button listener attached');
@@ -517,6 +518,7 @@ function gameLoop() {
         
         // Check if song ended
         if (chartManager.isComplete(currentTime) || audioManager.hasEnded()) {
+            try { window.OrpheSite && window.OrpheSite.result({ game: 'GAME-DDR', outcome: 'finish', metrics: { score: playerManager.score, maxCombo: playerManager.maxCombo }, mode: 'rhythm' }); } catch (_) {} // [site-kit]
             endGame();
             return;
         }
@@ -588,6 +590,7 @@ function restartGame() {
 function updateGameState(newState) {
     console.log(`Game state: ${gameState} → ${newState}`);
     gameState = newState;
+    try { window.OrpheShell && window.OrpheShell.play(newState === 'starting' || newState === 'playing'); } catch (_) {} // [shell]
 
     // The chart can only be changed between games
     const chartSelect = document.getElementById('chartSelect');
