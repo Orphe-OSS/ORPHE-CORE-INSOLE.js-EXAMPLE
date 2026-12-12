@@ -1,3 +1,4 @@
+import { matchesSearch } from './play/search.js';
 import { esc, pick, initialLanguage, language, bindFeedback, readJSON, isPublic, verification, levels, wearLabel, withoutDevice, deviceLabel, imageMarkup, track, countBucket, inputCheck } from './play/shared.js';
 
   const categoryLabels = {
@@ -418,16 +419,7 @@ function matches(e) {
   const m=extra[e.id];
   const multiplayer=m?.players&&m.players!=='unknown'&&m.players!=='1'?'ふたり 2人 二人 two players multiplayer':'';
   const fields=[e.title,e.value,e.id,entryTextJa[e.id]?.title,entryTextJa[e.id]?.value,m?.title?.ja,m?.title?.en,m?.summary?.ja,m?.summary?.en,m?.controls?.ja,m?.controls?.en,categoryLabels.ja[category(e)],categoryLabels.en[category(e)],multiplayer,...(m?.searchTerms||[]),...(e.topics||[]),...(e.data||[]),...(e.audience||[])];
-  const haystack=fields.join(' ').normalize('NFKC').toLowerCase();
-  const aliases={'ジャンプ':['ジャンプ','jump','跳び'],'ふたり':['ふたり','2人','two players'],'歩容':['歩容','gait'],'gait':['歩容','gait']};
-  return state.q.normalize('NFKC').trim().toLowerCase().split(/\s+/).every(term=>{
-    const alternatives=aliases[term]||[term];
-    return alternatives.some(word=>{
-      // English acronyms should not match the tail of words such as "controlled".
-      if(/^[a-z]+$/.test(word))return new RegExp('\\b'+word+'\\b','i').test(haystack);
-      return haystack.includes(word);
-    });
-  });
+  return matchesSearch(e, state.q, fields);
 }
 function link(e) {
   const url = new URL(e.links?.demo || e.path, location.href);
@@ -459,7 +451,7 @@ function render() {
   document.title = lang==='ja'?'サンプルを探す | ORPHE Examples':'Explore examples | ORPHE';
   $('#pageTitle').textContent = lang==='ja'?'サンプルを探す。':'Find your next example.';
   $('#pageLead').textContent=lang==='ja'?'ORPHE CORE・ORPHE INSOLE で動くサンプル集です。ゲーム、音、センサーの可視化から、つくりたいものを見つけてください。':'Explore examples for ORPHE CORE and ORPHE INSOLE. Find your next idea in games, sound and sensor visualisations.';
-  $('#searchFilter').placeholder=lang==='ja'?'タイトル・使うデータ・トピック':'Title, sensor data or topic';
+  $('#searchFilter').placeholder=lang==='ja'?'フォルダ名・タイトル・説明':'Folder, title or description';
   renderFilters();
   const picks=['udon','game-super-start','game-super-hurdle'].map(id=>entries.find(e=>e.id===id)).filter(Boolean);
   $('#playPicks').innerHTML=picks.map((e,i)=>`<a class="pick" href="${esc(link(e))}" data-id="${esc(e.id)}">${imageMarkup(e,extra[e.id])}<span><span class="eyebrow">0${i+1} / ${['STEP','REACT','RACE'][i]}</span><strong>${esc(title(e))} ↗</strong><small>${esc(deviceLabel(e,extra[e.id],lang))}</small></span></a>`).join('');
@@ -469,9 +461,10 @@ function render() {
   $('#stats').textContent=(lang==='ja'?`${entries.length} 件中 ${filtered.length} 件を表示`:`${filtered.length} of ${entries.length} examples`)+(all?(lang==='ja'?' · 内部向けも表示中':' · Including internal tools'):'');
   const groups = new Map();
   filtered.forEach(e=>{const c=category(e);if(!groups.has(c))groups.set(c,[]);groups.get(c).push(e);});
-  $('#gallery').innerHTML=filtered.length?[...groups].sort(([a],[b])=>categoryOrder.indexOf(a)-categoryOrder.indexOf(b)).map(([c,es])=>`<section class="category"><h2>${esc(categoryLabels[lang][c]||c)} <small>${es.length}</small></h2><div class="grid">${es.map(card).join('')}</div></section>`).join(''):`<div class="empty"><h2>${lang==='ja'?'条件に合うサンプルがありません。':'No examples match yet.'}</h2><p class="muted">${lang==='ja'?'キーワードを短くするか、絞り込みをリセットしてください。':'Try a shorter search or reset the filters.'}</p><button data-reset type="button">${lang==='ja'?'絞り込みをリセット':'Reset filters'}</button></div>`;
+  $('#gallery').innerHTML=filtered.length?[...groups].sort(([a],[b])=>categoryOrder.indexOf(a)-categoryOrder.indexOf(b)).map(([c,es])=>`<section class="category"><h2>${esc(categoryLabels[lang][c]||c)} <small>${es.length}</small></h2><div class="grid">${es.map(card).join('')}</div></section>`).join(''):`<div class="empty"><h2>${lang==='ja'?'見つかりません。':'No examples match yet.'}</h2><p class="muted">${state.q ? (lang==='ja'?'検索語：':'Search: ') + esc(state.q) : (lang==='ja'?'現在の絞り込みに一致しません。':'No matches for the current filters.')}</p><p>${lang==='ja'?'キーワードを短くするか、絞り込みをリセットしてください。':'Try a shorter search or reset the filters.'}</p><button data-reset type="button">${lang==='ja'?'絞り込みをリセット':'Reset filters'}</button></div>`;
   $('#gallery').setAttribute('aria-busy','false');
 }
+
 function reset() { clearTimeout(searchTimer);  Object.keys(state).forEach(k=>state[k]=''); $('#searchFilter').value=''; updateURL(); render();track('gallery-filter',{filter:'reset',count:countBucket(entries.filter(matches).length)}); $('#searchFilter').focus(); }
 function renderError() {
   $('#stats').textContent=lang==='ja'?'一覧を読み込めませんでした。':'The collection could not be loaded.';
