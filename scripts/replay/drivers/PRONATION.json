@@ -1,0 +1,61 @@
+{
+  "url": "PRONATION/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "pronation.json",
+  "setup": [
+    {
+      "waitFor": "document.querySelector(\"#switch_ble0\") && document.readyState === \"complete\"",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "pronation",
+      "expr": "({average:ave_pronations,states,values:pronations})",
+      "at": [
+        2000,
+        6000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "ave_pronations.some(v=>Math.abs(v)>0)",
+      "message": "Step Analysis must change the pronation state"
+    }
+  ],
+  "screenshots": [
+    0,
+    6000
+  ]
+}

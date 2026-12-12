@@ -1,0 +1,85 @@
+{
+  "duration": 16000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "stand",
+      "params": {}
+    },
+    {
+      "at": 1000,
+      "device": 0,
+      "motion": "walk",
+      "params": {
+        "cadence": 120,
+        "steps": 2
+      }
+    },
+    {
+      "at": 3000,
+      "device": 0,
+      "motion": "run",
+      "params": {
+        "cadence": 180,
+        "steps": 3
+      }
+    },
+    {
+      "at": 5000,
+      "device": 0,
+      "motion": "stamp",
+      "params": {
+        "cadence": 120,
+        "steps": 2
+      }
+    },
+    {
+      "at": 7000,
+      "device": 0,
+      "motion": "jump",
+      "params": {}
+    },
+    {
+      "at": 9000,
+      "device": 0,
+      "motion": "tilt",
+      "params": {
+        "axis": "roll"
+      }
+    },
+    {
+      "at": 11000,
+      "device": 0,
+      "motion": "kick",
+      "params": {
+        "duration": 0.6
+      }
+    },
+    {
+      "at": 12000,
+      "device": 0,
+      "motion": "shake",
+      "params": {
+        "hz": 6,
+        "duration": 1
+      }
+    },
+    {
+      "at": 13500,
+      "device": 0,
+      "motion": "punch",
+      "params": {
+        "duration": 0.5
+      }
+    },
+    {
+      "at": 14500,
+      "device": 0,
+      "motion": "tap",
+      "params": {
+        "duration": 0.3
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "duration": 6000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "walk",
+      "params": {
+        "steps": 6,
+        "pronation": 0.2,
+        "pronationDegrees": 15
+      }
+    },
+    {
+      "at": 0,
+      "device": 1,
+      "motion": "walk",
+      "params": {
+        "steps": 6,
+        "phase": 0.5,
+        "pronation": -0.2,
+        "pronationDegrees": -15
+      }
+    }
+  ]
+}

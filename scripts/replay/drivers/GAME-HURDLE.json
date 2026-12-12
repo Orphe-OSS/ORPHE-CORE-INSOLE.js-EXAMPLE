@@ -1,0 +1,71 @@
+{
+  "url": "GAME-HURDLE/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "hurdle.json",
+  "setup": [
+    {
+      "waitFor": "document.querySelector(\"#switch_ble0\") && document.readyState === \"complete\"",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "eval": "document.querySelector(\"#start-btn\").scrollIntoView({behavior:\"instant\",block:\"center\"})"
+    },
+    {
+      "click": "#start-btn"
+    },
+    {
+      "advance": 4000
+    }
+  ],
+  "probes": [
+    {
+      "name": "hud",
+      "expr": "({distance:document.querySelector(\"#dist\").textContent,hits:document.querySelector(\"#hcount\").textContent,pitch:document.querySelector(\"#pitch0\").textContent,jump:window.jumpStartTime})",
+      "at": [
+        2000,
+        6000,
+        12000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "window.jumpStartTime>0",
+      "message": "Negative sensor pitch must trigger a jump"
+    }
+  ],
+  "screenshots": [
+    0,
+    12000
+  ]
+}

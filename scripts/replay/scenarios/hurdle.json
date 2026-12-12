@@ -1,0 +1,24 @@
+{
+  "duration": 12000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "tilt",
+      "params": {
+        "axis": "pitch",
+        "period": 1.2,
+        "amplitude": 0.5
+      }
+    },
+    {
+      "at": 0,
+      "device": 1,
+      "motion": "stamp",
+      "params": {
+        "cadence": 180,
+        "steps": 18
+      }
+    }
+  ]
+}

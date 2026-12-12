@@ -1,0 +1,62 @@
+{
+  "url": "GAME-PINGPONG/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "paired-tilt.json",
+  "setup": [
+    {
+      "waitFor": "document.querySelector(\"#switch_ble0\") && document.readyState === \"complete\"",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    },
+    {
+      "click": "#switch_ble1"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "paddles",
+      "expr": "({left:leftPaddle.y,right:rightPaddle.y,pitch:[devices[0].eulers.pitch,devices[1].eulers.pitch],stage:gamestage,score:[leftScore,rightScore]})",
+      "at": [
+        1000,
+        4000,
+        8000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "Math.abs(devices[0].eulers.pitch)>0.001 || Math.abs(devices[1].eulers.pitch)>0.001",
+      "message": "Sensor tilt must move a paddle"
+    }
+  ],
+  "screenshots": [
+    0,
+    8000
+  ]
+}

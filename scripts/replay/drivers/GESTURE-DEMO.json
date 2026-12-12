@@ -1,0 +1,56 @@
+{
+  "url": "GESTURE-DEMO/index.html",
+  "clock": "virtual",
+  "seed": 42,
+  "devices": [
+    {
+      "id": 0,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "left"
+    },
+    {
+      "id": 1,
+      "kind": "core",
+      "model": "CR-3",
+      "side": "right"
+    }
+  ],
+  "scenario": "gesture.json",
+  "setup": [
+    {
+      "waitFor": "document.querySelector(\"#switch_ble0\") && document.readyState === \"complete\"",
+      "timeout": 60000
+    },
+    {
+      "advance": 100
+    },
+    {
+      "click": "#switch_ble0"
+    },
+    {
+      "advance": 1000
+    }
+  ],
+  "probes": [
+    {
+      "name": "gestures",
+      "expr": "gestureDemo.getState()",
+      "at": [
+        1000,
+        2000,
+        4000
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "expr": "gestureDemo.getState().detectionCount>0",
+      "message": "Acceleration pulses must detect gestures"
+    }
+  ],
+  "screenshots": [
+    0,
+    4000
+  ]
+}

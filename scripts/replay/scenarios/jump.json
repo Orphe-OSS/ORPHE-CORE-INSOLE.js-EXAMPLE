@@ -1,0 +1,12 @@
+{
+  "seed": 42,
+  "duration": 6000,
+  "timeline": [
+    {
+      "at": 0,
+      "device": 0,
+      "motion": "jump",
+      "params": {}
+    }
+  ]
+}
