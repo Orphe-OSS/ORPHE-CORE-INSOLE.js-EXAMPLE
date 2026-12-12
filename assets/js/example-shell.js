@@ -189,7 +189,8 @@
   function renderFooter() {
     footer.replaceChildren(); footer.lang = lang;
     var nav = el('nav', 'shell-footer-links'); nav.setAttribute('aria-label', lang === 'ja' ? '関連リンク' : 'Related links');
-    nav.append(link(t('source') + ' ↗', github()), link(t('readme') + ' ↗', github('README.md')), button(t('feedback'), kitFeedback), link('← ' + t('back'), playURL()));
+    // The footer exists only in the stack layout, where the top bar already has the feedback button: one entry point per page.
+    nav.append(link(t('source') + ' ↗', github()), link(t('readme') + ' ↗', github('README.md')), link('← ' + t('back'), playURL()));
     var next = nextLink(); if (next) nav.appendChild(next);
     footer.appendChild(nav);
     var verified = Array.isArray(entry.validation) && entry.validation.indexOf('device-verified-connect-stream') !== -1;

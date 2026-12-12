@@ -21,25 +21,25 @@
     "example": "GAME-SPRINT-100M-VS",
     "file": "GAME-SPRINT-100M-VS/index.html",
     "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分を確認し、未定義this.playStep()とそのコメントだけを削除・説明コメントに置換。既存シナリオの歩数・距離・終了時刻・BLE writesは一致し、SDK捕捉エラー126件が0件。足音の新設、入力閾値・速度・判定変更はない。",
-    "hash-of-diff": "39b866bf6930294e184d8704f9f0bde4f4b80c21dd4dc3cb9542687d2a4dedc1"
+    "hash-of-diff": "948f6d836cfcedca7d5888a30b717fdb75245397e1b60118ca0ce42461f71577"
   },
   {
     "example": "GAME-MARIO",
     "file": "GAME-MARIO/sketch.js",
     "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分はSTART GAMEとREGAMEのmousedown専用登録をnative clickに置換した2箇所と理由コメントだけ。Enter/Spaceによる開始と再開を両方確認。既存の開始関数・3秒カウントダウン・移動・センサー処理は保持。",
-    "hash-of-diff": "4372e82f2d58b3129bf27ca9becdd44bf5b3ad84377aba867a69c6bfd9ea43d7"
+    "hash-of-diff": "8a46080e843f181a994eece63fc3ad941c401ffc53029f721c8c44bcef8431d9"
   },
   {
     "example": "GAME-SHOOTING",
     "file": "GAME-SHOOTING/sketch.js",
     "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分はacc通知の冒頭でisGameOver時だけreturnする1条件と理由コメント。プレイ中の発射閾値・描画は保持。既存30秒シナリオの終了後も届く通知による弾配列の増加を止め、終了後の弾数・座標・描画回数が変わらないことを検証。",
-    "hash-of-diff": "70cd922ee4705cb2f8e93d878952f854aa65e829ed6ece0cad9ac375bfb1d2d5"
+    "hash-of-diff": "baf4e4fab5bff3d933fcebae371b5308a9e21b03b4b06d1c6e044fe4ece06b17"
   },
   {
     "example": "GAME-SHOOTING2",
     "file": "GAME-SHOOTING2/main.js",
     "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分は得点更新2箇所に!isGameOverを追加した条件と理由コメントだけ。衝突で結果確定後、同じフレームの生存点や撃破点を加算しない。既存シナリオで内部305/表示304の不一致を解消し、内部・表示・保存結果すべて304。プレイ中の配点・物理・入力・タイミングは保持。",
-    "hash-of-diff": "716e596801da98863be8db897f228ac2388dcdf7fc52cbd5227a078866e55744"
+    "hash-of-diff": "3eebe350cbbcad72338dd1cb4f704c2a8e9668abd461a299ca3ee3545353bf47"
   },
   {
     "example": "CORE_TIME_SYNC",
