@@ -17,7 +17,8 @@ const app = boot({
   ],
   restart() {
     combo = best = hits = next = 0;
-    judged.fill(0);
+    judged.fill(0); runner.play('idle');
+    app.camera([0, 5.4, -17], [0, .65, -4.5]);
     for (const mark of markers) mark.object.visible = true;
   },
   input(side, t) {
@@ -25,6 +26,7 @@ const app = boot({
     if (i < 0 || i >= beats || judged[i]) return;
     if (Math.abs(t - (lead + i * interval)) < .22 && side === i % 2) {
       judged[i] = 1;
+      runner.play('ready', { loop: false, fade: .08 });
       hits++; combo++; best = Math.max(best, combo);
       // The camera faces +Z, so screen-left is world +X.
       pulse.x = side ? -1 : 1;
@@ -47,6 +49,8 @@ const app = boot({
     }
     app.hud(`${combo} COMBO · ${hits}/${beats}`);
     if (t > lead + (beats - 1) * interval + .5) {
+      runner.play('celebrate');
+      app.camera([-.9, 2.3, 1], [1.6, runner.bounds.height * .5, -6]);
       app.finish({ score: hits, maxCombo: best, durationS: +t.toFixed(2) });
       app.result(`${hits} / ${beats} · BEST ${best}`);
     }
@@ -69,7 +73,7 @@ const line = new THREE.Mesh(new THREE.BoxGeometry(4, .025, .14), new THREE.MeshB
 line.position.set(0, .06, -8);
 app.stage?.scene.add(line);
 window.addEventListener('pagehide', () => { line.geometry.dispose(); line.material.dispose(); }, { once: true });
-const runner = app.add('character-athlete', { uniform: 'futuristic', primary: '#22e3ff' }, [3, 0, -8]);
+const runner = app.add('character-athlete', { build: 'gymnast', presentation: 'female', height: 1.54, uniform: 'futuristic', primary: '#22e3ff' }, [1.6, 0, -6]);
 runner.play('idle');
-app.camera([0, 6.8, -16], [0, .25, -3.5]);
+app.camera([0, 5.4, -17], [0, .65, -4.5]);
 window.__starter = { app, get state() { return { combo, best, hits, next, time: app.time, active: app.active }; } };

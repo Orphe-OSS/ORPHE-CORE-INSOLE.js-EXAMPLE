@@ -41,6 +41,24 @@ export function validateDescriptor(d) {
   }
   return problems;
 }
+export function validateSkin(object) {
+  const problems=[];
+  object?.traverse?.(node=>{
+    if(!node.isSkinnedMesh)return;
+    const {position,skinIndex,skinWeight}=node.geometry?.attributes||{},bones=node.skeleton?.bones;
+    const prefix=`skin ${node.name||'mesh'}`;
+    if(!bones?.length||!position||skinIndex?.itemSize!==4||skinWeight?.itemSize!==4||skinIndex.count!==position.count||skinWeight.count!==position.count){problems.push(`${prefix}: skeleton and matching four-component skin attributes required`);return;}
+    for(let i=0;i<position.count;i++){
+      let sum=0;
+      for(let j=0;j<4;j++){
+        const weight=skinWeight.array[i*4+j],index=skinIndex.array[i*4+j];sum+=weight;
+        if(!Number.isFinite(weight)||weight<0||!Number.isInteger(index)||index<0||index>=bones.length){problems.push(`${prefix}: invalid weight or bone index`);return;}
+      }
+      if(Math.abs(sum-1)>1e-4){problems.push(`${prefix}: weights must sum to one`);return;}
+    }
+  });
+  return problems;
+}
 export function validateInstance(d, instance) {
   const problems = [];
   if (!instance || typeof instance !== 'object') return ['instance: missing object'];
@@ -65,6 +83,7 @@ export function validateInstance(d, instance) {
   }
   for (const method of ['update', 'setState', 'play', 'pose', 'setJoint']) if (instance[method] !== undefined && typeof instance[method] !== 'function') problems.push(`${method}: expected function`);
   if (typeof instance.dispose !== 'function') problems.push('dispose: function required');
+  problems.push(...validateSkin(instance.object));
   return problems;
 }
 export function validate(d, instance) {

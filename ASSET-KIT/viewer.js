@@ -32,7 +32,15 @@ function translate() {
   for (const option of $('animation').options) option.textContent = choiceLabel(option.value, lang);
   $('search').placeholder = tr('名前 / タグ / ID', 'Name / tag / ID');
   heroLabel();
+  $('lineup-link').href='lineup.html?lang='+lang; renderRegistryCopy();
   if (stage) stage.canvas.setAttribute('aria-label', tr('3D表示。矢印で回転、＋・−で拡大縮小、Homeで全体表示', '3D preview. Arrows rotate, + / − zoom, Home resets'));
+}
+function renderRegistryCopy() {
+  for(const node of document.querySelectorAll('[data-asset-name]')) {
+    const record=records.find(r=>r.id===node.dataset.assetName);if(record?.descriptor)node.textContent=local(record.descriptor.name);
+  }
+  const counts=Object.keys(kinds).map(kind=>`${tr(...kinds[kind])} ${records.filter(r=>!r.error&&r.descriptor?.kind===kind).length}`);
+  text('registry-counts',counts.join(' · '));
 }
 function modulePath(file) { return file.startsWith('fixtures/') ? new URL(file, import.meta.url).href : new URL(file, groupRoot).href; }
 async function loadRecords() {
@@ -140,11 +148,20 @@ function updateURL() {
   history.replaceState(null, '', next);
 }
 function makeControl(option, value, onChange) {
+  if(option.key==='build')value=({slim:'distance',standard:'sprinter',power:'thrower'})[value]||value;
+  if (option.key === 'height' && option.type === 'range' && option.min === 0) {
+    const group=el('fieldset','height-control'),legend=el('legend','',local(option.label)),autoLabel=el('label','check-label'),auto=el('input'),sliderLabel=el('label'),slider=el('input'),output=el('span');
+    auto.type='checkbox';auto.checked=Number(value)===0;auto.dataset.heightAuto='';autoLabel.append(auto,el('span','',tr('体格に合う標準値','Use build default')));
+    slider.type='range';slider.min=1.45;slider.max=option.max;slider.step=option.step;slider.value=value||stage?.instance?.options?.height||1.8;slider.disabled=auto.checked;slider.dataset.option=option.key;
+    const caption=()=>{output.textContent=auto.checked?tr('標準値を使います','Automatic height'):`${Number(slider.value).toFixed(2)} m`;};caption();
+    slider.oninput=caption;slider.onchange=()=>onChange(Number(slider.value));auto.onchange=()=>{slider.disabled=auto.checked;if(!auto.checked)slider.value=stage?.instance?.options?.height||slider.value;caption();onChange(auto.checked?0:Number(slider.value));};
+    sliderLabel.append(output,slider);group.append(legend,autoLabel,sliderLabel);return group;
+  }
   const label = el('label'), caption = el('span', '', local(option.label) || option.key); label.append(caption);
   let input;
   if (option.type === 'select') {
     input = el('select');
-    for (const choice of option.choices) { const item = el('option', '', choiceLabel(choice, lang)); item.value = choice; input.append(item); }
+    for (const choice of option.choices.filter(value => option.key !== 'build' || !['slim','standard','power'].includes(value))) { const item = el('option', '', choiceLabel(choice, lang)); item.value = choice; input.append(item); }
     input.value = value;
   } else {
     input = el('input'); input.type = ({ boolean: 'checkbox', color: 'color', range: 'range', seed: 'number', text: 'text' })[option.type];
@@ -220,7 +237,8 @@ function rebuildAsset({ keepAnimation = true } = {}) {
       const oldDispose = instance.dispose, oldUpdate = instance.update;
       instance.dispose = () => { stage.scene.remove(venue.object); venue.dispose(); oldDispose(); };
       instance.update = (dt,t) => { oldUpdate?.(dt,t); venue.update?.(dt,t); };
-      stage.camera.position.copy(spawn).add(new THREE.Vector3(3.6,2.2,5)); stage.controls.target.copy(spawn).add(new THREE.Vector3(0,1,0));
+      const h=instance.bounds.height, distance=Math.max(h*2.3,instance.bounds.radius*3) * Math.max(1, .9/stage.camera.aspect);
+      stage.camera.position.copy(spawn).add(new THREE.Vector3(distance*.48,h*.86,distance*.8)); stage.controls.target.copy(spawn).add(new THREE.Vector3(0,h*.48,0));
       stage.camera.far = 1500; stage.camera.updateProjectionMatrix(); stage.controls.update(); stage.preserveView();
     }
     frameEnvironment(stage, active);
@@ -493,7 +511,7 @@ try {
 try {
   await loadRecords();
   fillSelect('context-venue', [['',tr('展示ステージ','Exhibition stage')], ...records.filter(r=>r.descriptor?.kind==='venue').map(r=>[r.id,local(r.descriptor.name)])]);
-  text('asset-count', String(records.length).padStart(2, '0')); renderFilters(); renderCards();
+  text('asset-count', String(records.filter(r=>!r.error).length).padStart(2, '0')); renderRegistryCopy(); renderFilters(); renderCards();
   const first = records.find(r => r.id === params.get('asset')) || records.find(r => r.descriptor?.kind === 'venue' && !r.error) || records[0];
   if (first) await select(first, { initial: true });
   if (stage && !fixtureMode) {

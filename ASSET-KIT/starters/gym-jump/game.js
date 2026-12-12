@@ -15,7 +15,7 @@ const app = boot({
     athlete.object.position.set(0, 0, -1.5);
     athlete.play('idle'); bar.setState('knocked', false);
     $('replay').hidden = true;
-    app.camera([6, 3.1, -7], [0, 1, 1]);
+    app.camera([5, 3.4, -10], [0, 1.4, .2]);
   },
   input(side, t) {
     if (t < 3 || t > 4.4 || takeoff >= 0) return;
@@ -37,6 +37,7 @@ const app = boot({
       flight(t - takeoff);
       if (t - takeoff > 1.3) {
         athlete.play('idle');
+        app.camera([4, 2.6, 8], [0, 1.5, 1]);
         app.finish({ heightM: +height.toFixed(2), reactionS: +(takeoff - 3).toFixed(3), durationS: +t.toFixed(2) });
         app.result(`${height.toFixed(2)} M`);
         $('replay').hidden = false;
@@ -48,7 +49,7 @@ const app = boot({
   },
 });
 
-const athlete = app.add('character-athlete', { uniform: 'training', primary: '#ff795c', hair: 'tied' }, [0, 0, -1.5]);
+const athlete = app.add('character-athlete', { build: 'jumper', presentation: 'female', height: 1.86, uniform: 'training', primary: '#ff795c', hair: 'tied' }, [0, 0, -1.5]);
 athlete.play('idle');
 const bar = app.add('prop-high-jump', { height: 1.05 }, [0, 0, 0]);
 const signal = app.add('prop-countdown-lights', {}, [-3.5, 0, .6]);
@@ -63,7 +64,7 @@ function flight(t) {
 $('replay').onclick = () => {
   replay = 0; bar.setState('knocked', false);
   athlete.play('jump', { loop: false, fade: 0 });
-  app.camera([7, 2.7, .5], [0, 1.3, .5]);
+  app.camera([9, 3.4, -1], [0, 1.5, .5]);
 };
-app.camera([6, 3.1, -7], [0, 1, 1]);
+app.camera([5, 3.4, -10], [0, 1.4, .2]);
 window.__starter = { app, get state() { return { takeoff, height, replay, time: app.time, active: app.active }; } };

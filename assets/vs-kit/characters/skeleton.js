@@ -28,7 +28,8 @@ export function proportions(options = {}) {
     upperArm:v[6]*H,forearm:v[7]*H,hand:(build==='gymnast'?.102:.105)*H,
     headHeight:(build==='gymnast'?1/7.5:.127)*H,shoulderY:(build==='swimmer'?.823:.815)*H,
     girth:v[8]*(female?.93:1)*(.91+.14*muscle),depth:v[9]*(female?.94:1),
-    footLength:.15*H,neckRadius:(build==='thrower'?.034:.027)*H,
+    footLength:.15*H,neckRadius:({distance:.031,jumper:.032,thrower:.038,swimmer:.033,gymnast:.035,fighter:.036,court:.032}[build]||.033)*H,
+    trapSlope:({distance:13,jumper:18,thrower:24,swimmer:17,gymnast:22,fighter:24,court:18}[build]||20),
   });
 }
 function describe(p) {

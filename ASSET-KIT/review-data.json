@@ -3,14 +3,14 @@
     "id": "character-athlete",
     "loads": true,
     "stats": {
-      "triangles": 3754,
+      "triangles": 3662,
       "drawCalls": 5
     },
     "measured": {
-      "triangles": 3754,
+      "triangles": 3662,
       "drawCalls": 5
     },
-    "ms": 5,
+    "ms": 6.700000017881393,
     "problems": []
   },
   {
@@ -24,7 +24,7 @@
       "triangles": 208,
       "drawCalls": 12
     },
-    "ms": 0.7000000178813934,
+    "ms": 0.800000011920929,
     "problems": []
   },
   {
@@ -38,35 +38,35 @@
       "triangles": 2574,
       "drawCalls": 4
     },
-    "ms": 4.4000000059604645,
+    "ms": 2,
     "problems": []
   },
   {
     "id": "character-official",
     "loads": true,
     "stats": {
-      "triangles": 4008,
+      "triangles": 3324,
       "drawCalls": 4
     },
     "measured": {
-      "triangles": 4008,
+      "triangles": 3324,
       "drawCalls": 4
     },
-    "ms": 3.699999988079071,
+    "ms": 5.0999999940395355,
     "problems": []
   },
   {
     "id": "character-rival-hologram",
     "loads": true,
     "stats": {
-      "triangles": 3812,
-      "drawCalls": 4
+      "triangles": 3944,
+      "drawCalls": 5
     },
     "measured": {
-      "triangles": 3812,
-      "drawCalls": 4
+      "triangles": 3944,
+      "drawCalls": 5
     },
-    "ms": 3.4000000059604645,
+    "ms": 6,
     "problems": []
   },
   {
@@ -80,49 +80,49 @@
       "triangles": 3298,
       "drawCalls": 4
     },
-    "ms": 2.5,
+    "ms": 2.0999999940395355,
     "problems": []
   },
   {
     "id": "venue-athletics-stadium",
     "loads": true,
     "stats": {
-      "triangles": 119056,
-      "drawCalls": 116
+      "triangles": 120334,
+      "drawCalls": 130
     },
     "measured": {
-      "triangles": 119056,
-      "drawCalls": 116
+      "triangles": 120334,
+      "drawCalls": 130
     },
-    "ms": 38.19999998807907,
+    "ms": 37.19999998807907,
     "problems": []
   },
   {
     "id": "venue-boxing-hall",
     "loads": true,
     "stats": {
-      "triangles": 14450,
-      "drawCalls": 64
+      "triangles": 32202,
+      "drawCalls": 70
     },
     "measured": {
-      "triangles": 14450,
-      "drawCalls": 64
+      "triangles": 32202,
+      "drawCalls": 70
     },
-    "ms": 18.799999982118607,
+    "ms": 10,
     "problems": []
   },
   {
     "id": "venue-future-arena",
     "loads": true,
     "stats": {
-      "triangles": 33616,
-      "drawCalls": 85
+      "triangles": 92766,
+      "drawCalls": 92
     },
     "measured": {
-      "triangles": 33616,
-      "drawCalls": 85
+      "triangles": 92766,
+      "drawCalls": 92
     },
-    "ms": 7.899999976158142,
+    "ms": 8.399999976158142,
     "problems": []
   },
   {
@@ -136,7 +136,7 @@
       "triangles": 15512,
       "drawCalls": 91
     },
-    "ms": 1.2000000178813934,
+    "ms": 2.4000000059604645,
     "problems": []
   },
   {
@@ -150,7 +150,7 @@
       "triangles": 15384,
       "drawCalls": 55
     },
-    "ms": 12.099999994039536,
+    "ms": 14.699999988079071,
     "problems": []
   },
   {
@@ -164,7 +164,7 @@
       "triangles": 3042,
       "drawCalls": 29
     },
-    "ms": 6.700000017881393,
+    "ms": 1.7000000178813934,
     "problems": []
   },
   {
@@ -178,7 +178,7 @@
       "triangles": 598,
       "drawCalls": 4
     },
-    "ms": 1.4000000059604645,
+    "ms": 2,
     "problems": []
   },
   {
@@ -192,7 +192,7 @@
       "triangles": 826,
       "drawCalls": 6
     },
-    "ms": 1.199999988079071,
+    "ms": 1.800000011920929,
     "problems": []
   },
   {
@@ -206,7 +206,7 @@
       "triangles": 274,
       "drawCalls": 4
     },
-    "ms": 1.300000011920929,
+    "ms": 0.7999999821186066,
     "problems": []
   },
   {
@@ -220,7 +220,7 @@
       "triangles": 530,
       "drawCalls": 6
     },
-    "ms": 0.699999988079071,
+    "ms": 0.9000000059604645,
     "problems": []
   },
   {
@@ -234,7 +234,7 @@
       "triangles": 1410,
       "drawCalls": 23
     },
-    "ms": 1.7000000178813934,
+    "ms": 2.9000000059604645,
     "problems": []
   },
   {
@@ -248,7 +248,7 @@
       "triangles": 1218,
       "drawCalls": 2
     },
-    "ms": 6.9000000059604645,
+    "ms": 8.400000005960464,
     "problems": []
   },
   {
@@ -262,7 +262,7 @@
       "triangles": 650,
       "drawCalls": 8
     },
-    "ms": 1.0999999940395355,
+    "ms": 4.5,
     "problems": []
   },
   {
@@ -276,7 +276,7 @@
       "triangles": 1430,
       "drawCalls": 8
     },
-    "ms": 1.5999999940395355,
+    "ms": 1.699999988079071,
     "problems": []
   },
   {
@@ -304,7 +304,7 @@
       "triangles": 1316,
       "drawCalls": 6
     },
-    "ms": 0.800000011920929,
+    "ms": 1.0999999940395355,
     "problems": []
   },
   {
@@ -318,7 +318,7 @@
       "triangles": 706,
       "drawCalls": 8
     },
-    "ms": 1.199999988079071,
+    "ms": 1.0999999940395355,
     "problems": []
   },
   {
@@ -332,7 +332,7 @@
       "triangles": 389,
       "drawCalls": 7
     },
-    "ms": 1.5,
+    "ms": 1.4000000059604645,
     "problems": []
   },
   {
@@ -346,7 +346,7 @@
       "triangles": 1042,
       "drawCalls": 14
     },
-    "ms": 0.7999999821186066,
+    "ms": 1,
     "problems": []
   },
   {
@@ -360,7 +360,7 @@
       "triangles": 100,
       "drawCalls": 5
     },
-    "ms": 0.5999999940395355,
+    "ms": 0.7000000178813934,
     "problems": []
   },
   {
@@ -374,7 +374,7 @@
       "triangles": 2626,
       "drawCalls": 6
     },
-    "ms": 1.199999988079071,
+    "ms": 1.2999999821186066,
     "problems": []
   },
   {
@@ -388,7 +388,7 @@
       "triangles": 234,
       "drawCalls": 5
     },
-    "ms": 0.800000011920929,
+    "ms": 1.2000000178813934,
     "problems": []
   },
   {
@@ -402,7 +402,7 @@
       "triangles": 366,
       "drawCalls": 5
     },
-    "ms": 0.7000000178813934,
+    "ms": 0.699999988079071,
     "problems": []
   },
   {
@@ -416,7 +416,7 @@
       "triangles": 798,
       "drawCalls": 6
     },
-    "ms": 0.5999999940395355,
+    "ms": 0.800000011920929,
     "problems": []
   },
   {
@@ -430,7 +430,7 @@
       "triangles": 1094,
       "drawCalls": 10
     },
-    "ms": 1.199999988079071,
+    "ms": 1.0999999940395355,
     "problems": []
   },
   {
@@ -444,7 +444,7 @@
       "triangles": 506,
       "drawCalls": 8
     },
-    "ms": 0.9000000059604645,
+    "ms": 1,
     "problems": []
   },
   {
@@ -472,7 +472,7 @@
       "triangles": 1378,
       "drawCalls": 5
     },
-    "ms": 1.2000000178813934,
+    "ms": 1.5,
     "problems": []
   },
   {
@@ -486,7 +486,7 @@
       "triangles": 888,
       "drawCalls": 17
     },
-    "ms": 0.7999999821186066,
+    "ms": 0.9000000059604645,
     "problems": []
   },
   {
@@ -500,7 +500,7 @@
       "triangles": 686,
       "drawCalls": 11
     },
-    "ms": 0.7000000178813934,
+    "ms": 0.7999999821186066,
     "problems": []
   },
   {
@@ -514,7 +514,7 @@
       "triangles": 628,
       "drawCalls": 7
     },
-    "ms": 1.699999988079071,
+    "ms": 1.2999999821186066,
     "problems": []
   },
   {
@@ -528,7 +528,7 @@
       "triangles": 942,
       "drawCalls": 7
     },
-    "ms": 1.9000000059604645,
+    "ms": 1.800000011920929,
     "problems": []
   },
   {
@@ -570,7 +570,7 @@
       "triangles": 1664,
       "drawCalls": 8
     },
-    "ms": 1.9000000059604645,
+    "ms": 2.4000000059604645,
     "problems": []
   },
   {
@@ -584,7 +584,7 @@
       "triangles": 1940,
       "drawCalls": 8
     },
-    "ms": 1,
+    "ms": 1.5,
     "problems": []
   },
   {
@@ -598,7 +598,7 @@
       "triangles": 898,
       "drawCalls": 5
     },
-    "ms": 0.5999999940395355,
+    "ms": 0.699999988079071,
     "problems": []
   },
   {
@@ -612,7 +612,7 @@
       "triangles": 518,
       "drawCalls": 11
     },
-    "ms": 1.5,
+    "ms": 1.100000023841858,
     "problems": []
   },
   {
@@ -626,7 +626,7 @@
       "triangles": 2357,
       "drawCalls": 10
     },
-    "ms": 11.400000005960464,
+    "ms": 3.2999999821186066,
     "problems": []
   },
   {
@@ -640,7 +640,7 @@
       "triangles": 1218,
       "drawCalls": 2
     },
-    "ms": 20.299999982118607,
+    "ms": 26.100000023841858,
     "problems": []
   },
   {
@@ -654,7 +654,7 @@
       "triangles": 306,
       "drawCalls": 8
     },
-    "ms": 0.9000000059604645,
+    "ms": 1,
     "problems": []
   },
   {
@@ -668,7 +668,7 @@
       "triangles": 2450,
       "drawCalls": 9
     },
-    "ms": 1.0999999940395355,
+    "ms": 1.199999988079071,
     "problems": []
   },
   {
@@ -696,7 +696,7 @@
       "triangles": 526,
       "drawCalls": 10
     },
-    "ms": 1.100000023841858,
+    "ms": 0.800000011920929,
     "problems": []
   },
   {
@@ -710,7 +710,7 @@
       "triangles": 1218,
       "drawCalls": 2
     },
-    "ms": 5.5999999940395355,
+    "ms": 6.4000000059604645,
     "problems": []
   },
   {
@@ -724,7 +724,7 @@
       "triangles": 532,
       "drawCalls": 9
     },
-    "ms": 1.199999988079071,
+    "ms": 0.7999999821186066,
     "problems": []
   },
   {
@@ -766,7 +766,7 @@
       "triangles": 1218,
       "drawCalls": 2
     },
-    "ms": 8.5,
+    "ms": 12.399999976158142,
     "problems": []
   },
   {
@@ -780,7 +780,7 @@
       "triangles": 550,
       "drawCalls": 8
     },
-    "ms": 0.7999999821186066,
+    "ms": 1,
     "problems": []
   },
   {
@@ -794,7 +794,7 @@
       "triangles": 542,
       "drawCalls": 11
     },
-    "ms": 0.6000000238418579,
+    "ms": 0.699999988079071,
     "problems": []
   },
   {
@@ -808,7 +808,7 @@
       "triangles": 1080,
       "drawCalls": 8
     },
-    "ms": 0.8999999761581421,
+    "ms": 1,
     "problems": []
   },
   {
@@ -822,7 +822,7 @@
       "triangles": 906,
       "drawCalls": 9
     },
-    "ms": 0.5999999940395355,
+    "ms": 0.9000000059604645,
     "problems": []
   },
   {
@@ -836,7 +836,7 @@
       "triangles": 1218,
       "drawCalls": 2
     },
-    "ms": 13.5,
+    "ms": 16.400000005960464,
     "problems": []
   },
   {
@@ -850,7 +850,7 @@
       "triangles": 834,
       "drawCalls": 6
     },
-    "ms": 0.5999999940395355,
+    "ms": 1.699999988079071,
     "problems": []
   },
   {
@@ -864,7 +864,7 @@
       "triangles": 138,
       "drawCalls": 3
     },
-    "ms": 1.100000023841858,
+    "ms": 3.0999999940395355,
     "problems": []
   },
   {
@@ -878,21 +878,21 @@
       "triangles": 160,
       "drawCalls": 1
     },
-    "ms": 0.09999999403953552,
+    "ms": 0.10000002384185791,
     "problems": []
   },
   {
     "id": "env-crowd",
     "loads": true,
     "stats": {
-      "triangles": 14400,
-      "drawCalls": 2
+      "triangles": 132714,
+      "drawCalls": 8
     },
     "measured": {
-      "triangles": 14400,
-      "drawCalls": 2
+      "triangles": 132714,
+      "drawCalls": 8
     },
-    "ms": 4.0999999940395355,
+    "ms": 5.0999999940395355,
     "problems": []
   },
   {
@@ -906,7 +906,7 @@
       "triangles": 0,
       "drawCalls": 1
     },
-    "ms": 0.30000001192092896,
+    "ms": 0.5,
     "problems": []
   },
   {
@@ -920,7 +920,7 @@
       "triangles": 6,
       "drawCalls": 3
     },
-    "ms": 0.19999998807907104,
+    "ms": 0.30000001192092896,
     "problems": []
   },
   {
@@ -934,7 +934,7 @@
       "triangles": 0,
       "drawCalls": 0
     },
-    "ms": 0.10000002384185791,
+    "ms": 0.09999999403953552,
     "problems": []
   },
   {
@@ -976,7 +976,7 @@
       "triangles": 0,
       "drawCalls": 0
     },
-    "ms": 0.09999999403953552,
+    "ms": 0.10000002384185791,
     "problems": []
   },
   {
@@ -1018,7 +1018,7 @@
       "triangles": 480,
       "drawCalls": 1
     },
-    "ms": 0.19999998807907104,
+    "ms": 0.29999998211860657,
     "problems": []
   },
   {
@@ -1032,7 +1032,7 @@
       "triangles": 1216,
       "drawCalls": 2
     },
-    "ms": 0.19999998807907104,
+    "ms": 0.4000000059604645,
     "problems": []
   },
   {

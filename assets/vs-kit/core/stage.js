@@ -104,7 +104,7 @@ export function createStage({ container, animate = true, onFrame = () => {}, onE
     const distance = Math.max(radius, height * .6) / Math.sin(angle) * 1.12;
     const directions = { front: [0, .15, 1], side: [1, .2, .05], top: [0, 1, .001], default: instance?.object?.name?.startsWith('prop-') ? [-1, .62, -1.3] : [1, .62, 1.3] };
     if (view === 'player' && instance?.anchors?.spawn) {
-      const spawn = vector(instance.anchors.spawn); spawn.y += 1.7;
+      const spawn = instance.anchors.cameraPlayer?.position ? vector(instance.anchors.cameraPlayer.position) : vector(instance.anchors.spawn).add(new THREE.Vector3(0, 1.65, 0));
       camera.position.copy(spawn);
       controls.target.copy(instance.anchors.cameraPlayer?.lookAt ? vector(instance.anchors.cameraPlayer.lookAt) : spawn.clone().add(new THREE.Vector3(0, 0, 20)));
     } else if (view === 'default' && preset?.position && preset?.lookAt) {
