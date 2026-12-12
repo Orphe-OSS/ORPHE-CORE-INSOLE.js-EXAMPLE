@@ -87,6 +87,10 @@ node scripts/check-syntax.mjs   # 全 .js と HTML の inline script の構文
 `check-links.mjs` は相対パスの参照切れ、catalog.json のリンク・サムネイル、旧ライブラリの `<script>`、互換 API（`new Orphe(` や `got* =` など）の残り、`@v0.5.0` 以外の CDN 版、`../vendor/` 参照の戻し忘れを検出します。
 PR と push では `.github/workflows/check.yml` が同じチェックを実行します。
 
+## 共通の計測・結果・報告
+
+全ページで `assets/js/site-kit.js` を読み込みます。[SITE-KIT.md](docs/SITE-KIT.md) にタグ・結果保存 API・プライバシー・集計コマンドをまとめています。[このブラウザの記録](stats/) と [計測の設定](privacy/) も利用できます。example 追加時は `node scripts/apply-site-kit.mjs`、検証時は `node scripts/check-site-kit.mjs` を実行してください。
+
 ## リリース（公開）の流れ
 
 `develop` で開発し、`main` に反映すると GitHub Pages（https://orphe-oss.github.io/ORPHE-CORE-INSOLE.js-EXAMPLE/）に公開されます。
