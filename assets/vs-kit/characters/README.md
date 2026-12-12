@@ -36,11 +36,11 @@ player.update(dt);
 player.dispose();
 ```
 
-`THREE` は呼び出し側の1つのインスタンスを共有します。モジュール自身は three.js を読み込みません。r150以降の基本APIを使い、r160で検証しています。r150では選手・ホログラム・ドローンも描画確認しています。
-Pass the caller's THREE namespace. Modules do not import three.js. They use the basic r150+ API surface; all characters were rendered with r160; athlete, hologram and drone were also checked with r150. Not every intervening release was tested.
+`THREE` は呼び出し側の1つのインスタンスを共有します。モジュール自身は three.js を読み込みません。r150以降の基本APIを使い、r160で検証しています。今回の更新では選手をr150でも描画確認しました。
+Pass the caller's THREE namespace. Modules do not import three.js. They use the basic r150+ API surface; the updated athlete, official and hologram were rendered with r160; the athlete was also rendered with r150. Not every intervening release was tested.
 
-原点は両足の間、Yが上、+Zが正面、単位はメートルです。標準の選手は髪を除き約1.7 mです。`L` は本人の左（+X）です。照明は会場側で用意します。HemisphereLight と DirectionalLight だけでも描画できます。
-Origin is between the feet, metres, Y up, facing +Z. L is the character's left (+X). The base athlete is about 1.7 m tall without hair. Supply venue lighting; no post-processing is needed.
+原点は両足の間、Yが上、+Zが正面、単位はメートルです。選手の身長は体型と指定値で変わります。標準の短距離型は男性表現で1.80 m、女性表現で1.70 mです。`L` は本人の左（+X）です。照明は会場側で用意します。HemisphereLight と DirectionalLight だけでも描画できます。
+Origin is between the feet, metres, Y up, facing +Z. L is the character's left (+X). The default sprinter is 1.80 m (male presentation) or 1.70 m (female presentation), excluding hair. Supply venue lighting; no post-processing is needed.
 
 ## 選ぶ・着せ替える / Choose and dress
 
@@ -53,27 +53,31 @@ Origin is between the feet, metres, Y up, facing +Z. L is the character's left (
 | `robot` / `character-robot` | ミットを持つ練習用ドローンです。 | Original floating training drone with pads. |
 | `mascot` / `character-mascot` | 靴と動きの輪を組み合わせた応援役です。 | Original open-loop toy with a light-up face and oversized trainers. |
 
-`descriptors`（default exportも同じ）、`skeleton`、`jointNames`、`measurements`、`presets`、`skinTones`、`hairStyles`、`uniforms` を `index.js` から読み込めます。プリセットは架空の外見12種類で、各項目に日英の `name` と作成用の `options` があります。
-The index exports all descriptors, the shared skeleton description, derived limb measurements and 12 fictional appearance presets. Each preset has bilingual `name` and create-ready `options` fields.
+`descriptors`（default exportも同じ）、`skeleton`、`jointNames`、`measurements`、`presets`、`skinTones`、`hairStyles`、`uniforms` を `index.js` から読み込めます。プリセットは架空の外見16種類で、各項目に日英の `name` と作成用の `options` があります。
+The index exports all descriptors, the shared skeleton description, derived limb measurements and 16 fictional appearance presets. Each preset has bilingual `name` and create-ready `options` fields.
 
 主な選手オプション / Main athlete options:
 
-- `build`: `slim`, `standard`, `power`; `height`: 0.8–1.2（倍率 / scale）。
+- `build`: `sprinter`, `distance`, `jumper`, `thrower`, `swimmer`, `gymnast`, `fighter`, `court`。旧値 `slim` → `distance`、`standard` → `sprinter`、`power` → `thrower` も使えます。 / Legacy build values remain aliases.
+- `presentation`: `female` / `male`。肩・腰・胸の比率と標準身長が変わります。 / Changes shoulder, hip and torso proportions and default height.
+- `height`: メートル。`0` または省略で体型の標準値、明示値は1.45–2.20 mです。旧0.8–1.2の値は標準身長に対する倍率として受け付けます。 / Metres; zero/omitted selects the build default. Legacy 0.8–1.2 values remain scale aliases.
+- `muscle`: 0–1。四肢の厚みと胸の面の輪郭が変わります。 / Controls limb fullness and chest definition.
 - `skinTone`: `skinTones` の8色 / eight evenly ordered tones; `hairColor`: CSS hex color.
-- `hair`: `short`, `swept`, `bob`, `long`, `tied`, `braids`, `curly`, `shaved`, `cap`.
+- `hair`: `short`, `swept`, `bob`, `long`, `tied`, `braids`, `curly`, `shaved`, `cap`, `fade`, `afro`, `ponytail`, `buzz`.
 - `face`: `none`, `simple`, `detailed`; `expression`: `neutral`, `focus`, `smile`, `effort`.
-- `uniform`: `track`, `team`, `boxing`, `training`, `futuristic`.
+- `uniform`: `sprint`, `singlet`, `crop`, `distance`, `throwing`, `swim`, `gymnast`, `boxing`, `court`, `training`, `futuristic`。旧 `track` は `singlet`、旧 `team` は `court` と同じです。 / Old uniform values are retained.
 - `primary`, `secondary`, `accent`, `shoes`, `coreLed`: `#rrggbb`.
 - `number`: 最大3文字 / max 3 characters; `nameText`: 最大12文字 / max 12 characters.
-- `headband`, `wristbands`, `gloves`, `cap`, `racket`, `coreShoes`, `coreHands`: boolean.
+- `headband`, `wristbands`, `gloves`, `cap`, `racket`, `coreShoes`, `coreHands`, `swimCap`, `goggles`, `tape`: boolean.
+- `sleeve`: `none`, `left`, `right`。片腕のスリーブです。 / A fitted sleeve on one arm.
 - `rim`: 輪郭の薄い光です。既定は `true` です。/ Soft view-dependent rim; enabled by default, without another draw.
 - `seed`: 同じ値とオプションで同じモデルになります。巻き髪の束の大きさに使います。/ Same options and seed reproduce the model; the seed varies curly hair clusters.
 
 衣装の変更は `dispose()` して作り直します。表情だけは `setState('expression', 'smile')` で変更できます。文字の描画には512×512のCanvasTextureを使います。CanvasのないNode環境でも形状テストができますが、印字と顔のテクスチャにはブラウザが必要です。
 Recreate to change clothing. Expressions update live through `setState`. The shared print/face atlas is 512×512. Contact shadows use a generated 64×64 texture. Geometry tests work without a DOM; printed labels and facial textures require a canvas-capable environment.
 
-靴の ORPHE CORE は、このキットの依頼仕様にある45×29×14 mmの小物として表現しています。実機の計測・装着再現を保証するモデルではありません。
-The shoe pod uses the brief's 45×29×14 mm visual dimensions. It is a game accessory, not a validated mechanical or mounting model.
+靴の ORPHE CORE は、既存の `athlete.js` にある45×29×14 mmの表現寸法を維持しています。実機の計測・装着再現を保証するモデルではありません。
+The shoe pod retains the previous athlete.js visual envelope of 45×29×14 mm. It is a game accessory, not a validated mechanical or mounting model.
 
 ## 動かす / Animate
 
@@ -195,72 +199,85 @@ crowd.dispose();
 `createCrowdBatch` は12個の InstancedMesh を作り、頭・胴体・四肢・靴を別々に動かします。人数が増えても描画回数は12回です。`writePose` は指定した1人の行列だけを書き換えます。服の色は `colors: { shirt, skin, trousers, shoes }` で個別指定できます。`varyColors: true`（既定）では、seedに応じて6色のシャツを混ぜます。1色にそろえる場合は `varyColors: false` を指定します。大きな会場では区画ごとに分け、ゲーム側で表示・非表示を切り替えてください。カリングは誤判定を避けるため既定で無効です。
 The batch uses 12 InstancedMesh parts and 12 draws regardless of headcount. `writePose` updates only one instance's matrices. Use `colors` for per-person colors. Seeded shirt variation is enabled by default; use `varyColors: false` for a single shirt color. Frustum culling is disabled to avoid stale animated bounds; partition large crowds into sections and toggle section visibility. Spectator poses are deliberately simple and do not cross-fade.
 
-## 造形と描画 / Model and rendering
+## 体格・造形 / Physiques and surface
 
-選手は約6頭身です。体格ごとに肩幅・胸・腰・四肢の太さが変わります。球形の関節部品を使わず、先細りの四肢を重ねています。ウェアは、タンクトップ、半袖、ボクシング、長袖、未来のスーツで形が変わります。肌、布、靴・グローブ、発光部を別の材質でまとめて描画します。
-The athlete uses approximately six-head proportions, broad shoulders, a shaped torso and overlapping tapered limbs. Builds change width and depth. Five uniforms have distinct geometry; skin, cloth, footwear/gloves and luminous trim use separate batched materials.
+頭身は通常7.87、体操型は7.50です。脚の長い跳躍型、肩の広い水泳型、厚い体幹の投てき型など、骨格の長さと断面を競技ごとに変えています。顔・肌・髪の選択は体型から独立しています。以下は依頼仕様に合わせた制作上の寸法です。実在選手の測定値ではありません。
+Most builds are 7.87 heads tall; the compact gymnast is 7.50. Event physiques change bone lengths and cross-sections, independently of skin, hair and face. These are authored dimensions based on the brief, not measured real athletes.
 
-関節の名前・親子関係・回転軸は維持しています。首を短くし、肩の初期位置を広げました。変更値は `skeleton.js` にあり、四肢の長さはそこから得る `measurements` を使います。モデルを回転させる場合も、センサー用の座標変換は呼び出し側で行います。
-Joint names, parents and local rotation axes are unchanged. The head anchor is lowered and shoulders are widened in `skeleton.js`; `measurements` derives limb lengths from the same skeleton. Sensor calibration still belongs to the application.
+胴体・頭・腕・脚は1つにつながった `athlete-surface` です。断面をつなぎ、肩・肘・股関節・膝に2本の骨の重みを付けています。服の多くは同じ表面の色分けなので、厚い衣装で体型が隠れません。ゆとりのある短パン、髪、靴、小物は別の表面です。色の境界は頂点を分けていますが、位置・骨の重み・法線は一致します。
+The torso, head, arms and legs form one connected skinned surface. Two-bone blends cross shoulders, elbows, hips and knees. Most fitted clothing is a region of that surface; loose shorts, hair, shoes and accessories are separate shells. Colour seams duplicate vertices with identical positions, normals and weights.
 
-`rig: 'full'` は選手・スタッフ・ホログラム・ドローン・応援役です。観客は `rig: 'none'` で、17関節を公開しません。観客は208三角形、バッチ全体で12描画です。個別の接地影は付けず、大人数の客席向けに描画回数を抑えています。
-The five jointed characters declare `rig: 'full'`. The spectator declares `rig: 'none'` and intentionally exposes no full joint rig. It uses 208 triangles per person and 12 draws per batch; individual contact-shadow draws are omitted for this distant crowd asset.
+`skeleton.js` が各インスタンスの長さと初期位置を決めます。`result.measurements` はそのモデルのメートル寸法、`result.options.height` は解決後の身長です。ルートの倍率は1です。関節名・親子関係・回転軸は変えていません。ドローンと応援役には従来寸法の骨格を明示して、造形を維持しています。
+`skeleton.js` owns instance dimensions and rest positions. `result.measurements` exposes metres, `result.options.height` is resolved height, and root scale is one. Joint names, hierarchy and rotation axes are unchanged. Robot and mascot explicitly use their legacy rig dimensions.
 
-ホログラムの `style: 'wireframe'` は、面を残した明るい走査線と縦線の表示です。`solid` では縦線を消します。`opacity`、既存の動作名、関節制御はそのまま使えます。透明素材の重なり方はカメラと描画順に依存します。
-The existing `wireframe` value now means a luminous scan grid over a filled silhouette; `solid` removes vertical grid lines. Opacity, animation names and joint control are preserved. Transparent overlap remains dependent on view and render order.
+| 体型 / Build | 標準身長 男 / 女 (m) | 頭身 | 肩幅÷腰幅 男 / 女 | 股関節高÷身長 | 指先間÷身長 男 / 女 |
+|---|---|---:|---|---:|---|
+| sprinter / 短距離 | 1.80 / 1.70 | 7.87 | 1.654 / 1.589 | .530 | 1.120 / 1.102 |
+| distance / 長距離 | 1.76 / 1.63 | 7.87 | 1.679 / 1.594 | .535 | 1.087 / 1.072 |
+| jumper / 跳躍 | 1.94 / 1.83 | 7.87 | 1.685 / 1.620 | .540 | 1.120 / 1.104 |
+| thrower / 投てき | 1.96 / 1.83 | 7.87 | 1.549 / 1.483 | .520 | 1.147 / 1.126 |
+| swimmer / 水泳 | 1.91 / 1.78 | 7.87 | 1.841 / 1.747 | .515 | 1.174 / 1.151 |
+| gymnast / 体操 | 1.64 / 1.54 | 7.50 | 1.665 / 1.620 | .505 | 1.089 / 1.069 |
+| fighter / 格闘 | 1.80 / 1.68 | 7.87 | 1.698 / 1.632 | .530 | 1.127 / 1.109 |
+| court / 球技 | 2.03 / 1.91 | 7.87 | 1.673 / 1.614 | .540 | 1.143 / 1.126 |
 
-肌の弱い補助光、輪郭の光、ホログラムの走査線は標準材質への小さなシェーダー追加です。外部素材・追加ライブラリ・後処理は不要です。GLBには形・色・姿勢を出せますが、この追加表現は含まれません。同じ表示を再利用する場合はESモジュールを使います。
-Albedo-coloured skin fill, the soft rim and hologram scan lines are small standard-material shader additions. No external art, new library or post-processing is required. GLB retains geometry, material colors and pose, but not these shader additions; use the module to preserve the full appearance.
+表はr160の実形状と初期姿勢の関節から計測しています。身長は靴底から頭頂まで（髪を除く）、頭は顎から頭頂、肩幅は左右の肩関節間、腰幅は表面の最小腰部断面です。指先間は肩幅＋左右の上腕・前腕・手の長さです。テストは制作範囲を外れると失敗し、16組を毎回出力します。
+The test measures built vertices and bind-rest anchors: sole to crown excluding hair, chin to crown, acromion-anchor separation, waist section width, and the sum of shoulder separation plus arm/forearm/hand lengths. It prints all sixteen combinations and fails outside authored build ranges.
+
+## ウェア・16人の選手 / Competition kits and roster
+
+短距離スーツ、シングレットと短パン、クロップトップと短いタイツ、長距離用、投てき用、水着・ジャマー、レオタード・ユニタード、ボクシング用、球技用、トレーニング用、未来のスーツを用意しています。水着は素足、ボクシング用はグローブとブーツです。スイムキャップ、頭に上げたゴーグル、テープ、片腕スリーブも選べます。背番号と名前はCanvasで描きます。
+The kit includes fitted sprint suits, singlets and split-style shorts, crop tops with short tights, distance/throwing kits, swimsuits/jammers, leotards/unitards, boxing, court, training and futuristic outfits. Swim kits are barefoot; boxing kits include gloves and boots. Caps, raised goggles, tape and a single arm sleeve are optional. Bibs and names use a canvas atlas.
+
+16プリセットは8体型×2表現で、身長は1.52–2.05 mです。旧12キーを残し、4キーを追加しました。全員架空の配色と外見で、実在選手・国・チームの模倣はありません。審判は筋肉の輪郭を控えめにした成人体型、ホログラムは選手の体型・衣装・小物の全オプションを受け取ります。
+The sixteen presets cover all eight physiques in both presentations, at 1.52–2.05 m. All twelve old preset keys remain, plus four new keys. Officials use a less defined fit-adult body. Holograms accept all athlete physique, outfit and accessory options.
+
+## 描画・書き出し / Rendering and export
+
+通常の描画は選手1人4〜5回です。衣装と小物をまとめ、テクスチャは顔・印字512×512と接地影64×64だけです。材質は標準材質または基本材質で、後処理は不要です。`dispose()` は形状・材質・テクスチャ・骨格を解放します。
+Athletes use four or five normal-pass draws. Textures are a 512×512 face/bib atlas and a 64×64 contact shadow. Standard/basic materials need no post-processing. `dispose()` releases all geometry, materials, textures and the skeleton.
+
+GLBでは連続したスキンと骨を保持できます。輪郭の補助光とホログラムの走査線はシェーダー追加のためGLBには入りません。`play()` の手続き的な動作はESモジュールの機能で、アニメーションクリップとしてGLBに焼き付ける処理はこのモジュールに含めていません。
+GLB preserves skin and bones. The optional rim and hologram scan shaders are not serialized. Procedural `play()` motions belong to the ES module; this module does not bake them into exported animation clips.
 
 ## 検証 / Verification
 
 ```sh
-node --test assets/vs-kit/characters/tests/motion.test.mjs
-# Point at an existing local copy of the same r160 module used by the games:
-THREE_MODULE=/absolute/path/to/three.module.mjs node --test assets/vs-kit/characters/tests/*.test.mjs
+THREE_MODULE="$PWD/.preview/characters-three.mjs" node --test assets/vs-kit/characters/tests/geometry.test.mjs
+THREE_MODULE="$PWD/.preview/characters-three.mjs" node --test assets/vs-kit/characters/tests/motion.test.mjs
 node scripts/check-syntax.mjs
 node scripts/check-links.mjs
 ```
 
-テストは骨格、全動作の有限値、周期の連続性、接地、IK、135通りの衣装×体格×髪型、シードの再現性、描画予算、破棄を確認します。`THREE_MODULE` がない場合、形状テストは理由を表示してスキップします。テストにWebGLやnpmパッケージの追加は不要です。
-Tests cover the rig, finite motion samples, loop boundaries, planted feet, IK, all 135 uniform/build/hair combinations with accessories both capped and uncapped (270 variants), deterministic seeds, budgets, disposal, seeded crowd colors and 0–140 degree elbow/knee bends. Geometry tests explicitly skip if THREE_MODULE is absent. No WebGL or new npm packages are needed.
+形状テストは8体型×2表現×13衣装値×13髪型×帽子有無の5,408組を全装備で生成し、6,000三角形・12描画以下を確認します。実比率、表面の連結・閉鎖、0〜140°の継ぎ目一致、シード再現、全動作の有限値、IK、解放も確認します。`THREE_MODULE` がない場合は理由を表示してスキップします。npmパッケージやビルド工程は追加していません。
+Tests build 5,408 equipped combinations, assert the 6,000-triangle / 12-draw budget, measure proportions, check one closed connected surface, verify coincident seams through 0–140° bends, deterministic seeds, finite animation values, IK and disposal. Without `THREE_MODULE`, integration checks explicitly skip. No package or build step was added.
 
-`stats.triangles` は形状属性から数えます。`drawCalls` は通常描画のメッシュ/マテリアル単位で、影の追加パスは含みません。見た目と動作の検証記録は `VALIDATION.md` にあります。
-Stats count actual geometry and main-pass mesh/material draws, excluding shadow passes. See `VALIDATION.md` for render evidence and limitations.
+確認画像は `.shots/athlete2-*.png`、レンダーブリッジの結果は `.preview/athlete2-*-run.json` にあります。いずれもローカルの検証資料でGit対象外です。
+Local review images and bridge logs are ignored QA artifacts:
 
-## 根拠 / Sources
+- `athlete2-lineup.png`: 16人を同じ縮尺で並べた画像です。 / All sixteen at true relative heights.
+- `athlete2-builds-male.png`, `athlete2-builds-female.png`: 同じウェアの8体型です。 / Equal-kit build comparisons.
+- `athlete2-silhouettes.png`: 正面と側面の黒い輪郭です。 / Black front/side silhouettes.
+- `athlete2-turnaround-{sprinter,distance,thrower,gymnast}.png`: 正面・斜め・側面・背面です。 / Four-view turnarounds.
+- `athlete2-before-after.png`: コミット済み旧モデルとの比較です。 / Committed model versus the new sprinter.
+- `athlete2-in-stadium.png`: 会場の照明と選手目線での3体型です。 / Three builds under venue lighting, from player height.
+- `athlete2-bends.png`, `athlete2-run.png`: 関節と競技姿勢の確認です。 / Bend and action review.
 
-- Existing family and r160 import map: `GAME-SUPER-HURDLE/{runner,world,fx}.js`, `GAME-SUPER-JUMP/{field,poses}.js`, `GAME-SUPER-START/stage.js`, `GAME-SUPER-RELAY/`, `GAME-SUPER-PINGPONG/{world,characters}.js`, `GAME-SUPER-ADVENTURE/{world,body}.js`. These were references; no game files were copied or modified.
-- SDK version reference: repository root README, CDN `v0.5.0`.
-- `device.on('quat', callback)`: `quaternion-validation/app.js` and read-only SDK `src/device/sample-emitter.ts` / `src/device/profile.ts`.
-- Coordinates, pod visual dimensions, required animation names and budgets: this asset-kit brief.
+## 根拠・確認範囲 / Sources and limits
 
-## モデルのアートパス確認 / Model art-pass evidence
+体型・頭身の目標は今回の依頼仕様、関節軸は既存の `skeleton.js`、配色・照明の方向性は既存ゲーム `GAME-SUPER-HURDLE/runner.js`、`GAME-SUPER-PINGPONG/characters.js`、`GAME-SUPER-START/stage.js` とその画面を参照しました。ゲームのコードは複製していません。three.js公式ドキュメントのスキニング・GLB APIを参照し、更新後の選手はr160/r150で描画確認しました。
+Proportion targets come from this brief; joint axes from the existing rig; visual references from the listed family games and rendered scenes. No game code was copied. Official three.js skinning/export documentation informed the implementation; runtime checks use r160 and r150.
 
-- `.shots/model-contact-*.png`: 6種類の同じ視点での変更前／変更後です。 / Before/after comparisons of all six characters.
-- `.shots/model-combinations-{track,team,boxing,training,futuristic}.png`: 衣装5×体格3×髪9、seedを表示しています。 / All 135 combinations, with seeds.
-- `.shots/model-roster.png`: 配色・肌・髪・体格を変えた12人です。 / Twelve fictional roster looks.
-- `.shots/model-bends.png`, `model-athlete-actions.png`, `model-expressions.png`: 関節を曲げた状態・競技の姿勢・表情です。 / Bend, action and expression checks.
-- `.shots/model-athlete-{stadium,gym}-{player,20m}.png`: 会場だけの照明で、4 mの選手目線と20 mから確認しました。 / Venue-only lighting at player eye height, 4 m and 20 m.
-- `.preview/model-art.html`, `model-audit.js`, `model-*-result.json`: 描画・全装備の予算・生成時間・解放の検証用です。 / Local visual and resource audits.
+実機センサー、FW、Safari/Firefox/Bluefy、実GPUの60 fpsは未確認です。体型によって服や手が深く交差する極端な姿勢には、ゲーム側のポーズ調整が必要です。皮膚の継ぎ目が閉じていることは、軟部組織の物理シミュレーションを意味しません。義足のブレードは今回実装していません。
+Physical sensors/FW, other browser engines and real-GPU 60 fps are unverified. Extreme poses may need game-side collision/pose adjustments. A closed skin surface is not soft-tissue physics. The optional running-blade variant is not implemented.
 
-これらはローカルの検証資料です。実機接続、物理寸法の校正、各端末での60 fpsは未確認です。 / These are local QA artifacts, not hardware validation, mechanical calibration or a 60 fps guarantee on target devices.
+TODO(owner): 実機連携を確認する場合は、使うFW、装着方法、確認者・確認日を決めてください。対応FW・確認済みFW欄には追記していません。 / Choose firmware, mounting, verifier and date for hardware integration; firmware tables remain unchanged.
 
-TODO(owner): 実機連携を確認する場合は、使うFW、装着方法、確認者・確認日を決めてください。互換性のFW欄・確認済みFW欄には追記していません。 / Choose firmware, mounting, verifier and date before hardware integration checks; firmware tables remain unchanged.
+今回の実行結果 / Results from this pass:
 
-モデル検証時の実測値（r160、通常描画。会場と影の追加パスは含みません） / Measured r160 model budgets, excluding venue and shadow-map passes:
+- 形状16テスト、同時点のモーション28テストが通過しました。全5,408組の最大は5,310三角形でした。 / 16 geometry and 28 motion tests passed; the full sweep peaked at 5,310 triangles.
+- r160の16プリセットは最大4,098三角形・5描画、生成時間は最大6.3 ms、テクスチャは最大512×512でした。これはテスト環境の観測値です。 / The 16-preset browser audit observed at most 4,098 triangles, five draws, 6.3 ms construction, and 512×512 textures; no hardware performance guarantee is implied.
+- 4体型の走行姿勢をGLBへ出し、読み戻した17骨のスキンの全頂点を比較しました。最大差は5.91×10⁻⁸ mでした。 / Four posed GLB round trips retained all 17 bones, with maximum vertex error 5.91e-8 m.
+- 構文検査364スクリプトとリンク検査が通過しました。 / Repository syntax (364 scripts) and link checks passed at validation time.
 
-| Asset | Triangles | Draw calls |
-|---|---:|---:|
-| Athlete | 3,754 | 5 |
-| Official | 4,008 | 4 |
-| Hologram rival | 3,812 | 4 |
-| Robot | 3,298 | 4 |
-| Mascot | 2,574 | 4 |
-| Crowd person | 208 | 12 per batch |
-
-全装備・帽子あり／なし270通りの最大は5,458三角形です。r160ブラウザ監査では、生成は最大7 ms、テクスチャは最大512×512、破棄漏れは0件でした。これは検証用ブラウザでの観測値で、端末ごとの速度保証ではありません。
-The 270 equipped/capped/uncapped variants peaked at 5,458 triangles. The r160 browser audit observed creation up to 7 ms, textures up to 512×512 and no resource-disposal failures. These are observations from the test browser, not device performance guarantees.
-
-r150の呼び出し側は `THREE.ColorManagement.enabled = true`、`renderer.outputEncoding = THREE.sRGBEncoding`、`renderer.useLegacyLights = false` を設定すると、r160での確認条件に近づきます。テクスチャのsRGB指定は素材内で両方のAPIに対応しています。
-For the r150 preview, enable color management, sRGB output encoding and non-legacy lighting as above. The texture helper supports both encoding and colorSpace APIs. These renderer choices belong to the caller.
+ビューアーの `core/export.js` を使うGLB書き出しも読み戻し確認済みです。17骨を保持し、頂点の最大差は5.11×10⁻⁸ mでした。 / The viewer export path also retained 17 bones, with maximum round-trip vertex error 5.11e-8 m.

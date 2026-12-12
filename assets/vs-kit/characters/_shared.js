@@ -160,16 +160,16 @@ export function makeAtlas(THREE, options) {
     // This tile is projected only on the front of the head, leaving the hair independent.
     const shade = ctx.createLinearGradient(0, 50, 0, 256); shade.addColorStop(0, 'rgba(140,71,40,0)'); shade.addColorStop(1, 'rgba(92,39,26,.14)');
     ctx.fillStyle = shade; ctx.fillRect(0, 0, 256, 256);
-    ctx.strokeStyle = '#30242b'; ctx.lineCap = 'round'; ctx.lineWidth = 7;
+    ctx.strokeStyle = '#30242b'; ctx.lineCap = 'round'; ctx.lineWidth = 4;
     if (options.face !== 'none') {
       for (const x of [77, 179]) {
-        ctx.fillStyle = '#f3eee0'; ctx.beginPath(); ctx.ellipse(x, 123, 23, name === 'focus' ? 12 : 17, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#554037'; ctx.beginPath(); ctx.ellipse(x + 1, 123, 12, 15, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#24252d'; ctx.beginPath(); ctx.ellipse(x + 1, 123, 7, 11, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#f3f8ed'; ctx.beginPath(); ctx.arc(x - 4, 117, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f3eee0'; ctx.beginPath(); ctx.ellipse(x, 123, 17, name === 'focus' ? 6 : 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#554037'; ctx.beginPath(); ctx.ellipse(x + 1, 123, 7, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#24252d'; ctx.beginPath(); ctx.ellipse(x + 1, 123, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f3f8ed'; ctx.beginPath(); ctx.arc(x - 4, 120, 2, 0, Math.PI * 2); ctx.fill();
         if (options.face === 'detailed') {
           const inward = name === 'focus' || name === 'effort' ? (x < 128 ? 7 : -7) : 0;
-          ctx.beginPath(); ctx.moveTo(x - 21, 94 - inward); ctx.quadraticCurveTo(x, 89, x + 21, 94 + inward); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x - 17, 103 - inward); ctx.quadraticCurveTo(x, 98, x + 17, 103 + inward); ctx.stroke();
           ctx.fillStyle = 'rgba(200,88,73,.14)'; ctx.beginPath(); ctx.ellipse(x, 148, 23, 8, 0, 0, Math.PI * 2); ctx.fill();
         }
       }
@@ -182,4 +182,39 @@ export function makeAtlas(THREE, options) {
   }
   print(options.number || '', options.nameText || ''); expression(options.expression || 'neutral');
   return { texture, expression, print };
+}
+
+// A connected indexed surface. Adjacent branches share boundary vertices and weights,
+// so elbow/knee/shoulder flexion cannot open a crack between separate primitives.
+export class SkinSurface {
+  constructor(T,rig){this.T=T;this.rig=rig;this.p=[];this.c=[];this.uv=[];this.si=[];this.sw=[];this.faces=[];this.faceColors=[];this.parts={};this.color=new T.Color();}
+  vertex(p,color,weights,uv=[.99,.99],part='body'){
+    const id=this.p.length/3;this.p.push(...p);this.color.set(color);this.c.push(this.color.r,this.color.g,this.color.b);this.uv.push(...uv);
+    const entries=Object.entries(weights).filter(([,w])=>w>0),sum=entries.reduce((s,[,w])=>s+w,0);
+    for(let i=0;i<4;i++){this.si.push(entries[i]?this.rig.bones.indexOf(this.rig.anchors[entries[i][0]]):0);this.sw.push(entries[i]?entries[i][1]/sum:0);}
+    (this.parts[part]??=[]).push(id);return id;
+  }
+  point(i){return this.p.slice(i*3,i*3+3);}
+  centre(ids){const c=[0,0,0];for(const i of ids)for(let k=0;k<3;k++)c[k]+=this.p[i*3+k]/ids.length;return c;}
+  face(a,b,c,out,color=null){
+    const p=this.point(a),q=this.point(b),r=this.point(c),u=q.map((x,i)=>x-p[i]),v=r.map((x,i)=>x-p[i]);
+    const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    if(n.reduce((s,x,i)=>s+x*out[i],0)<0)this.faces.push(a,c,b);else this.faces.push(a,b,c);this.faceColors.push(color);
+  }
+  bridge(a,b,colorAt=null){
+    const ca=this.centre(a),cb=this.centre(b),center=ca.map((x,i)=>(x+cb[i])/2);
+    for(let j=0;j<a.length;j++){const k=(j+1)%a.length,ids=[a[j],a[k],b[k],b[j]],mid=this.centre(ids),out=mid.map((x,i)=>x-center[i]);const color=colorAt?.(mid);this.face(ids[0],ids[1],ids[2],out,color);this.face(ids[0],ids[2],ids[3],out,color);}
+  }
+  cap(ring,color,weights,sign,part){const p=this.centre(ring),id=this.vertex(p,color,weights,[.99,.99],part);for(let j=0;j<ring.length;j++)this.face(id,ring[j],ring[(j+1)%ring.length],[0,sign,0]);}
+  geometry(){
+    const T=this.T,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('color',new T.Float32BufferAttribute(this.c,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2));g.setAttribute('skinIndex',new T.Uint16BufferAttribute(this.si,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(this.sw,4));g.setIndex(this.faces);g.computeVertexNormals();
+    // Split only colour seams; coincident vertices retain identical normals and bone weights.
+    const out=g.toNonIndexed(),colors=out.attributes.color,uv=out.attributes.uv,parts={};
+    const names=new Map();for(const [name,ids] of Object.entries(this.parts))for(const id of ids)names.set(id,name);
+    for(let i=0;i<this.faces.length;i++){
+      const part=names.get(this.faces[i]);(parts[part]??=[]).push(i);
+      const color=this.faceColors[Math.floor(i/3)];if(color){this.color.set(color);colors.setXYZ(i,this.color.r,this.color.g,this.color.b);uv.setXY(i,.99,.99);}
+    }
+    out.userData.parts=parts;out.computeBoundingSphere();g.dispose();return out;
+  }
 }

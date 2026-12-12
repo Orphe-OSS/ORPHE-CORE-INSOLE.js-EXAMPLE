@@ -7,10 +7,10 @@ export const descriptor = {
   tags: ['official', 'rigged', 'track', 'boxing'],
   options: [option('role', '役割', 'Role', 'select', 'referee', { choices: ['referee', 'starter', 'coach'] }),
     option('flag', '旗', 'Flag', 'boolean', true), option('count', 'カウント', 'Count', 'range', 1, { min: 1, max: 10, step: 1 }),
-    ...athleteOptions.filter(d => !['uniform', 'racket', 'gloves', 'coreHands', 'coreShoes', 'number', 'nameText'].includes(d.key)).map(d => ({ ...d, default: d.key === 'primary' ? '#dbe9e8' : d.key === 'hair' ? 'swept' : d.default }))],
+    ...athleteOptions.filter(d => !['uniform', 'racket', 'gloves', 'coreHands', 'coreShoes', 'number', 'nameText'].includes(d.key)).map(d => ({ ...d, default: d.key === 'primary' ? '#dbe9e8' : d.key === 'hair' ? 'swept' : d.key === 'build' ? 'fighter' : d.key === 'muscle' ? .15 : d.key === 'height' ? 1.76 : d.default }))],
   create(THREE, input = {}) {
     const options = optionsFor(descriptor, input);
-    const athlete = createAthlete(THREE, { ...options, uniform: 'team', number: '', nameText: '', coreShoes: false }, {
+    const athlete = createAthlete(THREE, { ...options, uniform: 'training', number: '', nameText: '', coreShoes: false }, {
       name: descriptor.id, animations: [...animations, ...officialAnimations],
       build(body, glow, rig, o) {
         if (options.role === 'referee') for (const x of [-.12, -.06, 0, .06, .12]) body.box('chest', o.secondary, [x, -.015, .139], [.026, .23, .009]);
@@ -43,7 +43,7 @@ export const descriptor = {
         atlas.print?.(Math.max(1, Math.min(10, Math.round(value)))); return true;
       },
     });
-    athlete.setState('count', options.count); athlete.bounds = { radius: 1.35 * options.height, height: (options.flag ? 2.7 : 2.15) * options.height }; return athlete;
+    athlete.setState('count', options.count); athlete.bounds = { radius: athlete.measurements.height * .82, height: athlete.measurements.height + (options.flag ? .62 : .20) }; return athlete;
   },
 };
 export default descriptor;

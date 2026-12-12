@@ -1,19 +1,20 @@
 import { jointNames, jointIndex, ROOT, newPose } from './skeleton.js';
-import { sampleMotion, smooth, clamp, durations, locomotion, locomotionTargets, gaitMetrics, gaitFootPitch, supportTargets, measureRig, clipEvents } from './motion.js';
+import { sampleMotion, smooth, clamp, durations, locomotion, locomotionTargets, gaitMetrics, gaitFootPitch, supportTargets, supportFootPitch, measureRig, motionBuild, motionBuilds, buildAliases, clipEvents } from './motion.js';
 
-const sides=['L','R'];
+const sides=['L','R'],straightAction=/^(jab|straight)/;
 const limbJoints=[['hipL','kneeL','footL'],['hipR','kneeR','footR'],['shoulderL','elbowL','handL'],['shoulderR','elbowR','handR']];
 const emptyConfig=Object.freeze({});
 const noEvents=Object.freeze([]), eulerOrders=Object.freeze(['XYZ','YZX','ZXY','XZY','YXZ','ZYX']);
-export function controller(THREE, object, rig, animationNames, onState = () => {}) {
+export function controller(THREE, object, rig, animationNames, onState = () => {}, profile = emptyConfig) {
   const pose=newPose(),from=newPose(),target=newPose(),feet=new Float64Array(6),metrics=new Float64Array(7);
   const rest=measureRig(rig.anchors),hipRest=rig.anchors.hips.position.clone();
-  const state={cadence:null,speed:null,jumpHeight:.45,autoMove:false,gaitBlend:false,leadLeg:'L',scale:1,rig:rest};
+  const state={cadence:null,speed:null,jumpHeight:null,autoMove:false,gaitBlend:false,leadLeg:'L',drive:0,scale:1,rig:rest,build:motionBuild(profile.build||rig.profile?.build||rig.measurements?.build||rig.build||object.userData.build)};
   // All hot-path storage is reserved here, including event records and IK scratch vectors.
   const overrides=jointNames.map(()=>new THREE.Quaternion()),active=new Uint8Array(jointNames.length),weights=new Float64Array(jointNames.length),additive=new Uint8Array(jointNames.length);
   const targets=Array.from({length:4},()=>new THREE.Vector3()),hasTarget=new Uint8Array(4);
   const layer=jointNames.map(()=>new THREE.Quaternion()),layerActive=new Uint8Array(jointNames.length),layerWeights=new Float64Array(jointNames.length);
   const euler=new THREE.Euler(),q=new THREE.Quaternion(),blendQ=new THREE.Quaternion(),parentQ=new THREE.Quaternion(),worldQ=new THREE.Quaternion(),identity=new THREE.Quaternion();
+  const blockQ=Array.from({length:3},()=>new THREE.Quaternion());
   const fromQ=jointNames.map(()=>new THREE.Quaternion()),baseQ=jointNames.map(()=>new THREE.Quaternion());
   const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),d=new THREE.Vector3(),bend=new THREE.Vector3(),aim=new THREE.Vector3(),restDirection=new THREE.Vector3();
   const move=new THREE.Vector3(),gaze=new THREE.Vector3(),footTarget=new THREE.Vector3(),worldScale=new THREE.Vector3();
@@ -21,7 +22,7 @@ export function controller(THREE, object, rig, animationNames, onState = () => {
   let hasGaze=false,animation='idle',phase=0,speed=1,timeScale=1,loop=true,fade=0,fadeTime=0,stopped=false,disposed=false;
   let staticName=null,staticAmount=0,returnToLoop=true,pendingReturn=false,firstFrame=true,revision=0;
   let previousLoop='idle',previousPhase=0,previousSpeed=1;
-  const status={animation,phase,effectiveSpeed:0,cadence:0,strideLength:0,stepLength:0,stance:0,finished:false,completed:null,timeScale:1};
+  const status={animation,phase,effectiveSpeed:0,cadence:0,strideLength:0,stepLength:0,stance:0,finished:false,completed:null,timeScale:1,build:state.build,legLength:rest.legLength};
 
   function solveLimb(side,isArm,worldTarget) {
     const names=limbJoints[(side==='L'?0:1)+(isArm?2:0)],upper=rig.anchors[names[0]],lower=rig.anchors[names[1]],end=rig.anchors[names[2]];
@@ -46,7 +47,7 @@ export function controller(THREE, object, rig, animationNames, onState = () => {
     for(let i=0;i<jointNames.length;i++){euler.set(pose[i*3],pose[i*3+1],pose[i*3+2]);rig.bones[i].quaternion.setFromEuler(euler);}
     rig.anchors.hips.position.set(hipRest.x+pose[ROOT],hipRest.y+pose[ROOT+1],hipRest.z+pose[ROOT+2]);
     const name=staticName||animation,mix=fade>0&&!staticName?smooth(fadeTime/fade):1;
-    const moving=!!locomotion[name],support=moving?3:supportTargets(feet,name,state);
+    const at=staticName?staticAmount:phase,moving=!!locomotion[name],support=moving?3:supportTargets(feet,name,state,at);
     if(support){
       if(moving)locomotionTargets(feet,name,staticName?staticAmount:phase,state);object.updateWorldMatrix(true,true);
       for(let s=0;s<2;s++){
@@ -56,7 +57,57 @@ export function controller(THREE, object, rig, animationNames, onState = () => {
           footTarget.applyMatrix4(object.matrixWorld);solveLimb(sides[s],false,footTarget);
           rig.anchors[names[2]].parent.getWorldQuaternion(parentQ).invert();object.getWorldQuaternion(worldQ);
           rig.anchors[names[2]].quaternion.multiplyQuaternions(parentQ,worldQ);
-          if(moving){gaitMetrics(metrics,name,state);euler.set(gaitFootPitch(name,(staticName?staticAmount:phase)+s*.5,metrics[2]),0,0);q.setFromEuler(euler);rig.anchors[names[2]].quaternion.multiply(q);}
+          if(moving)gaitMetrics(metrics,name,state);
+          euler.set(moving?gaitFootPitch(name,at+s*.5,metrics[2]):supportFootPitch(name,sides[s],at),0,0);q.setFromEuler(euler);rig.anchors[names[2]].quaternion.multiply(q);
+        }
+      }
+    }
+    if(name==='crouchStart'&&at<.78){
+      for(let s=0;s<2;s++){
+        const names=limbJoints[s+2];
+        if(active[jointIndex[names[0]]]||active[jointIndex[names[1]]]||hasTarget[s])continue;
+        for(let j=0;j<3;j++)blockQ[j].copy(rig.anchors[names[j]].quaternion);
+        object.updateWorldMatrix(true,true);rig.anchors[names[0]].getWorldPosition(footTarget);object.worldToLocal(footTarget);
+        footTarget.y=rest.lowerArm*.07;footTarget.z+=rest.legLength*.035;
+        footTarget.applyMatrix4(object.matrixWorld);solveLimb(sides[s],true,footTarget);
+        rig.anchors[names[2]].parent.getWorldQuaternion(parentQ).invert();object.getWorldQuaternion(worldQ);
+        rig.anchors[names[2]].quaternion.multiplyQuaternions(parentQ,worldQ);
+        euler.set(-Math.PI/2,0,0);q.setFromEuler(euler);rig.anchors[names[2]].quaternion.multiply(q);
+        const release=smooth((at-.64)/.14);
+        for(let j=0;j<3;j++)rig.anchors[names[j]].quaternion.slerp(blockQ[j],release);
+      }
+    }
+    if(straightAction.test(name)){
+      const side=name.endsWith('L')?0:1,names=limbJoints[side+2],sign=side?-1:1;
+      if(!active[jointIndex[names[0]]]&&!active[jointIndex[names[1]]]&&!hasTarget[side]){
+        const hit=smooth((at-.16)/.16)*(1-smooth((at-.35)/.37));
+        if(hit>0){
+          for(let j=0;j<3;j++)blockQ[j].copy(rig.anchors[names[j]].quaternion);
+          object.updateWorldMatrix(true,true);rig.anchors[names[0]].getWorldPosition(footTarget);object.worldToLocal(footTarget);
+          const x=sign*rest.shoulderX*.3,y=rest.hipHeight+rest.shoulderY+rest.neck*.55;
+          const reach=(rest.upperArm+rest.lowerArm)*.985,dx=x-footTarget.x,dy=y-footTarget.y;
+          footTarget.set(x,y,footTarget.z+Math.sqrt(Math.max(.01,reach*reach-dx*dx-dy*dy)));
+          footTarget.applyMatrix4(object.matrixWorld);solveLimb(sides[side],true,footTarget);
+          rig.anchors[names[2]].parent.getWorldQuaternion(parentQ).invert();object.getWorldQuaternion(worldQ);
+          rig.anchors[names[2]].quaternion.multiplyQuaternions(parentQ,worldQ);
+          euler.set(-Math.PI/2,0,0);q.setFromEuler(euler);rig.anchors[names[2]].quaternion.multiply(q);
+          // Aim at the opponent while the shoulder rotates through; sensor arms still win.
+          for(let j=0;j<3;j++)rig.anchors[names[j]].quaternion.slerp(blockQ[j],1-hit);
+        }
+      }
+    }
+    if(name==='swingForehand'||name==='swingBackhand'){
+      const names=limbJoints[3],sign=name==='swingForehand'?-1:1;
+      if(!active[jointIndex.shoulderR]&&!active[jointIndex.elbowR]&&!hasTarget[1]){
+        const hit=smooth((at-.27)/.19)*(1-smooth((at-.55)/.30));
+        if(hit>0){
+          for(let j=0;j<3;j++)blockQ[j].copy(rig.anchors[names[j]].quaternion);
+          footTarget.set(sign*rest.shoulderX*.70,rest.hipHeight+rest.shoulderY-rest.legLength*.13,rest.legLength*.48);
+          footTarget.applyMatrix4(object.matrixWorld);solveLimb('R',true,footTarget);
+          rig.anchors.handR.parent.getWorldQuaternion(parentQ).invert();object.getWorldQuaternion(worldQ);
+          rig.anchors.handR.quaternion.multiplyQuaternions(parentQ,worldQ);
+          euler.set(0,0,sign*1.1);q.setFromEuler(euler);rig.anchors.handR.quaternion.multiply(q);
+          for(let j=0;j<3;j++)rig.anchors[names[j]].quaternion.slerp(blockQ[j],1-hit);
         }
       }
     }
@@ -164,7 +215,9 @@ export function controller(THREE, object, rig, animationNames, onState = () => {
     setState(name,value){
       if(disposed)return false;
       if(name==='cadence'||name==='speed'){state[name]=value==null?null:clamp(Number(value),0,name==='cadence'?300:12);return true;}
-      if(name==='jumpHeight'){state.jumpHeight=clamp(Number(value),.05,1.4);return true;}
+      if(name==='jumpHeight'){state.jumpHeight=value==null?null:clamp(Number(value),.05,1.4);return true;}
+      if(name==='drive'){state.drive=clamp(Number(value),0,1);return true;}
+      if(name==='build'){if(!motionBuilds.includes(value)&&!Object.prototype.hasOwnProperty.call(buildAliases,value))return false;state.build=motionBuild(value);status.build=state.build;return true;}
       if(name==='timeScale'){timeScale=clamp(Number(value),0,4);return true;}
       if(name==='autoMove'||name==='rootMotion'){state.autoMove=!!value;return true;}
       if(name==='gaitBlend'){state.gaitBlend=!!value;return true;}

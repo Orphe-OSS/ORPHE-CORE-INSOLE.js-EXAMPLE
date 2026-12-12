@@ -1,4 +1,4 @@
-import { createSkeleton, measurements } from './skeleton.js';
+import { createLegacySkeleton as createSkeleton, legacyMeasurements as measurements } from './skeleton.js';
 import { controller } from './_controller.js';
 import { label, option, optionsFor, MeshBuilder, meshFrom, measure, disposer, rimMaterial, contactShadow } from './_shared.js';
 export const descriptor = {

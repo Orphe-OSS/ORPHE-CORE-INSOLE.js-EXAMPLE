@@ -7,16 +7,16 @@ export const descriptor = {
   options: [option('color', '光の色', 'Glow color', 'color', '#22e3ff'),
     option('style', '表示', 'Appearance', 'select', 'wireframe', { choices: ['wireframe', 'solid'] }),
     option('opacity', '濃さ', 'Opacity', 'range', .55, { min: .15, max: .9, step: .05 }),
-    ...athleteOptions.filter(d => ['build', 'height', 'hair', 'seed'].includes(d.key))],
+    ...athleteOptions],
   create(THREE, input = {}) {
     const o = optionsFor(descriptor, input);
-    const result = createAthlete(THREE, { ...o, uniform: 'training', number: '', face: 'none', coreShoes: false, rim: false, primary: o.color, secondary: o.color, accent: o.color }, { shadow: false });
+    const result = createAthlete(THREE, { ...o, number: '', face: 'none', rim: false, primary: o.color, secondary: o.color, accent: o.color }, { shadow: false });
     result.object.name = descriptor.id;
     const clock = { value: 0 }, oldTextures = new Set();
     result.object.traverse(mesh => {
       if (!mesh.isMesh) return;
-      const m = mesh.material;
-      if (m.map) oldTextures.add(m.map); m.map = null;
+      const old=mesh.material;if(old.map)oldTextures.add(old.map);
+      const m=new THREE.MeshStandardMaterial();mesh.material=m;old.dispose();
       m.vertexColors = false; m.color.set(o.color); m.emissive.set(o.color); m.emissiveIntensity = 1.2;
       m.transparent = true; m.opacity = o.opacity; m.depthWrite = false; m.roughness = .25;
       // A scan grid keeps the solid silhouette; triangle wireframes erase it at game distance.
@@ -36,7 +36,7 @@ export const descriptor = {
       mesh.castShadow = false;
     });
     for (const t of oldTextures) t.dispose();
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(.34, .007, 4, 40), new THREE.MeshBasicMaterial({ color: o.color, transparent: true, opacity: .65, depthWrite: false, toneMapped: false }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(result.measurements.height*.20, .007, 4, 40), new THREE.MeshBasicMaterial({ color: o.color, transparent: true, opacity: .65, depthWrite: false, toneMapped: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = .008; result.object.add(ring);
     const update = result.update;
     result.update = (dt, t) => { clock.value = Number.isFinite(t) ? t : clock.value + Math.max(0, Number.isFinite(dt) ? dt : 0); update(dt, t); };
