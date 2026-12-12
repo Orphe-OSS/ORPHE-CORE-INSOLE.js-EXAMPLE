@@ -38,8 +38,8 @@
   {
     "example": "GAME-SHOOTING2",
     "file": "GAME-SHOOTING2/main.js",
-    "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分は得点更新2箇所に!isGameOverを追加した条件と理由コメントだけ。衝突で結果確定後、同じフレームの生存点や撃破点を加算しない。既存シナリオで内部305/表示304の不一致を解消し、内部・表示・保存結果すべて304。プレイ中の配点・物理・入力・タイミングは保持。",
-    "hash-of-diff": "3eebe350cbbcad72338dd1cb4f704c2a8e9668abd461a299ca3ee3545353bf47"
+    "reason": "基準0217566からの全文差分は2つの不具合修正。(1) Task Bの明示指示: 得点更新2箇所に!isGameOverを追加した条件と理由コメント。衝突で結果確定後、同じフレームの生存点や撃破点を加算しない。既存シナリオで内部305/表示304の不一致を解消し、内部・表示・保存結果すべて304。プレイ中の配点・物理・入力・タイミングは保持。(2) 実機で報告された発射不能への対策。正規化accの1.5（16Gレンジなら24G超）からconverted_accの1.5Gへ単位を修正し、短い入力をラッチして次の描画フレームで発射。150ms発射間隔・移動・得点規則は保持。合成2.2G手振りfixtureへreplayを変更。",
+    "hash-of-diff": "f1784c0ddd06d8e7c8f74aeb2b9a08ed2c97c6b76ddc1378f72b45b13991d92e"
   },
   {
     "example": "CORE_TIME_SYNC",
@@ -86,8 +86,8 @@
   {
     "example": "GAME-BOXING",
     "file": "GAME-BOXING/js/game.js",
-    "reason": "独自connectDevice/disconnectDeviceをtoolkit初期化と公開イベント購読へ置換。左右別のCORE選択、SENSOR_VALUES、センサー購読、ゲーム入力・採点処理を保持。接続完了は通知開始で判定。既存終了処理のsite-kit結果フックは数値指標だけを送ることを確認し、リプレイ表示値と書込みが一致。",
-    "hash-of-diff": "ecc54216f617f6ab10d2f7ebda97abeab535d6096632043d663d06a26e89a2e1"
+    "reason": "独自connectDevice/disconnectDeviceをtoolkit初期化と公開イベント購読へ置換。左右別のCORE選択、SENSOR_VALUES、センサー購読、ゲーム入力・採点処理を保持。接続完了は通知開始で判定。既存終了処理のsite-kit結果フックは数値指標だけを送ることを確認し、リプレイ表示値と書込みが一致。 実機で報告された遅延への対策。全サンプルのバッファ・閾値・パンチ判定・採点は保持し、グラフとセンサー値の表示だけをrequestAnimationFrameで集約。Chart.jsの監視する配列を入力バッファから分離。",
+    "hash-of-diff": "5df6e4773101476dae1a738bd4bd66fe82267615e3474439585530854269f5a8"
   },
   {
     "example": "GAME-RHYTHM",
