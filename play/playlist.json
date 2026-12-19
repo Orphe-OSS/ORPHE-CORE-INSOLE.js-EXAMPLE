@@ -395,6 +395,100 @@
       "spaceVerified": false,
       "noDeviceCheck": "partial"
     },
+    "game-super-skateboard": {
+      "title": {
+        "ja": "バーチャルスケートボード",
+        "en": "Virtual skateboard"
+      },
+      "summary": {
+        "ja": "足踏みでプッシュし、両足ジャンプでオーリーします。",
+        "en": "Stomp to push and hop on both feet to ollie."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "jumping",
+      "players": "1",
+      "minutes": 4,
+      "modes": [
+        "core",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "スタンスを選んで START / Enter。↑ でプッシュ、Space でオーリー、空中で A / D がスピン。",
+        "en": "Pick a stance → START / Enter. ↑ to push, Space to ollie, A / D in the air to spin."
+      },
+      "sources": [
+        "GAME-SUPER-SKATEBOARD/README.md",
+        "GAME-SUPER-SKATEBOARD/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SUPER-SKATEBOARD",
+        "game-super-skateboard"
+      ],
+      "note": {
+        "ja": "CORE は両足の甲につけ、スケートボードに乗るように横向きに立ちます。",
+        "en": "Wear a CORE on each instep and stand sideways as if on a skateboard."
+      },
+      "first": {
+        "ja": "右上の「ORPHE CORE」で左足・右足を接続 → スタンスを選んで START。カウントダウン中はまっすぐ立って静止します。",
+        "en": "Connect left / right foot in “ORPHE CORE” at the top right → pick a stance → START. Stand still during the countdown."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "noDeviceCheck": "partial"
+    },
+    "game-super-snowboard": {
+      "title": {
+        "ja": "バーチャルスノーボード",
+        "en": "Virtual snowboard"
+      },
+      "summary": {
+        "ja": "つま先・かかとに体重をのせて、旗門を通って滑ります。",
+        "en": "Lean toe-side / heel-side to carve through the gates."
+      },
+      "requirements": {
+        "core": {
+          "min": 2,
+          "max": 2
+        }
+      },
+      "wear": "shoe",
+      "space": "jumping",
+      "players": "1",
+      "minutes": 4,
+      "modes": [
+        "core",
+        "keyboard"
+      ],
+      "controls": {
+        "ja": "スタンスを選んで START / Enter。← → でカービング、Space で踏み切り、A / D でスピン。",
+        "en": "Pick a stance → START / Enter. ← → to carve, Space to pop, A / D to spin."
+      },
+      "sources": [
+        "GAME-SUPER-SNOWBOARD/README.md",
+        "GAME-SUPER-SNOWBOARD/index.html"
+      ],
+      "resultKeys": [
+        "GAME-SUPER-SNOWBOARD",
+        "game-super-snowboard"
+      ],
+      "note": {
+        "ja": "CORE は両足の甲につけます。旗門の旗の矢印が通る側を指します。",
+        "en": "Wear a CORE on each instep. The flag arrows point to the side to pass."
+      },
+      "first": {
+        "ja": "接続パネルで左足・右足を接続 → スタンスを選んで START。カウントダウン中はまっすぐ立って静止します。",
+        "en": "Connect left / right foot in the connection panel → pick a stance → START. Stand still during the countdown."
+      },
+      "hub": false,
+      "spaceVerified": false,
+      "noDeviceCheck": "partial"
+    },
     "move-your-feet": {
       "title": {
         "ja": "足パタパタ",
@@ -1725,6 +1819,26 @@
           "id": "game-super-boxing"
         },
         {
+          "minutes": 4,
+          "wear": "shoe",
+          "space": "jumping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-skateboard"
+        },
+        {
+          "minutes": 4,
+          "wear": "shoe",
+          "space": "jumping",
+          "players": "1",
+          "modes": [
+            "core"
+          ],
+          "id": "game-super-snowboard"
+        },
+        {
           "minutes": 5,
           "wear": "shoe",
           "space": "jumping",
@@ -2136,6 +2250,26 @@
             "keyboard"
           ],
           "id": "game-super-boxing"
+        },
+        {
+          "minutes": 4,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-super-skateboard"
+        },
+        {
+          "minutes": 4,
+          "wear": "none",
+          "space": "screen",
+          "players": "1",
+          "modes": [
+            "keyboard"
+          ],
+          "id": "game-super-snowboard"
         },
         {
           "minutes": 3,
