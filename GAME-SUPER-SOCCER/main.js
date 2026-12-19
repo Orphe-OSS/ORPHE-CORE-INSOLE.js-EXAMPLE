@@ -34,12 +34,14 @@ const fmt = (n) => Math.round(n).toLocaleString('en-US');
 // 設定（実機で調整する値。ブラウザに保存）
 const SETTINGS_KEY = 'superSoccer.settings';
 const BEST_KEY = 'superSoccer.best';
-const settings = { flipAim: false, flipCurve: false, curveOn: true, kickDps: 380, kickMaxDps: 1600, stompG: 2.2 };
+const settings = { flipAim: false, flipCurve: false, curveOn: true, kickDps: 380, kickMaxDps: 1600, stompG: 2.2, kickGuardMs: 80, kickSwingDeg: 35 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { /* 保存なし */ }
 const best = { pk: 0, fk: 0, speed: 0 };
 try { Object.assign(best, JSON.parse(localStorage.getItem(BEST_KEY) || '{}')); } catch (e) { /* 保存なし */ }
 function applySettings() {
   SM.th.kickDps = settings.kickDps; SM.th.kickMaxDps = settings.kickMaxDps; SM.th.stompG = settings.stompG;
+  // 足踏みの着地で出る角速度の山をシュートにしない（共通入力層のキックの衝撃ガード。共通層の既定は「使わない」なので、ここで入れる）
+  SM.th.kickImpactGuardMs = settings.kickGuardMs; SM.th.kickSwingDeg = settings.kickSwingDeg;
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* 保存できない環境 */ }
 }
 
@@ -75,7 +77,7 @@ const G = {
   score: 0, shownScore: 0, you: 0, cpu: 0, pipsYou: [], pipsCpu: [], log: [],
   stats: { kicks: 0, goals: 0, faced: 0, saves: 0, topSpeed: 0, corners: 0 },
   timeScale: 1, hitStop: 0, flash: 0, fade: 0, fadeTarget: 0, paused: false,
-  panels: [true, true, true, true], lastKeyT: -99, stompTimes: [], countStep: -1, replayTouch: -1,
+  panels: [true, true, true, true], lastKeyT: -99, countStep: -1, replayTouch: -1,
 };
 const aim = { x: 0, h: 0.35 };
 const charge = { on: false, t0: 0, v: 0, foot: 1 };
@@ -185,6 +187,41 @@ const flash = (v) => { G.flash = Math.max(G.flash, v); };
 function excite(target, fl, kop) { G.crowd = target; world.setExcitement(target, fl, kop); }
 
 // ------------------------------------------------------------------------------------------
+// スタート／もう一度（全ゲーム共通のルール）: センサーでは「両足でかかと落とし 2 回」（共通部品 SuperMotion.restartGate）。
+//   以前は足踏み 3 回で始めていたので、結果を見て PC へ歩き出した 3 歩で勝手に再開していた（2026-12 実機レビュー）。
+//   歩き・足踏みは左右の着地がそろわないので数えない。画面が出てから 2 秒は受け付けない。タイトルも同じしぐさ。
+//   キーボード（Enter / Space）とボタンは今まで通り。
+const gateUi = { hits: 0, hitAt: 0, shown: '' };
+const GATE_WINDOW_MS = 2500;                      // restartGate の windowMs と同じ（1 回目の丸を消すまで）
+const restart = typeof SM.restartGate === 'function'
+  ? SM.restartGate({
+    onRestart: () => {
+      gateUi.hits = 0;
+      const waiting = G.screen === 'title' || G.screen === 'result';
+      // 改善メモを書いている最中は始めない。ゲートは止めずに数え直す（閉じたあとも、かかと落としで始められるように）
+      if (waiting && !notesOpen()) startGame(); else armRestart(waiting);
+    },
+    onProgress: (n) => { if (notesOpen()) return; gateUi.hits = n; gateUi.hitAt = performance.now(); if (audio) { audio.resume(); audio.stomp(n); } },
+  })
+  : null;                                         // 古い super-motion.js が読まれたときは Enter / ボタンだけ
+function armRestart(on) {
+  if (restart) { if (on) restart.arm(); else restart.disarm(); }
+  gateUi.hits = 0;
+}
+/** ヒントの横の 2 つの丸: 受け付けを始めたら明るくなり、かかと落としを数えるたびに 1 つ点く。 */
+function updateGateHint() {
+  if (gateUi.hits && performance.now() - gateUi.hitAt > GATE_WINDOW_MS) gateUi.hits = 0;
+  const key = `${restart && restart.ready() && SM.anyConnected() ? 'r' : ''}${gateUi.hits}`;
+  if (key === gateUi.shown) return;
+  gateUi.shown = key;
+  for (const id of ['start-hint', 'retry-hint']) {
+    const n = $(id); if (!n) continue;
+    n.classList.toggle('ready', key[0] === 'r');
+    n.dataset.hits = String(gateUi.hits);
+  }
+}
+
+// ------------------------------------------------------------------------------------------
 // 進行
 function buildTurns() {
   if (mode === 'fk') return S.FK_SPOTS.slice(0, FAST ? 2 : 5).map((s, i) => ({ role: 'kick', round: i + 1, spot: { x: s.x, z: s.z }, wall: s.wall }));
@@ -229,9 +266,11 @@ function toTitle() {
   setupTitleScene();
   setMode(mode);
   camCut = true;
+  armRestart(true);                               // ここから 2 秒は数えない（共通ルール）
 }
 function startGame() {
   if (!G.ready || G.screen === 'countdown' || G.screen === 'play') return;
+  armRestart(false);
   audio.resume(); audio.blip();
   endPractice();
   Object.assign(G, { ti: 0, sudden: 0, score: 0, shownScore: 0, you: 0, cpu: 0, pipsYou: [], pipsCpu: [], log: [], timeScale: 1, countStep: -1 });
@@ -311,6 +350,14 @@ function nextTurn() {
 
 // ------------------------------------------------------------------------------------------
 // キック（プレイヤー）
+// 実機の調整用: センサーの kick（振りと判定）と kickRejected（足踏みと判定）を直近 60 件まで残す。
+//   コンソールで __soccer.kickLog() を見ると、振りの速さ・衝撃・足の回転がわかる（しきい値を合わせるとき用）。
+const kickLog = [];
+function logKick(kind, e) {
+  const n = (v, d) => (typeof v === 'number' ? +v.toFixed(d) : null);
+  kickLog.push({ t: Math.round(performance.now()), kind, foot: e.foot, dps: n(e.peakDps, 0), power: n(e.power, 2), g: n(e.g, 1), turnDeg: n(e.turnDeg, 0), screen: G.screen, phase: G.phase });
+  if (kickLog.length > 60) kickLog.shift();
+}
 /** センサーの kick イベントを、シュートの入力（power / aim / height / curve）に直す */
 function sensorInput(e) {
   const x = ext.kickInfo(e.foot);
@@ -318,20 +365,24 @@ function sensorInput(e) {
   if (settings.flipAim) a = -a;
   let curve = settings.curveOn ? clamp(x.roll / (25 * SM.DEG), -1, 1) : 0;
   if (settings.flipCurve) curve = -curve;
-  html($('dock-last'), `直近のキック: ${Math.round(e.peakDps || 0)} dps · power ${e.power.toFixed(2)} · aim ${a.toFixed(2)} · roll ${(x.roll / SM.DEG).toFixed(0)}°`);
+  html($('dock-last'), `直近のキック: ${Math.round(e.peakDps || 0)} dps · power ${e.power.toFixed(2)} · aim ${a.toFixed(2)} · roll ${(x.roll / SM.DEG).toFixed(0)}°${e.turnDeg === undefined ? '' : ` · 足の回転 ${Math.round(e.turnDeg)}°`}`);
   return { power: e.power, aim: a, height: clamp(0.12 + (e.loft || 0) / 0.6, 0, 1), curve };
 }
 function onKick(e) {
   if (notesOpen()) return;                       // 改善メモを書いているあいだは、足を動かしても反応しない
   lamp('kick', e.foot);
   if (e.source !== 'sensor') meterVirtual[e.foot] = Math.max(meterVirtual[e.foot], 0.25 + e.power * 0.75);
+  else logKick('kick', e);
   const t = G.turn;
   // タイトル画面: センサーで足を振ると、その場で試し蹴り（スコアには入らない）
   if (G.screen === 'title' && (e.source === 'sensor' || e.practice)) { practiceKick(e); return; }
   if (G.screen !== 'play' || G.phase !== 'aim' || !t || t.role !== 'kick') return;
   let input;
   if (e.source === 'sensor') {
-    if (e.power < 0.10) return;                  // 足踏みで出た弱い振りは無視
+    if (e.power < 0.10) {                        // 足踏みで出た弱い振りは無視（調整用に値だけ出す）
+      html($('dock-last'), `弱い振り（シュートにしない）: ${Math.round(e.peakDps || 0)} dps · power ${e.power.toFixed(2)}（0.10 から）`);
+      return;
+    }
     input = sensorInput(e);
     t.swingDur = 0.03; t.swingU0 = 0.4;
   } else {
@@ -675,6 +726,7 @@ function endGame() {
   G.phase = 'result';
   setScreen('result');
   camCut = true;
+  armRestart(true);                               // 結果が出てから 2 秒は数えない。そのあと、両足でかかと落とし 2 回で もう一度
   // 改善メモ: 直近の結果を渡す（リザルトの下に「楽しかった？」の★が出る。デモでは出ない）
   const summary = mode === 'pk'
     ? `PK ${G.you}-${G.cpu} ${G.you > G.cpu ? '勝ち' : G.you === G.cpu ? '引き分け' : '負け'}`
@@ -696,19 +748,18 @@ function onStomp(e) {
   if (notesOpen()) return;
   lamp('stomp', e.foot);
   const t = G.turn;
-  if (G.screen === 'title' || G.screen === 'result') {
-    // 足踏み 3 回でスタート（センサーを着けたまま、キーボードに触らずに始められる）
-    if (e.source !== 'sensor' || G.screenT < 1.5) return;
-    G.stompTimes.push(G.time);
-    G.stompTimes = G.stompTimes.filter((s) => G.time - s < 2.5);
-    audio.resume(); audio.stomp(G.stompTimes.length);
-    if (G.stompTimes.length >= 3) { G.stompTimes = []; startGame(); }
-    return;
-  }
+  // タイトル・リザルト: 足踏みでは始めない（歩き出しの足音で再開していたため）。始めるのは restartGate（両足でかかと落とし 2 回）
+  if (G.screen === 'title' || G.screen === 'result') return;
   if (G.screen !== 'play' || !t) return;
   if (t.role === 'kick') { if (G.phase === 'aim') addRunup(e.foot); return; }
   if (G.phase === 'cpuRun' && T.cpuImpact - t.cpuT > 0.2) { t.stepT = G.time; t.stepFoot = e.foot; return; }
   if (G.phase === 'cpuRun' || G.phase === 'fly') playerDive(e.foot === 0 ? 1 : -1);
+}
+/** 足踏みの着地で出た角速度の山（共通入力層がキックにしなかったもの）。実機でしきい値を合わせるために値を出す。 */
+function onKickRejected(e) {
+  if (notesOpen()) return;
+  logKick('rejected', e);
+  html($('dock-last'), `足踏みと判定（シュートにしない）: ${Math.round(e.peakDps || 0)} dps · ${(e.g || 0).toFixed(1)} G · 足の回転 ${Math.round(e.turnDeg || 0)}°`);
 }
 function onJump() {
   if (notesOpen()) return;
@@ -718,6 +769,7 @@ function onJump() {
 }
 function bindInput() {
   SM.on('kick', onKick);
+  SM.on('kickRejected', onKickRejected);
   SM.on('stomp', onStomp);
   SM.on('hop', (e) => { if (e.both) onJump(); });
   SM.on('toeUp', onJump);
@@ -770,8 +822,9 @@ function bindInput() {
   $('btn-fullscreen').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else stage.requestFullscreen?.().catch(() => {}); });
   window.addEventListener('pointerdown', () => audio.resume(), { passive: true });
   // 調整パネル
-  for (const key of ['kickDps', 'kickMaxDps', 'stompG']) {
+  for (const key of ['kickDps', 'kickMaxDps', 'stompG', 'kickGuardMs', 'kickSwingDeg']) {
     const s = $('s-' + key), v = $('v-' + key);
+    if (!s || !v) continue;
     s.value = settings[key]; txt(v, String(settings[key]));
     s.addEventListener('input', () => { settings[key] = Number(s.value); txt(v, String(settings[key])); applySettings(); });
   }
@@ -1226,6 +1279,8 @@ function frame(now) {
   if (writing !== G.notes) {
     G.notes = writing;
     if (writing) { for (const k of Object.keys(keys)) keys[k] = false; charge.on = false; charge.v = 0; audio.setChant(false); }
+    // メモを書いているあいだは「もう一度」を数えない。閉じたら、あらためて 2 秒待ってから受け付ける
+    armRestart(!writing && (G.screen === 'title' || G.screen === 'result'));
   }
   if (G.paused || writing) return;
   const _t0 = performance.now();
@@ -1251,6 +1306,7 @@ function frame(now) {
   G.fade += (G.fadeTarget - G.fade) * (1 - Math.exp(-(G.fadeTarget > G.fade ? 16 : 7) * dt));
   el.fade.style.opacity = G.fade < 0.004 ? '0' : G.fade.toFixed(3);
   updateDock(dt);
+  updateGateHint();
 
   audio.setCrowd(G.crowd ?? 0.3);
   audio.update(dt);
@@ -1314,6 +1370,7 @@ async function init() {
   initBrandUi();
 
   applySettings();
+  if (SM.RESTART_HINT) txt($('retry-hint-text'), SM.RESTART_HINT);      // 「もう一度」の横の文は全ゲーム共通
   try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], messageElement: $('ble-support-message') }); } catch (e) { console.warn('[SOCCER] CoreToolkit の初期化に失敗（キーボードで遊べます）', e); }
   bindInput();
   // 改善メモ（左上 = ホーム、右上 = CORE パネル、左下 = クレジットなので、右下に置く）
@@ -1328,7 +1385,11 @@ async function init() {
 // 画面確認・デバッグ用
 window.__soccer = {
   perf: () => ({ rawMs: Math.round(dbgPerf.raw * 1000), jsMs: Math.round(dbgPerf.js), frames: dbgPerf.n, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
-  get dbg() { return { G, world, fx, gloves, scene, renderer, camera }; },
+  get dbg() { return { G, world, fx, gloves, scene, renderer, camera, restart }; },
+  /** センサーの kick / kickRejected の直近の記録（実機でしきい値を合わせるとき用） */
+  kickLog: () => kickLog.slice(),
+  /** スタート／もう一度のゲートの状態（画面確認用） */
+  gate: () => ({ armed: !!restart && restart.armed, ready: !!restart && restart.ready(), hits: gateUi.hits }),
   info: () => ({ screen: G.screen, phase: G.phase, role: G.turn && G.turn.role, round: G.turn && G.turn.round, outcome: G.turn && G.turn.outcome, score: G.score, you: G.you, cpu: G.cpu, ballZ: +ball.z.toFixed(2), ballState: ball.state, t: +G.time.toFixed(1) }),
   pause: (v) => { G.paused = !!v; lastNow = performance.now(); return G.paused; },
   /** spec: 'screen[:phase[:role[:outcome]]]'。opts.ballZ より手前にボールが来るまで／opts.after 秒たつまで待つ。 */

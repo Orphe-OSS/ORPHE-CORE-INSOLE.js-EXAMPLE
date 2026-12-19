@@ -129,6 +129,15 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
 .cta-hint { font-size: 0.86em; color: var(--mute); }
 .cta-hint i { color: var(--lime); margin-right: 0.3em; }
 .cta-hint b { color: var(--ink); }
+/* スタート／もう一度のヒント（共通ルール: 両足でかかと落とし 2 回）。受け付け前は少し暗く、数えた回数だけ丸が点く */
+.gate-hint .gate-text, .gate-hint .gate-pips { opacity: 0.72; transition: opacity 0.3s ease; }
+.gate-hint.ready .gate-text, .gate-hint.ready .gate-pips { opacity: 1; }
+.gate-pips { display: inline-flex; gap: 0.3em; margin-left: 0.6em; vertical-align: 0.05em; }
+.gate-hint .gate-pips i { width: 0.62em; height: 0.62em; margin: 0; border-radius: 50%; border: 1px solid currentColor; color: inherit; opacity: 0.7; transition: background 0.12s ease, box-shadow 0.12s ease; }
+.gate-hint[data-hits="1"] .gate-pips i:first-child, .gate-hint[data-hits="2"] .gate-pips i { background: var(--lime); border-color: var(--lime); opacity: 1; box-shadow: 0 0 0.6em var(--lime); }
+.cta-hint.gate-hint { line-height: 1.7; }
+.retry-hint { margin: 0.8em 0 0; font-size: 0.86em; color: var(--mute); }
+.retry-hint .gate-text { color: var(--ink); font-weight: 700; }
 .records { display: flex; gap: 2em; margin-top: 1.5em; font-size: 0.9em; color: var(--mute); letter-spacing: 0.06em; }
 .records b { font-family: var(--display); font-size: 1.7em; font-weight: 400; color: var(--ink); margin-left: 0.3em; vertical-align: -0.08em; }
 .records span:first-child b { color: var(--gold); }

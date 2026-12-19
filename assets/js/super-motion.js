@@ -42,6 +42,8 @@
     kickMaxDps: 1600,     // power = 1 になる角速度
     kickWindowMs: 140,    // 振りの始まりからピークを探す時間
     kickCooldownMs: 450,
+    kickImpactGuardMs: 0, // キックの衝撃ガード（0 = 使わない。目安 80）: 同じ足の衝撃（|acc| > stompG）が「振りの始まりのこの時間前 〜 kickWindowMs の終わり」にあり、
+    kickSwingDeg: 35,     //   そのあいだに足が回った角度がこれ [deg] に届かなければ、踏み込みの衝撃とみなして kick を出さない（onGyro の説明を参照）
     hopG: 2.6,            // ホップ（着地）: |acc| がこれを超えた瞬間
     hopPairMs: 120,       // 両足の着地がこの時間内にそろえば両足ジャンプ
     hopCooldownMs: 220,
@@ -114,23 +116,66 @@
     }
   }
 
+  /** 2 つの向き（オイラー角 ZYX、rad）のあいだの回転角 [rad]。キックの衝撃ガードで「足がどれだけ回ったか」に使う。 */
+  function turnBetween(a, b) {
+    const quat = (e) => {
+      const cr = Math.cos(e.roll / 2), sr = Math.sin(e.roll / 2), cp = Math.cos(e.pitch / 2), sp = Math.sin(e.pitch / 2);
+      const cy = Math.cos(e.yaw / 2), sy = Math.sin(e.yaw / 2);
+      return [cr * cp * cy + sr * sp * sy, sr * cp * cy - cr * sp * sy, cr * sp * cy + sr * cp * sy, cr * cp * sy - sr * sp * cy];
+    };
+    const p = quat(a), q = quat(b);
+    return 2 * Math.acos(Math.min(1, Math.abs(p[0] * q[0] + p[1] * q[1] + p[2] * q[2] + p[3] * q[3])));
+  }
+
   function onGyro(f, g) {
     const now = performance.now();
     f.gyro = { x: g.x, y: g.y, z: g.z };
     f.gyroMag = Math.hypot(g.x, g.y, g.z);
 
     // キック: 振りの始まり（kickDps 超え）から kickWindowMs のピークで判定する
+    //
+    // 衝撃ガード（th.kickImpactGuardMs > 0 のときだけ。2026-12 実機レビュー: 足踏みでシュートが出る）
+    //   足踏みの着地は、加速度の衝撃（録画では 2.3〜17 G）と同じ瞬間に角速度にも山を作り、それがキックに化けていた。
+    //   ただし「|acc| > stompG があったら捨てる」だけにすると、本物のキックも捨ててしまう。脚を振ると足には
+    //   遠心力（ω²r）がかかり、500 dps・膝下 0.45 m でも約 3.5 G になって stompG を超えるため。
+    //   そこで、足が実際に回った角度（向き euler の変化）を合わせて見る。
+    //     着地 … 足はほとんど回らない（つま先→かかとが落ちるぶんの 10〜25° ほど）
+    //     振り … kickWindowMs のあいだに 40° 以上回る（500 dps で 0.25 秒の振りなら約 60°）
+    //   同じ足の衝撃が「振りの始まりの kickImpactGuardMs 前 〜 窓の終わり」にあり、回った角度が kickSwingDeg 未満なら
+    //   kick を出さず、調整用に 'kickRejected' を出す（クールダウンは入れない。踏んだ直後に同じ足で蹴れるように）。
+    //   前側を kickImpactGuardMs（目安 80 ms = 50 Hz で 4 サンプル）だけ広げるのは、接地の衝撃のあと、かかとが落ちる回転が
+    //   遅れて kickDps を超えることがあるため。足を踏んでから同じ足を振り出すまで（0.2 秒以上）よりは短い。
+    //   向き（euler）が届いていないときは見分けられないので、今まで通り kick を出す。
+    //   converted_acc は同じサンプルの converted_gyro より先に届くので、ここで f.accMag を見れば同じサンプルの衝撃がわかる。
+    const guardMs = th.kickImpactGuardMs;
+    // f._impact = 直近の衝撃（|acc| > stompG）の時刻と強さ。このガードだけが使う
+    if (guardMs > 0 && f.accMag > th.stompG) f._impact = { t: now, g: f.accMag };
     if (!f._kick && f.gyroMag > th.kickDps && now - f._lastKick > th.kickCooldownMs) {
       f._kick = { start: now, peak: f.gyroMag, yawAtStart: f.euler.yaw, rollAtStart: f.euler.roll };
+      if (guardMs > 0) Object.assign(f._kick, { e0: { ...f.rawEuler }, turn: 0, g: f._impact && now - f._impact.t <= guardMs ? f._impact.g : 0 });
     }
     if (f._kick) {
-      f._kick.peak = Math.max(f._kick.peak, f.gyroMag);
-      if (now - f._kick.start > th.kickWindowMs) {
-        const k = f._kick; f._kick = null; f._lastKick = now;
-        const power = Math.max(0, Math.min(1, (k.peak - th.kickDps) / (th.kickMaxDps - th.kickDps)));
-        // 狙い: 振りの間の足の向き（ヨー）。左右どちらに蹴り出したか（-1..1）
-        const aim = Math.max(-1, Math.min(1, f.euler.yaw / (35 * DEG)));
-        emit('kick', { foot: f.id, power, peakDps: k.peak, aim, loft: Math.max(0, -f.euler.pitch) });
+      const k = f._kick;
+      k.peak = Math.max(k.peak, f.gyroMag);
+      if (k.e0) {
+        if (f.accMag > th.stompG) k.g = Math.max(k.g, f.accMag);
+        k.turn = Math.max(k.turn, turnBetween(k.e0, f.rawEuler));
+      }
+      if (now - k.start > th.kickWindowMs) {
+        f._kick = null;
+        const turnDeg = k.e0 ? k.turn / DEG : undefined;
+        const eulerLive = f._hist.length > 0 && now - f._hist[f._hist.length - 1].t < 200;
+        if (k.e0 && k.g > 0 && eulerLive && turnDeg < th.kickSwingDeg) {
+          emit('kickRejected', { foot: f.id, peakDps: k.peak, g: k.g, turnDeg });
+        } else {
+          f._lastKick = now;
+          const power = Math.max(0, Math.min(1, (k.peak - th.kickDps) / (th.kickMaxDps - th.kickDps)));
+          // 狙い: 振りの間の足の向き（ヨー）。左右どちらに蹴り出したか（-1..1）
+          const aim = Math.max(-1, Math.min(1, f.euler.yaw / (35 * DEG)));
+          const e = { foot: f.id, power, peakDps: k.peak, aim, loft: Math.max(0, -f.euler.pitch) };
+          if (k.e0) { e.turnDeg = turnDeg; e.g = k.g; }
+          emit('kick', e);
+        }
       }
     }
 
