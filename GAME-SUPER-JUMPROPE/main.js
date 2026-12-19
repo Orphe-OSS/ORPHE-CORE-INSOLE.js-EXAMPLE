@@ -40,7 +40,12 @@ const store = {
 
 // ---------------------------------------------------------------- settings (kept in this browser)
 const CFG_KEY = 'jumprope.cfg.v1', REC_KEY = 'jumprope.records.v1';
-const cfg = { latencyMs: 45, doubleMin: 0.28, freeG: 0.6, landG: 2.0, stompG: 2.2, ...store.get(CFG_KEY, {}) };
+const savedCfg = store.get(CFG_KEY, {}) || {};
+const cfg = { latencyMs: 45, doubleMin: 0.28, freeG: 0.9, landG: 2.0, stompG: 2.2, ...savedCfg };
+// rev 2 (2026-12, real-device notes): the take-off threshold starts at 0.9 G, not 0.6 G (small hops were not seen).
+// A saved 0.6 from before is the old starting value, not a choice: move it up once. A value set after that is kept.
+if (!(savedCfg.rev >= 2) && savedCfg.freeG === 0.6) cfg.freeG = 0.9;
+cfg.rev = 2;
 let records = store.get(REC_KEY, {});
 const rec = (mode) => records[mode] || (records[mode] = { best: 0, combo: 0, top: [] });
 
@@ -84,6 +89,7 @@ const S = {
   chart: null, cond: null, musicK: 0, passSound: new Set(), announced: new Set(), lastT: 0, prev: 0,
   result: null, finishT: 0, resultShown: false, fireworks: 0, nextFw: 0, titleSince: 0, lastFlight: 0, signKey: '',
   countT0: -10, shoeCamEnd: -10, shoeBackDone: true, noteResults: 0, hold: false,
+  countPlan: [], countI: 0,                 // the count-in after the rope has stopped ("3 · 2 · 1 · せーの！")
   fps: 60, frames: 0,
 };
 const playing = () => !!S.cond && (S.screen === 'countdown' || S.screen === 'play');
@@ -199,10 +205,19 @@ function wireInput() {
   SM.on('takeoff', (e) => {
     if (paused() || notesOpen()) return;                                  // the notes panel is open: the game is stopped
     const now = clock(), t = gameT(e.t) - lat(e);
-    if (playing()) S.cond.takeoff(t);
+    if (playing()) S.cond.takeoff(t, e.source === 'sensor');
     practice.lastTo = t;
     startAir(t, e.flight ?? null, now);
     ui.flash('air');
+  });
+  // the take-off just reported was not a jump (a short dip, no flight): it does not count, and the figure comes
+  // back down without the landing dust and sound
+  SM.on('takeoffCancel', (e) => {
+    if (paused() || notesOpen()) return;
+    const now = clock();
+    if (playing()) S.cond.cancelTakeoff(gameT(e.t) - lat(e));
+    practice.lastTo = 0;
+    if (air.on && !air.landed) { air.hLand = airNow(now).h; air.landed = true; air.landAt = now; }
   });
   const onLand = (e) => {
     if (paused() || notesOpen()) return;
@@ -303,7 +318,8 @@ function startGame() {
   S.countT0 = now; S.shoeCamEnd = S.cond.beats[1].t;        // close on the shoes until the second count
   camFrom.copy(camPos); tgtFrom.copy(camTgt); S.shoeBackDone = false;
   S.screen = 'countdown'; S.musicK = 0; S.passSound = new Set(); S.announced = new Set(); S.lastT = now; S.result = null; S.resultShown = false;
-  S.fireworks = 0; S.lastFlight = 0;
+  S.fireworks = 0; S.lastFlight = 0; S.countPlan = []; S.countI = 0;
+  restartGate.disarm(); ui.restartHint(0, 2, false);
   vq.length = 0; demo.reset(); if (JX) JX.reset();
   practice.on = false; practice.lastMid = 0; air.on = false; landK = 0; stumbleAt = -10; jogE = 0; predictHop = false;
   layout(S.mode);
@@ -320,6 +336,7 @@ function startGame() {
 }
 function toTitle() {
   S.screen = 'title'; S.cond = null; S.titleSince = clock();
+  restartGate.disarm(); S.countPlan = []; S.countI = 0;
   vq.length = 0; air.on = false; jogE = 0; stumbleAt = -10; practice.on = false; practice.lastMid = 0;
   fx.reset();
   rope.setColor(0.3, 2.6, 3.0); longRope.setColor(0.3, 2.6, 3.0);
@@ -364,6 +381,8 @@ function showResult() {
     store.set(REC_KEY, records);
   }
   ui.showResult(r, { newBest: newBest && !DEMO, top: top.map((t) => ({ ...t, me: t === entry })), comment: comment(r) });
+  // "もう一度" with the feet: both heels dropped twice (shared rule of the series). Armed only from here.
+  restartGate.arm(); restartHitAt = 0; ui.restartHint(0, 2, false);
   // 改善メモ: the result goes with every note written from here on, and the "楽しかった？" stars come up (not in the demo)
   if (PN) {
     const summary = r.mode === 'team'
@@ -373,6 +392,51 @@ function showResult() {
     S.noteResults++;
   }
 }
+
+// ---------------------------------------------------------------- もう一度 (shared rule: both heels dropped twice)
+// SuperMotion.restartGate counts both-feet impacts ('hop' with both: true) from real sensors only. It is armed only
+// while the result card is up, so jumps during play can never start a game. The gate waits 2 s after the card appears
+// (the same in every game of the series); the card itself comes 1.9 s after FINISH, so the last landing and the hops
+// of slowing down (about 4 s in all) are not counted either.
+const RESTART_ARM_MS = 2000, RESTART_WINDOW_MS = 2500;
+let restartHitAt = 0;                        // when the last heel drop was counted (the dots go out when it is too old)
+const restartGate = !SM.restartGate ? { arm() {}, disarm() {}, ready: () => false, armed: false } : SM.restartGate({
+  armAfterMs: RESTART_ARM_MS, count: 2, windowMs: RESTART_WINDOW_MS,
+  onProgress: (n, need) => { restartHitAt = performance.now(); if (ui) ui.restartHint(n, need, true); },
+  onRestart: () => {
+    restartHitAt = 0;
+    // not while a note is being written or the settings are open: wait again
+    if (S.screen !== 'finish' || !S.resultShown || paused() || notesOpen() || ui.drawerOpen()) { restartGate.arm(); ui.restartHint(0, 2, false); return; }
+    startGame();
+  },
+});
+
+// ---------------------------------------------------------------- back in after the rope has stopped
+// The rope waits one bar and is counted in like the start of the game: "3 · 2 · 1 · せーの！", one count per beat in
+// SOLO and two per beat in TEAM (conductor: chart.lostBeats / chart.countSub). The count is shown and beeped on the beat.
+const COUNT_LABELS = ['3', '2', '1', 'せーの！'];
+function planCountIn(c, resumeK) {
+  const list = [];
+  if (resumeK < 0) return list;
+  const B = c.beats, sub = S.chart.countSub || 1;
+  for (let k = resumeK - 1, n = 0; k >= 0 && B[k].lost && n < S.chart.lostBeats; k--, n++) {
+    const t0 = B[k].t, t1 = B[k + 1].t;
+    for (let s = sub - 1; s >= 0; s--) list.unshift({ t: t0 + (t1 - t0) * s / sub, k, f: s / sub });
+  }
+  const off = COUNT_LABELS.length - list.length;            // fewer counts fit: the first numbers are dropped
+  list.forEach((x, i) => { x.label = COUNT_LABELS[i + off] || ''; x.last = i === list.length - 1; });
+  return list.filter((x) => x.label);
+}
+function showCounts(now) {
+  while (S.countI < S.countPlan.length && S.countPlan[S.countI].t <= now) {
+    const x = S.countPlan[S.countI++], next = S.countPlan[S.countI];
+    if (now - x.t > 0.35) continue;                          // long over (a slow frame, or back from a pause)
+    ui.banner(x.label, x.last ? '縄が来たら跳ぶ！ JUMP' : 'もう一度 いくよ', x.last ? 'ready' : 'count', next ? Math.max(350, (next.t - x.t) * 1000 + 120) : 800);
+    tapAt = now;                                             // no sensors: the heels bounce on the count
+    world.beat(x.last ? 0.8 : 0.5);
+  }
+}
+const countingIn = (now) => S.countI < S.countPlan.length || (S.countPlan.length > 0 && now - S.countPlan[S.countPlan.length - 1].t < 0.8);
 
 // ---------------------------------------------------------------- conductor events
 const JUDGE_TXT = { perfect: 'PERFECT', great: 'GREAT', good: 'GOOD' };
@@ -389,10 +453,8 @@ function onEvent(ev, now) {
         if (ev.i === 0) { ui.banner('SPEED STEP', 'つぎは かけ足とび — その場で走る！', 'speed', 1500); if (audioOn()) audio.announce('speed'); }
         world.beat(0.8);
       } else if (ev.kind === 'lost') {
-        const next = c.beats[ev.k + 1];
-        if (next && !next.lost) ui.banner('せーの！', 'READY — JUMP', 'ready', 800); else ui.judge('READY', 'info');
-        tapAt = now;
-        world.beat(0.5);
+        // the count ("3 · 2 · 1 · せーの！") is shown by showCounts; a lost beat before the count only says READY
+        if (!S.countPlan.some((x) => x.k === ev.k)) { ui.judge('READY', 'info'); tapAt = now; world.beat(0.5); }
       }
       break;
     }
@@ -415,8 +477,9 @@ function onEvent(ev, now) {
     case 'judge': {
       if (ev.res === 'miss') {
         const low = ev.why === 'low';
-        ui.judge(low ? 'LOW!' : 'MISS', 'miss', low ? 'もっと高く跳ぶ' : ev.kind === 'step' ? '' : 'ひっかかった！');
-        if (audioOn()) audio.judge('miss');
+        // one miss alone: the rope clips the feet and keeps turning. Misses in a row: it stops (ev.snag)
+        ui.judge(low ? 'LOW!' : 'MISS', ev.graze ? 'miss graze' : 'miss', low ? 'もっと高く跳ぶ' : ev.kind === 'step' ? '' : ev.snag ? 'ひっかかった！' : 'かすった！ そのまま跳ぶ');
+        if (audioOn()) audio.judge(ev.graze ? 'graze' : 'miss');
         fx.uniforms.uHit.value = ev.snag ? 1 : 0.35;
         if (ev.snag) { stumbleAt = now; shake = Math.max(shake, 0.5); air.on = false; }
       } else {
@@ -444,6 +507,11 @@ function onEvent(ev, now) {
       break;
     }
     case 'snag':
+      S.countPlan = planCountIn(c, ev.resumeK); S.countI = 0;
+      // with sensors a miss is final up to 0.4 s after the beat: the band may already have been given the next beat
+      // as a normal one. Hand the beats that are now lost to it again, so that no count ("3") goes without its beep
+      // (also when that beat is only a few ms away: the beep may then come a frame late, which is better than not at all)
+      while (S.musicK > 0 && c.beats[S.musicK - 1].lost && c.beats[S.musicK - 1].t > now - 0.06) S.musicK--;
       break;
     case 'finish':
       finish(ev.result, now);
@@ -464,6 +532,7 @@ function scheduleAudio(now) {
       const lv = team ? Math.round(si * 4 / Math.max(1, S.chart.stages.length - 1)) : si;
       audio.scheduleBeat(b.t, next ? Math.max(0.2, next.t - b.t) : b.period, {
         mode: S.mode, stage: lv, n: b.k - S.chart.countIn, kind: b.type, i: b.i, lost: b.lost, resumeNext: !!next && !next.lost, last: !next,
+        counts: b.lost ? S.countPlan.filter((x) => x.k === b.k) : null,      // the count-in beeps that fall in this beat
       });
     }
     S.musicK++;
@@ -632,15 +701,16 @@ function updateHud(now, c, rs) {
   // upcoming double under: call it out a beat and a half ahead
   for (let k = c.cursor; k < Math.min(c.cursor + 3, c.beats.length); k++) {
     const b = c.beats[k];
-    if (b.type !== 'double' || b.lost || S.announced.has(k) || b.t - now > b.period * 1.7) continue;
+    if (b.type !== 'double' || b.lost || S.announced.has(k) || b.t - now > b.period * 1.7 || countingIn(now)) continue;
     S.announced.add(k);
     ui.banner('DOUBLE', '高く跳ぶ！ JUMP HIGH', 'double', 900);
     if (audioOn()) audio.announce('double');
   }
   const keys = !SM.anyConnected();
   let key = 'jump';
-  if (rs.state !== 'spin' && S.screen === 'play') key = 'lost';
+  if (rs.state !== 'spin' && rs.state !== 'done' && S.screen === 'play') key = 'lost';
   else if (cur.type === 'step' || cur.type === 'free') key = 'step';
+  else if (cur.period > cur.base * 1.01) key = 'ease';
   else if (c.beats.slice(c.cursor, c.cursor + 3).some((b) => b.type === 'double' && !b.lost)) key = 'double';
   if (key + keys !== hudHintKey) {
     hudHintKey = key + keys;
@@ -648,7 +718,8 @@ function updateHud(now, c, rs) {
       jump: S.mode === 'team' ? `みんなと一緒に、縄が足元に来たら跳ぶ${keys ? '（Space）' : ''}` : `縄が足元に来たら跳ぶ${keys ? '（Space）' : ''}`,
       double: `DOUBLE は高く跳ぶ${keys ? '（↑）' : '（滞空を長く）'}`,
       step: `その場でかけ足！ 1 歩で縄 1 回${keys ? '（← →）' : ''}`,
-      lost: 'ひっかかった！ 「せーの」でもう一度',
+      lost: 'ひっかかった！ 3・2・1「せーの」でもう一度',
+      ease: 'ゆっくりから。だんだん元の速さにもどる',
     };
     ui.laneHint(T[key], key);
   }
@@ -698,6 +769,7 @@ function frame() {
     if (playing()) {
       const evs = c.update(now, { sensor: SM.anyConnected(), quiet: JX ? JX.quiet() : false, fallback: JX ? JX.fallbackMode : false });
       for (const ev of evs) onEvent(ev, now);
+      showCounts(now);
     }
     rs = c.rope(now);
     if (playing()) {
@@ -744,6 +816,11 @@ function frame() {
 
   if (S.screen === 'finish') {
     if (!S.resultShown && now - S.finishT > 1.9) showResult();
+    else if (S.resultShown) {
+      ui.restartReady(restartGate.ready());
+      // one heel drop and then nothing: the gate has forgotten it, so the dot goes out too
+      if (restartHitAt && performance.now() - restartHitAt > RESTART_WINDOW_MS) { restartHitAt = 0; ui.restartHint(0, 2, restartGate.ready()); }
+    }
     if (DEMO && now - S.finishT > 40) toTitle();
   }
   if (DEMO && S.screen === 'title' && now - S.titleSince > (FAST ? 3.5 : 6)) startGame();
@@ -862,7 +939,10 @@ async function boot() {
       paused: paused(), pauseAcc, noteResults: S.noteResults, shoes: player.shoes.length + friends.reduce((n, f) => n + f.fig.shoes.length, 0),
       now: clock(), countT0: S.countT0, cam: camPos.toArray().map((v) => +v.toFixed(2)),
       nextPass: S.cond ? (passAround(S.cond, clock()).next || {}).t ?? null : null,   // game time of the next rope pass
+      rope: S.cond ? S.cond.rope(clock()).state : '', missRun: S.cond?.missRun ?? 0, cfg: { ...cfg },
+      restart: { armed: restartGate.armed, ready: restartGate.ready() },
     }),
+    get cond() { return S.cond; },                               // the rules, for tests
     start: startGame, title: toTitle, setMode,
     hold: (on) => { S.hold = !!on; },                            // freeze the game clock (for screenshots)
   };

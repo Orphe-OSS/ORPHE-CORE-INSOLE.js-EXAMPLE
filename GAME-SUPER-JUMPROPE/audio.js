@@ -207,7 +207,8 @@ export class AudioEngine {
 
   /**
    * One rope beat of music. b: conductor beat, period: seconds to the next beat,
-   * opts: { mode, stage, n (beat number since the first jump), live (rope turning), lost, last }
+   * opts: { mode, stage, n (beat number since the first jump), live (rope turning), lost, last,
+   *         counts (lost beats: [{ f: 0..1 where in the beat, last }] count-in beeps) }
    */
   scheduleBeat(tGame, period, o) {
     if (!this.ctx) return;
@@ -230,10 +231,15 @@ export class AudioEngine {
       return;
     }
     if (o.lost) {
-      // the rope is down: just a tick-tock so the player keeps the pulse
+      // the rope is down: a tick-tock so the player keeps the pulse, and the count back in
+      // ("3 · 2 · 1 · せーの"): the same low blocks, high block and riser as the count at the start
       this._hat(t0, 0.7); this._hat(t0 + period / 2, 0.4);
-      const g = this._env(t0, 0.002, 0.07, 0.3, this.sfx);
-      this._osc('square', o.resumeNext ? 1320 : 880, t0, 0.08, g);
+      for (const c of o.counts || []) {
+        const tc = t0 + period * c.f, left = period * (1 - c.f);
+        const g = this._env(tc, 0.002, 0.09, 0.5, this.sfx);
+        this._osc('square', c.last ? 1320 : 660, tc, 0.1, g);
+        if (c.last) this._burst(tc, left, 0.16, { type: 'bandpass', freq: 500, sweepTo: 5000, q: 2, dest: this.sfx, attack: left * 0.9 });
+      }
       return;
     }
     const speed = o.kind === 'step' || o.kind === 'free';
@@ -333,6 +339,13 @@ export class AudioEngine {
   judge(res, combo = 0, team = false) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime + 0.001;
+    if (res === 'graze') {
+      // the rope clipped the feet but keeps turning: a short slap, and the band is only dimmed for a moment
+      this._burst(t, 0.08, 0.4, { type: 'bandpass', freq: 1200, q: 0.8, sweepTo: 400 });
+      this.musicFilter.frequency.cancelScheduledValues(t);
+      this.musicFilter.frequency.setValueAtTime(1800, t); this.musicFilter.frequency.exponentialRampToValueAtTime(14000, t + 0.5);
+      return;
+    }
     if (res === 'miss') {
       this._burst(t, 0.12, 0.6, { type: 'bandpass', freq: 900, q: 0.8, sweepTo: 250 });
       const g = this._env(t, 0.004, 0.4, 0.3, this.sfx);

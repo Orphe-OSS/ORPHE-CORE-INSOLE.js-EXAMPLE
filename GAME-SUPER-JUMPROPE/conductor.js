@@ -25,6 +25,16 @@ export const CFG = {
   entrainMax: 0.07,      // ... but never more than this share of a beat
   biasMax: 0.07,         // the player's habitual offset that is forgiven [s]
   restPhase: 0.55,       // rope at rest: lying on the floor just behind the heels [rad past the bottom]
+  // --- getting back in after a miss (2026-12 playtest: one trip used to chain into more, 86 % of the time in TEAM) ---
+  snagAfter: 2,          // the rope stops after this many misses in a row. One miss alone only clips the feet:
+                         // the combo is lost but the rope keeps turning, so the rhythm is not cut (1 = every miss stops it)
+  sameJump: 0.06,        // sensors: a take-off this soon [s] after the "landing" of a short flight is the same jump seen
+  sameJumpFlight: 0.18,  // in two pieces (that landing was the push-off): the two pieces can clear one beat only.
+                         // Only when the first piece is shorter than this [s], or its take-off was not seen at all
+  easeBeats: 4,          // after a stop, the first turns come round slower ...
+  easeSlow: 0.2,         // ... the first one by this share of a beat, then less each turn (+20 %, +15 %, +10 %, +5 %, then the stage tempo).
+                         // The count-in bar before it runs at that same slow pulse (+20 %), so "3 · 2 · 1 · せーの" and the first
+                         // turn are one steady pulse; from there each turn is only 4–5 % quicker than the one before
 };
 
 // ---------------------------------------------------------------- charts
@@ -79,7 +89,9 @@ export function buildChart(mode = 'solo', { fast = false } = {}) {
     beats[s.last].bpm = s.bpm + (next.bpm - s.bpm) * 2 / 3;
   });
   beats.forEach((b, k) => { b.k = k; b.period = 60 / b.bpm; });
-  return { mode, stages, beats, countIn: COUNT_IN, lostBeats: mode === 'team' ? 1 : 2 };
+  // after a stop the rope waits one bar of the music and is counted back in "3 · 2 · 1 · せーの":
+  // SOLO one beat = one count (4 beats), TEAM one beat = two counts (2 beats). It used to be 2 beats / 1 beat.
+  return { mode, stages, beats, countIn: COUNT_IN, lostBeats: mode === 'team' ? 2 : 4, countSub: mode === 'team' ? 2 : 1 };
 }
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -95,8 +107,8 @@ export class Conductor {
     this.chart = chart;
     this.mode = chart.mode;
     this.cfg = { ...CFG, ...cfg };
-    this.beats = chart.beats.map((b) => ({ ...b, t: 0, res: null, lost: false, pending: null, done: false, err: null }));
-    this.jumps = [];        // { to, ld, flight, used, synth }
+    this.beats = chart.beats.map((b) => ({ ...b, base: b.period, t: 0, res: null, lost: false, pending: null, done: false, err: null }));
+    this.jumps = [];        // { to, ld, flight, used, synth, prev / next: the other pieces of the same jump }
     this.impacts = [];      // { t, foot, used }
     this.breaks = [];       // rope not turning: { from, swingStart, resume, snag, snagPhase }
     this.errs = bias ? [bias, bias, bias] : [];   // raw (middle of flight − beat) of the last cleared jumps
@@ -105,6 +117,7 @@ export class Conductor {
     this.stepBias = 0;
     this.flightEma = this.cfg.defaultFlight;
     this.cursor = 0;
+    this.missRun = 0;       // misses in a row on jump beats (the rope stops at cfg.snagAfter)
     this.combo = 0; this.maxCombo = 0; this.score = 0; this.count = 0;
     this.stats = { perfect: 0, great: 0, good: 0, miss: 0, lost: 0, doubleOk: 0, doubleTotal: 0, stepOk: 0, stepTotal: 0, jumpTotal: 0, bestFlight: 0, flights: [], errSum: 0, errN: 0, snags: 0 };
     this.started = false; this.finished = false;
@@ -190,11 +203,35 @@ export class Conductor {
   get progress() { return this.started ? clamp((this._now - this.t0) / (this.tEnd - this.t0), 0, 1) : 0; }
 
   // ---------------------------------------------------------------- input
-  takeoff(t) {
+  /** sensor: the take-off was seen by the sensors (not the keyboard / demo). */
+  takeoff(t, sensor = false) {
     const last = this.jumps[this.jumps.length - 1];
     if (last && last.ld == null) { last.ld = t; last.flight = t - last.to; }   // a landing that never arrived
-    this.jumps.push({ to: t, ld: null, flight: null, used: false, synth: false });
-    if (this.jumps.length > 24) this.jumps.shift();
+    const j = { to: t, ld: null, flight: null, used: false, synth: false };
+    // One jump clears one beat. With sensors a jump can arrive in two pieces: a short dip that ends on the push-off
+    // (or a push-off taken for a landing), then the real flight straight after it. They are linked and share one credit.
+    // A full-length flight before it is another jump, however short the time on the ground looks.
+    const piece = last && (last.synth || (last.flight != null && last.flight < this.cfg.sameJumpFlight));
+    if (sensor && piece && t - last.ld < this.cfg.sameJump) { j.used = last.used; j.prev = last; last.next = j; }
+    this.jumps.push(j);
+    if (this.jumps.length > 24) { const old = this.jumps.shift(); if (old.next) old.next.prev = null; }
+  }
+  /** The jump has cleared a beat: it, and the other pieces of the same jump, cannot clear another. */
+  _use(j) {
+    j.used = true;
+    for (let x = j.next; x; x = x.next) x.used = true;
+    for (let x = j.prev; x; x = x.prev) x.used = true;
+  }
+  /**
+   * The last take-off turned out not to be a jump (the feet never left the floor for long): forget it.
+   * t: the time that take-off was given (optional; when given, only that take-off is taken back).
+   */
+  cancelTakeoff(t) {
+    const j = this.jumps[this.jumps.length - 1];
+    if (!j || j.ld != null || (t != null && Math.abs(j.to - t) > 0.05)) return false;
+    this.jumps.pop();
+    j.void = true;          // a beat that was waiting for this jump's landing is judged again (see update)
+    return true;
   }
   /** flight: seconds, or null when the take-off was not seen. Returns the jump. */
   land(t, flight) {
@@ -247,6 +284,7 @@ export class Conductor {
   }
   _hit(b, res, e, out, now, extra = {}) {
     b.res = res; b.err = e; b.done = true; b.pending = null;
+    this.missRun = 0;
     this.combo++; this.count++;
     if (this.combo > this.maxCombo) this.maxCombo = this.combo;
     const m = this._mult();
@@ -279,23 +317,59 @@ export class Conductor {
     b.res = 'miss'; b.done = true; b.pending = null;
     this.combo = 0;
     this.stats.miss++;
-    const snag = b.type !== 'step';
-    out.push({ type: 'judge', k: b.k, kind: b.type, res: 'miss', why, combo: 0, pts: 0, score: this.score, count: this.count, snag, ...extra });
+    // One miss alone: the rope clips the feet and keeps turning (the rhythm goes on, like the speed step).
+    // The rope only stops when the misses come in a row.
+    const rope = b.type !== 'step';
+    if (rope) this.missRun++;
+    const snag = rope && this.missRun >= this.cfg.snagAfter;
+    out.push({ type: 'judge', k: b.k, kind: b.type, res: 'miss', why, combo: 0, pts: 0, score: this.score, count: this.count, snag, graze: rope && !snag, ...extra });
     if (!snag) return;
+    this.missRun = 0;
     this.stats.snags++;
-    // the rope stops; a few beats are lost, then it is swung again from behind the heels
+    // the rope stops; one bar is counted ("3 · 2 · 1 · せーの"), then it is swung again from behind the heels
+    const isJump = (x) => x.type === 'jump' || x.type === 'double';
     let j = b.k + 1, lost = 0;
-    while (j < this.beats.length && lost < this.chart.lostBeats && (this.beats[j].type === 'jump' || this.beats[j].type === 'double')) {
-      if (!this.beats[j].done) { this.beats[j].lost = true; lost++; }
+    while (j < this.beats.length && lost < this.chart.lostBeats && isJump(this.beats[j])) {
+      if (!this.beats[j].done && !this.beats[j].pending) { this.beats[j].lost = true; lost++; }
       j++;
     }
     // need room for the swing: the beat before the resume must start after now
-    while (j < this.beats.length && this.beats[j].t - this.beats[j - 1].period < now + 0.05 && (this.beats[j].type === 'jump' || this.beats[j].type === 'double')) { this.beats[j].lost = true; j++; }
+    while (j < this.beats.length && this.beats[j].t - this.beats[j - 1].period < now + 0.05 && isJump(this.beats[j])) { this.beats[j].lost = true; j++; }
+    // never straight back into a double under
+    while (j < this.beats.length && this.beats[j].type === 'double') { this.beats[j].lost = true; j++; }
     const resume = this.beats[j];
     const ph = this.rope(now).phase;
-    if (resume) this.breaks.push({ from: now, swingStart: resume.t - this.beats[j - 1].period, resume: resume.t, snag: true, snagPhase: ph });
-    else this.breaks.push({ from: now, swingStart: Infinity, resume: Infinity, snag: true, snagPhase: ph });
+    if (resume) {
+      let a = b.k + 1;
+      while (a < j && !this.beats[a].lost) a++;        // (a beat already judged is never re-timed)
+      this._ease(a, j);
+      this.breaks.push({ from: now, swingStart: resume.t - this.beats[j - 1].period, resume: resume.t, snag: true, snagPhase: ph });
+    } else this.breaks.push({ from: now, swingStart: Infinity, resume: Infinity, snag: true, snagPhase: ph });
+    this._rebuildPasses();
     out.push({ type: 'snag', k: b.k, t: now, resumeK: resume ? resume.k : -1, resumeT: resume ? resume.t : null });
+  }
+  /**
+   * The rope comes back slower and eases up to the stage tempo. a: the first lost beat after the miss, r: the beat the
+   * rope comes back on. The count-in bar (the lost beats a .. r-1, none of them begun yet) and the first turn after it run at one slow
+   * pulse (+easeSlow of a beat): the player can take the pulse from "3 · 2 · 1 · せーの" and keep it. The turns after
+   * that are stretched less each time. The beats after them move later by the same amount, and the music follows
+   * (main.js hands every beat to the band with its real length). Beat a itself does not move.
+   */
+  _ease(a, r) {
+    const isTurn = (x) => x.type === 'jump' || x.type === 'double';
+    // no slow count when the rope does not come back on a jump (the stop was at the very end of the jump stages:
+    // the かけ足 stage must start on its own tempo)
+    const n = isTurn(this.beats[r]) ? this.cfg.easeBeats : 0, slow = this.cfg.easeSlow;
+    let acc = 0;
+    for (let i = a; i < this.beats.length; i++) {
+      const x = this.beats[i];
+      x.t += acc;
+      const m = i - r;
+      const f = !n || !isTurn(x) ? 1 : m < 0 ? 1 + slow : m < n ? 1 + slow * (n - m) / n : 1;
+      const p = x.base * f;
+      acc += p - x.period; x.period = p;
+    }
+    this.tEnd += acc;
   }
 
   /**
@@ -311,11 +385,21 @@ export class Conductor {
     const si = this.stageAt(now);
     if (si !== this.stageIndex) { this.stageIndex = si; if (si >= 0) out.push({ type: 'stage', index: si, stage: this.chart.stages[si] }); }
 
+    // how long after the beat a miss becomes final (sensor events are late; see CFG.missWait*)
+    const missWait = cfg.tol + 0.01 + (env.sensor ? cfg.latency + (env.fallback ? cfg.missWaitFallback : env.quiet ? cfg.missWaitQuiet : cfg.missWaitSensor) : 0);
+
     // ratings that were waiting for the landing
     for (let k = Math.max(0, this.cursor - 3); k < this.cursor; k++) {
       const b = this.beats[k];
       if (!b.pending) continue;
-      const j = b.pending;
+      let j = b.pending;
+      if (j.void) {
+        // that take-off was not a jump after all (cancelTakeoff). The real jump may have come in since then:
+        // look again, and call the miss only when the usual wait is over
+        j = this._findJump(b);
+        if (!j) { if (now >= b.t + missWait) this._miss(b, now, out, 'none'); continue; }
+        this._use(j); b.pending = j;
+      }
       if (j.ld != null || now > b.t + 0.6) this._finalizeJump(b, j, now, out);
     }
 
@@ -359,14 +443,13 @@ export class Conductor {
       if (now < b.t + (env.sensor ? 0.02 : 0)) break;
       const j = this._findJump(b);
       if (j) {
-        j.used = true;
+        this._use(j);
         if (!b._counted) { b._counted = true; if (b.type === 'double') this.stats.doubleTotal++; else this.stats.jumpTotal++; }
         if (j.ld != null) this._finalizeJump(b, j, now, out);
         else { b.pending = j; out.push({ type: 'clear', k: b.k, kind: b.type }); }
         this.cursor++; continue;
       }
-      const wait = cfg.tol + 0.01 + (env.sensor ? cfg.latency + (env.fallback ? cfg.missWaitFallback : env.quiet ? cfg.missWaitQuiet : cfg.missWaitSensor) : 0);
-      if (now >= b.t + wait) {
+      if (now >= b.t + missWait) {
         if (b.type === 'double') this.stats.doubleTotal++; else this.stats.jumpTotal++;
         this._miss(b, now, out, 'none');
         this.cursor++; continue;

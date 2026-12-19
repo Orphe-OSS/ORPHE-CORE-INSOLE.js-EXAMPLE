@@ -277,6 +277,7 @@ kbd {
 .popup.double { font-size: 6.4em; color: #fff3c4; text-shadow: 0 0 0.35em var(--gold), 0 0 0.9em var(--sun); animation-name: popupBig; }
 .popup.miss { color: var(--hot); text-shadow: 0 0 0.6em rgba(255, 61, 110, 0.9); font-size: 5em; animation-name: popupHit; }
 .popup.info { color: #fff; font-size: 2.6em; letter-spacing: 0.3em; opacity: 0.85; }
+.popup.miss.graze { font-size: 3.6em; color: var(--sun); text-shadow: 0 0 0.6em rgba(255, 138, 60, 0.9); }   /* the rope clipped the feet but keeps turning */
 @keyframes popup { 0% { opacity: 0; transform: translate(-50%, 0.5em) scale(0.6); } 16% { opacity: 1; transform: translate(-50%, 0) scale(1.14); } 28% { transform: translate(-50%, 0) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -0.9em) scale(1); } }
 @keyframes popupBig { 0% { opacity: 0; transform: translate(-50%, 0.3em) scale(0.4) rotate(-6deg); } 18% { opacity: 1; transform: translate(-50%, 0) scale(1.2) rotate(-4deg); } 30% { transform: translate(-50%, 0) scale(1) rotate(-4deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -0.6em) scale(1.05) rotate(-4deg); } }
 @keyframes popupHit { 0% { opacity: 0; transform: translate(-50%, 0) scale(1.9) rotate(-5deg); } 14% { opacity: 1; transform: translate(-50%, 0) scale(1) rotate(-5deg); } 22% { transform: translate(-47%, 0.05em) rotate(-3deg); } 30% { transform: translate(-53%, -0.03em) rotate(-6deg); } 38% { transform: translate(-50%, 0) rotate(-5deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 0.6em) rotate(-5deg); } }
@@ -292,6 +293,10 @@ kbd {
 .banner.speed b { color: var(--pink); text-shadow: 0 0 0.5em rgba(255, 90, 157, 0.9); }
 .banner.gold b { background: linear-gradient(180deg, #fff 20%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 0.25em rgba(255, 211, 77, 0.8)); }
 .banner.ready b { font-family: var(--jp); font-weight: 900; font-size: 4em; letter-spacing: 0.08em; margin-right: 0; color: #fff; text-shadow: 0 0 0.5em var(--cyan); }
+/* the count back in after the rope has stopped: 3 · 2 · 1 (the same big numbers as the count at the start) */
+.banner.count b { font-size: 8em; letter-spacing: 0; margin-right: 0; color: #fff; text-shadow: 0 0 0.35em var(--cyan), 0 0.06em 0.3em rgba(0, 0, 0, 0.7); }
+.banner.count.show { animation: countIn 0.3s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+@keyframes countIn { 0% { opacity: 0; transform: scale(1.5); } 100% { opacity: 1; transform: none; } }
 @keyframes bannerIn { 0% { opacity: 0; transform: translateY(-0.8em) scale(0.9); } 100% { opacity: 1; transform: none; } }
 
 /* ------------------------------------------------------------------ countdown */
@@ -376,6 +381,17 @@ kbd {
 .rank-row.me { background: rgba(255, 138, 60, 0.2); box-shadow: inset 2px 0 0 var(--sun); }
 .result-actions { display: flex; align-items: center; gap: 0.9em; margin-top: 1em; flex-wrap: wrap; }
 .result-actions .hx-btn.primary .hx-main { font-size: 2em; }
+/* もう一度 with the feet (shared rule of the series). Dim while the game is not listening yet, bright once it is. */
+.restart-hint { flex-basis: 100%; display: flex; align-items: center; gap: 0.55em; margin: 0; font-size: 0.86em; font-weight: 800; letter-spacing: 0.04em; color: var(--mute); opacity: 0.55; transition: opacity 0.4s, color 0.4s; }
+.restart-hint > i.bi { font-size: 1.15em; }
+.restart-hint small { font-weight: 400; font-size: 0.86em; color: var(--mute); }
+.restart-hint.ready { opacity: 1; color: var(--ink); }
+.restart-hint.ready > i.bi { color: var(--lime); }
+.restart-dots { display: inline-flex; gap: 0.35em; }
+.restart-dots i { width: 0.75em; height: 0.75em; border-radius: 50%; border: 0.12em solid currentColor; opacity: 0.6; }
+.restart-dots i.on { background: var(--lime); border-color: var(--lime); opacity: 1; box-shadow: 0 0 0.6em var(--lime); }
+.restart-hint.bump .restart-dots { animation: hintBump 0.3s ease-out; }
+@keyframes hintBump { 0% { transform: scale(1.5); } 100% { transform: none; } }
 
 /* ------------------------------------------------------------------ drawer */
 .drawer {

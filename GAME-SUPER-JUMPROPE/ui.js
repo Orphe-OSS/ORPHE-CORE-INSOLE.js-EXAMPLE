@@ -227,6 +227,21 @@ export function createUI(handlers = {}) {
     stage.classList.add('settled');
   }
 
+  // ---------------------------------------------------------------- もう一度 with the feet (the hint is shared by the series)
+  const SM = typeof window !== 'undefined' ? window.SuperMotion : null;
+  const hintEl = $('restart-hint'), hintDots = $('restart-dots');
+  $('restart-text').textContent = (SM && SM.RESTART_HINT) || '両足でかかと落とし 2 回で もう一度';
+  if (!SM || !SM.restartGate) hintEl.hidden = true;            // an old copy of the shared layer: Enter / click only
+  /** n of need heel drops counted so far; ready: the wait after the result appeared is over. */
+  function restartHint(n = 0, need = 2, ready = false) {
+    let h = '';
+    for (let i = 0; i < need; i++) h += `<i${i < n ? ' class="on"' : ''}></i>`;
+    if (hintDots._t !== h) { hintDots._t = h; hintDots.innerHTML = h; }
+    hintEl.classList.toggle('ready', ready);
+    if (n > 0) retrigger(hintEl, 'bump');
+  }
+  function restartReady(on) { hintEl.classList.toggle('ready', !!on); }
+
   // ---------------------------------------------------------------- dock + monitor
   const lampT = { air: 0, land: 0, step: 0 };
   function dock(i, connected, level) {
@@ -306,7 +321,7 @@ export function createUI(handlers = {}) {
   return {
     setScreen, loaded, loadError, setMode, setRecords, countdown, countTip, setSegments, setStage, hud, resetHud, air, judge, banner,
     lane, laneHint, laneBeat, clearLane, finishBanner, showResult, dock, flash, dockHint, monitor, monitorState, monitorThresholds,
-    toggleDrawer, drawerOpen, bindConfig, setMuted, adoptToolkitModals, demoTag,
+    toggleDrawer, drawerOpen, bindConfig, setMuted, adoptToolkitModals, demoTag, restartHint, restartReady,
     get screen() { return screen; },
   };
 }

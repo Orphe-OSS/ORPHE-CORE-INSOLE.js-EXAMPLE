@@ -7,22 +7,22 @@
   <title>SUPER VIRTUAL JUMP ROPE　なわとび</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261210k">
+  <link rel="stylesheet" href="style.css?v=20261219s">
   <!-- three.js とポストプロセスは import map で解決する。モジュールと CSS は同じ ?v= を付ける（古いキャッシュとの混在を防ぐ） -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./world.js": "./world.js?v=20261210k",
-        "./figure.js": "./figure.js?v=20261210k",
-        "./rope.js": "./rope.js?v=20261210k",
-        "./fx.js": "./fx.js?v=20261210k",
-        "./audio.js": "./audio.js?v=20261210k",
-        "./ui.js": "./ui.js?v=20261210k",
-        "./conductor.js": "./conductor.js?v=20261210k",
-        "./demo.js": "./demo.js?v=20261210k",
-        "./shoes.js": "./shoes.js?v=20261210k"
+        "./world.js": "./world.js?v=20261219s",
+        "./figure.js": "./figure.js?v=20261219s",
+        "./rope.js": "./rope.js?v=20261219s",
+        "./fx.js": "./fx.js?v=20261219s",
+        "./audio.js": "./audio.js?v=20261219s",
+        "./ui.js": "./ui.js?v=20261219s",
+        "./conductor.js": "./conductor.js?v=20261219s",
+        "./demo.js": "./demo.js?v=20261219s",
+        "./shoes.js": "./shoes.js?v=20261219s"
       }
     }
   </script>
@@ -30,14 +30,14 @@
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
-  <script src="../assets/js/super-motion.js"></script>
+  <script src="../assets/js/super-motion.js?v=20261219s"></script>
   <!-- ORPHE のロゴ・シューズ CG（共通部品）と、テストプレイの改善メモ -->
   <script src="../assets/js/orphe-brand.js"></script>
   <script src="../assets/models/orphe-shoe-data.js"></script>
   <script src="../assets/js/playtest-notes.js"></script>
   <!-- このゲーム用の拡張: 離地（takeoff）と滞空つきの着地（land）を SuperMotion の生データから作る -->
-  <script src="motion-ext.js?v=20261210k"></script>
-  <script type="module" src="main.js?v=20261210k"></script>
+  <script src="motion-ext.js?v=20261219s"></script>
+  <script type="module" src="main.js?v=20261219s"></script>
 <script src="../assets/js/site-analytics.js"></script>
 </head>
 <body>
@@ -174,6 +174,9 @@
           <button type="button" class="hx-btn primary" id="retry"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
           <button type="button" class="hx-btn ghost" id="btn-switch"><i class="bi bi-people-fill"></i> <span id="btn-switch-label">TEAM（大縄）で遊ぶ</span></button>
           <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
+          <!-- もう一度（足で）: シリーズ共通の言い方。文は SuperMotion.RESTART_HINT を入れる。結果が出て 2 秒は受け付けない（最後の着地で始まらないように）。
+               受け付けが始まると明るくなり、点が数を示す -->
+          <p class="restart-hint" id="restart-hint"><i class="bi bi-arrow-repeat"></i><span id="restart-text">両足でかかと落とし 2 回で もう一度</span><span class="restart-dots" id="restart-dots" aria-hidden="true"></span><small>（キーボードは Enter）</small></p>
         </div>
         <div class="powered"><span>POWERED BY</span><span class="brand-logo" data-orphe-logo="full" role="img" aria-label="ORPHE">ORPHE</span><span>CORE</span></div>
       </div>
@@ -239,7 +242,7 @@
         <button type="button" data-v="0.32">きびしい<small>0.32 秒</small></button>
       </div>
       <h4>しきい値 / Thresholds</h4>
-      <div class="config-item"><label>空中とみなす加速度（これ未満）</label><div class="config-control"><input type="range" id="cfg-free" min="0.3" max="0.9" step="0.05" value="0.6"><span id="cfg-free-v">0.60 G</span></div></div>
+      <div class="config-item"><label>空中とみなす加速度（これ未満）</label><div class="config-control"><input type="range" id="cfg-free" min="0.3" max="0.9" step="0.05" value="0.9"><span id="cfg-free-v">0.90 G</span></div></div>
       <div class="config-item"><label>着地の衝撃（これ以上）</label><div class="config-control"><input type="range" id="cfg-land" min="1.4" max="4" step="0.1" value="2.0"><span id="cfg-land-v">2.0 G</span></div></div>
       <div class="config-item"><label>かけ足の 1 歩（これ以上）</label><div class="config-control"><input type="range" id="cfg-stomp" min="1.4" max="4" step="0.1" value="2.2"><span id="cfg-stomp-v">2.2 G</span></div></div>
       <p class="drawer-note">値はこのブラウザに保存されます。</p>

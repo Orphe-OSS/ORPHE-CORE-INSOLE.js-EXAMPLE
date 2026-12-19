@@ -6,10 +6,15 @@
  *
  *   takeoff  { t, both, detectDelayMs }        両足が自由落下に入った（離地）。t は離地の時刻（ms、届いた時刻の系）
  *   land     { t, flight, g, foot, soft, fallback }  着地。flight は滞空 [秒]（測れなければ null）
+ *   takeoffCancel { t }                        直前の takeoff はジャンプではなかった（短い落ち込みだけ）。t はその takeoff の t
  *
  * 仕組み: SuperMotion.feet[i].accMag は共通層がサンプルごとに代入するので、その代入を横取りして
  * 全サンプル（50 Hz）を見る。離地 = |acc| が freeG を下回った状態が続く。着地 = 空中になったあとの衝撃。
  * 自由落下が見えなかったジャンプは、共通層の hop を「滞空の分からない着地」として使う（fallback）。
+ *
+ * 1 回の跳びを 2 回に数えないための守り（freeG を 0.9 G に上げた 2026-12 の実機メモから）:
+ *   ・着地の直後（reboundMs）は、短い落ち込み（着地のはね返り）を離地にしない。3 サンプル続いたら離地。
+ *   ・衝撃のないまま minFlightMs より短く終わった「離地」は、ジャンプではない。takeoffCancel を出して取り消す。
  *
  * 読み込み順: super-motion.js → motion-ext.js（通常の <script>。グローバル JumpExt）
  * しきい値は JumpExt.cfg（実機で調整する値）。
@@ -19,12 +24,14 @@
   const SM = root.SuperMotion;
 
   const cfg = {
-    freeG: 0.6,          // これ未満が続けば空中（自由落下）[G]
+    freeG: 0.9,          // これ未満が続けば空中（自由落下）[G]。0.6 では小さい跳びが取れなかった（実機 2026-12）
     freeMinMs: 30,       // 自由落下とみなすまでの長さ（50 Hz なら 2 サンプル）
+    reboundMs: 200,      // 着地のあとこの間は、短い落ち込み（着地のはね返り）を離地にしない
+    reboundMinMs: 50,    // ... その間に離地とみなすのに要る長さ（50 Hz なら 3 サンプル）
     landG: 2.0,          // 空中になったあと、これを超えた瞬間が着地 [G]
-    minFlightMs: 90,     // これより短い滞空は踏み切りの揺れとして無視
+    minFlightMs: 90,     // これより短い滞空は踏み切りの揺れとして無視。衝撃なしでこれより短く終われば、離地を取り消す
     maxFlightMs: 900,    // これより長い空中はあきらめて着地にする
-    stillLo: 0.75,       // 静止とみなす |acc| の範囲 [G]
+    stillLo: 0.75,       // 静止とみなす |acc| の範囲 [G]（下限は freeG より下にはしない: 「空中」と「静止」を重ねない）
     stillHi: 1.3,
     softStillMs: 70,     // 衝撃なしで静止がこれだけ続けば「静かな着地」
     quietMs: 250,        // 両足の静止がこれだけ続いていれば「跳んでいない」
@@ -40,7 +47,7 @@
   let lastLandAt = -1e9;
   let refractoryUntil = 0;
   let fbStreak = 0;            // 離地が見えないまま hop だけで着地にした回数（連続）。離地が 1 回見えたら 0 に戻る
-  const stats = { takeoffs: 0, lands: 0, softs: 0, fallbacks: 0, samples: 0 };
+  const stats = { takeoffs: 0, lands: 0, softs: 0, fallbacks: 0, cancels: 0, samples: 0 };
   const now = () => performance.now();
 
   function otherLive(i, t) {
@@ -50,6 +57,13 @@
 
   function land(t, g, foot, soft) {
     const flight = Math.max(0, (t - toT) / 1000);
+    if (soft && flight * 1000 < cfg.minFlightMs) {
+      // 衝撃がなく、すぐ静止に戻った: 跳んでいない（1 回の跳びの前後に出る 0.04〜0.05 秒の落ち込み）。離地を取り消す
+      state = 'ground';
+      stats.cancels++;
+      SM.emit('takeoffCancel', { t: toT, source: 'sensor' });
+      return;
+    }
     state = 'ground';
     lastLandAt = t;
     refractoryUntil = now() + cfg.refractoryMs;
@@ -62,12 +76,14 @@
     st.g = g; st.t = t; stats.samples++;
     if (g > st.peak) st.peak = g;
     if (g < cfg.freeG) { if (!st.lowSince) st.lowSince = t; st.lowN++; st.lastLowAt = t; } else { st.lowSince = 0; st.lowN = 0; }
-    if (g > cfg.stillLo && g < cfg.stillHi) { if (!st.stillSince) st.stillSince = t; } else st.stillSince = 0;
+    if (g > Math.max(cfg.stillLo, cfg.freeG) && g < cfg.stillHi) { if (!st.stillSince) st.stillSince = t; } else st.stillSince = 0;
 
     const o = S[1 - i];
     const oLive = otherLive(i, t);
     if (state === 'ground') {
-      const meAir = st.lowSince && (st.lowN >= 2 || t - st.lowSince >= cfg.freeMinMs);
+      // 着地の直後は、はね返りの短い落ち込みを離地にしない（長く続けば離地。離地の時刻は変わらない）
+      const rebound = t - lastLandAt < cfg.reboundMs;
+      const meAir = st.lowSince && (rebound ? (st.lowN >= 3 || t - st.lowSince >= cfg.reboundMinMs) : (st.lowN >= 2 || t - st.lowSince >= cfg.freeMinMs));
       const otherOk = !oLive || o.lowSince > 0;
       if (meAir && otherOk && t >= refractoryUntil) {
         const t0 = oLive ? Math.min(st.lowSince, o.lowSince) : st.lowSince;

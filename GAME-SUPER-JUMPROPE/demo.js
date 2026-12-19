@@ -13,7 +13,8 @@ function mulberry32(a) {
 
 /**
  * skill: 0..1 (1 = almost always PERFECT). mistakes: deliberately trip now and then, so the demo also
- * shows what a miss looks like (the rope stops, "せーの", and it starts again).
+ * shows what a miss looks like: one miss alone (the rope clips the feet and keeps turning) and two in a row
+ * (the rope stops, "3 · 2 · 1 · せーの", and it starts again, slower at first).
  */
 export function createDemo({ fast = false, skill = 0.9, mistakes = true, seed = 20261209 } = {}) {
   let rnd = mulberry32(seed);
@@ -23,8 +24,8 @@ export function createDemo({ fast = false, skill = 0.9, mistakes = true, seed = 
 
   /** Which beats the demo fumbles: { stageId: { beatIndex: 'skip' | 'low' } } */
   const FUMBLE = fast
-    ? { groove: { 5: 'skip' } }
-    : { groove: { 20: 'skip' }, fire: { 15: 'low' }, t3: { 9: 'skip' } };
+    ? { warm: { 3: 'skip' }, groove: { 4: 'skip', 5: 'skip' }, t1: { 3: 'skip' }, t3: { 1: 'skip', 2: 'skip' } }
+    : { warm: { 9: 'skip' }, groove: { 20: 'skip', 21: 'skip' }, fire: { 15: 'low' }, t2: { 5: 'skip' }, t3: { 9: 'skip', 10: 'skip' } };
 
   return {
     reset(newSeed = seed) { planned = -1; rnd = mulberry32(newSeed); },
