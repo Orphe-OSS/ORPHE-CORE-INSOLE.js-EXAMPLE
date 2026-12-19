@@ -159,9 +159,11 @@ function keyStep(foot) { SM.emit('stomp', { t: performance.now(), foot, g: 3 });
 
 // ---------------------------------------------------------------- the jump on screen
 const jumpHeight = (f) => Math.min(0.62, 1.6 * 9.80665 * f * f / 8);   // 1.6 × the real height: reads better, and hides the latency
+// 自分の高さの下限を、周りの人（友だち）の高さにそろえる。
+let friendH = 0;   // updateFriends が毎フレーム書く、友だちの跳ぶ高さ [m]
 function airNow(now) {
   if (!air.on) return { h: 0, v: 0, tuck: 0 };
-  const f = air.flight, H = jumpHeight(f), tuck = clamp((f - 0.3) / 0.12, 0, 1);
+  const f = air.flight, H = Math.max(jumpHeight(f), friendH), tuck = clamp((f - 0.3) / 0.12, 0, 1);
   if (air.landed) {
     const k = clamp((now - air.landAt) / 0.05, 0, 1);
     if (k >= 1) { air.on = false; return { h: 0, v: 0, tuck: 0 }; }
@@ -522,6 +524,7 @@ function updateFriends(now, dt, rs, team, pass, period) {
   const hype = S.cond ? clamp(S.cond.combo / 40, 0, 1) : 0;
   const beat = spinning ? rs.phase / TAU : (now * 1.6) % 1;
   const F = clamp(period * 0.62, 0.3, 0.46), H = jumpHeight(F) * 0.95;
+  friendH = H;
   friends.forEach((fr, i) => {
     const P = fr.fig.pose;
     copyPose(P, BASE);

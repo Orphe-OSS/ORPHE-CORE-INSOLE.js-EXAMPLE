@@ -81,7 +81,7 @@ export function createFx({ renderer, scene, camera, low = false }) {
   // ---------------------------------------------------------------- post
   let composer = null, finalU = null;
   if (!low) {
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
+    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 });
     composer = new EffectComposer(renderer, rt);
     composer.addPass(new RenderPass(scene, camera));
     composer.addPass(new ShaderPass(SanitizeShader));
