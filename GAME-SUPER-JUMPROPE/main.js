@@ -524,7 +524,7 @@ function updateFriends(now, dt, rs, team, pass, period) {
   const hype = S.cond ? clamp(S.cond.combo / 40, 0, 1) : 0;
   const beat = spinning ? rs.phase / TAU : (now * 1.6) % 1;
   const F = clamp(period * 0.62, 0.3, 0.46), H = jumpHeight(F) * 0.95;
-  friendH = H;
+  friendH = team ? H : 0;   // SOLO では周りが跳ばないので下限をかけない（二重跳びの高さの差を残す）
   friends.forEach((fr, i) => {
     const P = fr.fig.pose;
     copyPose(P, BASE);
