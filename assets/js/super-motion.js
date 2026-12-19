@@ -275,5 +275,36 @@
     return true;
   }
 
-  root.SuperMotion = { th, feet, on, off, emit: (n, p) => emit(n, { source: 'virtual', ...p }), calibrate, lean, setVirtual, anyConnected, connect, bind, DEG };
+
+  // ---- もう一度（再開）の共通ルール ------------------------------------------------
+  // 全ゲーム共通: 「両足でかかと落とし 2 回」で再開する（2026-12 実機レビューの統一案）。
+  // かかと落としは、両足の着地衝撃が hopPairMs 以内にそろう 'hop'（both: true）として届く。
+  // 歩き・足踏みでは左右がそろわないので誤反応しにくい（録画で歩き 14 秒 → 0 回、かかと落とし 7 回中 5 回）。
+  //   const gate = SuperMotion.restartGate({ onRestart: () => startGame(), onProgress: (n, need) => ui.hint(n, need) });
+  //   gate.arm();      // 結果画面やタイトルを出したときに呼ぶ（armAfterMs のあいだは数えない）
+  //   gate.disarm();   // ゲームが始まったら呼ぶ
+  // キーボード（Enter など）は今まで通りゲーム側で受ける。source: 'virtual' の hop は数えない。
+  const RESTART_HINT = '両足でかかと落とし 2 回で もう一度';
+  function restartGate(opts = {}) {
+    const o = Object.assign({ armAfterMs: 2000, count: 2, windowMs: 2500, onRestart: () => {}, onProgress: null }, opts);
+    let armedAt = 0, armed = false, hits = [];
+    const off = on('hop', (e) => {
+      if (!armed || !e || !e.both || e.source === 'virtual') return;
+      const now = performance.now();
+      if (now - armedAt < o.armAfterMs) return;
+      hits = hits.filter((t) => now - t < o.windowMs); hits.push(now);
+      if (o.onProgress) { try { o.onProgress(hits.length, o.count); } catch (err) { /* UI の失敗で止めない */ } }
+      if (hits.length >= o.count) { armed = false; hits = []; o.onRestart(); }
+    });
+    return {
+      arm() { armed = true; armedAt = performance.now(); hits = []; },
+      disarm() { armed = false; hits = []; },
+      get armed() { return armed; },
+      ready() { return armed && performance.now() - armedAt >= o.armAfterMs; },
+      destroy() { off(); armed = false; },
+      hint: RESTART_HINT,
+    };
+  }
+
+  root.SuperMotion = { th, feet, on, off, emit: (n, p) => emit(n, { source: 'virtual', ...p }), calibrate, lean, setVirtual, anyConnected, connect, bind, DEG, restartGate, RESTART_HINT };
 })(typeof window !== 'undefined' ? window : globalThis);
