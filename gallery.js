@@ -134,6 +134,14 @@ import { esc, pick, initialLanguage, language, bindFeedback, readJSON, isPublic,
       title: 'SUPER VIRTUAL BOXING',
       value: '一人称の3Dボクシングです。ORPHE COREを両手に1個ずつ握り、本当にパンチします。速さと角度を測るので、斜めに振り上げたフックはその角度のまま飛びます。相手のガードを見て空いた所を打ち、両手を止めてガード、体を倒してスリップ。対戦相手は3人。キーボードでも遊べます。防御の判定は実機で調整中のベータ版です。'
     },
+    'game-super-skateboard': {
+      title: 'SUPER VIRTUAL SKATEBOARD',
+      value: '夕暮れの商店街の坂を下る3Dスケートボードです。ORPHE COREを両足の甲につけ、後ろ足の足踏みでプッシュ、両足ジャンプでオーリー、空中で体をひねって180・360、片足を振ってフリップ。つま先・かかとへの体重で曲がり、レールの上でバランスを取ります。技をつないでコンボを伸ばし、最後にS〜Dの評価が出ます。キーボードでも遊べます。'
+    },
+    'game-super-snowboard': {
+      title: 'SUPER VIRTUAL SNOWBOARD',
+      value: '晴れた雪山を滑り降りる3Dスノーボードです。ORPHE COREを両足の甲につけ、つま先・かかとへの体重移動でカービングして旗門を通り、両足ジャンプでキッカーから飛び、ひねってスピン、空中で踏んでグラブ。旗門を続けて通るほど得点が伸び、最後にS〜Dの評価が出ます。キーボードでも遊べます。'
+    },
     'game-sprint-100m-vs': {
       title: '100m走 VS',
       value: '2台のORPHE COREで対戦するバーチャル短距離走です。'

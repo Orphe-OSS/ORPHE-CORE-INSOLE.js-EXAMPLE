@@ -948,6 +948,100 @@
       "device": "core"
     },
     {
+      "id": "game-super-skateboard",
+      "title": "SUPER VIRTUAL SKATEBOARD",
+      "path": "GAME-SUPER-SKATEBOARD/",
+      "type": "web-app",
+      "status": "public",
+      "audience": [
+        "game-player",
+        "educator"
+      ],
+      "value": "Third-person street skateboarding down a blue-hour shopping street with an ORPHE CORE on each instep: stomp with the back foot to push, hop on both feet to ollie, twist in the air for a 180 / 360 and swing one foot for a flip, and lean toe-side / heel-side to steer and balance on rails. Barriers, rails, ledges, stairs and kickers chain into a combo multiplier; a run ends with an S–D rating. Also playable on a keyboard, with an auto-play demo.",
+      "topics": [
+        "game",
+        "virtual sports",
+        "skateboard",
+        "trick",
+        "combo",
+        "jump",
+        "twist",
+        "3d"
+      ],
+      "data": [
+        "convertedAcc",
+        "convertedGyro",
+        "euler"
+      ],
+      "devices": 2,
+      "validation": [
+        "static-page-check",
+        "thumbnail-exists",
+        "real-device-validated"
+      ],
+      "category": "virtual-sports",
+      "difficulty": "intermediate",
+      "featured": false,
+      "thumbnail": "_thumbnails/super-skateboard.png",
+      "sort_order": 211,
+      "links": {
+        "demo": "GAME-SUPER-SKATEBOARD/index.html",
+        "source": "GAME-SUPER-SKATEBOARD/"
+      },
+      "requires_device": true,
+      "device_count": 2,
+      "needs_real_device_validation": false,
+      "public_navigation": "listed",
+      "device": "core"
+    },
+    {
+      "id": "game-super-snowboard",
+      "title": "SUPER VIRTUAL SNOWBOARD",
+      "path": "GAME-SUPER-SNOWBOARD/",
+      "type": "web-app",
+      "status": "public",
+      "audience": [
+        "game-player",
+        "educator"
+      ],
+      "value": "Third-person snowboarding down a sunny mountain with an ORPHE CORE on each instep: shift your weight toe-side / heel-side to carve through slalom gates, hop on both feet to pop off four kickers, twist for spins and lean in the air to grab. Gates in a row build FLOW for up to double points; a run ends with an S–D rating. Also playable on a keyboard, with an auto-play demo.",
+      "topics": [
+        "game",
+        "virtual sports",
+        "snowboard",
+        "carving",
+        "slalom",
+        "jump",
+        "twist",
+        "3d"
+      ],
+      "data": [
+        "convertedAcc",
+        "convertedGyro",
+        "euler"
+      ],
+      "devices": 2,
+      "validation": [
+        "static-page-check",
+        "thumbnail-exists",
+        "real-device-validated"
+      ],
+      "category": "virtual-sports",
+      "difficulty": "intermediate",
+      "featured": false,
+      "thumbnail": "_thumbnails/super-snowboard.png",
+      "sort_order": 212,
+      "links": {
+        "demo": "GAME-SUPER-SNOWBOARD/index.html",
+        "source": "GAME-SUPER-SNOWBOARD/"
+      },
+      "requires_device": true,
+      "device_count": 2,
+      "needs_real_device_validation": false,
+      "public_navigation": "listed",
+      "device": "core"
+    },
+    {
       "id": "game-sprint-100m-vs",
       "title": "100m Sprint VS",
       "path": "GAME-SPRINT-100M-VS/",
