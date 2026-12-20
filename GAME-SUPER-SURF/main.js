@@ -389,7 +389,7 @@ function sitPose(t) {
 }
 
 // ---------------------------------------------------------------- スタート／もう一度（全ゲーム共通の「両足でかかと落とし 2 回」）
-// 共通層の SuperMotion.restartGate を使う: 画面が出てから 2 秒は数えず、両足がそろった着地（hop / both）を 2.5 秒以内に 2 回で始める。
+// 共通層の SuperMotion.restartGate を使う: 画面が出てから 2 秒は数えず、両足のかかと落としを 2.5 秒以内に 2 回で始める。
 // 歩きや足踏みでは左右がそろわないので、勝手には始まらない。Enter・Space・クリックは今まで通り。
 const restart = { n: 0, at: 0 };
 const gate = SM && SM.restartGate ? SM.restartGate({
@@ -404,9 +404,9 @@ function armRestart() { restart.n = 0; if (gate) gate.arm(); }
 /** 毎フレーム: タイトルとリザルトの間だけ受け付ける（メモ欄を開いている間は止める）。 */
 function syncGate(paused) {
   const idle = G.phase === 'title' || G.phase === 'finish';
-  EXT.softHop = !idle;                                     // 数えるのは共通層の hop だけ（motion-ext.js の softHop は 1 回の着地で hop が 2 つになる）
+  EXT.softHop = !idle;                                     // タイトルとリザルトではゲーム用の softHop は不要
   if (!gate) return;
-  if (idle && !paused) { if (!gate.armed) armRestart(); } else if (gate.armed) gate.disarm();
+  if (idle && !paused && !G.cut) { if (!gate.armed) armRestart(); } else if (gate.armed) gate.disarm();
 }
 
 // ---------------------------------------------------------------- 入力（センサー・キーボード・デモが同じ経路を通る）

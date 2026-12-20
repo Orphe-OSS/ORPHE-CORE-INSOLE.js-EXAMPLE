@@ -107,7 +107,16 @@ const REST_ROPE = () => ({ state: 'ready', since: 1, phase: CFG.restPhase, omega
 // ---------------------------------------------------------------- pause (the 改善メモ panel is open)
 function setPaused(on) {
   if (on === paused()) return;
-  if (on) { pausedAt = performance.now() / 1000; return; }
+  // A sensor landing during the pause is discarded. Drop the corresponding take-off too.
+  if (playing() && S.cond.jumps.at(-1)?.sensor && S.cond.cancelTakeoff()) air.on = false;
+  if (JX) JX.reset();
+  predictHop = false;
+  if (on) {
+    pausedAt = performance.now() / 1000;
+    const next = S.cond?.beats.find((b) => b.t > clock() + 0.02);
+    if (next) audio.cancelFrom(next.k);
+    return;
+  }
   pauseAcc += performance.now() / 1000 - pausedAt; pausedAt = null;
   audio.clockOffset = pauseAcc;
   // sounds lined up just before the stop have already played: line the coming ones up again
@@ -118,7 +127,13 @@ function setPaused(on) {
 }
 
 // checked every frame, and by a timer too, so the clock stops at once even when frames are slow
-const syncPause = () => setPaused(notesOpen() || S.hold);
+function syncPause() {
+  setPaused(notesOpen() || S.hold);
+  if (S.screen !== 'finish' || !S.resultShown) return;
+  if (paused() || ui.drawerOpen()) {
+    if (restartGate.armed) restartGate.disarm();
+  } else if (!restartGate.armed) restartGate.arm();
+}
 
 // ---------------------------------------------------------------- real <-> virtual: the shoes follow the real feet
 // With ORPHE CORE on, the player's shoes tilt the way the real feet tilt (heel up, toes up, rolling the sole)
@@ -201,6 +216,7 @@ function landVisual(strength, now) {
 
 // ---------------------------------------------------------------- input → rules
 function wireInput() {
+  SM.on('sensorReset', () => { predictHop = false; });
   const lat = (e) => (e.source === 'sensor' ? cfg.latencyMs / 1000 : 0);
   SM.on('takeoff', (e) => {
     if (paused() || notesOpen()) return;                                  // the notes panel is open: the game is stopped
@@ -312,6 +328,7 @@ function startGame() {
   if (S.screen !== 'title' && S.screen !== 'finish') return;
   audio.init(); ui.setMuted(audio.muted);
   const now = clock();
+  audio.cancelFrom(0);
   S.chart = buildChart(S.mode, { fast: FAST });
   S.cond = new Conductor(S.chart, { latency: cfg.latencyMs / 1000, doubleMinFlight: cfg.doubleMin });
   S.cond.start(now + 1.0);
@@ -335,6 +352,8 @@ function startGame() {
   world.drawSign({ big: 'READY', small: S.mode === 'team' ? 'TEAM' : 'SOLO', sub: S.mode === 'team' ? '大縄 みんなでジャンプ' : 'リズムなわとび' });
 }
 function toTitle() {
+  audio.cancelFrom(0);
+  if (JX) JX.reset();
   S.screen = 'title'; S.cond = null; S.titleSince = clock();
   restartGate.disarm(); S.countPlan = []; S.countI = 0;
   vq.length = 0; air.on = false; jogE = 0; stumbleAt = -10; practice.on = false; practice.lastMid = 0;
@@ -394,7 +413,7 @@ function showResult() {
 }
 
 // ---------------------------------------------------------------- もう一度 (shared rule: both heels dropped twice)
-// SuperMotion.restartGate counts both-feet impacts ('hop' with both: true) from real sensors only. It is armed only
+// SuperMotion.restartGate counts heel drops from both live sensors. It is armed only
 // while the result card is up, so jumps during play can never start a game. The gate waits 2 s after the card appears
 // (the same in every game of the series); the card itself comes 1.9 s after FINISH, so the last landing and the hops
 // of slowing down (about 4 s in all) are not counted either.
@@ -402,11 +421,15 @@ const RESTART_ARM_MS = 2000, RESTART_WINDOW_MS = 2500;
 let restartHitAt = 0;                        // when the last heel drop was counted (the dots go out when it is too old)
 const restartGate = !SM.restartGate ? { arm() {}, disarm() {}, ready: () => false, armed: false } : SM.restartGate({
   armAfterMs: RESTART_ARM_MS, count: 2, windowMs: RESTART_WINDOW_MS,
-  onProgress: (n, need) => { restartHitAt = performance.now(); if (ui) ui.restartHint(n, need, true); },
+  onProgress: (n, need) => {
+    if (n && (paused() || notesOpen() || ui.drawerOpen())) { restartGate.disarm(); return; }
+    restartHitAt = n ? performance.now() : 0;
+    if (ui) ui.restartHint(n, need, restartGate.ready());
+  },
   onRestart: () => {
     restartHitAt = 0;
     // not while a note is being written or the settings are open: wait again
-    if (S.screen !== 'finish' || !S.resultShown || paused() || notesOpen() || ui.drawerOpen()) { restartGate.arm(); ui.restartHint(0, 2, false); return; }
+    if (S.screen !== 'finish' || !S.resultShown || paused() || notesOpen() || ui.drawerOpen()) { ui.restartHint(0, 2, false); return; }
     startGame();
   },
 });
@@ -508,10 +531,10 @@ function onEvent(ev, now) {
     }
     case 'snag':
       S.countPlan = planCountIn(c, ev.resumeK); S.countI = 0;
-      // with sensors a miss is final up to 0.4 s after the beat: the band may already have been given the next beat
-      // as a normal one. Hand the beats that are now lost to it again, so that no count ("3") goes without its beep
-      // (also when that beat is only a few ms away: the beep may then come a frame late, which is better than not at all)
-      while (S.musicK > 0 && c.beats[S.musicK - 1].lost && c.beats[S.musicK - 1].t > now - 0.06) S.musicK--;
+      // A double may already be playing its lead-in. Stop the old music and rope before counting in.
+      audio.cancelFrom(ev.k + 1);
+      for (const key of S.passSound) if (key >= (ev.k + 1) * 2) S.passSound.delete(key);
+      S.musicK = Math.min(S.musicK, ev.k + 1);
       break;
     case 'finish':
       finish(ev.result, now);
@@ -530,21 +553,23 @@ function scheduleAudio(now) {
     if (b.t > now - 0.08 && audioOn()) {
       const si = Math.max(0, b.stage);
       const lv = team ? Math.round(si * 4 / Math.max(1, S.chart.stages.length - 1)) : si;
-      audio.scheduleBeat(b.t, next ? Math.max(0.2, next.t - b.t) : b.period, {
+      audio.forBeat(b.k, () => audio.scheduleBeat(b.t, next ? Math.max(0.2, next.t - b.t) : b.period, {
         mode: S.mode, stage: lv, n: b.k - S.chart.countIn, kind: b.type, i: b.i, lost: b.lost, resumeNext: !!next && !next.lost, last: !next,
         counts: b.lost ? S.countPlan.filter((x) => x.k === b.k) : null,      // the count-in beeps that fall in this beat
-      });
+      }));
     }
     S.musicK++;
   }
   for (const p of c.passesBetween(now - 0.03, now + 0.13)) {
     const key = p.k * 2 + p.sub;
-    if (S.passSound.has(key)) continue;
+    if (B[p.k].lost || S.passSound.has(key)) continue;
     S.passSound.add(key);
     if (!audioOn()) continue;
     const b = B[p.k];
-    audio.whoosh(p.t, b.type === 'double' ? CFG.doubleGap : b.period, team ? 1.25 : 0.9);
-    audio.ropeTick(p.t, team ? 1.2 : 0.9, b.type === 'double');
+    audio.forBeat(p.k, () => {
+      audio.whoosh(p.t, b.type === 'double' ? CFG.doubleGap : b.period, team ? 1.25 : 0.9);
+      audio.ropeTick(p.t, team ? 1.2 : 0.9, b.type === 'double');
+    });
   }
 }
 /** The rope passes just before and after `now` that really happen (not while the rope is down). */

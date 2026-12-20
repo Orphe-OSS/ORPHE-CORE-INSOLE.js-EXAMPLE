@@ -18,6 +18,7 @@ const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 export class AudioEngine {
   constructor() {
     this.ctx = null;
+    this.scheduled = new Map();   // beat index -> live band and rope sources
     this.volume = 0.85;
     this.muted = false;
     try { this.muted = localStorage.getItem('jumprope.muted') === '1'; } catch { /* storage unavailable */ }
@@ -81,6 +82,35 @@ export class AudioEngine {
   }
   get now() { return this.ctx ? this.ctx.currentTime : 0; }
 
+  // Keep the band, whoosh and floor tick together. UI sounds and ambience stay outside the group.
+  forBeat(k, schedule) {
+    this.beat = k;
+    try { schedule(); } finally { this.beat = null; }
+  }
+  _track(node) {
+    const k = this.beat;
+    if (k == null) return;
+    if (!this.scheduled.has(k)) this.scheduled.set(k, new Set());
+    const group = this.scheduled.get(k);
+    group.add(node);
+    node.onended = () => {
+      group.delete(node);
+      if (!group.size && this.scheduled.get(k) === group) this.scheduled.delete(k);
+    };
+  }
+  cancelFrom(first) {
+    if (!this.ctx) return;
+    const now = this.now;
+    for (const [k, group] of this.scheduled) {
+      if (k < first) continue;
+      for (const source of group) source.stop(now);
+      this.scheduled.delete(k);
+    }
+    this.duck.gain.cancelScheduledValues(now);
+    this.duck.gain.setTargetAtTime(1, now, 0.02);
+    this.delay.delayTime.cancelScheduledValues(now);
+  }
+
   // ------------------------------------------------------------ building blocks
   _noise(seconds, pink) {
     const ctx = this.ctx;
@@ -115,6 +145,7 @@ export class AudioEngine {
   _osc(type, freq, t, dur, dest, detune = 0) {
     const o = this.ctx.createOscillator();
     o.type = type; o.frequency.setValueAtTime(freq, t); o.detune.value = detune;
+    this._track(o);
     o.connect(dest); o.start(t); o.stop(t + dur + 0.05);
     return o;
   }
@@ -125,6 +156,7 @@ export class AudioEngine {
     if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur);
     const g = this._env(t, attack, dur, peak, dest);
     s.connect(f).connect(g);
+    this._track(s);
     s.start(t, Math.random() * 1.5); s.stop(t + dur + attack + 0.05);
     return f;
   }
@@ -308,6 +340,7 @@ export class AudioEngine {
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16 * strength, t1); g.gain.exponentialRampToValueAtTime(0.0001, t1 + 0.09);
     s.connect(f).connect(g).connect(this.sfx);
+    this._track(s);
     s.start(t0, Math.random()); s.stop(t1 + 0.15);
   }
   /** The rope hitting the floor. */

@@ -28,7 +28,7 @@ export const CFG = {
   // --- getting back in after a miss (2026-12 playtest: one trip used to chain into more, 86 % of the time in TEAM) ---
   snagAfter: 2,          // the rope stops after this many misses in a row. One miss alone only clips the feet:
                          // the combo is lost but the rope keeps turning, so the rhythm is not cut (1 = every miss stops it)
-  sameJump: 0.06,        // sensors: a take-off this soon [s] after the "landing" of a short flight is the same jump seen
+  sameJump: 0.16,        // sensors: a take-off this soon [s] after the "landing" of a short flight is the same jump seen
   sameJumpFlight: 0.18,  // in two pieces (that landing was the push-off): the two pieces can clear one beat only.
                          // Only when the first piece is shorter than this [s], or its take-off was not seen at all
   easeBeats: 4,          // after a stop, the first turns come round slower ...
@@ -207,12 +207,12 @@ export class Conductor {
   takeoff(t, sensor = false) {
     const last = this.jumps[this.jumps.length - 1];
     if (last && last.ld == null) { last.ld = t; last.flight = t - last.to; }   // a landing that never arrived
-    const j = { to: t, ld: null, flight: null, used: false, synth: false };
+    const j = { to: t, ld: null, flight: null, used: false, synth: false, sensor };
     // One jump clears one beat. With sensors a jump can arrive in two pieces: a short dip that ends on the push-off
     // (or a push-off taken for a landing), then the real flight straight after it. They are linked and share one credit.
     // A full-length flight before it is another jump, however short the time on the ground looks.
     const piece = last && (last.synth || (last.flight != null && last.flight < this.cfg.sameJumpFlight));
-    if (sensor && piece && t - last.ld < this.cfg.sameJump) { j.used = last.used; j.prev = last; last.next = j; }
+    if (sensor && piece && (last.sensor || last.synth) && t - last.ld < this.cfg.sameJump) { j.used = last.used; j.prev = last; last.next = j; }
     this.jumps.push(j);
     if (this.jumps.length > 24) { const old = this.jumps.shift(); if (old.next) old.next.prev = null; }
   }
@@ -388,8 +388,8 @@ export class Conductor {
     // how long after the beat a miss becomes final (sensor events are late; see CFG.missWait*)
     const missWait = cfg.tol + 0.01 + (env.sensor ? cfg.latency + (env.fallback ? cfg.missWaitFallback : env.quiet ? cfg.missWaitQuiet : cfg.missWaitSensor) : 0);
 
-    // ratings that were waiting for the landing
-    for (let k = Math.max(0, this.cursor - 3); k < this.cursor; k++) {
+    // A stalled frame can advance the cursor past any number of beats. Revisit every open rating.
+    for (let k = 0; k < this.cursor; k++) {
       const b = this.beats[k];
       if (!b.pending) continue;
       let j = b.pending;
@@ -400,7 +400,8 @@ export class Conductor {
         if (!j) { if (now >= b.t + missWait) this._miss(b, now, out, 'none'); continue; }
         this._use(j); b.pending = j;
       }
-      if (j.ld != null || now > b.t + 0.6) this._finalizeJump(b, j, now, out);
+      if (j.ld != null) this._finalizeJump(b, j, now, out);
+      else if (now > b.t + 0.6) this._miss(b, now, out, 'none');
     }
 
     while (this.cursor < this.beats.length) {
@@ -446,6 +447,7 @@ export class Conductor {
         this._use(j);
         if (!b._counted) { b._counted = true; if (b.type === 'double') this.stats.doubleTotal++; else this.stats.jumpTotal++; }
         if (j.ld != null) this._finalizeJump(b, j, now, out);
+        else if (now > b.t + 0.6) this._miss(b, now, out, 'none');
         else { b.pending = j; out.push({ type: 'clear', k: b.k, kind: b.type }); }
         this.cursor++; continue;
       }

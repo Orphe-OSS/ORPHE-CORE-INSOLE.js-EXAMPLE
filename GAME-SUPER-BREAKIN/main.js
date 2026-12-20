@@ -503,14 +503,14 @@ async function boot() {
   //   2) 数え始めるのは、止まって 2 秒たってから
   //        リザルト … 画面が出てから 2 秒（共通ルールのまま）
   //        タイトル … 画面が出てから 2 秒。練習の動き（左右交互の足踏みが 2 歩つづく・ひねり・ひねり続けているあいだ）をしたら、止めてからまた 2 秒
-  //      練習のフリーズ（ジャンプ 1 回）は 1 回目に数えるが、1 秒以内に 2 回目がなければ消える
+  //      自由落下の続くフリーズは、共通層がかかと落としから除く
   //   キーボードの Space とデモの hop（source: 'virtual'）は、ゲートが数えない。Enter / クリックは今まで通り。
   const GATE = { waitMs: 2000, windowMs: 1000, pairMs: 160, stepRunMs: 1200 };
   const gateUi = { n: 0, until: 0, key: '' };
   const gateHit = (n, need) => {                    // 1 回目が数えられた → 丸が 1 つ点く（リザルトは音でも知らせる。タイトルはフリーズの音が鳴る）
     if (G.paused || notesOpen()) return;            // 改善メモを開いた瞬間（次のフレームでゲートを止めるまで）の着地は、見せない
-    gateUi.n = n < need ? n : 0; gateUi.until = performance.now() + GATE.windowMs;
-    if (n < need && G.state === 'result') audio.click();
+    gateUi.n = n; gateUi.until = performance.now() + GATE.windowMs;
+    if (n > 0 && n < need && G.state === 'result') audio.click();
   };
   let gate = { arm() {}, disarm() {}, ready: () => false };                  // 古い super-motion.js のときは、このまま（Enter / クリックだけ）
   const armGate = (on) => { if (on) gate.arm(); else gate.disarm(); gateUi.n = 0; };
@@ -533,13 +533,13 @@ async function boot() {
     soloStep = e.t; soloFoot = f;
   }
   if (SM && SM.restartGate) {
+    SM.on('sensorReset', () => { soloStep = 0; lastSolo = -1e9; stompAt.fill(-1e9); });
     // 着地（hop）をゲートが数える前に、片足の候補を確定しておく（このリスナーは、ゲートより先に登録する）
     SM.on('hop', (e) => {
       if (!soloStep) return;
       if (e.both && e.t - soloStep <= GATE.pairMs) soloStep = 0;            // この着地の 1 歩目は、片足の足踏みではない
       else if (e.t - soloStep > GATE.pairMs) confirmSolo();
     });
-    // ゲートは、下の SM.on('hop') より先に作る（2 回目のかかと落としは、練習のフリーズにせず、そのままスタートにする）
     gate = SM.restartGate({ armAfterMs: GATE.waitMs, windowMs: GATE.windowMs, onRestart: () => { if (!G.paused && !notesOpen()) startBattle(); }, onProgress: gateHit });
   }
   // 実機の調整用: 直近の JUMP（hop）の検出と、そのとき何をしていたか。コンソールで __bk.hops
@@ -925,8 +925,7 @@ async function boot() {
     // ひねり続けているあいだ（パワームーブの最中で、足のひねりが 150 dps を超えている）も練習の動き。spin は、ひねり始めに 1 回しか来ない
     if (G.state === 'title' && SM && you.perf.mode === 'power' && SM.feet.some((f) => f.connected && now - f.lastDataAt < 1500 && Math.abs(f.gyro.z) > 150)) practiced();
     if (gateUi.n && now > gateUi.until) gateUi.n = 0;
-    const live = !!SM && SM.feet.every((f) => f.connected && now - f.lastDataAt < 1500);      // 両足そろった着地は、2 台つながっていないと届かない
-    const key = (gate.ready() && live ? 'r' : '') + gateUi.n;
+    const key = (gate.ready() ? 'r' : '') + gateUi.n;
     if (key === gateUi.key) return;
     gateUi.key = key;
     for (const el of gateEls) if (el) { el.classList.toggle('ready', key[0] === 'r'); el.dataset.hits = String(gateUi.n); }

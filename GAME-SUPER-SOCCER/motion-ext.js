@@ -12,6 +12,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 export function createMotionExt(SM) {
   const hist = [[], []];
   let lastSample = 0;
+  SM.on('sensorReset', ({ foot }) => { hist[foot].length = 0; });
 
   /** 毎フレーム呼ぶ。接続中の足の向きの履歴を 1.2 秒ぶん持つ。 */
   function sample(now = performance.now()) {
@@ -19,7 +20,7 @@ export function createMotionExt(SM) {
     lastSample = now;
     for (let i = 0; i < 2; i++) {
       const f = SM.feet[i];
-      if (!f.connected) { hist[i].length = 0; continue; }
+      if (!SM.live(f, now)) { hist[i].length = 0; continue; }
       const h = hist[i];
       h.push({ t: now, yaw: f.euler.yaw, roll: f.euler.roll, pitch: f.euler.pitch, gyro: f.gyroMag });
       while (h.length && now - h[0].t > 1200) h.shift();
@@ -43,7 +44,7 @@ export function createMotionExt(SM) {
 
   /** 両足とも静かに立っているか（接続していない足は静止扱い）。 */
   function still() {
-    return SM.feet.every((f) => !f.connected || (f.gyroMag < 45 && Math.abs(f.accMag - 1) < 0.25));
+    return SM.feet.every((f) => !SM.live(f) || (f.gyroMag < 45 && Math.abs(f.accMag - 1) < 0.25));
   }
 
   return { sample, kickInfo, still, DEG };

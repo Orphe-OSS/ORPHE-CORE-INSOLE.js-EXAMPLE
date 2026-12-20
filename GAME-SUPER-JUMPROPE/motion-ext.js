@@ -8,12 +8,12 @@
  *   land     { t, flight, g, foot, soft, fallback }  着地。flight は滞空 [秒]（測れなければ null）
  *   takeoffCancel { t }                        直前の takeoff はジャンプではなかった（短い落ち込みだけ）。t はその takeoff の t
  *
- * 仕組み: SuperMotion.feet[i].accMag は共通層がサンプルごとに代入するので、その代入を横取りして
+ * 仕組み: 共通層の accSample で、計測時刻に合わせた
  * 全サンプル（50 Hz）を見る。離地 = |acc| が freeG を下回った状態が続く。着地 = 空中になったあとの衝撃。
  * 自由落下が見えなかったジャンプは、共通層の hop を「滞空の分からない着地」として使う（fallback）。
  *
  * 1 回の跳びを 2 回に数えないための守り（freeG を 0.9 G に上げた 2026-12 の実機メモから）:
- *   ・着地の直後（reboundMs）は、短い落ち込み（着地のはね返り）を離地にしない。3 サンプル続いたら離地。
+ *   ・着地の直後（reboundMs）は、短い落ち込み（着地のはね返り）を離地にしない。低 G が 50 ms 続いたら離地。
  *   ・衝撃のないまま minFlightMs より短く終わった「離地」は、ジャンプではない。takeoffCancel を出して取り消す。
  *
  * 読み込み順: super-motion.js → motion-ext.js（通常の <script>。グローバル JumpExt）
@@ -25,9 +25,9 @@
 
   const cfg = {
     freeG: 0.9,          // これ未満が続けば空中（自由落下）[G]。0.6 では小さい跳びが取れなかった（実機 2026-12）
-    freeMinMs: 30,       // 自由落下とみなすまでの長さ（50 Hz なら 2 サンプル）
+    freeMinMs: 30,       // 自由落下とみなすまでの長さ（50 Hz なら 2 区間）
     reboundMs: 200,      // 着地のあとこの間は、短い落ち込み（着地のはね返り）を離地にしない
-    reboundMinMs: 50,    // ... その間に離地とみなすのに要る長さ（50 Hz なら 3 サンプル）
+    reboundMinMs: 50,    // ... その間に離地とみなすのに要る長さ（50 Hz なら 3 区間）
     landG: 2.0,          // 空中になったあと、これを超えた瞬間が着地 [G]
     minFlightMs: 90,     // これより短い滞空は踏み切りの揺れとして無視。衝撃なしでこれより短く終われば、離地を取り消す
     maxFlightMs: 900,    // これより長い空中はあきらめて着地にする
@@ -40,19 +40,23 @@
     samplePeriodMs: 20,  // 50 Hz
   };
 
-  function mk() { return { g: 1, t: 0, lowSince: 0, lowN: 0, lastLowAt: 0, stillSince: 0, peak: 1 }; }
+  function mk() { return { g: 1, t: 0, lowSince: null, lastLowAt: 0, stillSince: 0, peak: 1 }; }
   const S = [mk(), mk()];
   let state = 'ground';
   let toT = 0;                 // 離地の時刻（ms）
   let lastLandAt = -1e9;
   let refractoryUntil = 0;
+  let fallbackTimer = null;
   let fbStreak = 0;            // 離地が見えないまま hop だけで着地にした回数（連続）。離地が 1 回見えたら 0 に戻る
   const stats = { takeoffs: 0, lands: 0, softs: 0, fallbacks: 0, cancels: 0, samples: 0 };
   const now = () => performance.now();
 
-  function otherLive(i, t) {
-    const f = SM.feet[1 - i];
-    return !!(f && f.connected && t - S[1 - i].t < 300);
+  function reset() {
+    clearTimeout(fallbackTimer); fallbackTimer = null;
+    if (state === 'air') SM.emit('takeoffCancel', { t: toT, source: 'sensor' });
+    state = 'ground'; toT = 0; refractoryUntil = 0;
+    fbStreak = 0; lastLandAt = -1e9;
+    S[0] = mk(); S[1] = mk();
   }
 
   function land(t, g, foot, soft) {
@@ -66,7 +70,7 @@
     }
     state = 'ground';
     lastLandAt = t;
-    refractoryUntil = now() + cfg.refractoryMs;
+    refractoryUntil = t + cfg.refractoryMs;
     stats.lands++; if (soft) stats.softs++;
     SM.emit('land', { t, flight, g, foot, soft, fallback: false, source: 'sensor' });
   }
@@ -75,18 +79,20 @@
     const st = S[i];
     st.g = g; st.t = t; stats.samples++;
     if (g > st.peak) st.peak = g;
-    if (g < cfg.freeG) { if (!st.lowSince) st.lowSince = t; st.lowN++; st.lastLowAt = t; } else { st.lowSince = 0; st.lowN = 0; }
+    if (g < cfg.freeG) { if (st.lowSince == null) st.lowSince = t; st.lastLowAt = t; } else st.lowSince = null;
     if (g > Math.max(cfg.stillLo, cfg.freeG) && g < cfg.stillHi) { if (!st.stillSince) st.stillSince = t; } else st.stillSince = 0;
 
     const o = S[1 - i];
-    const oLive = otherLive(i, t);
+    const oLive = SM.feet[1 - i].connected;
     if (state === 'ground') {
       // 着地の直後は、はね返りの短い落ち込みを離地にしない（長く続けば離地。離地の時刻は変わらない）
       const rebound = t - lastLandAt < cfg.reboundMs;
-      const meAir = st.lowSince && (rebound ? (st.lowN >= 3 || t - st.lowSince >= cfg.reboundMinMs) : (st.lowN >= 2 || t - st.lowSince >= cfg.freeMinMs));
-      const otherOk = !oLive || o.lowSince > 0;
-      if (meAir && otherOk && t >= refractoryUntil) {
-        const t0 = oLive ? Math.min(st.lowSince, o.lowSince) : st.lowSince;
+      // 両方が同時に低 G だった区間だけを測る。先に浮いた片足の時間は含めない。
+      if (st.lowSince == null || (oLive && o.lowSince == null)) return;
+      const t0 = oLive ? Math.max(st.lowSince, o.lowSince) : st.lowSince;
+      const end = oLive ? Math.min(t, o.t) : t;
+      if (end - t0 >= (rebound ? cfg.reboundMinMs : cfg.freeMinMs) && t >= refractoryUntil) {
+        clearTimeout(fallbackTimer); fallbackTimer = null;
         toT = t0 - cfg.samplePeriodMs * 0.5;   // 最初の低いサンプルの半周期前が離地
         state = 'air';
         fbStreak = 0;
@@ -112,7 +118,7 @@
     let live = 0;
     for (let i = 0; i < 2; i++) {
       const f = SM.feet[i];
-      if (!f.connected || t - S[i].t > 300) continue;
+      if (!SM.live(f, t)) continue;
       live++;
       if (!S[i].stillSince || t - S[i].stillSince < cfg.quietMs) return false;
     }
@@ -123,20 +129,8 @@
   function install() {
     if (installed || !SM) return false;
     installed = true;
-    SM.feet.forEach((f, i) => {
-      let v = f.accMag;
-      try {
-        Object.defineProperty(f, 'accMag', {
-          configurable: true, enumerable: true,
-          get() { return v; },
-          set(nv) { v = nv; onSample(i, nv, now()); },
-        });
-      } catch (err) {
-        // 代入を横取りできない環境: 最新値を細かく見に行く（まとめて届いたサンプルは取りこぼす）
-        let seen = 0;
-        setInterval(() => { if (f.lastDataAt !== seen) { seen = f.lastDataAt; onSample(i, f.accMag, now()); } }, 4);
-      }
-    });
+    SM.on('accSample', (e) => onSample(e.foot, e.g, e.t));
+    SM.on('sensorReset', reset);
     // 自由落下が見えなかったジャンプ: 共通層の hop を着地として使う。
     // ただし hop は踏み切りで足が跳ね上がる瞬間にも出うるので、直後に自由落下が来ないかを少し待つ。
     SM.on('hop', (e) => {
@@ -144,8 +138,13 @@
       const t = e.t;
       if (state === 'air') return;                 // この着地は上の検出が自分で報告する
       if (t - lastLandAt < 150) return;            // いま報告した着地と同じ衝撃
+      clearTimeout(fallbackTimer); fallbackTimer = null;
       const report = () => {
-        if (state === 'air' && toT >= t - 60) return;   // 踏み切りのスパイクだった
+        fallbackTimer = null;
+        if (state === 'air' || !SM.live(SM.feet[e.foot])) return;
+        if (e.both && !SM.live(SM.feet[1 - e.foot])) return;
+        // 補完を待つ間に通知が止まったら、最後の衝撃をあとから着地にしない。
+        if (fbStreak < 2 && (S[e.foot].t <= t || (e.both && S[1 - e.foot].t <= t))) return;
         if (lastLandAt >= t - 30) return;
         stats.fallbacks++; fbStreak++;
         lastLandAt = t;
@@ -153,7 +152,7 @@
       };
       // 自由落下が続けて見えていない（この付け方・跳び方では離地が取れない）なら、待っても分かることはない。
       // 待つ分だけ判定に間に合わなくなるので、すぐ着地として報告する。
-      if (fbStreak >= 2) report(); else setTimeout(report, cfg.hopWaitMs);
+      if (fbStreak >= 2) report(); else fallbackTimer = setTimeout(report, cfg.hopWaitMs);
     });
     return true;
   }
@@ -221,7 +220,7 @@
     /** ランプ／メーター用: 足 i の直近のピーク [G]（読むと 1 G に向かって下がる）。 */
     peak(i) { const p = S[i].peak; S[i].peak = Math.max(1, p - 0.25); return p; },
     g(i) { return S[i].g; },
-    reset() { state = 'ground'; refractoryUntil = 0; },
+    reset,
   };
   if (SM) install();
 })(typeof window !== 'undefined' ? window : globalThis);

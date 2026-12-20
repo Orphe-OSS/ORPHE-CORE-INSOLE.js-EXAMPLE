@@ -24,13 +24,18 @@ export function createMotionExt(SM) {
   const foot = [0, 1].map(() => ({ fallSince: 0, activity: 0 }));
   const twist = { angle: 0, fired: 0, lastActive: 0, dir: 0 };
   let lastAir = -1e9, lastT = 0;
+  SM.on('sensorReset', () => {
+    for (const s of foot) s.fallSince = 0;
+    twist.angle = twist.fired = twist.dir = 0;
+    lastT = 0; lastAir = -1e9;
+  });
 
   /** 毎フレーム呼ぶ。 */
   function update() {
     const now = performance.now();
+    const live = SM.feet.filter((f) => SM.live(f, now));
     const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0;
     lastT = now;
-    const live = SM.feet.filter((f) => f.connected && now - f.lastDataAt < 500);
     for (const f of SM.feet) {
       const s = foot[f.id];
       const on = live.includes(f);
@@ -38,12 +43,10 @@ export function createMotionExt(SM) {
       if (!on) { s.fallSince = 0; continue; }
       // ---- 離地: 0 G 近くが続く
       if (f.accMag < th.fallG) {
-        if (!s.fallSince) s.fallSince = now;
-        else if (now - s.fallSince >= th.fallMs && now - lastAir > th.fallCooldownMs) {
+        if (!s.fallSince) s.fallSince = f.sampleAt;
+        else if (f.sampleAt - s.fallSince >= th.fallMs && now - lastAir > th.fallCooldownMs) {
           lastAir = now;
-          // both は付けない: これは「どちらかの足が浮いた」合図で、両足の着地がそろったことを確かめていない。
-          // both: true にすると、共通の「もう一度」（両足でかかと落とし 2 回 = both の hop を数える）が、
-          // 片足を振っただけ・ジャンプ 1 回（離地 + 着地で 2 回分）で進んでしまう。ゲーム中の踏み切りは both を見ていない。
+          // 片足の離地だけでは両足の着地は確認できない。
           SM.emit('hop', { foot: f.id, both: false, ext: true, early: true, source: 'sensor' });
         }
       } else if (f.accMag > 0.7) s.fallSince = 0;

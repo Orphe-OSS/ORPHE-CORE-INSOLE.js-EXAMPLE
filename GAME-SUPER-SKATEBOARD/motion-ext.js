@@ -38,7 +38,12 @@ export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
   let lastHopAt = -1e9, lastOllieAt = -1e9, pendingPush = 0;
   const foot = [0, 1].map(() => ({ fallSince: 0, activity: 0 }));
   const twist = { active: false, t0: 0, yaw0: [0, 0], fired180: false, fired360: false, deg: 0 };
-  const live = () => { const now = performance.now(); return SM.feet.filter((f) => f.connected && now - f.lastDataAt < 800); };
+  const live = () => SM.feet.filter((f) => SM.live(f));
+  SM.on('sensorReset', () => {
+    clearTimeout(pendingPush); pendingPush = 0;
+    for (const s of foot) s.fallSince = 0;
+    twist.active = false;
+  });
 
   function sensorOllie(power) {
     const now = performance.now();
@@ -60,7 +65,7 @@ export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
     clearTimeout(pendingPush);
     pendingPush = setTimeout(() => {
       pendingPush = 0;
-      if (performance.now() - lastHopAt < th.hopGuardMs) return;
+      if (!SM.live(SM.feet[e.foot]) || performance.now() - lastHopAt < th.hopGuardMs) return;
       fire('push', { foot: e.foot, source: 'sensor', g: e.g });
     }, th.pushDelayMs);
   });
@@ -97,7 +102,7 @@ export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
       const s = foot[f.id], isLive = on2.includes(f);
       s.activity += ((isLive ? Math.min(1, Math.abs(f.accMag - 1) * 0.8 + f.gyroMag / 500) : 0) - s.activity) * 0.2;
       if (!isLive) { s.fallSince = 0; continue; }
-      if (f.accMag < th.fallG) { if (!s.fallSince) s.fallSince = now; if (now - s.fallSince >= th.fallMs) falling++; }
+      if (f.accMag < th.fallG) { if (!s.fallSince) s.fallSince = f.sampleAt; if (f.sampleAt - s.fallSince >= th.fallMs) falling++; }
       else if (f.accMag > 0.7) s.fallSince = 0;
     }
     // つながっている足が全部浮いた = 離地

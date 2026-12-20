@@ -34,11 +34,20 @@ const fmt = (n) => Math.round(n).toLocaleString('en-US');
 // 設定（実機で調整する値。ブラウザに保存）
 const SETTINGS_KEY = 'superSoccer.settings';
 const BEST_KEY = 'superSoccer.best';
-const settings = { flipAim: false, flipCurve: false, curveOn: true, kickDps: 380, kickMaxDps: 1600, stompG: 2.2, kickGuardMs: 80, kickSwingDeg: 35 };
+const settings = { flipAim: false, flipCurve: false, curveOn: true, kickDps: 250, kickMaxDps: 1600, stompG: 2.2, kickGuardMs: 80, kickSwingDeg: 35 };
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}')); } catch (e) { /* 保存なし */ }
+// 旧版は初回起動でも設定を保存していた。旧既定値の組だけ一度移す。
+if (!settings.kickVersion && settings.kickDps === 380 && settings.kickMaxDps === 1600) settings.kickDps = 250;
+settings.kickVersion = 2;
 const best = { pk: 0, fk: 0, speed: 0 };
 try { Object.assign(best, JSON.parse(localStorage.getItem(BEST_KEY) || '{}')); } catch (e) { /* 保存なし */ }
 function applySettings() {
+  // 全力は始まりより 200 dps 以上大きくし、スライダーの 20 dps 刻みに合わせる。
+  settings.kickDps = clamp(Number(settings.kickDps) || 250, 200, 900);
+  settings.kickMaxDps = clamp(Math.ceil(Math.max(Number(settings.kickMaxDps) || 1600, settings.kickDps + 200) / 20) * 20, 700, 2400);
+  $('s-kickMaxDps').value = settings.kickMaxDps;
+  txt($('v-kickMaxDps'), String(settings.kickMaxDps));
+  SM.th.kickMinPower = 0.03;  // 既定値では約 291 dps から。弱い振りでも蹴れるようにする
   SM.th.kickDps = settings.kickDps; SM.th.kickMaxDps = settings.kickMaxDps; SM.th.stompG = settings.stompG;
   // 足踏みの着地で出る角速度の山をシュートにしない（共通入力層のキックの衝撃ガード。共通層の既定は「使わない」なので、ここで入れる）
   SM.th.kickImpactGuardMs = settings.kickGuardMs; SM.th.kickSwingDeg = settings.kickSwingDeg;
@@ -201,7 +210,7 @@ const restart = typeof SM.restartGate === 'function'
       // 改善メモを書いている最中は始めない。ゲートは止めずに数え直す（閉じたあとも、かかと落としで始められるように）
       if (waiting && !notesOpen()) startGame(); else armRestart(waiting);
     },
-    onProgress: (n) => { if (notesOpen()) return; gateUi.hits = n; gateUi.hitAt = performance.now(); if (audio) { audio.resume(); audio.stomp(n); } },
+    onProgress: (n) => { if (notesOpen()) return; gateUi.hits = n; gateUi.hitAt = performance.now(); if (n && audio) { audio.resume(); audio.stomp(n); } },
   })
   : null;                                         // 古い super-motion.js が読まれたときは Enter / ボタンだけ
 function armRestart(on) {
@@ -211,7 +220,7 @@ function armRestart(on) {
 /** ヒントの横の 2 つの丸: 受け付けを始めたら明るくなり、かかと落としを数えるたびに 1 つ点く。 */
 function updateGateHint() {
   if (gateUi.hits && performance.now() - gateUi.hitAt > GATE_WINDOW_MS) gateUi.hits = 0;
-  const key = `${restart && restart.ready() && SM.anyConnected() ? 'r' : ''}${gateUi.hits}`;
+  const key = `${restart && restart.ready() ? 'r' : ''}${gateUi.hits}`;
   if (key === gateUi.shown) return;
   gateUi.shown = key;
   for (const id of ['start-hint', 'retry-hint']) {
@@ -379,8 +388,8 @@ function onKick(e) {
   if (G.screen !== 'play' || G.phase !== 'aim' || !t || t.role !== 'kick') return;
   let input;
   if (e.source === 'sensor') {
-    if (e.power < 0.10) {                        // 足踏みで出た弱い振りは無視（調整用に値だけ出す）
-      html($('dock-last'), `弱い振り（シュートにしない）: ${Math.round(e.peakDps || 0)} dps · power ${e.power.toFixed(2)}（0.10 から）`);
+    if (e.power < SM.th.kickMinPower) {                        // 足踏みで出た弱い振りは無視（調整用に値だけ出す）
+      html($('dock-last'), `弱い振り（シュートにしない）: ${Math.round(e.peakDps || 0)} dps · power ${e.power.toFixed(2)}（${SM.th.kickMinPower} から）`);
       return;
     }
     input = sensorInput(e);
@@ -403,7 +412,7 @@ function onKick(e) {
 const practice = { on: false, t: 0, done: 0 };
 function practiceKick(e) {
   const t = G.turn;
-  if (!G.ready || practice.on || G.screenT < 1.2 || e.power < 0.10 || !t) return;
+  if (!G.ready || practice.on || G.screenT < 1.2 || e.power < SM.th.kickMinPower || !t) return;
   const input = e.source === 'sensor' ? sensorInput(e) : { power: e.power, aim: e.aim || 0, height: e.height ?? 0.3, curve: e.curve || 0 };
   const from = { x: ball.x, y: ball.y, z: ball.z };
   const plan = S.planKick(from, input, rng);

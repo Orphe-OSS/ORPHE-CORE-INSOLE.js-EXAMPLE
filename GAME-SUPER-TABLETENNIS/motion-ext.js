@@ -46,6 +46,16 @@ export function createSwingDetector(SM, userCfg = {}) {
     _wasActive: false, _lastActiveT: -1e9, _riseCalm: 0,
   };
 
+  const swingWindowMs = 170;
+  function reset() {
+    st.sw = null; st.armed = true; st.buf.length = 0;
+    st.up = [0, 0, 1]; st.upOk = false; st.accT = st.lastT = 0; st.lastPollAt = SM.feet[0].lastDataAt;
+    st.lastSwingT = st.lastFlickT = st._lastActiveT = -1e9;
+    st._wasActive = false; st._riseCalm = st.mag = st.meter = 0;
+    st.wig.fill(0);
+  }
+  SM.on('sensorReset', ({ foot }) => { if (foot === 0) reset(); });
+
   function onAcc(a, now = performance.now()) {
     st.lastAcc = [a.x, a.y, a.z]; st.accT = now;
     const m = Math.hypot(a.x, a.y, a.z);
@@ -65,6 +75,9 @@ export function createSwingDetector(SM, userCfg = {}) {
 
   /** now = サンプルの時刻（到着時刻と同じ時間軸）。arrive = 実際に届いた時刻（遅れの見積もりに使う） */
   function onGyro(g, now = performance.now(), arrive = now) {
+    if (st.sw && now - st.lastT > swingWindowMs) st.sw = null;
+    if (st.lastT && now - st.lastT >= SM.th.staleMs) reset();
+    if (arrive - now >= SM.th.staleMs || now < st.lastT) return;
     const dt = st.lastT ? clamp((now - st.lastT) / 1000, 0.001, 0.05) : 0.005;
     st.lastT = now;
     st._n++;
@@ -115,7 +128,7 @@ export function createSwingDetector(SM, userCfg = {}) {
       const s = st.sw;
       if (mag > s.peak) { s.peak = mag; s.peakT = now; }
       const past = now - s.peakT >= 9 && mag < s.peak * 0.86;
-      if (past || now - s.t0 > 170) fire(now, arrive);
+      if (past || now - s.t0 > swingWindowMs) fire(now, arrive);
     }
   }
 
@@ -141,25 +154,7 @@ export function createSwingDetector(SM, userCfg = {}) {
     if (cfg.flipAim) aim = -aim;
     const power = clamp((s.peak - cfg.swingDps) / (cfg.maxDps - cfg.swingDps), 0, 1);
     st.last = { t: now, peakDps: s.peak, power, lift, aim, elev, ratio, handSpeed: abs };
-    SM.emit('swing', { source: 'sensor', power: Math.pow(power, 0.85), lift, aim, peakDps: s.peak, handSpeed: abs, latencyMs: cfg.latencyMs + clamp(arrive - s.peakT, 0, 120), t: now });
-  }
-
-  /**
-   * BLE は 1 回の通知に数サンプルをまとめて届ける（200 Hz なら 4 サンプルずつ、など）。到着時刻で並べると
-   * 同じ時刻に重なってしまうので、サンプル自身の時刻（timestamp [ms]）を「いちばん遅れの少なかった到着」に
-   * 合わせて、到着時刻と同じ時間軸に並べ直す。timestamp が無い・おかしいときは到着時刻のまま。
-   */
-  const ts = { off: null, last: -1e9 };
-  function sampleTime(v, arrive) {
-    const t0 = v && typeof v.timestamp === 'number' && Number.isFinite(v.timestamp) ? v.timestamp : null;
-    if (t0 === null) return arrive;
-    const d = arrive - t0;
-    if (ts.off === null || d < ts.off || d > ts.off + 250) ts.off = d;       // 早く届いたサンプルに合わせる。大きくずれたら（つなぎ直し・時計の飛び）取り直す
-    else ts.off += 0.02;                                                    // 時計の進み方の差に、ゆっくり追従
-    let t = t0 + ts.off;
-    if (!(t <= arrive + 1) || arrive - t > 150 || t < ts.last - 40) { ts.off = d; t = arrive; }   // 時刻が前後する・遅れすぎ = 信用しない
-    ts.last = t;
-    return t;
+    SM.emit('swing', { source: 'sensor', peakT: s.peakT, power: Math.pow(power, 0.85), lift, aim, peakDps: s.peak, handSpeed: abs, latencyMs: cfg.latencyMs + clamp(arrive - s.peakT, 0, 120), t: now });
   }
 
   /** CoreToolkit のデバイスに直接つないで、センサーの全サンプル（200 Hz）を受ける。失敗したら poll() で読む。 */
@@ -169,8 +164,10 @@ export function createSwingDetector(SM, userCfg = {}) {
       const list = (typeof window !== 'undefined' && (window.bles || window.cores)) || null;
       const dev = list && list[0];
       if (dev && typeof dev.on === 'function') {
-        dev.on('converted_acc', (a) => onAcc(a, sampleTime(a, performance.now())));
-        dev.on('converted_gyro', (g) => { const arrive = performance.now(); onGyro(g, sampleTime(g, arrive), arrive); });
+        // 共通層が同じフレームの加速度で時刻を補正済み。古い通知は角速度もまとめて捨てる。
+        const f = SM.feet[0];
+        dev.on('converted_acc', (a) => { if (SM.live(f) && !f._skip) onAcc(a, f.sampleAt); });
+        dev.on('converted_gyro', (g) => { if (SM.live(f) && !f._skip) onGyro(g, f.sampleAt, performance.now()); });
         st.hooked = true;
       }
     } catch (e) { console.warn('[TABLETENNIS] センサーに直接つなげませんでした。毎フレームの読み取りで代用します', e); }
@@ -179,13 +176,13 @@ export function createSwingDetector(SM, userCfg = {}) {
   /** 毎フレーム呼ぶ。hook() できなかったときは SuperMotion.feet[0] の最新値を読む（60 Hz 程度）。 */
   function poll(now = performance.now()) {
     const f = SM.feet[0];
-    if (!st.hooked && f.connected && f.lastDataAt !== st.lastPollAt) {
+    if (SM.live(f, now) && !st.hooked && f.lastDataAt !== st.lastPollAt) {
       st.lastPollAt = f.lastDataAt;
-      onAcc(f.acc, now); onGyro(f.gyro, now);
+      onAcc(f.acc, f.sampleAt); onGyro(f.gyro, f.sampleAt, now);
     }
     if (!f.connected || now - f.lastDataAt > 600) st.meter *= 0.9;
   }
-  const live = (now = performance.now()) => { const f = SM.feet[0]; return f.connected && now - f.lastDataAt < 1500; };
+  const live = (now = performance.now()) => SM.live(SM.feet[0], now);
 
-  return { cfg, st, onAcc, onGyro, hook, poll, live, sampleTime };
+  return { cfg, st, onAcc, onGyro, hook, poll, live, reset };
 }

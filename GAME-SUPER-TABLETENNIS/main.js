@@ -186,8 +186,8 @@ function hudUpdate(dt) {
   if (bar) bar.style.width = (detector.st.meter * 100).toFixed(1) + '%';
   // リザルトの「もう一度」のヒント: 数え始めると明るくなり、強く振った数だけ丸が点く
   if (G.screen === 'result') {
-    const h = el['retry-hint'], n = String(G.warm.filter((t) => now - t < RESTART.windowMs).length);
-    h.classList.toggle('ready', now >= G.armAt);
+    const h = el['retry-hint'], n = String(restartTimer != null ? RESTART.count : G.warm.filter((t) => now - t < RESTART.windowMs).length);
+    h.classList.toggle('ready', now >= G.armAt && sensorLive() && !(Notes && Notes.isOpen()));
     if (h.dataset.hits !== n) h.dataset.hits = n;
   }
 }
@@ -234,8 +234,18 @@ function setFoe() {
   if (old && old !== foe) { foe.pos.copy(old.pos); foe.setEmote('none'); }
 }
 
+let restartTimer = null;
+function clearWarmup() {
+  clearTimeout(restartTimer); restartTimer = null;
+  G.warm = [];
+}
+SM.on('sensorReset', ({ foot }) => { if (foot === 0) clearWarmup(); });
 /** タイトル・リザルトを出したときに呼ぶ。ここから armMs のあいだは、強い振りを数えない */
-function armRestart() { G.warm = []; G.armAt = performance.now() + RESTART.armMs; }
+function armRestart() {
+  clearWarmup();
+  detector.reset();
+  G.armAt = performance.now() + RESTART.armMs;
+}
 
 function toTitle() {
   G.attract = true; G.you = 0; G.cpu = 0; G.paused = false; G.attractN = 0; G.stats = newStats();
@@ -253,7 +263,7 @@ function startMatch() {
   if (!G.ready || G.screen === 'countdown') return;
   audio.unlock(); audio.click();
   G.attract = false; G.you = 0; G.cpu = 0; G.stats = newStats(); G.pointsPlayed = 0; G.result = null; G.matchWinner = 0; G.paused = false;
-  G.first = ME; G.warm = [];
+  G.first = ME; clearWarmup(); detector.reset();
   applyOptions(); setFoe();
   el.stage.classList.remove('cinema', 'warmup');
   fx.hideConfetti(); fx.reset();
@@ -683,11 +693,16 @@ function warmupSwing(e) {
     judge(e.power > 0.7 ? 'NICE SWING' : 'SWING', e.power > 0.7 ? 'perfect' : 'good', `POWER ${Math.round(e.power * 100)}%`);
   }
   // 強く 3 回振るとスタート（リザルトでは「もう一度」）。改善メモを書いている間は数えない
-  const now = performance.now();
-  if (now < G.armAt || e.power <= RESTART.minPower || (Notes && Notes.isOpen())) return;
-  G.warm = G.warm.filter((t) => now - t < RESTART.windowMs);
-  G.warm.push(now);
-  if (G.warm.length >= RESTART.count) { G.warm = []; startMatch(); }
+  const peak = e.peakT ?? e.t;
+  if (restartTimer != null || peak < G.armAt || !sensorLive() || e.power <= RESTART.minPower || (Notes && Notes.isOpen())) return;
+  G.warm = G.warm.filter((t) => peak - t < RESTART.windowMs);
+  G.warm.push(peak);
+  if (G.warm.length >= RESTART.count) {
+    restartTimer = setTimeout(() => {
+      clearWarmup();
+      if (sensorLive() && !(Notes && Notes.isOpen()) && (G.screen === 'title' || G.screen === 'result')) startMatch();
+    }, SM.RESTART_HOLD_MS);
+  }
 }
 
 function onFlick(e) {

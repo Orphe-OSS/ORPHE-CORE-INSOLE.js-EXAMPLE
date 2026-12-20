@@ -7,20 +7,20 @@
   <title>SUPER VIRTUAL SOCCER　PK &amp; FREE KICK</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261219a">
+  <link rel="stylesheet" href="style.css?v=20261220a">
   <!-- three.js とポストプロセスは import map で読む。モジュールには同じ ?v= を付ける（古いキャッシュとの混在を防ぐ）。 -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./sim.js": "./sim.js?v=20261219a",
-        "./world.js": "./world.js?v=20261219a",
-        "./figures.js": "./figures.js?v=20261219a",
-        "./fx.js": "./fx.js?v=20261219a",
-        "./audio.js": "./audio.js?v=20261219a",
-        "./motion-ext.js": "./motion-ext.js?v=20261219a",
-        "./brand.js": "./brand.js?v=20261219a"
+        "./sim.js": "./sim.js?v=20261220a",
+        "./world.js": "./world.js?v=20261220a",
+        "./figures.js": "./figures.js?v=20261220a",
+        "./fx.js": "./fx.js?v=20261220a",
+        "./audio.js": "./audio.js?v=20261220a",
+        "./motion-ext.js": "./motion-ext.js?v=20261220a",
+        "./brand.js": "./brand.js?v=20261220a"
       }
     }
   </script>
@@ -28,12 +28,12 @@
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
-  <script src="../assets/js/super-motion.js?v=20261219a"></script>
+  <script src="../assets/js/super-motion.js?v=20261220a"></script>
   <!-- ORPHE のロゴ・シューズ CG（共通部品）と、改善メモ（試遊しながら直す点を残す） -->
   <script src="../assets/js/orphe-brand.js"></script>
   <script src="../assets/models/orphe-shoe-data.js"></script>
   <script src="../assets/js/playtest-notes.js"></script>
-  <script type="module" src="main.js?v=20261219a"></script>
+  <script type="module" src="main.js?v=20261220a"></script>
   <script src="../assets/js/site-analytics.js"></script>
 </head>
 <body>
@@ -108,7 +108,7 @@
         <div class="cta-row">
           <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">スタート</span></button>
           <!-- 足でスタート: 両足でかかと落とし 2 回（全ゲーム共通。歩き・足踏みでは始まらない） -->
-          <span class="cta-hint gate-hint" id="start-hint"><i class="bi bi-soundwave"></i> センサー接続中は <span class="gate-text"><b>両足でかかと落とし 2 回</b>で スタート</span><span class="gate-pips" aria-hidden="true"><i></i><i></i></span><br>この画面で足を振ると<b>試し蹴り</b></span>
+          <span class="cta-hint gate-hint" id="start-hint"><kbd>Enter</kbd> / CORE 2 台なら <span class="gate-text"><b>両足でかかと落とし 2 回</b>で スタート</span><span class="gate-pips" aria-hidden="true"><i></i><i></i></span><br>この画面で足を振ると<b>試し蹴り</b></span>
         </div>
         <div class="records">
           <span>自己ベスト BEST <b id="best-score">-----</b></span>
@@ -206,7 +206,7 @@
       <div class="dock-last" id="dock-last">直近のキック: —</div>
       <details class="dock-tune" id="dock-tune">
         <summary><i class="bi bi-sliders"></i> 感度・向きの調整 / Tuning</summary>
-        <label class="tune-row"><span>キックの始まり <b id="v-kickDps">380</b> dps</span><input type="range" id="s-kickDps" min="200" max="900" step="10"></label>
+        <label class="tune-row"><span>キックの始まり <b id="v-kickDps">250</b> dps</span><input type="range" id="s-kickDps" min="200" max="900" step="10"></label>
         <label class="tune-row"><span>全力の振り <b id="v-kickMaxDps">1600</b> dps</span><input type="range" id="s-kickMaxDps" min="700" max="2400" step="20"></label>
         <label class="tune-row"><span>足踏み <b id="v-stompG">2.2</b> G</span><input type="range" id="s-stompG" min="1.4" max="4" step="0.1"></label>
         <label class="tune-row"><span>足踏みをシュートにしない幅 <b id="v-kickGuardMs">80</b> ms（0 = 切）</span><input type="range" id="s-kickGuardMs" min="0" max="200" step="10"></label>

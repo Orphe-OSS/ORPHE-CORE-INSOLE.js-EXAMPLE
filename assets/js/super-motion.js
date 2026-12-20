@@ -33,6 +33,7 @@
 
   // ---- 実機で調整するしきい値 ----------------------------------------------------
   const th = {
+    staleMs: 250,         // 約 50 Hz で 12 サンプル以上途切れたら、途中の動作を捨てる
     stompG: 2.2,          // 足踏み・踏み込み: |acc| がこれを超える [G]
     stompCooldownMs: 160,
     toeUpRad: 18 * DEG,   // つま先上げ: pitch がゼロ点から -これ を下回る
@@ -40,6 +41,7 @@
     toeCooldownMs: 350,
     kickDps: 380,         // キック: 角速度の大きさがこれを超えたら振りの始まり
     kickMaxDps: 1600,     // power = 1 になる角速度
+    kickMinPower: 0,      // これ未満の試し振りにはクールダウンを掛けない
     kickWindowMs: 140,    // 振りの始まりからピークを探す時間
     kickCooldownMs: 450,
     kickImpactGuardMs: 0, // キックの衝撃ガード（0 = 使わない。目安 80）: 同じ足の衝撃（|acc| > stompG）が「振りの始まりのこの時間前 〜 kickWindowMs の終わり」にあり、
@@ -47,6 +49,7 @@
     hopG: 2.6,            // ホップ（着地）: |acc| がこれを超えた瞬間
     hopPairMs: 120,       // 両足の着地がこの時間内にそろえば両足ジャンプ
     hopCooldownMs: 220,
+    dropRad: 8 * DEG,     // 再開用: かかとを上げて戻す角度（取り付け時の傾きは差し引く）
     spinDps: 300,         // スピン: ヨー方向の角速度がこれを超えた状態が続く
     spinHoldMs: 120,
     leanSmooth: 0.18,     // lean() の平滑化（0..1、大きいほど速く追う）
@@ -60,6 +63,7 @@
       side: id === 0 ? 'left' : 'right',
       connected: false,
       lastDataAt: 0,
+      sampleAt: 0, _clock: {},
       acc: vec(),            // [G]
       accMag: 1,             // [G]
       gyro: vec(),           // [deg/s]
@@ -79,7 +83,7 @@
   const listeners = {};
   const virtual = { active: false, lean: { forward: 0, side: 0 }, feet: [null, null] };
   let leanState = { forward: 0, side: 0 };
-  let lastHop = { foot: -1, t: 0 };
+  let lastHop = null;
 
   function on(name, fn) { (listeners[name] ||= []).push(fn); return () => off(name, fn); }
   function off(name, fn) { const a = listeners[name]; if (a) { const i = a.indexOf(fn); if (i >= 0) a.splice(i, 1); } }
@@ -95,24 +99,53 @@
 
   function wrapPi(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
 
+  // CORE ごとにいちばん遅れの小さい受信を基準にする。時刻のない通知では受信時刻を使う。
+  function sampleTime(clock, v, arrive) {
+    if (!Number.isFinite(v?.timestamp)) return arrive;
+    const d = arrive - v.timestamp;
+    if (clock.off == null || d < clock.off || v.timestamp < clock.last - 12 * 3600000) clock.off = d;
+    clock.last = v.timestamp; // 日付の境界をまたぐ大きな巻き戻りだけ時計を取り直す
+    return v.timestamp + clock.off;
+  }
+
+  function resetFoot(f, clock = {}) {
+    lastHop = null;
+    // オブジェクトへの参照とゼロ点は保ち、切断前の姿勢・衝撃・振り候補は残さない。
+    const { zero, steps } = f;
+    Object.assign(f, makeFoot(f.id), { zero, steps, _clock: clock, _impact: null, _pairAt: null });
+    emit('sensorReset', { foot: f.id });
+  }
+  function live(f, now = performance.now()) {
+    // 無通信時も時計の補正だけは保ち、復帰時にまとめて届く古いサンプルを除く。
+    if (f.connected && now - f.sampleAt >= th.staleMs) resetFoot(f, f._clock);
+    return f.connected;
+  }
+
   function onAcc(f, a) {
     const now = performance.now();
+    for (const foot of feet) live(foot, now);
+    const t = sampleTime(f._clock, a, now);
+    f._skip = now - t >= th.staleMs || (f.connected && t < f.sampleAt);
+    if (f._skip) return;
+    f.lastDataAt = now; f.connected = true; f.sampleAt = t;
     f.acc = { x: a.x, y: a.y, z: a.z };
     f.accMag = Math.hypot(a.x, a.y, a.z);
-    f.lastDataAt = now; f.connected = true;
+    if (listeners.accSample) emit('accSample', { foot: f.id, g: f.accMag, t });
 
-    if (f.accMag > th.stompG && now - f._lastStomp > th.stompCooldownMs) {
-      f._lastStomp = now;
-      emit('stomp', { foot: f.id, g: f.accMag });
+    if (f.accMag > th.stompG && t - f._lastStomp > th.stompCooldownMs) {
+      f._lastStomp = t;
+      emit('stomp', { foot: f.id, g: f.accMag, t });
     }
     // ホップ（着地の衝撃）。両足がほぼ同時なら both: true
-    if (f.accMag > th.hopG && now - f._lastHop > th.hopCooldownMs) {
-      f._lastHop = now;
+    f._pairAt = null;
+    if (f.accMag > th.hopG && t - f._lastHop > th.hopCooldownMs) {
+      f._lastHop = t;
       const other = feet[1 - f.id];
-      const pair = lastHop.foot === other.id && now - lastHop.t < th.hopPairMs;
+      const pair = !!lastHop && lastHop.foot === other.id && Math.abs(t - lastHop.t) < th.hopPairMs;
       const single = !other.connected;
-      if (pair || single) emit('hop', { foot: f.id, both: pair, g: f.accMag });
-      lastHop = { foot: f.id, t: now };
+      if (pair) f._pairAt = lastHop.t;
+      lastHop = pair || single ? null : { foot: f.id, t };
+      if (pair || single) emit('hop', { foot: f.id, both: pair, g: f.accMag, t });
     }
   }
 
@@ -128,7 +161,8 @@
   }
 
   function onGyro(f, g) {
-    const now = performance.now();
+    if (f._skip || !live(f)) return;
+    const now = f.sampleAt;
     f.gyro = { x: g.x, y: g.y, z: g.z };
     f.gyroMag = Math.hypot(g.x, g.y, g.z);
 
@@ -145,31 +179,41 @@
     //   kick を出さず、調整用に 'kickRejected' を出す（クールダウンは入れない。踏んだ直後に同じ足で蹴れるように）。
     //   前側を kickImpactGuardMs（目安 80 ms = 50 Hz で 4 サンプル）だけ広げるのは、接地の衝撃のあと、かかとが落ちる回転が
     //   遅れて kickDps を超えることがあるため。足を踏んでから同じ足を振り出すまで（0.2 秒以上）よりは短い。
-    //   向き（euler）が届いていないときは見分けられないので、今まで通り kick を出す。
+    //   衝撃が重なり、向き（euler）が届いていないときは安全側に倒して捨てる。
     //   converted_acc は同じサンプルの converted_gyro より先に届くので、ここで f.accMag を見れば同じサンプルの衝撃がわかる。
     const guardMs = th.kickImpactGuardMs;
+    // 50 Hz で 3 サンプルの遅れまで許容。窓ごと抜けた候補は復帰後に発火させない。
+    if (f._kick && (now - f._kick.start > th.kickWindowMs + 60 || now - f._kick.last > th.kickWindowMs)) f._kick = null;
     // f._impact = 直近の衝撃（|acc| > stompG）の時刻と強さ。このガードだけが使う
     if (guardMs > 0 && f.accMag > th.stompG) f._impact = { t: now, g: f.accMag };
     if (!f._kick && f.gyroMag > th.kickDps && now - f._lastKick > th.kickCooldownMs) {
       f._kick = { start: now, peak: f.gyroMag, yawAtStart: f.euler.yaw, rollAtStart: f.euler.roll };
-      if (guardMs > 0) Object.assign(f._kick, { e0: { ...f.rawEuler }, turn: 0, g: f._impact && now - f._impact.t <= guardMs ? f._impact.g : 0 });
+      if (guardMs > 0) {
+        // 接続直後の初期値（全軸 0）を回転の出発点にしない。
+        const pose = f._hist.at(-1);
+        f._kick.e0 = pose && now - pose.t < 200 ? pose : null;
+        f._kick.turn = 0;
+        f._kick.g = f._impact && now - f._impact.t <= guardMs ? f._impact.g : 0;
+      }
     }
     if (f._kick) {
       const k = f._kick;
+      k.last = now;
       k.peak = Math.max(k.peak, f.gyroMag);
-      if (k.e0) {
+      if (k.g != null) {
         if (f.accMag > th.stompG) k.g = Math.max(k.g, f.accMag);
-        k.turn = Math.max(k.turn, turnBetween(k.e0, f.rawEuler));
+        if (!k.e0) k.e0 = f._hist.at(-1);
+        if (k.e0) k.turn = Math.max(k.turn, turnBetween(k.e0, f.rawEuler));
       }
       if (now - k.start > th.kickWindowMs) {
         f._kick = null;
         const turnDeg = k.e0 ? k.turn / DEG : undefined;
         const eulerLive = f._hist.length > 0 && now - f._hist[f._hist.length - 1].t < 200;
-        if (k.e0 && k.g > 0 && eulerLive && turnDeg < th.kickSwingDeg) {
+        if (k.g > 0 && (!eulerLive || turnDeg < th.kickSwingDeg)) {
           emit('kickRejected', { foot: f.id, peakDps: k.peak, g: k.g, turnDeg });
         } else {
-          f._lastKick = now;
           const power = Math.max(0, Math.min(1, (k.peak - th.kickDps) / (th.kickMaxDps - th.kickDps)));
+          if (power >= th.kickMinPower) f._lastKick = now;
           // 狙い: 振りの間の足の向き（ヨー）。左右どちらに蹴り出したか（-1..1）
           const aim = Math.max(-1, Math.min(1, f.euler.yaw / (35 * DEG)));
           const e = { foot: f.id, power, peakDps: k.peak, aim, loft: Math.max(0, -f.euler.pitch) };
@@ -191,15 +235,22 @@
   }
 
   function onEuler(f, e) {
-    const now = performance.now();
+    if (f._skip || !live(f)) return;
+    const now = f.sampleAt;
     f.rawEuler = { pitch: e.pitch, roll: e.roll, yaw: e.yaw };
     f.euler = {
       pitch: wrapPi(e.pitch - f.zero.pitch),
       roll: wrapPi(e.roll - f.zero.roll),
       yaw: wrapPi(e.yaw - f.zero.yaw),
     };
-    f._hist.push({ t: now, ...f.rawEuler });
+    f._hist.push({ t: now, g: f.accMag, ...f.rawEuler });
     while (f._hist.length && now - f._hist[0].t > 800) f._hist.shift();
+    // 同じサンプルの姿勢は加速度のあとに届く。両足の姿勢までそろってから再開用に渡す。
+    if (f._pairAt != null) {
+      const otherT = f._pairAt;
+      f._pairAt = null;
+      emit('pairedLanding', { foot: f.id, t: now, otherT });
+    }
 
     // つま先上げ / かかと上げ（立ち上がりで 1 回。戻るまで再発火しない）
     if (f.euler.pitch < -th.toeUpRad) {
@@ -253,12 +304,13 @@
     if (virtual.active) {
       target = virtual.lean;
     } else {
-      const live = feet.filter((f) => f.connected);
-      if (!live.length) target = { forward: 0, side: 0 };
+      const active = feet.filter((f) => live(f));
+      if (active.length < 2) leanState.side = 0;
+      if (!active.length) target = { forward: 0, side: 0 };
       else {
-        const fwd = live.reduce((a, f) => a + f.euler.pitch, 0) / live.length;
+        const fwd = active.reduce((a, f) => a + f.euler.pitch, 0) / active.length;
         // 片足のかかとが上がる＝もう片方に体重。左右の pitch の差を左右の体重移動として読む
-        const side = live.length === 2 ? (feet[0].euler.pitch - feet[1].euler.pitch) : 0;
+        const side = active.length === 2 ? (feet[0].euler.pitch - feet[1].euler.pitch) : 0;
         target = {
           forward: Math.max(-1, Math.min(1, fwd / (25 * DEG))),
           side: Math.max(-1, Math.min(1, side / (30 * DEG))),
@@ -281,7 +333,8 @@
 
   function anyConnected() {
     const now = performance.now();
-    return feet.some((f) => f.connected && now - f.lastDataAt < 1500);
+    const left = live(feet[0], now), right = live(feet[1], now);
+    return left || right;
   }
 
   function bind(device, id) {
@@ -291,7 +344,7 @@
     device.on('euler', (e) => onEuler(f, e));
     device.on('gait', (g) => onGait(f, g));
     if (device.onEvent) {
-      device.onEvent('onDisconnect', () => { f.connected = false; });
+      device.onEvent('onDisconnect', () => resetFoot(f));
     }
   }
 
@@ -323,8 +376,22 @@
 
   // ---- もう一度（再開）の共通ルール ------------------------------------------------
   // 全ゲーム共通: 「両足でかかと落とし 2 回」で再開する（2026-12 実機レビューの統一案）。
-  // かかと落としは、両足の着地衝撃が hopPairMs 以内にそろう 'hop'（both: true）として届く。
-  // 歩き・足踏みでは左右がそろわないので誤反応しにくい（録画で歩き 14 秒 → 0 回、かかと落とし 7 回中 5 回）。
+  // 左右それぞれで、直前のかかと上げと着地までの戻りを確認。自由落下の続いたジャンプは除く。
+  function heelDrop(f, t, since) {
+    let base = Infinity, peak = -Infinity, lowAt = null, freeAt = null, pitch;
+    for (const s of f._hist) {
+      if (s.t < since || s.t < t - 400 || s.t > t) continue;
+      // 深い自由落下に加え、小さいジャンプで浅い低 G が長く続く場合も除く。
+      lowAt = s.g < 0.9 ? (lowAt ?? s.t) : null;
+      freeAt = s.g < 0.75 ? (freeAt ?? s.t) : null;
+      if ((lowAt != null && s.t - lowAt >= 80) || (freeAt != null && s.t - freeAt >= 40)) return false;
+      pitch = s.pitch;
+      base = Math.min(base, pitch);
+      if (pitch - base >= th.dropRad) peak = Math.max(peak, pitch);
+    }
+    return pitch != null && peak - pitch >= th.dropRad;
+  }
+  const RESTART_HOLD_MS = 180; // 最後の丸を点灯してから画面を切り替える
   //   const gate = SuperMotion.restartGate({ onRestart: () => startGame(), onProgress: (n, need) => ui.hint(n, need) });
   //   gate.arm();      // 結果画面やタイトルを出したときに呼ぶ（armAfterMs のあいだは数えない）
   //   gate.disarm();   // ゲームが始まったら呼ぶ
@@ -332,24 +399,48 @@
   const RESTART_HINT = '両足でかかと落とし 2 回で もう一度';
   function restartGate(opts = {}) {
     const o = Object.assign({ armAfterMs: 2000, count: 2, windowMs: 2500, onRestart: () => {}, onProgress: null }, opts);
-    let armedAt = 0, armed = false, hits = [];
-    const off = on('hop', (e) => {
-      if (!armed || !e || !e.both || e.source === 'virtual') return;
-      const now = performance.now();
-      if (now - armedAt < o.armAfterMs) return;
-      hits = hits.filter((t) => now - t < o.windowMs); hits.push(now);
-      if (o.onProgress) { try { o.onProgress(hits.length, o.count); } catch (err) { /* UI の失敗で止めない */ } }
-      if (hits.length >= o.count) { armed = false; hits = []; o.onRestart(); }
+    let opensAt = 0, since = 0, armed = false, hits = [], timer = null;
+    function progress(n) {
+      if (o.onProgress) { try { o.onProgress(n, o.count); } catch (err) { /* UI の失敗で止めない */ } }
+    }
+    function clear() {
+      clearTimeout(timer); timer = null;
+      since = Math.max(opensAt, performance.now());
+      const hadHits = hits.length > 0;
+      hits = [];
+      if (hadHits) progress(0);
+    }
+    function ready() {
+      return armed && performance.now() >= opensAt && feet.every((f) => live(f));
+    }
+    const offReset = on('sensorReset', clear);
+    const offPair = on('pairedLanding', (e) => {
+      if (e.source !== 'sensor' || timer != null || !ready()) return;
+      if (Math.min(e.t, e.otherT) < since) return;
+      const t = Math.max(e.t, e.otherT);
+      const drop = heelDrop(feet[e.foot], e.t, since) && heelDrop(feet[1 - e.foot], e.otherT, since);
+      since = t;
+      if (!drop) return;
+      hits = hits.filter((h) => t - h < o.windowMs);
+      hits.push(t);
+      if (hits.length >= o.count) {
+        timer = setTimeout(() => {
+          if (!ready() || timer == null) return;
+          timer = null; armed = false; hits = [];
+          o.onRestart();
+        }, RESTART_HOLD_MS);
+      }
+      progress(hits.length);
     });
     return {
-      arm() { armed = true; armedAt = performance.now(); hits = []; },
-      disarm() { armed = false; hits = []; },
+      arm() { armed = true; opensAt = performance.now() + o.armAfterMs; clear(); },
+      disarm() { armed = false; clear(); },
       get armed() { return armed; },
-      ready() { return armed && performance.now() - armedAt >= o.armAfterMs; },
-      destroy() { off(); armed = false; },
+      ready,
+      destroy() { offPair(); offReset(); armed = false; clear(); },
       hint: RESTART_HINT,
     };
   }
 
-  root.SuperMotion = { th, feet, on, off, emit: (n, p) => emit(n, { source: 'virtual', ...p }), calibrate, lean, setVirtual, anyConnected, connect, bind, DEG, restartGate, RESTART_HINT };
+  root.SuperMotion = { th, feet, on, off, emit: (n, p) => emit(n, { source: 'virtual', ...p }), calibrate, lean, setVirtual, anyConnected, live, connect, bind, DEG, restartGate, RESTART_HINT, RESTART_HOLD_MS };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -4,9 +4,7 @@
  * 1. softHop … 両足の stomp が短い時間にそろったのに、共通層の hop（2.6 G）が出なかったとき、hop として流す。
  *    やわらかく跳んだ着地（2.2〜2.6 G）を取りこぼさないため。パドル（交互の足踏み）と区別するのはゲーム側
  *    （パドル中は hop を無視し、テイクオフの受付中とライディング中だけ使う）。
- *    強い着地では、共通層の hop と softHop の両方が出る（1 回の着地で hop が 2 つ）。プレイ中は害がないが、
- *    タイトルとリザルトの「両足でかかと落とし 2 回」（共通の SuperMotion.restartGate）は hop の数を数えるので、
- *    そのあいだはゲーム側が ext.softHop = false にして softHop を止める（1 回の着地を 2 回と数えないため）。
+ *    タイトルとリザルトでは softHop を止め、共通層が両足のかかと落としを判定する。
  * 2. activity … 足ごとの「最近の動きの大きさ」（接続パネルのランプ用）。
  *
  * 共通層に入れる候補: softHop（hop のしきい値を 2 段にする）、lean() のつま先側／かかと側の感度を別々にする係数。
@@ -25,12 +23,13 @@
   };
   const lastStomp = [0, 0];
   let lastHop = 0;
+  SM.on('sensorReset', () => { lastStomp.fill(-1e9); });
   SM.on('hop', (e) => { lastHop = e.t; });
   SM.on('stomp', (e) => {
     if (e.source !== 'sensor') return;
     lastStomp[e.foot] = e.t;
     const other = lastStomp[1 - e.foot];
-    if (ext.softHop && e.t - other < ext.softHopPairMs && e.t - lastHop > ext.softHopCooldownMs) {
+    if (ext.softHop && Math.abs(e.t - other) < ext.softHopPairMs && e.t - lastHop > ext.softHopCooldownMs) {
       lastHop = e.t;
       SM.emit('hop', { foot: e.foot, both: true, soft: true, g: e.g, source: 'sensor' });
     }
