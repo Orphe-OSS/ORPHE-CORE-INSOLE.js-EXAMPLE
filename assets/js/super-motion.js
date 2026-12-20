@@ -79,7 +79,7 @@
       // 検出の内部状態
       _lastStomp: 0, _lastToe: 0, _lastHeel: 0, _toeArmed: true, _heelArmed: true,
       _kick: null, _lastKick: 0, _lastHop: 0, _spinSince: 0, _spinFired: false,
-      _fallSince: null, _airAt: -Infinity,
+      _fall: null, _airAt: -Infinity,
       _hist: [],             // calibrate 用の直近オイラー角
     };
   }
@@ -160,7 +160,7 @@
     pendingSteps.clear();
     // 2 台から 1 台に変わった瞬間、残った足の途中の離地を単足ジャンプにしない。
     const other = feet[1 - f.id];
-    other._fallSince = other._pairAt = null; other._airAt = -Infinity;
+    other._fall = other._pairAt = null; other._airAt = -Infinity;
     // オブジェクトへの参照とゼロ点は保ち、切断前の姿勢・衝撃・振り候補は残さない。
     const { zero, steps } = f;
     const link = keepConnection && { connected: f.connected, lastDataAt: f.lastDataAt, sampleAt: f.sampleAt };
@@ -181,14 +181,35 @@
 
   // 同じ衝撃がキックや両足着地に使われなかったときだけ、元の時刻で足踏みを確定。
   // 描画や壁時計のタイマーではなく、判定に必要な足の次の計測を待つ。
-  function deferStomp(e, commit, { kick = false, pairMs = th.hopPairMs, waitSingle = false, measuredUntil = null } = {}) {
+  function deferStomp(e, commit, { kick = false, pairMs = th.hopPairMs, takeoffMs = 0 } = {}) {
     const other = 1 - e.foot, single = !feet[other].connected;
-    if (e.source !== 'sensor' || (!kick && single && !waitSingle)) { commit(); return; }
-    pendingSteps.add({ foot: e.foot, t: e.t, commit, kick, pairMs, measuredUntil, waitFoot: single ? e.foot : other });
+    if (e.source !== 'sensor' || (!kick && single && !takeoffMs)) { commit(); return; }
+    pendingSteps.add({ foot: e.foot, t: e.t, commit, kick, pairMs, takeoffMs, waitFoot: single ? e.foot : other });
   }
   function hasPendingStomp() {
     if (pendingSteps.size) anyConnected();  // 次の通知が来ないときも、途絶した足の候補を捨てる
     return pendingSteps.size > 0;
+  }
+  function waitingForTakeoff(s) {
+    // 未着の点は接地とみなさない。両足が計測済みの時刻以降に低 G があれば確認する。
+    const a = feet[s.foot], b = feet[1 - s.foot];
+    const through = b.connected ? Math.min(a.sampleAt, b.sampleAt) : a.sampleAt;
+    if (through - s.t < s.pairMs) return true;
+    const lowA = a._fall?.end >= through;
+    if (!b.connected) return lowA;
+    const lowB = b._fall?.end >= through;
+    if (lowA === lowB) return lowA; // 両足が低 G なら離地判定中、両足が接地なら確定
+
+    // 片足だけなら反対足の接地を確認。低 G が始まって 2 周期に満たないときだけ
+    // 最大もう 1 周期（50 Hz）待つ。片足の着地までは待たない。
+    const low = lowA ? a._fall : b._fall;
+    const deadline = s.t + s.takeoffMs;
+    const until = Math.max(deadline, Math.min(deadline + 20, low.start + 40));
+    if (through < until) return true;
+    // 初回から片側の一括通知が遅いと、時計補正にその遅れも含まれる。
+    // 両時計が近いときだけ、補正前の時刻でも反対足の接地を確認する。
+    const lag = b._clock.off - a._clock.off;
+    return lowA && b._clock.batched && lag > 0 && lag <= th.hopPairMs && b.sampleAt - lag < until;
   }
   function settleSteps(f, kick, consumed = false) {
     for (const s of pendingSteps) {
@@ -197,9 +218,8 @@
         if (s.foot !== f.id || (!consumed && (f._kick || f.sampleAt - s.t <= th.kickImpactGuardMs))) continue;
       } else if (consumed) {
         if (Math.abs(f.sampleAt - s.t) >= th.hopPairMs) continue;
-      } else if (s.measuredUntil) {
-        // 左右を組にして判定する場合は、両足の判定が済んだ計測時刻まで待つ。
-        if (s.measuredUntil() - s.t < s.pairMs) continue;
+      } else if (s.takeoffMs) {
+        if (waitingForTakeoff(s)) continue;
       } else if (s.waitFoot !== f.id || f.sampleAt - s.t < s.pairMs) continue;
       pendingSteps.delete(s);
       if (!consumed) s.commit();
@@ -208,7 +228,25 @@
 
   // 描画の間に接地した点も含め、連続した低 G だけを離地として扱う。
   function falling(f) {
-    return f._fallSince != null && f.sampleAt - f._fallSince >= th.fallMs;
+    return !!f._fall?.open && f._fall.end - f._fall.start >= th.fallMs;
+  }
+
+  // 左右の通知順にかかわらず、各足で最後に観測した低 G 区間を照合する。
+  // 一括通知で先に片足が着地しても、反対足の計測が追いつくまで区間を残す。
+  function checkTakeoff(f) {
+    const a = f._fall, other = feet[1 - f.id], b = other._fall;
+    if (a.used) return;
+    if (other.connected) {
+      if (!b || b.used || Math.max(a.start, b.start) >= Math.min(a.end, b.end)) return;
+      // 原則は両足とも fallMs。両足の低 G が続いている間だけ、平均でも fallMs を満たし、
+      // 通常の 3 点ずつよりさらに 1 点多く観測できた場合に片側の欠測を補う。
+      const msA = a.end - a.start, msB = b.end - b.start;
+      if (Math.min(msA, msB) < th.fallMs && (!b.open || msA + msB < 2 * th.fallMs || a.count + b.count < 7)) return;
+      b.used = true;
+    } else if (!falling(f)) return;
+    a.used = true;
+    for (const s of pendingSteps) if (s.takeoffMs) pendingSteps.delete(s);
+    emit('lowGTakeoff', { foot: f.id, both: other.connected, t: f.sampleAt });
   }
 
   function onAcc(f, a) {
@@ -219,15 +257,20 @@
     if (f.connected && t - f.sampleAt >= th.staleMs) resetFoot(f, f._clock);
     f._skip = now - t >= th.staleMs || (f.connected && t < f.sampleAt);
     if (f._skip) return;
-    if (t - f.sampleAt > 50) { f._fallSince = null; f._airAt = -Infinity; }
+    // 離地判定では 50 Hz の 1 点欠損（40 ms）と、時刻なしの受信揺れ（15 ms）を許す。
+    const gapMs = listeners.lowGTakeoff?.length && !Number.isFinite(a.timestamp) ? 55 : 50;
+    if (t - f.sampleAt > gapMs) { f._fall = null; f._airAt = -Infinity; }
     f.lastDataAt = now; f.connected = true; f.sampleAt = t;
     if (t < resumeAt) { f._skip = true; return; }
     f.acc = { x: a.x, y: a.y, z: a.z };
     f.accMag = Math.hypot(a.x, a.y, a.z);
     if (f.accMag < th.fallG) {
-      f._fallSince ??= t;
+      if (!f._fall?.open) f._fall = { start: t, count: 0, open: true, used: false };
+      f._fall.count++;
+      f._fall.end = t;
       if (falling(f)) f._airAt = t;
-    } else f._fallSince = null;
+      if (listeners.lowGTakeoff?.length) checkTakeoff(f);
+    } else if (f._fall) f._fall.open = false;
     if (listeners.accSample) emit('accSample', { foot: f.id, g: f.accMag, t, falling: falling(f) });
 
     // ホップ（着地の衝撃）。両足がほぼ同時なら both: true
@@ -501,9 +544,11 @@
         if (peak - s.pitch >= th.dropRad) returned = true;
         continue;
       }
-      // 同じ高さを保つ間は、最初に上げ切った時刻を更新しない。
+      // 上昇中は小さな変化も追い、つま先立ちで静止した後は 0.1° 未満の揺れで頂点を更新しない。
       if (t - s.t > th.dropReturnMs && peak - s.pitch >= th.dropRad) peak = -Infinity;
-      if (s.pitch > peak) { peak = s.pitch; peakAt = s.t; }
+      if (s.pitch > peak && (s.t - peakAt <= th.dropReturnMs || s.pitch - peak >= 0.1 * DEG)) {
+        peak = s.pitch; peakAt = s.t;
+      }
       // 以前の動きの低 G は今回の着地に含めない。
       if (t - s.t > 400) continue;
       lowAt = s.g < 0.9 ? (lowAt ?? s.t) : null;
@@ -511,7 +556,8 @@
       freeAt = s.g < 0.75 ? (freeAt ?? s.t) : null;
       freeCount = s.g < 0.75 ? freeCount + 1 : 0;
       if (lowAt != null && s.t - lowAt >= 80) return null;
-      if (freeAt != null && (s.t - freeAt >= 40 || (freeCount >= 3 && s.t - freeAt >= 30))) return null;
+      // 50 Hz の 3 点（40 ms）は、先頭の受信が 15 ms 遅れても小跳びとして除く。
+      if (freeAt != null && (s.t - freeAt >= 40 || (freeCount >= 3 && s.t - freeAt >= 25))) return null;
       // 浅い低 G が着地直前に 4 点続く場合は、両足で見えたときだけ小跳びとする。
       if (lowAt != null && (s.t - lowAt >= 60 || (lowCount >= 4 && s.t - lowAt >= 50)) && t - s.t <= 40) shallow = true;
     }

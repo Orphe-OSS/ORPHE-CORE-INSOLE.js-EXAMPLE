@@ -1,4 +1,4 @@
-// motion-ext.js — SUPER VIRTUAL SKATEBOARD だけで使う検出の追加分。共通の super-motion.js は編集しない。
+// motion-ext.js — SUPER VIRTUAL SKATEBOARD だけで使う検出の追加分。
 //
 // SuperMotion のイベント（stomp / hop / spin / kick）と生データ（feet[i].accMag / euler / gyro）を、
 // スケートボードの 5 つの操作に読み替える。ゲーム（main.js）はここが出す操作だけを聞く。
@@ -12,8 +12,7 @@
 // キーボードとデモは SuperMotion.emit('stomp' | 'hop' | 'spin' | 'kick', …) で同じ入口に入り、
 // source: 'virtual' のものはタイミングの読み替えなしでそのまま操作になる。
 //
-// 共通層に入れる候補: 離地の検出（airborne）、ジャンプ中のひねり角（踏み切りからの yaw の差）、
-// 「踏み切り／着地の衝撃と足踏みを区別する」しくみ。しきい値はどれも実機で要調整。
+// しきい値は実機で要調整。
 export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
   const th = {
     pushDelayMs: 130,       // 足踏みを push と確定するまで待つ時間（直後に hop が来たら踏み切りなので捨てる）
@@ -36,11 +35,11 @@ export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
   const fire = (name, payload = {}) => { for (const fn of handlers[name] || []) fn(payload); };
   const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
-  let lastHopAt = -1e9, lastOllieAt = -1e9, fallCheckedAt = -Infinity;
+  let lastHopAt = -1e9, lastOllieAt = -1e9;
   const foot = [0, 1].map(() => ({ activity: 0 }));
   const twist = { active: false, t0: 0, yaw0: [0, 0], fired180: false, fired360: false, deg: 0 };
   const live = () => SM.feet.filter((f) => SM.live(f));
-  SM.on('sensorReset', () => { twist.active = false; fallCheckedAt = -Infinity; });
+  SM.on('sensorReset', () => { twist.active = false; });
 
   function sensorOllie(power) {
     const now = performance.now();
@@ -52,24 +51,18 @@ export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
     return true;
   }
 
-  // まとめて届いた点も計測順に見る。2 台のときは同じ時刻に両足が浮いた場合だけ離地。
-  SM.onSamples('accSample', (a, b) => {
-    const airborne = a.falling && (b ? b.falling : !SM.feet[1 - a.foot].connected);
-    if (airborne) sensorOllie(1);
-    // 片足が先に浮くことがある。離地が成立するか、両足が接地するまで PUSH を保留する。
-    if (airborne || (a.g >= th.fallG && (!b || b.g >= th.fallG))) fallCheckedAt = a.t;
-  });
+  SM.on('lowGTakeoff', () => sensorOllie(1));
   SM.on('stomp', (e) => {
     if (e.source === 'virtual') { fire('push', { foot: e.foot, source: 'virtual' }); return; }
     const now = performance.now();
     // 2 台つながっているときは後ろ足だけ。1 台だけならその足で押す
     if (live().length === 2 && e.foot !== backFoot()) return;
     if (now - lastHopAt < th.hopGuardMs || now - lastOllieAt < th.landGuardMs) return;
-    // つながっている足の離地判定が済むまで PUSH を保留する。
+    // 片足だけ浮いたときは 160 ms を目安に、踏み切りと足踏みを分ける。
     SM.deferStomp(e, () => {
       if (lastHopAt >= now || lastOllieAt >= now) return;
       fire('push', { foot: e.foot, source: 'sensor', g: e.g });
-    }, { pairMs: th.pushDelayMs, waitSingle: true, measuredUntil: () => fallCheckedAt });
+    }, { pairMs: th.pushDelayMs, takeoffMs: th.pushDelayMs + 30 });
   });
   SM.on('hop', (e) => {
     if (e.source === 'virtual') { fire('ollie', { source: 'virtual', power: 1 }); return; }

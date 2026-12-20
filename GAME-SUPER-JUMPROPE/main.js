@@ -123,6 +123,10 @@ function setPaused(on) {
   const now = clock(), c = S.cond;
   if (!c) return;
   while (S.musicK > 0 && c.beats[S.musicK - 1].t > now + 0.02) S.musicK--;
+  // A beat already under way won't be scheduled again. Restore just its unplayed counts.
+  for (const x of S.countPlan) {
+    if (x.k < S.musicK && x.t > now && audioOn()) audio.scheduleCount(x, c.beats[x.k + 1].t - x.t);
+  }
   for (const p of c.passes) if (p.t > now) S.passSound.delete(p.k * 2 + p.sub);
 }
 

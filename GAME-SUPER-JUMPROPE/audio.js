@@ -84,8 +84,9 @@ export class AudioEngine {
 
   // Keep the band, whoosh and floor tick together. UI sounds and ambience stay outside the group.
   forBeat(k, schedule, passTime = null) {
+    const previous = this.beat;
     this.beat = { k, passTime };
-    try { schedule(); } finally { this.beat = null; }
+    try { schedule(); } finally { this.beat = previous; }
   }
   _track(node) {
     const k = this.beat;
@@ -238,6 +239,17 @@ export class AudioEngine {
     this._burst(t, 0.1, 0.06 * v, { type: 'bandpass', freq: 3000, q: 0.5 });
   }
 
+  // Give each recovery count its own game time so a pause can split a TEAM beat.
+  scheduleCount(c, left) {
+    this.forBeat(c.k, () => {
+      const t = this.at(c.t);
+      this._hat(t, c.f ? 0.4 : 0.7);
+      const g = this._env(t, 0.002, 0.09, 0.5, this.sfx);
+      this._osc('square', c.last ? 1320 : 660, t, 0.1, g);
+      if (c.last) this._burst(t, left, 0.16, { type: 'bandpass', freq: 500, sweepTo: 5000, q: 2, dest: this.sfx, attack: left * 0.9 });
+    }, c.t);
+  }
+
   /**
    * One rope beat of music. b: conductor beat, period: seconds to the next beat,
    * opts: { mode, stage, n (beat number since the first jump), live (rope turning), lost, last,
@@ -266,13 +278,9 @@ export class AudioEngine {
     if (o.lost) {
       // the rope is down: a tick-tock so the player keeps the pulse, and the count back in
       // ("3 · 2 · 1 · せーの"): the same low blocks, high block and riser as the count at the start
-      this._hat(t0, 0.7); this._hat(t0 + period / 2, 0.4);
-      for (const c of o.counts || []) {
-        const tc = t0 + period * c.f, left = period * (1 - c.f);
-        const g = this._env(tc, 0.002, 0.09, 0.5, this.sfx);
-        this._osc('square', c.last ? 1320 : 660, tc, 0.1, g);
-        if (c.last) this._burst(tc, left, 0.16, { type: 'bandpass', freq: 500, sweepTo: 5000, q: 2, dest: this.sfx, attack: left * 0.9 });
-      }
+      if (!o.counts?.length) this._hat(t0, 0.7);
+      if (!team || !o.counts?.length) this._hat(t0 + period / 2, 0.4);
+      for (const c of o.counts || []) this.scheduleCount(c, period * (1 - c.f));
       return;
     }
     const speed = o.kind === 'step' || o.kind === 'free';
