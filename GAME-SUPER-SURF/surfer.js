@@ -2,6 +2,8 @@
 //
 // ボードの座標: +x がノーズ（進む向き）、+y が上、+z が右のレール（岸側）。
 // サーファーは波を向いて立つ（グーフィー＝右足が前。カメラは岸側の後ろから背中を見る）。
+// レギュラー（左足が前）は、体だけを左右に反転して作る（Surfer.setMirror）。波はレフトのままなので、
+// レギュラーは波に背を向けるバックサイドになる。姿勢の関数は、どちらのスタンスでも「体から見た」つま先側／かかと側で書く。
 // 姿勢は「骨盤の位置と向き・足首と手の目標位置」で表し、脚と腕は 2 関節の IK で解く。
 // こうしておくと、しゃがむ・傾く・パドルする・板をつかむ、を目標位置の補間だけで作れる。
 import * as THREE from 'three';
@@ -148,12 +150,21 @@ export function poseRide(P, L, c, ext = 0, t = 0) {
   P.kneeOut = 0.3 + 0.2 * c; P.elbowDown = 0.6;
   return P;
 }
-/** チューブの中: 深くしゃがみ、後ろの手で壁をなぞる */
-export function poseTube(P, L, t = 0) {
-  poseRide(P, L * 0.5 + 0.25, 1, 0, t);
+/**
+ * チューブの中: 深くしゃがみ、後ろの手で壁をなぞる。L: 波の壁へ寄る向きの傾き（+ = 壁側）。
+ * back = true はバックサイド（レギュラー。壁は背中側）: 後ろの手で岸側のレールをつかみ、前の手で背中側の壁をなぞる。
+ */
+export function poseTube(P, L, t = 0, back = false) {
+  const wall = L * 0.5 + 0.25;
+  poseRide(P, back ? -wall : wall, 1, 0, t);
   P.pelvis.y = 0.42 + Math.sin(t * 3.1) * 0.01;
-  P.handL.set(-0.42, 0.62, -0.86);
-  P.handR.set(0.52, 0.48, -0.36);
+  if (back) {
+    P.handL.set(-0.2, 0.13, -0.3);
+    P.handR.set(0.34, 0.6, 0.8);
+  } else {
+    P.handL.set(-0.42, 0.62, -0.86);
+    P.handR.set(0.52, 0.48, -0.36);
+  }
   P.headPitch = -0.55;
   return P;
 }
@@ -175,7 +186,7 @@ export function poseClaim(P, t) {
 }
 /**
  * うつぶせでパドル。sL / sR は左右の腕のストロークの進み具合（0..1、1 で終わり）。
- * グーフィーなので、足踏みの左 = 左腕。
+ * 足踏みの左 = 左腕。体を左右に反転しているとき（レギュラー）は、呼ぶ側が sL と sR を入れ替えて渡す。
  */
 export function posePaddle(P, sL, sR, t = 0, lift = 0) {
   P.pelvis.set(-0.3, 0.15 + boardRocker(0.34), 0);
@@ -289,7 +300,10 @@ export class Surfer {
     this.m.chest.scale.set(0.19, 0.17, 0.115);
     // 大会ジャージの背中に、ORPHE のループのマーク（胸の球の背中側に沿わせた小さな面。-Z が背中）
     const markTex = stickerTexture({ part: 'mark', color: '#0b1424', width: 256, height: 150, padding: 0.1 });
+    this.markTex = markTex;
+    this.mirror = false;
     if (markTex) {
+      markTex.wrapS = THREE.RepeatWrapping;      // 体を左右に反転したとき、マークだけ元の向きに戻すため（setMirror）
       const patch = new THREE.Mesh(
         new THREE.SphereGeometry(1.02, 10, 8, Math.PI * 1.5 - 0.6, 1.2, Math.PI / 2 - 0.52, 0.8),
         new THREE.MeshStandardMaterial({ map: markTex, transparent: true, roughness: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }),
@@ -300,6 +314,21 @@ export class Surfer {
     this.pelvisObj = new THREE.Object3D(); this.chestObj = new THREE.Object3D();
     this.strokeL = 1; this.strokeR = 1;
     this.solve();
+  }
+
+  /**
+   * 体を左右に反転する（true = レギュラー＝左足が前。ボードはそのまま）。
+   * 反転はボードの長い軸をふくむ面で行うので、前の足は前のまま、体の向きだけが波側 → 岸側に変わる。
+   * ジャージの背中のマークは裏返しにならないよう、テクスチャを左右に戻す。
+   */
+  setMirror(on) {
+    on = !!on;
+    if (on === this.mirror) return;
+    this.mirror = on;
+    this.figure.scale.z = on ? -1 : 1;
+    if (this.markTex) { this.markTex.repeat.x = on ? -1 : 1; this.markTex.offset.x = on ? 1 : 0; }
+    // またがる・腹ばいの姿勢は左右対称なので、ひねりと顔の向きだけ返せば、切り替えた瞬間に見た目が飛ばない
+    for (const P of [this.pose, this.target]) { P.twist = -P.twist; P.headYaw = -P.headYaw; P.roll = -P.roll; P.sroll = -P.sroll; }
   }
 
   /** いまの pose から各パーツの位置と向きを決める。 */

@@ -91,6 +91,7 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
 .title-block > *:nth-child(4) { animation-delay: 0.2s; }
 .title-block > *:nth-child(5) { animation-delay: 0.28s; }
 .title-block > *:nth-child(6) { animation-delay: 0.36s; }
+.title-block > *:nth-child(7) { animation-delay: 0.44s; }
 .eyebrow { display: flex; align-items: center; gap: 0.9em; font-family: var(--display); font-size: 1.35em; letter-spacing: 0.34em; color: var(--cyan); }
 .eyebrow .brand { color: #fff; letter-spacing: 0.4em; }
 .eyebrow span + span { padding-left: 0.9em; border-left: 2px solid var(--cyan); }
@@ -111,11 +112,30 @@ body { margin: 0; overflow: hidden; background: var(--bg); color: var(--ink); fo
 }
 .lead { margin: 1.2em 0 0.3em; font-size: 1.2em; line-height: 1.7; font-weight: 600; }
 .lead-en { margin: 0; font-size: 0.92em; color: var(--mute); }
-.cta-row { display: flex; align-items: center; gap: 2em; margin-top: 1.6em; }
+/* スタンス（REGULAR / GOOFY）。SUPER VIRTUAL SNOWBOARD と同じ形のボタン */
+.mode-row { display: flex; gap: 0.8em; margin-top: 1.1em; }
+.mode-btn { display: flex; align-items: center; gap: 0.8em; padding: 0.5em 1.1em 0.45em; cursor: pointer; pointer-events: auto; color: var(--mute); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 0.6em; font-family: var(--jp); font-size: 1em; text-align: left; transition: all 0.18s; }
+.mode-btn b { font-family: var(--display); font-weight: 400; font-size: 1.9em; letter-spacing: 0.08em; line-height: 1; }
+.mode-btn span { font-size: 0.86em; font-weight: 700; line-height: 1.35; }
+.mode-btn small { display: block; font-size: 0.82em; font-weight: 500; opacity: 0.8; }
+.mode-btn:hover { background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+.mode-btn.on { color: var(--ink); background: rgba(34, 227, 255, 0.14); border-color: var(--cyan); box-shadow: 0 0 1.4em rgba(34, 227, 255, 0.3), inset 0 -2px 0 var(--cyan); }
+.mode-btn.on b { color: var(--cyan); }
+.mode-btn:focus-visible, .seg-btn:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+.cta-row { display: flex; align-items: center; gap: 2em; margin-top: 1.1em; }
+/* スタート／もう一度のヒント（全ゲーム共通の「両足でかかと落とし 2 回」）。受け付けが始まると明るくなり、数えた回数だけ印が点く */
+.cta-hint { font-size: 0.86em; color: #d5def2; letter-spacing: 0.02em; white-space: nowrap; }
+.records .cta-hint { margin-top: 0.25em; font-size: 0.95em; }
+.restart-hint .hint-text { opacity: 0.6; transition: opacity 0.3s; }
+.restart-hint.ready .hint-text { opacity: 1; }
+.hint-dots { display: inline-flex; gap: 0.3em; margin-left: 0.6em; vertical-align: 0.05em; opacity: 0.35; transition: opacity 0.3s; }
+.restart-hint.ready .hint-dots { opacity: 1; }
+.hint-dots i { width: 0.62em; height: 0.62em; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.6); transition: background 0.12s, box-shadow 0.12s, border-color 0.12s; }
+.restart-hint[data-n="1"] .hint-dots i:first-child, .restart-hint[data-n="2"] .hint-dots i { background: var(--lime); border-color: var(--lime); box-shadow: 0 0 0.8em rgba(182, 255, 60, 0.8); }
 .records { display: flex; flex-direction: column; gap: 0.2em; font-size: 0.9em; color: var(--mute); letter-spacing: 0.06em; }
 .records b { font-family: var(--display); font-size: 1.7em; font-weight: 400; color: var(--ink); margin-left: 0.3em; vertical-align: -0.08em; }
 .records span:first-child b { color: var(--gold); }
-.howto { display: flex; gap: 2.4em; margin-top: 1.7em; padding-top: 1.3em; border-top: 1px solid var(--line); font-size: 0.9em; color: #e0e7f6; }
+.howto { display: flex; gap: 2.4em; margin-top: 1.2em; padding-top: 1em; border-top: 1px solid var(--line); font-size: 0.9em; color: #e0e7f6; }
 .howto-col { display: flex; flex-direction: column; gap: 0.45em; }
 .howto-col > span { white-space: nowrap; }
 .howto-head { font-family: var(--display); letter-spacing: 0.22em; color: var(--mute); font-size: 1.05em; }
@@ -152,7 +172,8 @@ kbd {
 }
 .dock::before { content: ""; position: absolute; left: 1.2em; right: 1.2em; top: 0; height: 2px; background: var(--grad); border-radius: 2px; }
 #stage:not([data-screen="title"]):not([data-screen="finish"]) .dock { opacity: 0; visibility: hidden; pointer-events: none; }
-#stage[data-screen="finish"] .dock { top: auto; bottom: 1.4em; }
+/* リザルトでは右下へ。右下すみの「不具合・要望」ボタン（共通の site-kit。高さ 60px ほど）に、スタンスの行が隠れない高さに置く */
+#stage[data-screen="finish"] .dock { top: auto; bottom: max(1.4em, 68px); }
 #stage[data-screen="finish"] .dock .dock-hint { display: none; }
 .dock-head { display: flex; align-items: baseline; gap: 0.7em; margin-bottom: 0.7em; }
 .dock-title { font-family: var(--display); font-size: 1.55em; letter-spacing: 0.14em; white-space: nowrap; }
@@ -180,6 +201,16 @@ kbd {
 .meter-track { position: relative; flex: 1; height: 0.6em; background: rgba(255, 255, 255, 0.12); border-radius: 1em; }
 .meter-mid { position: absolute; left: 50%; top: -0.2em; bottom: -0.2em; width: 2px; margin-left: -1px; background: rgba(255, 255, 255, 0.5); }
 .meter-knob { position: absolute; top: 50%; left: 50%; width: 1.1em; height: 1.1em; margin: -0.55em 0 0 -0.55em; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0.9em var(--cyan); }
+.meter-cap { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.meter-cap b { font-weight: 400; }
+.meter-cap small { font-family: var(--jp); font-size: 0.72em; font-weight: 700; letter-spacing: 0.04em; }
+/* 接続パネルのスタンス切り替え（タイトルのボタンと同じ働き） */
+.dock-stance { display: flex; align-items: center; gap: 0.4em; margin-top: 0.7em; }
+.dock-stance-cap { font-family: var(--display); font-size: 0.85em; letter-spacing: 0.14em; color: var(--mute); margin-right: 0.3em; }
+.seg-btn { padding: 0.28em 0.8em 0.2em; cursor: pointer; pointer-events: auto; font-family: var(--display); font-size: 0.95em; letter-spacing: 0.1em; line-height: 1.2; color: var(--mute); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 0.45em; transition: all 0.18s; }
+.seg-btn:hover { background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+.seg-btn.on { color: var(--cyan); background: rgba(34, 227, 255, 0.14); border-color: var(--cyan); }
+.dock-stance-note { margin-left: auto; font-size: 0.72em; font-weight: 700; color: #dbe4f6; white-space: nowrap; }
 .dock-hint { margin: 0.7em 0 0; font-size: 0.7em; line-height: 1.5; color: rgba(200, 210, 232, 0.88); }
 
 /* ------------------------------------------------------------------ HUD */
@@ -222,7 +253,7 @@ body:has(> #orphe-home-button) .hud-event { left: max(1.8em, 74px); }
 .hud-combo b.bump { transform: scale(1.3); }
 .hud-combo i { font-style: normal; font-size: 1.3em; letter-spacing: 0.1em; color: var(--mute); }
 
-/* 傾きゲージ（縦）: 上 = つま先（波を登る）、下 = かかと（下る） */
+/* 傾きゲージ（縦）: 上 = 波を登る側、下 = 下る側（REGULAR は上がかかと、GOOFY は上がつま先） */
 .hud-lean { position: absolute; right: 1.9em; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.5em; opacity: 0; transition: opacity 0.3s; }
 #stage[data-screen="ride"] .hud-lean { opacity: 1; }
 .lean-cap { font-family: var(--display); font-size: 0.9em; letter-spacing: 0.16em; color: var(--mute); white-space: nowrap; }
@@ -397,7 +428,8 @@ body:has(> #orphe-home-button) .hud-event { left: max(1.8em, 74px); }
 .result-board .bhead { font-family: var(--display); letter-spacing: 0.2em; color: var(--mute); margin-right: 0.4em; }
 .result-board .brow { padding: 0.1em 0.7em; border-radius: 0.3em; background: rgba(255, 255, 255, 0.06); font-family: var(--display); letter-spacing: 0.06em; font-size: 1.15em; }
 .result-board .brow.me { background: rgba(34, 227, 255, 0.18); color: #fff; box-shadow: inset 2px 0 0 var(--cyan); }
-.result-actions { display: flex; align-items: center; gap: 0.9em; margin-top: 1.1em; }
+.result-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6em 0.9em; margin-top: 1.1em; }
+.result-actions .cta-hint { order: 9; flex-basis: 100%; margin-top: -0.1em; }
 .result-actions .hx-btn.primary .hx-main { font-size: 2em; }
 /* リザルトの右下: POWERED BY ORPHE CORE ＋ ロゴ */
 .powered { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 0.45em; font-family: var(--display); font-size: 0.86em; letter-spacing: 0.26em; color: var(--mute); white-space: nowrap; }

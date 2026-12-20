@@ -3,6 +3,7 @@
 // 1 ヒート = 波 3 本（ベスト 2 本の合計、20 点満点）。1 本の流れ:
 //   ラインナップ（足踏みでパドル）→ テイクオフ（両足ジャンプ）→ オープンフェイス（つま先／かかとで上下、リップでエアー）
 //   → バレル（チューブの中で姿勢をキープ）→ ファイナルセクション → キックアウト → ジャッジスコア
+// スタンス（REGULAR / GOOFY）で、つま先とかかとのどちらが「登る」かが入れ替わる（下の「スタンス」を参照）。
 //
 // 座標は「波と一緒に動く枠」（wavemath.js と同じ）。サーファーの位置は (x, u) の 2 つで持つ。
 //   x … カール（巻いているところ）の先頭からの距離。枠はピールの速さで +x に進むので、ライディング中 breakX は 0。
@@ -60,7 +61,33 @@ const WAVES = [
   { name: 'BOMB SET', ja: '今日いちばんの大波', grow: 1.14, peel: 9.2, open1: 9.5, barrel: 6.0, open2: 6.0, zoneHalf: 0.23, drain: 0.48 },
 ];
 const RANKS = [['S', 16.5], ['A', 13.5], ['B', 10], ['C', 6], ['D', -1]];
-const BEST_KEY = 'supersurf.best', BOARD_KEY = 'supersurf.board';
+const BEST_KEY = 'supersurf.best', BOARD_KEY = 'supersurf.board', STANCE_KEY = 'supersurf.stance';
+
+// ---------------------------------------------------------------- スタンス（REGULAR / GOOFY）
+// 波はレフトのまま（どちらのスタンスでも同じ向きに走る）。
+//   GOOFY（右足が前）  … 波に顔を向けるフロントサイド。つま先側で波を登る。
+//   REGULAR（左足が前）… 波に背を向けるバックサイド。かかと側で波を登る（現実と同じ）。
+// 物理と判定は「登る／下る」の 1 本の軸（R.L: + = 登る）のまま。スタンスは、足の傾き（R.toe: + = つま先側）との対応だけを入れ替える。
+// 初期値は GOOFY（これまでと同じ「つま先で登る」）。選んだスタンスはこの端末に覚える（SUPER VIRTUAL SNOWBOARD と同じ）。
+//   ・実機（CORE 3.0）で遊んで確かめてあるのは、この対応だけ。何も選ばない人の操作は、これまでと変わらない。
+//   ・足の甲のセンサーでは、かかとを上げる動き（つま先側）のほうが大きく正確に出せる（motion-ext.js: つま先 18°・かかと 12.5°）。
+//     登る・チューブで保つ・リップで跳ぶ、という主な操作がつま先側に来る。ジャンプの踏み切りも、足はつま先側に傾く。
+//   REGULAR を初期値にするなら、ここと index.html の最初の表示（.on と「つま先／かかと」の文字）を入れ替える。
+const DEFAULT_STANCE = 'goofy';
+function loadStance() {
+  const q = (Q.get('stance') || '').toLowerCase();          // 確認用: ?stance=goofy / ?stance=regular（この指定は保存しない）
+  if (q === 'goofy' || q === 'regular') return q;
+  try {
+    const v = String(localStorage.getItem(STANCE_KEY) || '').replace(/"/g, '');
+    if (v === 'goofy' || v === 'regular') return v;
+  } catch { /* 保存できない環境 */ }
+  return DEFAULT_STANCE;
+}
+let stance = loadStance();
+/** つま先側の傾き（+）が「登る」なら +1、かかと側で登るなら −1 */
+const climbSign = () => (stance === 'goofy' ? 1 : -1);
+const upSide = () => (stance === 'goofy' ? 'つま先' : 'かかと');       // 波を登る側の呼び名
+const downSide = () => (stance === 'goofy' ? 'かかと' : 'つま先');
 
 // ---------------------------------------------------------------- 描画の用意
 const canvas = document.getElementById('game-canvas');
@@ -97,7 +124,7 @@ resize();
 const S = makeWaveState();
 /** サーファー（波の上での状態） */
 const R = {
-  x: 12, u: -1.3, theta: 0, v: 0, L: 0, roll: 0, lift: 0, spin: 0, pitchUp: 0, thetaRate: 0,
+  x: 12, u: -1.3, theta: 0, v: 0, L: 0, toe: 0, roll: 0, lift: 0, spin: 0, pitchUp: 0, thetaRate: 0,   // L: + = 登る / toe: + = つま先側（スタンスで L と対応が変わる）
   mode: 'face',            // face | air | tube | tubeOut
   dir: 0, legMax: 0, legMin: 1, topHold: 0, crossT: 0,
   crouch: 0.3, ext: 0, hopT: 0,
@@ -163,6 +190,7 @@ function enterTitle() {
   fx.clearTrail(); fx.state.under = 0; fx.state.tube = 0;
   audio.setMode('title');
   cam.init = false;
+  armRestart();
 }
 
 function startHeat() {
@@ -218,7 +246,7 @@ function startRide() {
   G.phase = 'ride'; G.pt = 0;
   R.mode = 'face'; R.v = 6.8 + 2.6 * (W.takeoffQ || 0); R.dir = 0; R.legMax = R.u; R.legMin = R.u; R.topHold = 0;
   G.flow = 1; G.lastMoveT = G.t; G.sectionShown = 'open1';
-  ui.banner('OPEN FACE', 'つま先で登る ・ かかとで下る ・ リップで両足ジャンプ');
+  ui.banner('OPEN FACE', `${upSide()}で登る ・ ${downSide()}で下る ・ リップで両足ジャンプ`);
 }
 
 function enterTube() {
@@ -227,7 +255,7 @@ function enterTube() {
   tube = { t: 0, dur: cfg.barrel * TS, stab: 1, time: 0, x0: R.x, pts: 0, zc: 0.38, half: cfg.zoneHalf, ok: true };
   audio.tubeIn();
   fx.state.drops = 0.9;
-  ui.banner('BARREL', 'つま先寄りで、光る範囲をキープ！');
+  ui.banner('BARREL', `${upSide()}寄りで、光る範囲をキープ！`);
 }
 
 function exitTube() {
@@ -342,6 +370,43 @@ function enterFinish() {
   Object.assign(R, { x: 12, u: -1.3, theta: 0.12, v: 0, roll: 0, lift: 0, spin: 0, pitchUp: 0.1, mode: 'face' });
   cam.init = false;
   audio.setMode('result'); audio.scoreFinal(rank === 'S' || rank === 'A');
+  armRestart();
+}
+
+// ---------------------------------------------------------------- スタンスの切り替え（タイトルと接続パネルのボタン）
+function setStance(next, save = true) {
+  if (G.phase !== 'boot' && G.phase !== 'title' && G.phase !== 'finish') return false;   // 乗っている途中では変えない
+  stance = next === 'goofy' ? 'goofy' : 'regular';
+  surfer.setMirror(stance === 'regular');                  // REGULAR は体を左右に反転（左足が前・波に背を向ける）
+  ui.setStance(stance);
+  if (save) { try { localStorage.setItem(STANCE_KEY, stance); } catch { /* 保存できない環境 */ } }
+  return true;
+}
+/** 板にまたがって待つ姿勢。体を左右に反転していても（REGULAR）、顔は沖の夕日へ向ける。 */
+function sitPose(t) {
+  const P = poseSit(surfer.target, t);
+  if (surfer.mirror) { P.twist = -P.twist; P.headYaw = -P.headYaw; }
+}
+
+// ---------------------------------------------------------------- スタート／もう一度（全ゲーム共通の「両足でかかと落とし 2 回」）
+// 共通層の SuperMotion.restartGate を使う: 画面が出てから 2 秒は数えず、両足がそろった着地（hop / both）を 2.5 秒以内に 2 回で始める。
+// 歩きや足踏みでは左右がそろわないので、勝手には始まらない。Enter・Space・クリックは今まで通り。
+const restart = { n: 0, at: 0 };
+const gate = SM && SM.restartGate ? SM.restartGate({
+  onRestart: () => {
+    // 始められないとき（暗転の途中・メモ欄が開いている）は何もしない。syncGate がもう一度受け付けを始める
+    if (memoOpen() || G.cut || (G.phase !== 'title' && G.phase !== 'finish')) { restart.n = 0; return; }
+    startHeat();
+  },
+  onProgress: (n) => { restart.n = n; restart.at = performance.now(); },
+}) : null;
+function armRestart() { restart.n = 0; if (gate) gate.arm(); }
+/** 毎フレーム: タイトルとリザルトの間だけ受け付ける（メモ欄を開いている間は止める）。 */
+function syncGate(paused) {
+  const idle = G.phase === 'title' || G.phase === 'finish';
+  EXT.softHop = !idle;                                     // 数えるのは共通層の hop だけ（motion-ext.js の softHop は 1 回の着地で hop が 2 つになる）
+  if (!gate) return;
+  if (idle && !paused) { if (!gate.armed) armRestart(); } else if (gate.armed) gate.disarm();
 }
 
 // ---------------------------------------------------------------- 入力（センサー・キーボード・デモが同じ経路を通る）
@@ -367,11 +432,8 @@ function wireInput() {
     if (memoOpen()) return;
     ui.flashCheck('hop');
     if (G.phase === 'title' && shoeStage) { shoeStage.kick(0); shoeStage.kick(1); }
-    if (G.phase === 'title' || G.phase === 'finish') {
-      // タイトルとリザルトでは、両足ジャンプでも始められる（キーボードから離れて立っているため）
-      if (e.source === 'sensor' && e.both && SM.feet[0].connected && SM.feet[1].connected && (G.phase === 'title' || G.pt > 3)) startHeat();
-      return;
-    }
+    // タイトルとリザルト: スタート／もう一度は restartGate（両足でかかと落とし 2 回）が受ける。ここでは何もしない
+    if (G.phase === 'title' || G.phase === 'finish') return;
     if (G.phase === 'lineup') {
       const T = TUNE.approachSec * TS;
       if (G.pt > T - TUNE.popBefore) {
@@ -414,19 +476,22 @@ function wireInput() {
 }
 function toggleMute() { audio.init(); audio.setMuted(!audio.muted); ui.setMuted(audio.muted); }
 
-/** キーボードの ↑↓ を、センサーの傾きと同じ経路（SuperMotion.setVirtual）に流す。 */
+/**
+ * キーボードの ↑↓ を、センサーの傾きと同じ経路（SuperMotion.setVirtual）に流す。
+ * ↑ はどちらのスタンスでも「登る」。足の傾きに直すと、GOOFY はつま先側、REGULAR はかかと側になる。
+ */
 function feedKeyboardLean(now) {
   if (DEMO || !SM) return;
   if (keys.up || keys.down) {
     kbdLeanUntil = now + 700;
-    SM.setVirtual({ active: true, lean: { forward: (keys.up ? 1 : 0) - (keys.down ? 1 : 0), side: 0 } });
+    SM.setVirtual({ active: true, lean: { forward: ((keys.up ? 1 : 0) - (keys.down ? 1 : 0)) * climbSign(), side: 0 } });
   } else if (now < kbdLeanUntil || !SM.anyConnected()) {
     SM.setVirtual({ active: true, lean: { forward: 0, side: 0 } });
   } else {
     SM.setVirtual({ active: false });
   }
 }
-/** shape() の逆。デモが「狙った傾き」を出すときに使う。 */
+/** shape() の逆。デモが「狙った傾き」を出すときに使う。L は足の傾き（+ = つま先側）。 */
 function unshape(L) {
   const d = EXT.deadzone || 0;
   if (L > 0) return d + L * ((EXT.toeFull || 1) - d);
@@ -464,8 +529,8 @@ function demoStep(dt) {
     } else if (R.mode === 'air') { lean = 0; ai.mode = 'down'; }
     else if (tube) { lean = clamp(tube.zc + 0.12 * Math.sin(G.t * 2.7) + (Math.sin(G.t * 0.9 + 1) > 0.86 ? -0.45 : 0), -1, 1); ai.mode = 'up'; ai.topAt = 0.9; }
   }
-  ai.lean = lean;
-  SM.setVirtual({ active: true, lean: { forward: unshape(lean), side: 0 } });
+  ai.lean = lean;       // lean は「登る／下る」。足の傾きに直して流す（REGULAR はかかと側で登る）
+  SM.setVirtual({ active: true, lean: { forward: unshape(lean * climbSign()), side: 0 } });
 }
 
 // ---------------------------------------------------------------- しぶき
@@ -544,7 +609,8 @@ function emitBoard(dt) {
 function simStep(dt) {
   G.t += dt; G.pt += dt; S.time += dt;
   demoStep(dt);
-  R.L = SM ? EXT.shape(SM.lean().forward) : 0;
+  R.toe = SM ? EXT.shape(SM.lean().forward) : 0;       // 足の傾き: + = つま先側 / − = かかと側
+  R.L = R.toe * climbSign();                           // 波の上の操作: + = 登る / − = 下る
   const cfg = cfgNow();
 
   switch (G.phase) {
@@ -573,7 +639,7 @@ function simStep(dt) {
 function stepIdle(dt) {
   // タイトルとリザルト: 波は同じ場所で巻き続け、サーファーは板にまたがって夕日を見ている
   R.lift = Math.sin(G.t * 1.1) * 0.05; R.roll = Math.sin(G.t * 0.7) * 0.04;
-  poseSit(surfer.target, G.t);
+  sitPose(G.t);
   surfer.step(dt, 5);
   if (G.phase === 'finish' && G.pt < 1.4) ui.setFinalTotal(G.finalTotal * ease(clamp(G.pt / 1.3, 0, 1)));
   else if (G.phase === 'finish' && !G.finalSet) { G.finalSet = true; ui.setFinalTotal(G.finalTotal); }
@@ -607,7 +673,9 @@ function stepLineup(dt, cfg) {
   R.theta = -PI / 2; R.roll = Math.sin(G.t * 5) * 0.03 * paddle.power;
   R.lift = Math.sin(G.t * 1.3) * 0.04 * (1 - k);
   R.v = 1.2 + 1.6 * paddle.power;
-  posePaddle(surfer.target, paddle.sL, paddle.sR, G.t, inWindow ? sstep(T - TUNE.popBefore, T, G.pt) : 0);
+  // 体を左右に反転しているとき（REGULAR）は腕も入れ替えて渡す（左足の足踏み = 左腕のまま）
+  const mir = surfer.mirror;
+  posePaddle(surfer.target, mir ? paddle.sR : paddle.sL, mir ? paddle.sL : paddle.sR, G.t, inWindow ? sstep(T - TUNE.popBefore, T, G.pt) : 0);
   surfer.step(dt, 16);
   ui.cue(inWindow, 'POP UP!', '両足でジャンプ / Space', false);
   if (G.pt > T + TUNE.popAfter) takeoff(0.12 + 0.2 * clamp(paddle.power / TUNE.paddleFull, 0, 1), true);
@@ -662,7 +730,7 @@ function stepRide(dt, cfg) {
     R.theta += (0.1 - R.theta) * (1 - Math.exp(-5 * dt));
     R.v = cfg.peel + 3.2 - 1.2 * k;
     S.tube += (3 - S.tube) * (1 - Math.exp(-1.2 * dt));
-    poseRide(surfer.target, 0.1, 0.5 - 0.3 * k, 0.5 * k, G.t);
+    poseRide(surfer.target, 0.1 * climbSign(), 0.5 - 0.3 * k, 0.5 * k, G.t);
     surfer.step(dt, 10);
     if (k >= 1) {
       R.mode = 'face'; tube = null; R.dir = 0; R.legMax = R.u; R.legMin = R.u; G.sectionShown = 'open2';
@@ -676,7 +744,7 @@ function stepFace(dt, cfg) {
   const L = R.L;
   const xe = R.x - S.breakX;
   const f = facePoint(R.x, clamp(R.u, -0.6, 1), S, FP);
-  // 向き: 傾きに追いつく。つま先側（+）で波を登る
+  // 向き: 傾きに追いつく。L が + で波を登る（GOOFY はつま先側、REGULAR はかかと側）
   const prev = R.theta;
   R.theta += (L * TUNE.maxHeading - R.theta) * (1 - Math.exp(-TUNE.turnRate * dt));
   R.thetaRate = (R.theta - prev) / dt;
@@ -728,7 +796,7 @@ function stepFace(dt, cfg) {
   // 構え: ボトムでは沈み込み、リップでは伸び上がる
   const crouch = clamp(0.3 + 0.5 * sstep(0.45, 0.02, R.u) + 0.15 * sstep(8, 13, R.v), 0, 1);
   const ext = sinT > 0 ? sstep(0.7, 1, R.u) * 0.7 : 0;
-  poseRide(surfer.target, L, crouch, ext, G.t);
+  poseRide(surfer.target, R.toe, crouch, ext, G.t);     // 体の傾きは、実際の足と同じ側へ（つま先側／かかと側）
   surfer.step(dt, 11);
 }
 
@@ -796,7 +864,7 @@ function stepTube(dt, cfg) {
   // チューブは安定しているほど深く開く。崩れかけると白い泡が後ろから迫る
   S.tube += (lerp(6.5, 17, tube.stab) - S.tube) * (1 - Math.exp(-2.4 * dt));
   G.shake = Math.max(G.shake, (1 - tube.stab) * 0.35);
-  poseTube(surfer.target, L, G.t);
+  poseTube(surfer.target, L, G.t, stance === 'regular');
   surfer.step(dt, 10);
   ui.cue(false);
   if (tube.stab <= 0) { wipeout('チューブの中でつぶされた / CLIPPED IN THE BARREL'); return; }
@@ -835,7 +903,7 @@ function stepWipeout(dt) {
 
 function stepJudge(dt) {
   R.lift = Math.sin(G.t * 1.1) * 0.05; R.roll = Math.sin(G.t * 0.7) * 0.04;
-  poseSit(surfer.target, G.t);
+  sitPose(G.t);
   surfer.step(dt, 5);
   if (!G.judgeShown && G.pt > 0.35) { G.judgeShown = true; G.judgeTick = 0; showJudgeCard(); }
   if (G.judgeShown) {
@@ -915,12 +983,12 @@ function updateBuoy(dt) {
 }
 /**
  * 浜辺のシューズに映す、足のピッチ [rad]（+ = かかとが上がる）。
- * CORE がつながっている足はその足の実際の傾き、つながっていなければキーボード／デモの傾き（R.L）から。
+ * CORE がつながっている足はその足の実際の傾き、つながっていなければキーボード／デモの傾き（R.toe）から。
  */
 function footPitch(i) {
   const f = SM && SM.feet[i];
   if (f && f.connected) return clamp(f.euler.pitch, -0.5, 0.6);
-  return R.L >= 0 ? R.L * 0.32 : R.L * 0.22;
+  return R.toe >= 0 ? R.toe * 0.32 : R.toe * 0.22;
 }
 
 // ---------------------------------------------------------------- カメラ
@@ -1015,6 +1083,11 @@ function updateHud(now) {
     }
     ui.setMeter(R.L);
   }
+  // スタート／もう一度のヒント（受け付けが始まると明るくなり、かかと落としを数えると印が点く）
+  if (gate) {
+    if (restart.n && now - restart.at > 2500) restart.n = 0;
+    ui.setRestart(gate.ready(), restart.n);
+  }
 }
 
 // ---------------------------------------------------------------- フレーム
@@ -1026,6 +1099,7 @@ function frame(now) {
   // 改善メモを開いている間はポーズ: 時間を進めず（波・サーファー・デモも止まる）、押しっぱなしのキーも離したことにする
   const paused = memoOpen();
   if (paused) { real = 0; keys.up = keys.down = false; G.shake = 0; }
+  syncGate(paused);
   feedKeyboardLean(now);
 
   // 暗転しての場面切り替え
@@ -1083,6 +1157,12 @@ function boot() {
   if (NOTES) NOTES.init({ game: 'SURF', title: 'SUPER VIRTUAL SURF' });   // 改善メモ（左下のボタン）
   wireInput();
   if (SM) SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], messageElement: '#ble-support-message' });
+  // スタンス: タイトルと接続パネルのボタン（同じ data-stance）。選んだスタンスはこの端末に覚える
+  for (const b of document.querySelectorAll('button[data-stance]')) {
+    b.addEventListener('click', () => { if (setStance(b.dataset.stance)) { audio.init(); audio.ui(); } });
+  }
+  setStance(stance, false);
+  ui.setRestartText(SM && SM.RESTART_HINT ? SM.RESTART_HINT : '');
   document.getElementById('start-btn').addEventListener('click', () => startHeat());
   document.getElementById('retry').addEventListener('click', () => startHeat());
   document.getElementById('btn-title').addEventListener('click', () => cutTo(enterTitle));
@@ -1094,7 +1174,7 @@ function boot() {
   ui.setMuted(audio.muted);
   ui.hideCountdown(); ui.hideJudge(); ui.hideResult();
   enterTitle();
-  poseSit(surfer.target, 0); surfer.snap();
+  sitPose(0); surfer.snap();
   if (DEMO) { try { audio.init(); } catch { /* 自動再生が止められた */ } }
   requestAnimationFrame((t) => { lastNow = t; frame(t); ui.loadingDone(); });
 }
@@ -1102,7 +1182,9 @@ function boot() {
 // 画面確認用（shot.mjs の eval から読む・飛ぶ）
 window.__surf = {
   G, R, S, TUNE, WAVES, BUOY,
-  state: () => ({ phase: G.phase, mode: R.mode, wave: G.wave, pt: +G.pt.toFixed(2), raw: +W.raw.toFixed(2), score: +scoreOf(W.raw).toFixed(2), results: G.results.map((r) => r.score), x: +R.x.toFixed(1), u: +R.u.toFixed(2), v: +R.v.toFixed(1), flow: +G.flow.toFixed(2), total: G.finalTotal, rank: G.finalRank }),
+  stance: () => stance, setStance,
+  restart: () => ({ armed: !!gate && gate.armed, ready: !!gate && gate.ready(), n: restart.n }),
+  state: () => ({ stance, L: +R.L.toFixed(2), toe: +R.toe.toFixed(2), theta: +R.theta.toFixed(2), phase: G.phase, mode: R.mode, wave: G.wave, pt: +G.pt.toFixed(2), raw: +W.raw.toFixed(2), score: +scoreOf(W.raw).toFixed(2), results: G.results.map((r) => r.score), x: +R.x.toFixed(1), u: +R.u.toFixed(2), v: +R.v.toFixed(1), flow: +G.flow.toFixed(2), total: G.finalTotal, rank: G.finalRank }),
   /** ライディングの時間を進める（'barrel' = チューブの直前、'final' = 最後の区間） */
   skip(to) {
     const cfg = cfgNow();

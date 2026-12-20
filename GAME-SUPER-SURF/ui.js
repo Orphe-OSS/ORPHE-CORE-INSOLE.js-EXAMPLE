@@ -29,6 +29,7 @@ export function createUI() {
     resBest: $('res-best'), resTop: $('res-top'), resTube: $('res-tube'), resAir: $('res-air'), board: $('result-board'),
     best: $('best-score'), loading: $('loading'), sound: $('btn-sound'),
     meterKnob: $('meter-knob'), hint: $('dock-hint'),
+    restartHints: [$('start-hint'), $('retry-hint')],
   };
   const cache = {};
   /** 同じ値を何度も DOM に書かない */
@@ -191,6 +192,43 @@ export function createUI() {
     },
     setMeter(L) { el.meterKnob.style.left = `${(50 + Math.max(-1, Math.min(1, L)) * 46).toFixed(1)}%`; },
     setHint(t) { text('hint', el.hint, t); },
+
+    // ------------------------------------------------------------ スタンスと、スタート／もう一度のヒント
+    /**
+     * stance: 'regular'（左足が前・かかと側で登る） | 'goofy'（右足が前・つま先側で登る）。
+     * ボタンの選択と、「登る側／下る側」を書いた文字（data-side / data-side-en の付いた要素）を入れ替える。
+     */
+    setStance(stance) {
+      const goofy = stance === 'goofy';
+      stage.dataset.stance = goofy ? 'goofy' : 'regular';
+      for (const b of document.querySelectorAll('button[data-stance]')) {
+        const on = b.dataset.stance === stage.dataset.stance;
+        b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+      }
+      const ja = { up: goofy ? 'つま先' : 'かかと', down: goofy ? 'かかと' : 'つま先' };
+      const en = { up: goofy ? 'TOE' : 'HEEL', down: goofy ? 'HEEL' : 'TOE' };
+      for (const n of document.querySelectorAll('[data-side]')) n.textContent = ja[n.dataset.side] || '';
+      for (const n of document.querySelectorAll('[data-side-en]')) n.textContent = en[n.dataset.sideEn] || '';
+    },
+    /** 共通のヒント文（SuperMotion.RESTART_HINT）を入れる。タイトルでは「もう一度」を「スタート」に読み替える。空なら出さない。 */
+    setRestartText(hint) {
+      const [start, retry] = el.restartHints;
+      for (const n of el.restartHints) if (n) n.style.display = hint ? '' : 'none';
+      if (!hint) return;
+      if (retry) retry.querySelector('.hint-text').textContent = hint;
+      if (start) start.querySelector('.hint-text').textContent = hint.includes('もう一度') ? hint.replace('もう一度', 'スタート') : hint;
+    },
+    /** ready: かかと落としを受け付けているか（画面が出て 2 秒後から）、n: 数えた回数 */
+    setRestart(ready, n) {
+      const key = (ready ? 'r' : '-') + n;
+      if (cache.restart === key) return;
+      cache.restart = key;
+      for (const node of el.restartHints) {
+        if (!node) continue;
+        node.classList.toggle('ready', !!ready);
+        node.dataset.n = String(n);
+      }
+    },
   };
   return ui;
 }

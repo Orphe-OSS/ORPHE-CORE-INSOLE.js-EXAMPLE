@@ -7,21 +7,21 @@
   <title>SUPER VIRTUAL SURF　サンセット・ヒート</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261210c">
+  <link rel="stylesheet" href="style.css?v=20261219a">
   <!-- three.js とポストプロセスは import map で解決する。モジュールには同じ ?v= を付け、古いコピーと混ざらないようにする -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./wavemath.js": "./wavemath.js?v=20261210c",
-        "./wave.js": "./wave.js?v=20261210c",
-        "./world.js": "./world.js?v=20261210c",
-        "./surfer.js": "./surfer.js?v=20261210c",
-        "./fx.js": "./fx.js?v=20261210c",
-        "./audio.js": "./audio.js?v=20261210c",
-        "./ui.js": "./ui.js?v=20261210c",
-        "./brand.js": "./brand.js?v=20261210c"
+        "./wavemath.js": "./wavemath.js?v=20261219a",
+        "./wave.js": "./wave.js?v=20261219a",
+        "./world.js": "./world.js?v=20261219a",
+        "./surfer.js": "./surfer.js?v=20261219a",
+        "./fx.js": "./fx.js?v=20261219a",
+        "./audio.js": "./audio.js?v=20261219a",
+        "./ui.js": "./ui.js?v=20261219a",
+        "./brand.js": "./brand.js?v=20261219a"
       }
     }
   </script>
@@ -34,8 +34,8 @@
   <script src="../assets/js/orphe-brand.js"></script>
   <script src="../assets/models/orphe-shoe-data.js"></script>
   <script src="../assets/js/playtest-notes.js"></script>
-  <script src="motion-ext.js?v=20261210c"></script>
-  <script type="module" src="main.js?v=20261210c"></script>
+  <script src="motion-ext.js?v=20261219a"></script>
+  <script type="module" src="main.js?v=20261219a"></script>
   <script src="../assets/js/site-analytics.js"></script>
 </head>
 <body>
@@ -72,20 +72,20 @@
         </div>
       </div>
       <div class="hud-combo" id="hud-combo"><span class="hud-label">FLOW</span><b id="hud-combo-n">x1.0</b><i id="hud-last"></i></div>
-      <!-- 傾きゲージ: つま先側（上）⇔ かかと側（下）。チューブの中では保つ範囲が光る -->
+      <!-- 傾きゲージ: 上 = 波を登る側 ⇔ 下 = 下る側（REGULAR は上がかかと、GOOFY は上がつま先。ui.setStance が書き換える）。チューブの中では保つ範囲が光る -->
       <div class="hud-lean" id="hud-lean">
-        <span class="lean-cap top">TOE つま先</span>
+        <span class="lean-cap top"><span data-side-en="up">TOE</span> <span data-side="up">つま先</span></span>
         <div class="lean-track">
           <div class="lean-zone" id="lean-zone"></div>
           <div class="lean-mid"></div>
           <div class="lean-knob" id="lean-knob"></div>
         </div>
-        <span class="lean-cap bottom">HEEL かかと</span>
+        <span class="lean-cap bottom"><span data-side-en="down">HEEL</span> <span data-side="down">かかと</span></span>
       </div>
       <div class="hud-tube" id="hud-tube">
         <div class="tube-head"><span>TUBE TIME</span><b id="tube-time">0.0</b><i>s</i></div>
         <div class="tube-track"><div class="tube-bar" id="tube-bar"></div></div>
-        <div class="tube-hint">つま先に体重をのせて、光る範囲をキープ！</div>
+        <div class="tube-hint"><span data-side="up">つま先</span>に体重をのせて、光る範囲をキープ！</div>
       </div>
       <div class="hud-speed" id="hud-speed">
         <svg viewBox="0 0 200 112" aria-hidden="true">
@@ -124,11 +124,17 @@
         </h1>
         <p class="lead">足踏みでパドル、両足ジャンプでテイクオフ。<br>つま先とかかとの体重移動で波を刻み、チューブを抜けろ。</p>
         <p class="lead-en">Stomp to paddle, hop to take off. Shift your weight toe / heel to carve, then thread the barrel.</p>
+        <!-- スタンス: 波はレフトのまま。REGULAR はかかと側、GOOFY はつま先側で波を登る（選んだほうをこの端末に覚える） -->
+        <div class="mode-row" id="stance-row" role="radiogroup" aria-label="スタンス / Stance">
+          <button type="button" class="mode-btn" data-stance="regular" role="radio" aria-checked="false"><b>REGULAR</b><span>左足が前<small>かかと側 = 波を登る</small></span></button>
+          <button type="button" class="mode-btn on" data-stance="goofy" role="radio" aria-checked="true"><b>GOOFY</b><span>右足が前<small>つま先側 = 波を登る</small></span></button>
+        </div>
         <div class="cta-row">
           <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">スタート</span></button>
           <div class="records">
             <span>自己ベスト BEST <b id="best-score">--.--</b></span>
             <span>3本乗ってベスト2本の合計 <b>/ 20</b></span>
+            <span class="cta-hint restart-hint" id="start-hint"><kbd>Enter</kbd> / <span class="hint-text">両足でかかと落とし 2 回で スタート</span><span class="hint-dots" aria-hidden="true"><i></i><i></i></span></span>
           </div>
         </div>
         <div class="howto">
@@ -136,14 +142,14 @@
             <span class="howto-head">ORPHE CORE ×2（両足の甲）</span>
             <span><i class="bi bi-water"></i> 交互に足踏み → パドル</span>
             <span><i class="bi bi-arrow-up-circle-fill"></i> 両足でジャンプ → テイクオフ／リップでエアー</span>
-            <span><i class="bi bi-arrows-vertical"></i> つま先に体重 → 波を登る　かかとに体重 → 下る</span>
-            <span><i class="bi bi-record-circle"></i> チューブ → つま先寄りで姿勢をキープ</span>
+            <span><i class="bi bi-arrows-vertical"></i> <span data-side="up">つま先</span>に体重 → 波を登る　<span data-side="down">かかと</span>に体重 → 下る</span>
+            <span><i class="bi bi-record-circle"></i> チューブ → <span data-side="up">つま先</span>寄りで姿勢をキープ</span>
           </div>
           <div class="howto-col">
             <span class="howto-head">KEYBOARD</span>
             <span><kbd>←</kbd><kbd>→</kbd> 交互に押す → パドル</span>
             <span><kbd>Space</kbd> テイクオフ／エアー</span>
-            <span><kbd>↑</kbd> 登る（つま先）　<kbd>↓</kbd> 下る（かかと）</span>
+            <span><kbd>↑</kbd> 登る（<span data-side="up">つま先</span>）　<kbd>↓</kbd> 下る（<span data-side="down">かかと</span>）</span>
             <span><kbd>Enter</kbd> スタート　<kbd>Esc</kbd> タイトルへ</span>
           </div>
         </div>
@@ -214,6 +220,7 @@
         <div class="result-actions">
           <button type="button" class="hx-btn primary" id="retry"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
           <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
+          <span class="cta-hint restart-hint" id="retry-hint"><kbd>Enter</kbd> / <span class="hint-text">両足でかかと落とし 2 回で もう一度</span><span class="hint-dots" aria-hidden="true"><i></i><i></i></span></span>
           <div class="powered" aria-label="Powered by ORPHE CORE">
             <span>POWERED BY ORPHE CORE</span>
             <span class="powered-logo" data-orphe-logo="full"></span>
@@ -252,10 +259,18 @@
         <span class="check-item" id="check-r"><i class="bi bi-water"></i> 右 足踏み</span>
         <span class="check-item" id="check-hop"><i class="bi bi-arrow-up-circle-fill"></i> ジャンプ</span>
       </div>
+      <!-- 傾きのメーター: 右 = 波を登る側（スタンスで HEEL / TOE が入れ替わる） -->
       <div class="dock-meter">
-        <span>HEEL</span>
+        <span class="meter-cap"><b data-side-en="down">HEEL</b><small>下る</small></span>
         <div class="meter-track"><div class="meter-mid"></div><div class="meter-knob" id="meter-knob"></div></div>
-        <span>TOE</span>
+        <span class="meter-cap"><b data-side-en="up">TOE</b><small>登る</small></span>
+      </div>
+      <!-- スタンス（タイトルのボタンと同じ。リザルトからも変えられる） -->
+      <div class="dock-stance" id="dock-stance" role="radiogroup" aria-label="スタンス / Stance">
+        <span class="dock-stance-cap">STANCE</span>
+        <button type="button" class="seg-btn" data-stance="regular" role="radio" aria-checked="false">REGULAR</button>
+        <button type="button" class="seg-btn on" data-stance="goofy" role="radio" aria-checked="true">GOOFY</button>
+        <span class="dock-stance-note"><span data-side="up">つま先</span>で登る</span>
       </div>
       <p class="dock-hint" id="dock-hint">スイッチをONにしてCOREを選択（01=左足、02=右足）。キーボードだけでも遊べます。</p>
     </aside>
