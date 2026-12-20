@@ -51,7 +51,8 @@
     hopCooldownMs: 220,
     fallG: 0.45, fallMs: 35, // 1 台での hop は衝撃の直前に離地が必要
     dropRad: 8 * DEG,     // 再開用: かかとを上げて戻す角度（取り付け時の傾きは差し引く）
-    dropWindowMs: 2000,   // ゆっくりかかとを上げ、つま先立ちで待ってから落としてもよい
+    dropRiseMs: 2000,     // かかとを上げ切るまでの動きをさかのぼる時間
+    dropWindowMs: 2000,   // 上げ切ってからつま先立ちで待てる時間
     dropReturnMs: 60,     // 衝撃より姿勢の戻りが遅れたときに待つ時間
     spinDps: 300,         // スピン: ヨー方向の角速度がこれを超えた状態が続く
     spinHoldMs: 120,
@@ -180,10 +181,10 @@
 
   // 同じ衝撃がキックや両足着地に使われなかったときだけ、元の時刻で足踏みを確定。
   // 描画や壁時計のタイマーではなく、判定に必要な足の次の計測を待つ。
-  function deferStomp(e, commit, { kick = false, pairMs = th.hopPairMs, waitSingle = false } = {}) {
+  function deferStomp(e, commit, { kick = false, pairMs = th.hopPairMs, waitSingle = false, measuredUntil = null } = {}) {
     const other = 1 - e.foot, single = !feet[other].connected;
     if (e.source !== 'sensor' || (!kick && single && !waitSingle)) { commit(); return; }
-    pendingSteps.add({ foot: e.foot, t: e.t, commit, kick, pairMs, waitFoot: single ? e.foot : other });
+    pendingSteps.add({ foot: e.foot, t: e.t, commit, kick, pairMs, measuredUntil, waitFoot: single ? e.foot : other });
   }
   function hasPendingStomp() {
     if (pendingSteps.size) anyConnected();  // 次の通知が来ないときも、途絶した足の候補を捨てる
@@ -196,6 +197,9 @@
         if (s.foot !== f.id || (!consumed && (f._kick || f.sampleAt - s.t <= th.kickImpactGuardMs))) continue;
       } else if (consumed) {
         if (Math.abs(f.sampleAt - s.t) >= th.hopPairMs) continue;
+      } else if (s.measuredUntil) {
+        // 左右を組にして判定する場合は、両足の判定が済んだ計測時刻まで待つ。
+        if (s.measuredUntil() - s.t < s.pairMs) continue;
       } else if (s.waitFoot !== f.id || f.sampleAt - s.t < s.pairMs) continue;
       pendingSteps.delete(s);
       if (!consumed) s.commit();
@@ -220,12 +224,12 @@
     if (t < resumeAt) { f._skip = true; return; }
     f.acc = { x: a.x, y: a.y, z: a.z };
     f.accMag = Math.hypot(a.x, a.y, a.z);
-    if (listeners.accSample) emit('accSample', { foot: f.id, g: f.accMag, t });
-
     if (f.accMag < th.fallG) {
       f._fallSince ??= t;
       if (falling(f)) f._airAt = t;
     } else f._fallSince = null;
+    if (listeners.accSample) emit('accSample', { foot: f.id, g: f.accMag, t, falling: falling(f) });
+
     // ホップ（着地の衝撃）。両足がほぼ同時なら both: true
     f._pairAt = null;
     let single = false;
@@ -355,7 +359,7 @@
     };
     f._hist.push({ t: now, g: f.accMag, ...f.rawEuler });
     // 反対足の通知や衝撃後の姿勢を待つ間も、かかとを上げ始めた点を残す。
-    while (f._hist.length && now - f._hist[0].t > th.dropWindowMs + th.staleMs + th.dropReturnMs) f._hist.shift();
+    while (f._hist.length && now - f._hist[0].t > th.dropRiseMs + th.dropWindowMs + th.staleMs + th.dropReturnMs) f._hist.shift();
     // 同じサンプルの姿勢は加速度のあとに届く。両足の姿勢までそろってから再開用に渡す。
     if (f._pairAt != null) {
       const otherT = f._pairAt;
@@ -489,27 +493,32 @@
   // ---- もう一度（再開）の共通ルール ------------------------------------------------
   // 足で再開するゲーム用。左右それぞれで、直前のかかと上げと衝撃直後までの戻りを確認。
   function heelDrop(f, t, since) {
-    let base = Infinity, peak = -Infinity, lowAt = null, lowCount = 0, freeAt = null, returned = false, shallow = false;
+    let peak = -Infinity, peakAt = -Infinity, returned = false, shallow = false;
+    let lowAt = null, lowCount = 0, freeAt = null, freeCount = 0;
     for (const s of f._hist) {
-      if (s.t < since || s.t < t - th.dropWindowMs || s.t > t + th.dropReturnMs) continue;
+      if (s.t < since || s.t > t + th.dropReturnMs) continue;
       if (s.t >= t) {
         if (peak - s.pitch >= th.dropRad) returned = true;
         continue;
       }
-      // 上げ始めは広く探すが、衝撃の直前まで上がっていたかかとだけを数える。
-      base = Math.min(base, s.pitch);
+      // 同じ高さを保つ間は、最初に上げ切った時刻を更新しない。
       if (t - s.t > th.dropReturnMs && peak - s.pitch >= th.dropRad) peak = -Infinity;
-      if (s.pitch - base >= th.dropRad) peak = Math.max(peak, s.pitch);
+      if (s.pitch > peak) { peak = s.pitch; peakAt = s.t; }
       // 以前の動きの低 G は今回の着地に含めない。
       if (t - s.t > 400) continue;
       lowAt = s.g < 0.9 ? (lowAt ?? s.t) : null;
       lowCount = s.g < 0.9 ? lowCount + 1 : 0;
       freeAt = s.g < 0.75 ? (freeAt ?? s.t) : null;
-      if ((lowAt != null && s.t - lowAt >= 80) || (freeAt != null && s.t - freeAt >= 40)) return null;
+      freeCount = s.g < 0.75 ? freeCount + 1 : 0;
+      if (lowAt != null && s.t - lowAt >= 80) return null;
+      if (freeAt != null && (s.t - freeAt >= 40 || (freeCount >= 3 && s.t - freeAt >= 30))) return null;
       // 浅い低 G が着地直前に 4 点続く場合は、両足で見えたときだけ小跳びとする。
       if (lowAt != null && (s.t - lowAt >= 60 || (lowCount >= 4 && s.t - lowAt >= 50)) && t - s.t <= 40) shallow = true;
     }
-    return peak > -Infinity ? { returned, shallow } : null;
+    // 保持と落下を分け、上昇は頂点より前の計測だけで確認する。
+    if (t - peakAt > th.dropWindowMs + th.dropReturnMs) return null;
+    const raised = f._hist.some((s) => s.t >= since && s.t >= peakAt - th.dropRiseMs && s.t < peakAt && peak - s.pitch >= th.dropRad);
+    return raised ? { returned, shallow } : null;
   }
   const RESTART_HOLD_MS = 180; // 最後の丸を点灯してから画面を切り替える
   //   const gate = SuperMotion.restartGate({ onRestart: () => startGame(), onProgress: (n, need) => ui.hint(n, need) });

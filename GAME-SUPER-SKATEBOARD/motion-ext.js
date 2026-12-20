@@ -36,11 +36,11 @@ export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
   const fire = (name, payload = {}) => { for (const fn of handlers[name] || []) fn(payload); };
   const wrap = (a) => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 
-  let lastHopAt = -1e9, lastOllieAt = -1e9;
+  let lastHopAt = -1e9, lastOllieAt = -1e9, fallCheckedAt = -Infinity;
   const foot = [0, 1].map(() => ({ activity: 0 }));
   const twist = { active: false, t0: 0, yaw0: [0, 0], fired180: false, fired360: false, deg: 0 };
   const live = () => SM.feet.filter((f) => SM.live(f));
-  SM.on('sensorReset', () => { twist.active = false; });
+  SM.on('sensorReset', () => { twist.active = false; fallCheckedAt = -Infinity; });
 
   function sensorOllie(power) {
     const now = performance.now();
@@ -52,17 +52,24 @@ export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
     return true;
   }
 
+  // まとめて届いた点も計測順に見る。2 台のときは同じ時刻に両足が浮いた場合だけ離地。
+  SM.onSamples('accSample', (a, b) => {
+    const airborne = a.falling && (b ? b.falling : !SM.feet[1 - a.foot].connected);
+    if (airborne) sensorOllie(1);
+    // a は組の早い方。低 G が始まったばかりなら離地か接地が分かるまで保留する。
+    if (airborne || a.g >= th.fallG || (b && b.g >= th.fallG)) fallCheckedAt = a.t;
+  });
   SM.on('stomp', (e) => {
     if (e.source === 'virtual') { fire('push', { foot: e.foot, source: 'virtual' }); return; }
     const now = performance.now();
     // 2 台つながっているときは後ろ足だけ。1 台だけならその足で押す
     if (live().length === 2 && e.foot !== backFoot()) return;
     if (now - lastHopAt < th.hopGuardMs || now - lastOllieAt < th.landGuardMs) return;
-    // 前足の計測が進むまで待つ。1 台なら同じ足の離地を待つ。
+    // つながっている足の離地判定が済むまで PUSH を保留する。
     SM.deferStomp(e, () => {
       if (lastHopAt >= now || lastOllieAt >= now) return;
       fire('push', { foot: e.foot, source: 'sensor', g: e.g });
-    }, { pairMs: th.pushDelayMs, waitSingle: true });
+    }, { pairMs: th.pushDelayMs, waitSingle: true, measuredUntil: () => fallCheckedAt });
   });
   SM.on('hop', (e) => {
     if (e.source === 'virtual') { fire('ollie', { source: 'virtual', power: 1 }); return; }
@@ -87,18 +94,14 @@ export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
     fire('flip', { foot: e.foot, source: 'sensor' });
   });
 
-  /** 毎フレーム呼ぶ: 離地の検出と、ジャンプ中のひねり角。 */
+  /** 毎フレーム呼ぶ: 足の動きの表示と、ジャンプ中のひねり角。 */
   function update() {
     const now = performance.now();
     const on2 = live();
-    let falling = 0;
     for (const f of SM.feet) {
       const s = foot[f.id], isLive = on2.includes(f);
       s.activity += ((isLive ? Math.min(1, Math.abs(f.accMag - 1) * 0.8 + f.gyroMag / 500) : 0) - s.activity) * 0.2;
-      if (isLive && SM.falling(f)) falling++;
     }
-    // つながっている足が全部浮いた = 離地
-    if (on2.length && falling === on2.length) sensorOllie(1);
 
     if (twist.active) {
       if (now - twist.t0 > th.twistWindowMs || !on2.length) twist.active = false;
