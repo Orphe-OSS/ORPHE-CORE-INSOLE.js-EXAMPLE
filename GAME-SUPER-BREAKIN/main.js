@@ -495,13 +495,75 @@ async function boot() {
   const canAct = () => !G.paused && (G.state === 'title' || scoring(you));   // 改善メモを開いている間（一時停止中）は動かさない
   const lamps = { stomp: [$('lamp-stomp-0'), $('lamp-stomp-1')], spin: $('lamp-spin'), hop: $('lamp-hop') };
   const lampOn = (el) => { if (!el) return; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 160); };
-  let titleHop = 0;
+
+  // ---- 足でスタート / もう一度: 全ゲーム共通の「両足でかかと落とし 2 回」（SuperMotion.restartGate）
+  //   このゲームは両足ジャンプが技（フリーズ）で、タイトルでは技の練習もできる。ジャンプや練習で始まらないように、数え方を 2 つだけきびしくしている。
+  //   1) 2 回は「続けて」（1 秒以内）。かかと落としのトントンは約 0.5 秒おき。ジャンプは続けて跳んでも 1 秒以上あくので、始まらない
+  //      （実機の録画では、リザルトで 1.2 秒あけたジャンプ 2 回で次のバトルが始まっていた。共通の 2.5 秒のままだと、同じことが起きる）
+  //   2) 数え始めるのは、止まって 2 秒たってから
+  //        リザルト … 画面が出てから 2 秒（共通ルールのまま）
+  //        タイトル … 画面が出てから 2 秒。練習の動き（左右交互の足踏みが 2 歩つづく・ひねり・ひねり続けているあいだ）をしたら、止めてからまた 2 秒
+  //      練習のフリーズ（ジャンプ 1 回）は 1 回目に数えるが、1 秒以内に 2 回目がなければ消える
+  //   キーボードの Space とデモの hop（source: 'virtual'）は、ゲートが数えない。Enter / クリックは今まで通り。
+  const GATE = { waitMs: 2000, windowMs: 1000, pairMs: 160, stepRunMs: 1200 };
+  const gateUi = { n: 0, until: 0, key: '' };
+  const gateHit = (n, need) => {                    // 1 回目が数えられた → 丸が 1 つ点く（リザルトは音でも知らせる。タイトルはフリーズの音が鳴る）
+    if (G.paused || notesOpen()) return;            // 改善メモを開いた瞬間（次のフレームでゲートを止めるまで）の着地は、見せない
+    gateUi.n = n < need ? n : 0; gateUi.until = performance.now() + GATE.windowMs;
+    if (n < need && G.state === 'result') audio.click();
+  };
+  let gate = { arm() {}, disarm() {}, ready: () => false };                  // 古い super-motion.js のときは、このまま（Enter / クリックだけ）
+  const armGate = (on) => { if (on) gate.arm(); else gate.disarm(); gateUi.n = 0; };
+  /** タイトルで練習の動きをした → 数えるのをやめて、止まってからの 2 秒を数え直す。 */
+  const practiced = () => { if (G.state === 'title' && !G.paused) armGate(true); };
+  // 練習の足踏み = 片足だけの着地が、左右交互に 2 歩つづく（stepRunMs 以内）。両足がほぼ同時（pairMs 以内）の着地は、かかと落としかジャンプなので数えない。
+  // 1 歩だけ・同じ足だけでは練習にしない（かかと落としで片方の足が弱かったときに、待ち直しにならないように。片足だけでは両足の着地は出ない）。
+  // 片足かどうかは、もう片方の足が続くかを少し待たないとわからない。候補を soloStep に置き、次の足踏み・次の着地・updateGate() のどれかで確定する。
+  const stompAt = [-1e9, -1e9]; let soloStep = 0, soloFoot = 0, lastSolo = -1e9, lastSoloFoot = 0;
+  const confirmSolo = () => {
+    if (soloStep - lastSolo <= GATE.stepRunMs && soloFoot !== lastSoloFoot) practiced();
+    lastSolo = soloStep; lastSoloFoot = soloFoot; soloStep = 0;
+  };
+  function watchTitleStomp(e) {
+    if (e.source !== 'sensor' || G.state !== 'title') return;
+    const f = e.foot === 1 ? 1 : 0, paired = e.t - stompAt[1 - f] <= GATE.pairMs;
+    stompAt[f] = e.t;
+    if (paired) { soloStep = 0; return; }             // 両足の着地だった（先に着いた足も、片足の足踏みではない）
+    if (soloStep) confirmSolo();                      // 前の候補には、もう片方の足が続かなかった
+    soloStep = e.t; soloFoot = f;
+  }
+  if (SM && SM.restartGate) {
+    // 着地（hop）をゲートが数える前に、片足の候補を確定しておく（このリスナーは、ゲートより先に登録する）
+    SM.on('hop', (e) => {
+      if (!soloStep) return;
+      if (e.both && e.t - soloStep <= GATE.pairMs) soloStep = 0;            // この着地の 1 歩目は、片足の足踏みではない
+      else if (e.t - soloStep > GATE.pairMs) confirmSolo();
+    });
+    // ゲートは、下の SM.on('hop') より先に作る（2 回目のかかと落としは、練習のフリーズにせず、そのままスタートにする）
+    gate = SM.restartGate({ armAfterMs: GATE.waitMs, windowMs: GATE.windowMs, onRestart: () => { if (!G.paused && !notesOpen()) startBattle(); }, onProgress: gateHit });
+  }
+  // 実機の調整用: 直近の JUMP（hop）の検出と、そのとき何をしていたか。コンソールで __bk.hops
+  // （ジャンプの誤検出が、足踏みの最中・ひねりの最中・立っているとき のどこで出るかを見る。判定には使わない）
+  const hops = [], stompTimes = [];
+  function logHop(e) {
+    if (e.source !== 'sensor') return;
+    hops.push({
+      t: Math.round(e.t), state: G.state, mode: you.perf.mode, both: !!e.both, g: Math.round((e.g || 0) * 10) / 10,
+      steps1s: stompTimes.filter((t) => e.t - t > GATE.pairMs && e.t - t <= 1000).length,   // この着地より前の 1 秒にあった足踏みの数（0 = 立っていて跳んだ）
+      yawDps: SM.feet.map((f) => Math.round(Math.abs(f.gyro.z))),                          // 足のひねりの速さ（大きければ、ひねりの最中）
+    });
+    if (hops.length > 50) hops.shift();
+  }
   if (SM) {
-    SM.on('stomp', (e) => { lampOn(lamps.stomp[e.foot]); if (canAct()) actStomp(you, e.foot, evTime(e)); });
-    SM.on('spin', (e) => { lampOn(lamps.spin); if (canAct()) actSpin(you, evTime(e)); });
+    SM.on('stomp', (e) => {
+      lampOn(lamps.stomp[e.foot]); watchTitleStomp(e);
+      if (e.source === 'sensor') { stompTimes.push(e.t); if (stompTimes.length > 16) stompTimes.shift(); }
+      if (canAct()) actStomp(you, e.foot, evTime(e));
+    });
+    SM.on('spin', (e) => { lampOn(lamps.spin); if (e.source === 'sensor') practiced(); if (canAct()) actSpin(you, evTime(e)); });
     SM.on('hop', (e) => {
       lampOn(lamps.hop);
-      if (!G.paused && (G.state === 'title' || G.state === 'result') && e.source === 'sensor') { const n = performance.now(); if (n - titleHop < 2500) { titleHop = 0; startBattle(); return; } titleHop = n; }
+      logHop(e);
       if (canAct()) actHop(you, evTime(e));
     });
   }
@@ -552,9 +614,11 @@ async function boot() {
     world.setScreen({ top: 'ORPHE CORE', title: "BREAKIN'", sub: 'SUPER VIRTUAL' });
     cam.cut = true;
     showBest();
+    armGate(true); soloStep = 0; lastSolo = -1e9;                          // 足でのスタートは、ここから 2 秒たってから数える
   }
   function startBattle() {
     if (G.state !== 'title' && G.state !== 'result') return;
+    armGate(false); soloStep = 0;
     audio.init();
     G.tl = buildTimeline(); G.K = G.tl.K;
     G.t0 = performance.now() + G.tl.intro * BEAT_MS + 250;
@@ -764,6 +828,7 @@ async function boot() {
     $('result-layer').style.display = '';
     world.setScreen({ top: 'RESULT', title: `GRADE ${grade}`, sub: fmt(S.score) + ' PTS' });
     window.__bkResult = { win: J.win, cy: J.cy, cr: J.cr, grade, score: S.score, rival: rival.stats.score };
+    armGate(true);                                                        // 「もう一度」のかかと落としは、ここから 2 秒たってから数える
     // 改善メモ: 直近の結果を渡す（メモに自動で付く。デモ以外では「楽しかった？」の★も出る）
     if (NOTES) NOTES.result({ score: S.score, grade, summary: `ジャッジ ${J.nY}-${3 - J.nY} ${J.win ? '勝ち' : '負け'}（技 ${J.cy[0]}・種類 ${J.cy[1]}・魅せ ${J.cy[2]}）` });
   }
@@ -847,6 +912,25 @@ async function boot() {
       el.bar.style.width = clamp((el.peak / 5) * 100, 0, 100) + '%'; el.th.style.left = clamp((SM.th.stompG / 5) * 100, 0, 100) + '%';
     }
   }
+  // 足でスタート / もう一度 のヒント（START / RETRY の横。ほかの SUPER VIRTUAL と同じ見た目）:
+  // 数えているあいだは文が明るくなり、かかと落としを数えるたびに丸が 1 つ点く。CORE が 2 台つながっていないときは暗いまま。
+  const gateEls = [$('start-hint'), $('retry-hint')];
+  if (SM && SM.RESTART_HINT) {                                              // 文は全ゲーム共通。タイトルでは「もう一度」を「スタート」に読み替える
+    if ($('retry-hint-text')) $('retry-hint-text').textContent = SM.RESTART_HINT;
+    if ($('start-hint-text')) $('start-hint-text').textContent = SM.RESTART_HINT.replace('もう一度', 'スタート');
+  }
+  function updateGate(now) {
+    if (G.state !== 'title') soloStep = 0;
+    else if (soloStep && now - soloStep > GATE.pairMs + 30) confirmSolo();      // もう片方の足が続かなかった = 片足の足踏み
+    // ひねり続けているあいだ（パワームーブの最中で、足のひねりが 150 dps を超えている）も練習の動き。spin は、ひねり始めに 1 回しか来ない
+    if (G.state === 'title' && SM && you.perf.mode === 'power' && SM.feet.some((f) => f.connected && now - f.lastDataAt < 1500 && Math.abs(f.gyro.z) > 150)) practiced();
+    if (gateUi.n && now > gateUi.until) gateUi.n = 0;
+    const live = !!SM && SM.feet.every((f) => f.connected && now - f.lastDataAt < 1500);      // 両足そろった着地は、2 台つながっていないと届かない
+    const key = (gate.ready() && live ? 'r' : '') + gateUi.n;
+    if (key === gateUi.key) return;
+    gateUi.key = key;
+    for (const el of gateEls) if (el) { el.classList.toggle('ready', key[0] === 'r'); el.dataset.hits = String(gateUi.n); }
+  }
   for (const [key, src] of [['stompG', 'th'], ['hopG', 'th'], ['spinDps', 'th'], ['latencyMs', 'cfg']]) {
     const s = $('s-' + key), v = $('v-' + key); if (!s || !SM) continue;
     s.value = src === 'th' ? SM.th[key] : cfg[key]; v.textContent = s.value;
@@ -857,7 +941,6 @@ async function boot() {
   if (audio.muted) { $('btn-sound').classList.add('off'); $('btn-sound').innerHTML = '<i class="bi bi-volume-mute-fill"></i>'; }
   $('btn-sound').addEventListener('click', (e) => { audio.init(); toggleMute(); e.currentTarget.blur(); });
   $('btn-fullscreen').addEventListener('click', (e) => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); e.currentTarget.blur(); });
-  $('btn-dock').addEventListener('click', (e) => { stage.classList.toggle('dock-closed'); e.currentTarget.blur(); });
   $('start-btn').addEventListener('click', (e) => { e.currentTarget.blur(); startBattle(); });
   $('retry-btn').addEventListener('click', (e) => { e.currentTarget.blur(); startBattle(); });
   $('title-btn').addEventListener('click', (e) => { e.currentTarget.blur(); toTitle(); });
@@ -872,6 +955,7 @@ async function boot() {
     G.paused = on;
     if (on) {
       pausedAt = now; spinHeld = false;
+      armGate(false); soloStep = 0;                       // メモを開いている間は、足でスタートしない
       audio.setSpin(0);
       if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend().catch(() => {});
     } else {
@@ -879,7 +963,7 @@ async function boot() {
       G.t0 += d; audio.t0 += d; audio.offset = null; audio.lastUpdate = now;
       for (const A of [you, rival]) { A.lastStompT += d; A.lastActMs += d; A.perf.fzAt += d; if (A.landing) A.landing.t += d; }
       if (demoAt) demoAt += d;
-      if (titleHop) titleHop += d;
+      if (G.state === 'title' || G.state === 'result') armGate(true);   // 閉じたら、2 秒の待ちを数え直す
       lastSpinKey = now; last = now;
       if (audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
     }
@@ -975,12 +1059,13 @@ async function boot() {
     for (let i = 0; i < 2; i++) if (disp.padOff[i] && G.time > disp.padOff[i]) { disp.padOff[i] = 0; ui.pads[i].classList.remove('hit'); }
     if (disp.moveOff && G.time > disp.moveOff) { disp.moveOff = 0; ui.move.classList.remove('on'); }
     updateDock(dt);
+    updateGate(now);
     updateShoeLink(dt);
 
     fx.render();
   }
 
   toTitle();
-  window.__bk = { G, you, rival, cfg, RULE, audio, world, fx, scene, camera, categories: () => [categories(you.stats, G.K), categories(rival.stats, G.K)] };
+  window.__bk = { G, you, rival, cfg, RULE, GATE, gate, hops, audio, world, fx, scene, camera, categories: () => [categories(you.stats, G.K), categories(rival.stats, G.K)] };
   requestAnimationFrame(frame);
 }

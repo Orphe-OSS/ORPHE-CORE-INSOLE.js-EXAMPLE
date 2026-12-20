@@ -7,17 +7,17 @@
   <title>SUPER VIRTUAL BREAKIN'　CYPHER BATTLE</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261210e">
+  <link rel="stylesheet" href="style.css?v=20261219b">
   <!-- three.js とポストプロセスは import map で読む。モジュールには同じ ?v= を付ける（古いキャッシュとの混在を防ぐ）。 -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./dancer.js": "./dancer.js?v=20261210e",
-        "./world.js": "./world.js?v=20261210e",
-        "./fx.js": "./fx.js?v=20261210e",
-        "./audio.js": "./audio.js?v=20261210e"
+        "./dancer.js": "./dancer.js?v=20261219b",
+        "./world.js": "./world.js?v=20261219b",
+        "./fx.js": "./fx.js?v=20261219b",
+        "./audio.js": "./audio.js?v=20261219b"
       }
     }
   </script>
@@ -30,7 +30,7 @@
   <script src="../assets/js/orphe-brand.js"></script>
   <script src="../assets/models/orphe-shoe-data.js"></script>
   <script src="../assets/js/playtest-notes.js"></script>
-  <script type="module" src="main.js?v=20261210e"></script>
+  <script type="module" src="main.js?v=20261219b"></script>
   <script src="../assets/js/site-analytics.js"></script>
 </head>
 <body>
@@ -107,7 +107,9 @@
         <p class="lead-en">Your stomps become steps, twists become spins, a jump becomes a freeze. Ride the beat and out-dance your rival.</p>
         <div class="cta-row">
           <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">バトル開始</span></button>
-          <span class="cta-hint"><i class="bi bi-soundwave"></i> センサー接続中は <b>両足ジャンプ 2 回</b> でもスタート。<br>この画面で足を動かすと <b>技の練習</b> ができます</span>
+          <!-- 足でスタート: 両足でかかと落とし 2 回（続けて）。文は SuperMotion.RESTART_HINT を読み替えて入れる。数えているあいだは明るくなり、丸が数を示す。
+               この画面は技の練習もできるので、練習の動き（足踏み・ひねり）をすると暗くなり、止まって 2 秒で戻る -->
+          <span class="cta-hint gate-hint" id="start-hint"><kbd>Enter</kbd> / <span class="gate-text" id="start-hint-text">両足でかかと落とし 2 回で スタート</span><span class="gate-pips" aria-hidden="true"><i></i><i></i></span><br>この画面で足を動かすと <b>技の練習</b>。足でスタートは、止まって 2 秒たってから</span>
         </div>
         <div class="records">
           <span>自己ベスト BEST <b id="best-score">-----</b></span>
@@ -165,7 +167,8 @@
         <div class="result-actions">
           <button type="button" class="hx-btn primary" id="retry-btn"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
           <button type="button" class="hx-btn ghost" id="title-btn"><i class="bi bi-house-fill"></i> タイトルへ</button>
-          <span class="cta-hint"><kbd>Enter</kbd> / 両足ジャンプ 2 回でもリトライ</span>
+          <!-- もう一度: Enter / クリックのほか、両足でかかと落とし 2 回（文は SuperMotion.RESTART_HINT。結果が出て 2 秒たつと明るくなり、丸が数を示す） -->
+          <span class="cta-hint gate-hint" id="retry-hint"><kbd>Enter</kbd> / <span class="gate-text" id="retry-hint-text">両足でかかと落とし 2 回で もう一度</span><span class="gate-pips" aria-hidden="true"><i></i><i></i></span></span>
         </div>
         <div class="result-brand"><span>POWERED BY ORPHE CORE</span><img class="brand-logo" alt="ORPHE"></div>
       </div>
@@ -175,7 +178,6 @@
     <div id="topbar">
       <button type="button" class="icon-btn" id="btn-sound" title="サウンド / Sound (M)"><i class="bi bi-volume-up-fill"></i></button>
       <button type="button" class="icon-btn" id="btn-fullscreen" title="全画面 / Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
-      <button type="button" class="icon-btn" id="btn-dock" title="ORPHE CORE 接続 / Connect"><i class="bi bi-bluetooth"></i></button>
     </div>
 
     <!-- ===== ORPHE CORE 接続パネル（CoreToolkit の UI が入る） ===== -->

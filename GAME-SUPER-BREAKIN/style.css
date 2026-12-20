@@ -192,8 +192,7 @@ kbd {
 .dock-hint { margin: 0.7em 0 0; font-size: 0.7em; line-height: 1.5; color: rgba(159, 176, 208, 0.85); }
 
 .check-item.hop.on { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 1.4em rgba(255, 211, 77, 0.55); }
-/* 接続パネルは右上のボタンで開閉（プレイ中は小さく残す） */
-#stage.dock-closed .dock { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(-0.6em); }
+/* 接続パネルは、ほかの SUPER VIRTUAL と同じく、タイトルでは右上にいつも出ている（開閉ボタンはない）。プレイ中は小さく残す */
 #stage[data-screen="judge"] .dock { opacity: 0; visibility: hidden; }
 
 /* ------------------------------------------------------------------ HUD */
@@ -420,3 +419,14 @@ img.brand-logo { display: none; }
 /* 改善メモのボタン（左下）と重ならないよう、プレイ中の早見表とタイトルの著作権表示を少し上へ */
 .legend { bottom: calc(46px + 0.6em); }
 .credit { bottom: calc(44px + 0.5em); }
+
+/* ------------------------------------------------------------------ 足でスタート / もう一度（両足でかかと落とし 2 回）のヒント */
+/* ほかの SUPER VIRTUAL と同じ見た目。数えているあいだ（.ready）は文と丸が明るくなり、数えるたびに丸が 1 つ点く（data-hits）。main.js の updateGate が切り替える */
+.gate-hint { line-height: 1.75; }
+.gate-hint .gate-text, .gate-hint .gate-pips { opacity: 0.55; transition: opacity 0.3s ease; }
+.gate-hint.ready .gate-text, .gate-hint.ready .gate-pips { opacity: 1; }
+.gate-hint.ready .gate-text { color: var(--ink); }
+.gate-pips { display: inline-flex; gap: 0.3em; margin-left: 0.6em; vertical-align: -0.05em; }
+.gate-pips i { width: 0.72em; height: 0.72em; margin: 0; border-radius: 50%; border: 1px solid currentColor; color: var(--mute); transition: background 0.12s ease, box-shadow 0.12s ease, color 0.12s ease; }
+.gate-hint.ready .gate-pips i { color: var(--lime); }
+.gate-hint[data-hits="1"] .gate-pips i:first-child, .gate-hint[data-hits="2"] .gate-pips i { background: var(--lime); color: var(--lime); box-shadow: 0 0 0.6em var(--lime); }
