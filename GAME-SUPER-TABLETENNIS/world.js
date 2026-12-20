@@ -392,7 +392,10 @@ export function createWorld({ scene, low = false }) {
     uniforms: { uColor: { value: new THREE.Color(0xbfd6ff) }, uK: { value: low ? 0.05 : 0.075 } },
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform vec3 uColor; uniform float uK; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6); float a = edge * smoothstep(0.0, 0.2, vUv.y) * pow(vUv.y, 1.5) * uK; gl_FragColor = vec4(uColor * a, a); }',
+    // y は必ず 0〜1 に丸める: 円すいのふちでは補間した vUv.y がわずかに負になり（MSAA だと大きくはみ出す）、
+    // pow(負の値) が NaN になる GPU では、床に黒い点が出る（2026-12 実機レビューの「割れ線」の原因とみている。実機の GPU では未確認）。
+    // 0〜1 の範囲では、丸める前と同じ値になる。
+    fragmentShader: 'uniform vec3 uColor; uniform float uK; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ float y = clamp(vUv.y, 0.0, 1.0); float edge = pow(abs(dot(normalize(vN), normalize(vV))), 1.6); float a = edge * smoothstep(0.0, 0.2, y) * pow(y, 1.5) * uK; gl_FragColor = vec4(uColor * a, a); }',
   });
   const lamps = [];
   const lampSpots = [[-4.5, -5], [-4.5, 0], [-4.5, 5], [4.5, -5], [4.5, 0], [4.5, 5], [-2, -6.5], [2, -6.5], [-2, 6.5], [2, 6.5]];

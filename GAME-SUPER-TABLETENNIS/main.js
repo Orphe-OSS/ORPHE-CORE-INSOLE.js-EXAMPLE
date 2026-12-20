@@ -26,6 +26,7 @@ const Q = new URLSearchParams(location.search);
 const DEMO = Q.get('demo') === '1';
 const FAST = Q.get('fast') === '1';
 const LOW = Q.get('quality') === 'low';
+const AA = Q.get('aa') || 'smaa';                // 縁のなめらかさ。確認用に ?aa=off（なし）/ ?aa=msaa（以前の MSAA ×4）
 const AUTO = navigator.webdriver === true;       // 自動操作のブラウザ（画面確認用。ソフトウェア描画のことが多い）
 const DEBUG_PR = Number(Q.get('pr')) || (AUTO && LOW ? 0.75 : 0);
 const ME = 1, CPU = -1;
@@ -37,6 +38,9 @@ const T = {
   count: FAST ? 0.3 : 0.8, point: FAST ? 0.75 : 2.0, over: FAST ? 1.1 : 3.2, serveWait: FAST ? 0.35 : 0.9,
   cpuServe: FAST ? 0.4 : 1.15, titleAuto: FAST ? 0.8 : 2.6,
 };
+// センサーでのスタート・もう一度: 強く 3 回振る（CORE は手に握るので、シリーズ共通の「両足でかかと落とし」は使えない）。
+// 共通の決まりに合わせて、画面が出てから 2 秒は数えない（勝ったあとの振りや、構え直しで始まらないように）。
+const RESTART = { armMs: 2000, count: 3, windowMs: 3500, minPower: 0.4 };
 
 const $ = (id) => document.getElementById(id);
 const el = {};
@@ -44,8 +48,8 @@ for (const id of ['stage', 'game-canvas', 'flash', 'fade', 'hud', 'hud-rule', 's
   'rally', 'rally-num', 'chance', 'judge', 'judge-main', 'judge-sub', 'speed', 'speed-num', 'speed-label', 'banner', 'banner-main', 'banner-sub',
   'swing-panel', 'keys', 'chip-l', 'chip-r', 'chip-up', 'chip-down', 'power', 'power-fill', 'prompt', 'start-layer', 'countdown-layer', 'pause-layer', 'result-layer',
   'countdown-number', 'countdown-caption', 'count-loop', 'start-btn', 'retry-btn', 'title-btn', 'btn-sound', 'btn-fullscreen',
-  'best-score', 'best-rally', 'best-speed', 'result-tag', 'result-badge', 'result-verdict', 'result-line', 'result-score', 'result-grade', 'result-stats', 'result-list',
-  'dock-row-0', 'dock-row-1', 'dock-state-0', 'dock-state-1', 'meter-0', 'lamp-swing', 'lamp-drive', 'lamp-cut', 'lamp-step', 'dock-last', 'dock-tune']) el[id] = $(id);
+  'best-score', 'best-rally', 'best-speed', 'result-tag', 'result-badge', 'result-verdict', 'result-line', 'result-score', 'result-grade', 'result-stats', 'result-list', 'retry-hint',
+  'dock-row-0', 'dock-state-0', 'meter-0', 'lamp-swing', 'lamp-drive', 'lamp-cut', 'dock-last', 'dock-tune']) el[id] = $(id);
 const txt = (node, s) => { if (node && node.textContent !== s) node.textContent = s; };
 function replayAnim(node, cls, off) { if (!node) return; if (off) node.classList.remove(off); node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); }
 
@@ -85,7 +89,8 @@ const G = {
   toss: null,                 // { s0, sC, by }
   countStep: -1, pointsPlayed: 0, tips: 0,
   stats: null, lastKind: 'flat', lastMine: null, result: null,
-  warm: [], swingLockUntil: 0, stepUntil: 0, chanceOn: false,
+  warm: [], armAt: 0,         // スタート・もう一度の強い振りの時刻と、数え始める時刻
+  swingLockUntil: 0, chanceOn: false,
 };
 if (FAST && !Q.get('target')) G.target = 3;
 const rally = createRally();
@@ -173,14 +178,18 @@ function hudUpdate(dt) {
   if (mode === 'sensor') pw = detector.st.meter;
   else if (kb.charge) pw = chargePower(now);
   el['power-fill'].style.width = (pw * 100).toFixed(1) + '%';
-  // 接続パネル
-  for (let i = 0; i < 2; i++) {
-    const f = SM.feet[i], on = !!f.connected;
-    el['dock-row-' + i].classList.toggle('connected', on);
-    txt(el['dock-state-' + i], on ? (now - f.lastDataAt < 1500 ? '受信中' : '接続済み') : '未接続');
-  }
+  // 接続パネル（CORE は 1 台）
+  const f = SM.feet[0], on = !!f.connected;
+  el['dock-row-0'].classList.toggle('connected', on);
+  txt(el['dock-state-0'], on ? (now - f.lastDataAt < 1500 ? '受信中' : '接続済み') : '未接続');
   const bar = el['meter-0'].firstElementChild;
   if (bar) bar.style.width = (detector.st.meter * 100).toFixed(1) + '%';
+  // リザルトの「もう一度」のヒント: 数え始めると明るくなり、強く振った数だけ丸が点く
+  if (G.screen === 'result') {
+    const h = el['retry-hint'], n = String(G.warm.filter((t) => now - t < RESTART.windowMs).length);
+    h.classList.toggle('ready', now >= G.armAt);
+    if (h.dataset.hits !== n) h.dataset.hits = n;
+  }
 }
 function updateRecords() {
   txt(el['best-score'], best.score ? String(best.score).padStart(5, '0') : '-----');
@@ -225,9 +234,12 @@ function setFoe() {
   if (old && old !== foe) { foe.pos.copy(old.pos); foe.setEmote('none'); }
 }
 
+/** タイトル・リザルトを出したときに呼ぶ。ここから armMs のあいだは、強い振りを数えない */
+function armRestart() { G.warm = []; G.armAt = performance.now() + RESTART.armMs; }
+
 function toTitle() {
   G.attract = true; G.you = 0; G.cpu = 0; G.paused = false; G.attractN = 0; G.stats = newStats();
-  setScreen('title');
+  setScreen('title'); armRestart();
   el.stage.classList.remove('cinema', 'warmup');
   fx.hideConfetti(); fx.reset();
   applyOptions(); setFoe(); updateRecords();
@@ -392,7 +404,6 @@ function botPlan() {
 }
 
 // ---- 自分の打球
-const stepActive = () => kb.shift || performance.now() < G.stepUntil;
 function onSwing(e) {
   const now = performance.now();
   if (e.source === 'sensor') {
@@ -405,7 +416,7 @@ function onSwing(e) {
   if (G.screen !== 'play' && !(G.screen === 'title' && isBot)) return;
   if ((DEMO || G.attract) !== isBot) return;                       // デモ中は人の入力では打たない
   if (!isBot && now < G.swingLockUntil) return;
-  const inp = { power: clamp(e.power ?? 0.6, 0, 1), lift: clamp(e.lift || 0, -1, 1), aim: clamp(e.aim || 0, -1, 1), latencyMs: e.latencyMs || 0, source: e.source, step: !isBot && stepActive() };
+  const inp = { power: clamp(e.power ?? 0.6, 0, 1), lift: clamp(e.lift || 0, -1, 1), aim: clamp(e.aim || 0, -1, 1), latencyMs: e.latencyMs || 0, source: e.source, step: e.source === 'keyboard' && kb.shift };   // step = キーボードの SHIFT（踏み込み）
   if (G.phase === 'toss' && G.toss && G.toss.by === ME) {
     if (ball.y < 0.86) return;
     const tau = ((G.step - G.toss.sC) * H) / G.D.tempo - inp.latencyMs / 1000;
@@ -650,7 +661,7 @@ function showResult() {
     save(SAVE_KEY, best);
   }
   el['result-badge'].classList.toggle('on', isBest);
-  setScreen('result');
+  setScreen('result'); armRestart();
   audio.music('result'); audio.setBed(0.3);
   cam.cut = !(cam.mode === 'hero' && cam.who === G.matchWinner);      // 同じ選手の得点カメラからは、切らずに滑らかに移る
   cam.mode = 'result'; cam.who = G.matchWinner; cam.t = 0;
@@ -671,10 +682,12 @@ function warmupSwing(e) {
     showSpeed((5 + 6 * e.power) * 3.6, KIND_LABEL[kind], kind);
     judge(e.power > 0.7 ? 'NICE SWING' : 'SWING', e.power > 0.7 ? 'perfect' : 'good', `POWER ${Math.round(e.power * 100)}%`);
   }
+  // 強く 3 回振るとスタート（リザルトでは「もう一度」）。改善メモを書いている間は数えない
   const now = performance.now();
-  G.warm = G.warm.filter((t) => now - t < 3500);
-  if (e.power > 0.4) G.warm.push(now);
-  if (G.warm.length >= 3 && G.screenT > 1.5) { G.warm = []; startMatch(); }
+  if (now < G.armAt || e.power <= RESTART.minPower || (Notes && Notes.isOpen())) return;
+  G.warm = G.warm.filter((t) => now - t < RESTART.windowMs);
+  G.warm.push(now);
+  if (G.warm.length >= RESTART.count) { G.warm = []; startMatch(); }
 }
 
 function onFlick(e) {
@@ -683,12 +696,6 @@ function onFlick(e) {
   if ((DEMO || G.attract) !== isBot) return;
   if (G.screen !== 'play' && !(G.screen === 'title' && isBot)) return;
   if (G.phase === 'serveReady' && G.server === ME && G.phaseT > T.serveWait * 0.5) doToss(ME);
-}
-function onStomp(e) {
-  if (e.foot !== 1 || e.source === 'virtual') return;       // 2 台目（足・反対の手）だけ。1 台目は手の振りで反応してしまう
-  G.stepUntil = performance.now() + 650;
-  lamp('step');
-  if (G.screen === 'play' && !G.paused) audio.step();
 }
 
 // ------------------------------------------------------------------------------------------
@@ -1012,7 +1019,6 @@ function togglePause(force) {
 function bindInput() {
   SM.on('swing', onSwing);
   SM.on('flick', onFlick);
-  SM.on('stomp', onStomp);
 
   window.addEventListener('keydown', (e) => {
     if (Notes && Notes.isOpen()) return;                 // メモ欄に字を打ってもゲームは反応しない
@@ -1024,7 +1030,7 @@ function bindInput() {
     else if (c === 'ArrowRight' || c === 'KeyD') { kb.right = true; e.preventDefault(); }
     else if (c === 'ArrowUp' || c === 'KeyW') { kb.up = true; e.preventDefault(); }
     else if (c === 'ArrowDown' || c === 'KeyS') { kb.down = true; e.preventDefault(); }
-    else if (c === 'ShiftLeft' || c === 'ShiftRight') { if (!kb.shift) lamp('step'); kb.shift = true; }
+    else if (c === 'ShiftLeft' || c === 'ShiftRight') kb.shift = true;
     else if (c === 'Space' || c === 'KeyF') {
       e.preventDefault();
       if (e.repeat) return;
@@ -1098,7 +1104,7 @@ async function init() {
   // 看板・ビジョンは canvas に文字を描くので、先にフォントを読み込む
   try { await Promise.race([document.fonts.load('100px "Bebas Neue"'), new Promise((r) => setTimeout(r, 1800))]); } catch (e) { /* フォントなしでも続ける */ }
   world = createWorld({ scene, low: LOW });
-  fx = createFx({ renderer, scene, camera, low: LOW });
+  fx = createFx({ renderer, scene, camera, low: LOW, aa: AA });
   audio = createAudio();
   detector = createSwingDetector(SM, {});
   you = new Figure({ facing: -1, kit: KITS.you, low: LOW, fadeable: true });
@@ -1110,7 +1116,8 @@ async function init() {
   for (const f of foes) f.pos.copy(foe.pos);
   initBrandUi();
   applySettings();
-  try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], notify: 'SENSOR_VALUES', titles: ['01', '02'], messageElement: $('ble-support-message') }); }
+  // CORE は 1 台（ラケットを持つ手）。接続欄もスロット 01 だけ作る
+  try { SM.connect({ placeholders: ['#toolkit_placeholder1'], notify: 'SENSOR_VALUES', titles: ['01'], messageElement: $('ble-support-message') }); }
   catch (e) { console.warn('[TABLETENNIS] CoreToolkit の初期化に失敗（キーボードで遊べます）', e); }
   detector.hook();
   bindInput();
@@ -1136,6 +1143,7 @@ window.__tt = {
   cam: (mode, who = 1, t) => { cam.mode = mode; cam.who = who; cam.cut = true; if (t !== undefined) cam.t = t; },
   camInfo: () => ({ mode: cam.mode, who: cam.who, side: cam.side, t: +cam.t.toFixed(2), pos: cam.pos.toArray().map((v) => +v.toFixed(2)), look: cam.look.toArray().map((v) => +v.toFixed(2)), you: [+you.pos.x.toFixed(2), +you.pos.z.toFixed(2)], foe: [+foe.pos.x.toFixed(2), +foe.pos.z.toFixed(2)] }),
   resume: () => { G.paused = false; },
+  aa: (on) => fx.setAA(on),
   get detector() { return detector; },
   perf: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, pr: pixelRatio }),
 };

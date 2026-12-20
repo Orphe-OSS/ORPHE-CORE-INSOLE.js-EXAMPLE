@@ -119,7 +119,7 @@ export function createAudio() {
     noise(now(), 0.13 + 0.05 * power, 0.14 + 0.16 * power, { f: 500, f1: 2600 + 1400 * power, q: 1.3, pan, attack: 0.03 });
   };
   api.toss = () => { if (ensure()) noise(now(), 0.12, 0.06, { f: 900, f1: 2200, q: 1.5, attack: 0.04 }); };
-  /** 踏み込み（2 台目の CORE・Shift） */
+  /** 踏み込み（キーボードの Shift） */
   api.step = () => { if (!ensure()) return; const t = now(); tone('sine', 110, 55, t, 0.12, 0.7); noise(t, 0.03, 0.3, { type: 'lowpass', f: 700 }); };
 
   // ---------------------------------------------------------------- 観客

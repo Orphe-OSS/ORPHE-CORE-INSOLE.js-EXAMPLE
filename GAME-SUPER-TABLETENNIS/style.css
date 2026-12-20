@@ -175,9 +175,7 @@ kbd {
   transition: border-color 0.3s, background 0.3s;
 }
 .dock-row.connected { border-color: rgba(182, 255, 60, 0.55); background: rgba(182, 255, 60, 0.07); }
-.foot-chip { display: inline-flex; align-items: center; gap: 0.45em; font-size: 0.82em; font-weight: 700; white-space: nowrap; }
-.foot-chip small { font-weight: 500; opacity: 0.7; }
-.foot-chip b { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: rgba(34, 227, 255, 0.16); color: var(--cyan); font-family: var(--display); font-weight: 400; font-size: 1.15em; }
+.foot-chip { font-size: 0.82em; font-weight: 700; white-space: nowrap; }
 .toolkit-slot { flex: 1; min-width: 0; font-size: 15px; }
 .toolkit-slot .form-check-input { width: 2.6em; height: 1.35em; cursor: pointer; background-color: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.35); }
 .toolkit-slot .form-check-input:checked { background-color: #19c7e6; border-color: #19c7e6; }
@@ -198,7 +196,6 @@ kbd {
 .check-item.on { color: #04121a; background: var(--lime); border-color: var(--lime); box-shadow: 0 0 1.4em rgba(182, 255, 60, 0.55); }
 .check-item.drive.on { background: var(--drive); border-color: var(--drive); box-shadow: 0 0 1.4em rgba(255, 154, 60, 0.55); }
 .check-item.cut.on { background: var(--cut); border-color: var(--cut); box-shadow: 0 0 1.4em rgba(79, 216, 255, 0.55); }
-.check-item.step.on { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 1.4em rgba(255, 211, 77, 0.55); }
 .dock-last { font-size: 0.72em; color: #cfe0ff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 1.4em; }
 .dock-tune { margin-top: 0.5em; font-size: 0.78em; color: #cfe0ff; }
 .dock-tune summary { cursor: pointer; padding: 0.45em 0.6em; border: 1px dashed rgba(255, 255, 255, 0.22); border-radius: 0.5em; list-style: none; }
@@ -345,7 +342,7 @@ kbd {
 
 /* ------------------------------------------------------------------ result */
 #result-layer { display: flex; align-items: center; justify-content: flex-start; padding-left: 6.2vw; background: linear-gradient(90deg, rgba(3, 5, 14, 0.88) 0%, rgba(3, 5, 14, 0.6) 40%, transparent 72%); animation: fadeIn 0.8s ease both; }
-.result-card { width: 44em; padding: 1.6em 1.9em 1.5em; background: var(--glass); border: 1px solid var(--line); border-radius: 1em; backdrop-filter: blur(12px); box-shadow: 0 1.4em 4em rgba(0, 0, 0, 0.5); position: relative; animation: riseIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.result-card { width: 44em; padding: 1.6em 1.9em 1.3em; background: var(--glass); border: 1px solid var(--line); border-radius: 1em; backdrop-filter: blur(12px); box-shadow: 0 1.4em 4em rgba(0, 0, 0, 0.5); position: relative; animation: riseIn 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .result-card::before { content: ""; position: absolute; left: 1.9em; right: 1.9em; top: 0; height: 3px; background: var(--grad); }
 .result-head { display: flex; align-items: center; justify-content: space-between; }
 .result-tag { font-family: var(--display); letter-spacing: 0.22em; font-size: 1.1em; color: var(--mute); }
@@ -370,8 +367,19 @@ kbd {
 .result-list .rl-k { width: 9em; font-family: var(--display); letter-spacing: 0.1em; color: var(--cyan); font-size: 1.1em; }
 .result-list .rl-t { flex: 1; color: #d5def2; }
 .result-list .rl-p { font-family: var(--display); font-size: 1.25em; color: var(--lime); }
-.result-actions { display: flex; align-items: center; gap: 0.9em; margin-top: 1.2em; }
+.result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5em 0.9em; margin-top: 1em; }
 .result-actions .hx-btn.primary .hx-main { font-size: 2.1em; }
+/* 「もう一度」のヒント（ボタンのすぐ下の 1 行。書き方はシリーズ共通: Enter / しぐさ ＋ 数の丸）。
+   受け付けが始まるまで（結果が出て 2 秒）は薄く、強く振った数だけ丸が点く */
+.result-actions .gate-hint { flex-basis: 100%; white-space: nowrap; }
+.gate-hint .gate-text, .gate-hint .gate-pips { opacity: 0.55; transition: opacity 0.3s ease; }
+.gate-hint.ready .gate-text, .gate-hint.ready .gate-pips { opacity: 1; }
+.gate-hint.ready .gate-text { color: var(--ink); }
+.gate-pips { display: inline-flex; gap: 0.3em; margin-left: 0.6em; vertical-align: 0.05em; }
+.gate-hint .gate-pips i { width: 0.72em; height: 0.72em; margin: 0; border-radius: 50%; border: 1px solid currentColor; color: inherit; opacity: 0.7; transition: background 0.12s ease, box-shadow 0.12s ease; }
+.gate-hint[data-hits="1"] .gate-pips i:first-child,
+.gate-hint[data-hits="2"] .gate-pips i:not(:last-child),
+.gate-hint[data-hits="3"] .gate-pips i { background: var(--lime); border-color: var(--lime); opacity: 1; box-shadow: 0 0 0.6em var(--lime); }
 /* リザルトの下: POWERED BY ORPHE CORE（ロゴは白の単色） */
 .powered {
   position: absolute; left: 6.2vw; bottom: 1.4em; display: flex; align-items: center; gap: 0.75em;

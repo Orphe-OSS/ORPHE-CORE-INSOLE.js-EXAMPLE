@@ -7,19 +7,19 @@
   <title>SUPER VIRTUAL TABLE TENNIS　スーパーバーチャル卓球</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261210a">
+  <link rel="stylesheet" href="style.css?v=20261219a">
   <!-- three.js とポストプロセスは import map で読む。モジュールには同じ ?v= を付ける（古いキャッシュとの混在を防ぐ）。 -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./sim.js": "./sim.js?v=20261210a",
-        "./world.js": "./world.js?v=20261210a",
-        "./players.js": "./players.js?v=20261210a",
-        "./fx.js": "./fx.js?v=20261210a",
-        "./audio.js": "./audio.js?v=20261210a",
-        "./motion-ext.js": "./motion-ext.js?v=20261210a"
+        "./sim.js": "./sim.js?v=20261219a",
+        "./world.js": "./world.js?v=20261219a",
+        "./players.js": "./players.js?v=20261219a",
+        "./fx.js": "./fx.js?v=20261219a",
+        "./audio.js": "./audio.js?v=20261219a",
+        "./motion-ext.js": "./motion-ext.js?v=20261219a"
       }
     }
   </script>
@@ -32,7 +32,7 @@
   <script src="../assets/js/orphe-brand.js"></script>
   <script src="../assets/models/orphe-shoe-data.js"></script>
   <script src="../assets/js/playtest-notes.js"></script>
-  <script type="module" src="main.js?v=20261210b"></script>
+  <script type="module" src="main.js?v=20261219a"></script>
   <script src="../assets/js/site-analytics.js"></script>
 </head>
 <body>
@@ -118,7 +118,7 @@
         </div>
         <div class="howto">
           <div class="howto-col">
-            <span class="howto-head">ORPHE CORE（ラケットの手に握る）</span>
+            <span class="howto-head">ORPHE CORE ×1（ラケットの手に握る）</span>
             <span><i class="bi bi-bullseye"></i> 輪が閉じる瞬間に振る → 打つ（速さ＝球の強さ）</span>
             <span><i class="bi bi-arrow-up-right"></i> 下から上へ＝ドライブ／上から下へ＝カット</span>
             <span><i class="bi bi-arrow-left-right"></i> 振り抜く向き＝コース　<i class="bi bi-fire"></i> 高い球を強く＝スマッシュ</span>
@@ -170,6 +170,9 @@
         <div class="result-actions">
           <button type="button" class="hx-btn primary" id="retry-btn"><span class="hx-main">REMATCH</span><span class="hx-sub">もう一度</span></button>
           <button type="button" class="hx-btn ghost" id="title-btn"><i class="bi bi-house-fill"></i> タイトルへ</button>
+          <!-- もう一度: Enter / クリックのほか、ラケットを強く 3 回振る（シリーズ共通のヒントと同じ書き方。CORE を手に握るので、しぐさだけ違う）。
+               結果が出て 2 秒たつと明るくなり、強く振った数だけ丸が点く -->
+          <span class="cta-hint gate-hint" id="retry-hint"><kbd>Enter</kbd> / <span class="gate-text">ラケットを強く 3 回振って もう一度</span><span class="gate-pips" aria-hidden="true"><i></i><i></i><i></i></span></span>
         </div>
       </div>
       <div class="powered" aria-label="Powered by ORPHE CORE"><span>POWERED BY</span><img class="brand-logo" data-orphe-logo="full" alt="ORPHE" hidden><span>CORE</span></div>
@@ -181,22 +184,17 @@
       <button type="button" class="icon-btn" id="btn-fullscreen" title="全画面 / Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
     </div>
 
-    <!-- ===== ORPHE CORE 接続パネル（CoreToolkit の UI が入る） ===== -->
+    <!-- ===== ORPHE CORE 接続パネル（CoreToolkit の UI が入る。CORE は 1 台だけ使う） ===== -->
     <aside id="core-dock" class="dock">
       <div class="dock-head">
-        <span class="dock-title">ORPHE CORE</span><span class="dock-sub">接続 / CONNECT</span>
+        <span class="dock-title">ORPHE CORE</span><span class="dock-sub">1 台を接続 / CONNECT</span>
       </div>
       <div class="dock-row" id="dock-row-0">
-        <span class="foot-chip"><b>1</b><span>ラケットの手</span></span>
+        <span class="foot-chip">ラケットを持つ手</span>
         <div id="toolkit_placeholder1" class="toolkit-slot"></div>
         <span class="dock-state" id="dock-state-0">未接続</span>
       </div>
       <div class="swing-meter" id="meter-0"><div class="sm-bar"></div><i class="sm-th"></i><span>SWING</span></div>
-      <div class="dock-row" id="dock-row-1">
-        <span class="foot-chip"><b>2</b><span>足 / 反対の手<small>（任意）</small></span></span>
-        <div id="toolkit_placeholder2" class="toolkit-slot"></div>
-        <span class="dock-state" id="dock-state-1">未接続</span>
-      </div>
       <div id="ble-support-message" class="dock-note" style="display:none;">
         Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
       </div>
@@ -204,7 +202,6 @@
         <span class="check-item" id="lamp-swing">SWING</span>
         <span class="check-item drive" id="lamp-drive">DRIVE</span>
         <span class="check-item cut" id="lamp-cut">CUT</span>
-        <span class="check-item step" id="lamp-step">STEP</span>
       </div>
       <div class="dock-last" id="dock-last">直近のスイング: —</div>
       <details class="dock-tune" id="dock-tune">
@@ -219,7 +216,7 @@
         <label class="tune-check"><input type="checkbox" id="c-flipLift"> ドライブとカットを反転</label>
         <label class="tune-check"><input type="checkbox" id="c-guide"> タイミングの輪を表示</label>
       </details>
-      <p class="dock-hint">スイッチを ON にして CORE を選択（01 = ラケットを持つ手に握る）。キーボードだけでも遊べます。</p>
+      <p class="dock-hint">スイッチを ON にして CORE を 1 台選び、ラケットを持つ手に握ります。キーボードだけでも遊べます。</p>
     </aside>
   </div>
   <script src="../assets/js/home-button.js"></script>

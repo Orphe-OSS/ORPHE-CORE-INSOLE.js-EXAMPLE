@@ -1,4 +1,4 @@
-// fx.js — ポストプロセス（ブルーム・スマッシュの放射ブラー）、ボール、軌跡、インパクトの輪と火花、
+// fx.js — ポストプロセス（ブルーム・スマッシュの放射ブラー・縁をなめらかにする SMAA）、ボール、軌跡、インパクトの輪と火花、
 //         タイミングの輪、バウンドの跡、スイングの残像、紙吹雪。
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -6,6 +6,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
 import { BALL_R, TABLE, SURF } from './sim.js';
 
 const VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
@@ -72,16 +73,22 @@ export const KIND_COLOR = {
   smash: new THREE.Color(1.0, 0.28, 0.1), pop: new THREE.Color(0.75, 0.8, 0.95), serve: new THREE.Color(0.7, 1.0, 0.5),
 };
 
-export function createFx({ renderer, scene, camera, low = false }) {
+/** aa = 'smaa'（既定）| 'off' | 'msaa'（確認用。low のときは使わない） */
+export function createFx({ renderer, scene, camera, low = false, aa = 'smaa' }) {
   const api = {};
   const _c1 = new THREE.Color();
   let time = 0;
   const post = { punch: 0, slow: 0, center: new THREE.Vector2(0.5, 0.5) };
 
   // ---------------------------------------------------------------- post
-  let composer = null, finalU = null;
+  // 縁のギザギザは、仕上がった画像に SMAA をかけて取る（OutputPass のあと = 画面に出る色になってから）。
+  // 描き先の MSAA（samples）は使わない: 実機（Mac の Chrome）で床に黒い点線（「割れ線」）が出て、samples を 0 にすると消えた。
+  // 原因は world.js の光の筋とみている（MSAA は三角形のふちで補間した値を範囲の外まで伸ばすので、pow(負の値) が NaN になる GPU では
+  // 黒い点になる。NaN が出る形にして再現した。実機の GPU では未確認）。SMAA は画像にかけるだけなので、これを起こさない。
+  // 大きさは composer.setSize が画素の比率ごと合わせる。
+  let composer = null, finalU = null, smaa = null;
   if (!low) {
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 0 });
+    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: aa === 'msaa' ? 4 : 0 });
     composer = new EffectComposer(renderer, rt);
     composer.addPass(new RenderPass(scene, camera));
     composer.addPass(new ShaderPass(SanitizeShader));
@@ -89,6 +96,7 @@ export function createFx({ renderer, scene, camera, low = false }) {
     const fin = new ShaderPass(FinalShader);
     composer.addPass(fin);
     composer.addPass(new OutputPass());
+    if (aa === 'smaa') { smaa = new SMAAPass(4, 4); composer.addPass(smaa); }
     finalU = fin.uniforms;
   }
 
@@ -279,6 +287,8 @@ export function createFx({ renderer, scene, camera, low = false }) {
   Object.assign(api, {
     post, ball, ballState, ring, mark, burst, swoosh, confetti, trailReset,
     hideConfetti() { cf.live = false; cf.mesh.visible = false; },
+    /** 画面確認用: SMAA を入り切りして見くらべる */
+    setAA(on) { if (smaa) smaa.enabled = !!on; },
     setSize(w, h, pixelRatio) {
       renderer.setPixelRatio(pixelRatio);
       renderer.setSize(w, h, false);
