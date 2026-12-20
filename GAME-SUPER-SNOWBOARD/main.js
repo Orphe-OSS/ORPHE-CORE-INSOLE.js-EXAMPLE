@@ -199,7 +199,7 @@ function showBest() {
   setText($('best-rank'), best ? best.rank : '—');
 }
 function toTitle() {
-  sim.reset(); world.reset(); fx.reset(); resetHud();
+  ext.reset(); sim.reset(); world.reset(); fx.reset(); resetHud();
   cam.snap = true;
   showBest();
   setScreen('title');
@@ -207,7 +207,7 @@ function toTitle() {
 function startCountdown() {
   if (game.screen === 'countdown' || game.screen === 'race') return;
   audio.init();
-  sim.reset(); world.reset(); fx.reset(); resetHud();
+  ext.reset(); sim.reset(); world.reset(); fx.reset(); resetHud();
   ai = DEMO ? createAI(course, sim, { skill: 0.93, seed: 7 + game.runs * 13 }) : null; aiOut = null;
   game.countT = 0; game.countN = -1; game.calibrated = false; game.goT = 0;
   game.finishT = 0; game.summary = null; game.resultShown = false; game.runs++;
@@ -715,7 +715,7 @@ function frame(now) {
   // 改善メモを開いている間はゲームを止める（時間・入力・音）。閉じたら続きから
   const noting = notesOpen();
   if (noting !== game.noting) {
-    game.noting = noting; keys.clear();
+    game.noting = noting; keys.clear(); ext.reset();
     stage.classList.toggle('noting', noting);
     // メモを書いている間は「もう一度」を数えない。閉じたら、あらためて 2 秒待ってから受け付ける
     armGate(!noting && (game.screen === 'title' || (game.screen === 'finish' && game.resultShown)));

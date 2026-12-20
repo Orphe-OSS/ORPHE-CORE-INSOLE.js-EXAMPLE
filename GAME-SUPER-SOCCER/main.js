@@ -760,9 +760,20 @@ function onStomp(e) {
   // タイトル・リザルト: 足踏みでは始めない（歩き出しの足音で再開していたため）。始めるのは restartGate（両足でかかと落とし 2 回）
   if (G.screen === 'title' || G.screen === 'result') return;
   if (G.screen !== 'play' || !t) return;
-  if (t.role === 'kick') { if (G.phase === 'aim') addRunup(e.foot); return; }
+  if (t.role === 'kick') {
+    if (G.phase === 'aim') SM.deferStomp(e, () => {
+      if (G.turn === t && G.screen === 'play' && G.phase === 'aim' && !notesOpen()) addRunup(e.foot);
+    }, { kick: true });
+    return;
+  }
   if (G.phase === 'cpuRun' && T.cpuImpact - t.cpuT > 0.2) { t.stepT = G.time; t.stepFoot = e.foot; return; }
-  if (G.phase === 'cpuRun' || G.phase === 'fly') playerDive(e.foot === 0 ? 1 : -1);
+  if (G.phase === 'cpuRun' || G.phase === 'fly') SM.deferStomp(e, () => {
+    if (G.turn === t && G.screen === 'play' && (G.phase === 'cpuRun' || G.phase === 'fly') && !notesOpen()) playerDive(e.foot === 0 ? 1 : -1);
+  });
+}
+function toggleNotes(writing) {
+  SM.pauseInput(writing);
+  armRestart(!writing && (G.screen === 'title' || G.screen === 'result'));
 }
 /** 足踏みの着地で出た角速度の山（共通入力層がキックにしなかったもの）。実機でしきい値を合わせるために値を出す。 */
 function onKickRejected(e) {
@@ -1288,8 +1299,6 @@ function frame(now) {
   if (writing !== G.notes) {
     G.notes = writing;
     if (writing) { for (const k of Object.keys(keys)) keys[k] = false; charge.on = false; charge.v = 0; audio.setChant(false); }
-    // メモを書いているあいだは「もう一度」を数えない。閉じたら、あらためて 2 秒待ってから受け付ける
-    armRestart(!writing && (G.screen === 'title' || G.screen === 'result'));
   }
   if (G.paused || writing) return;
   const _t0 = performance.now();
@@ -1383,7 +1392,7 @@ async function init() {
   try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], messageElement: $('ble-support-message') }); } catch (e) { console.warn('[SOCCER] CoreToolkit の初期化に失敗（キーボードで遊べます）', e); }
   bindInput();
   // 改善メモ（左上 = ホーム、右上 = CORE パネル、左下 = クレジットなので、右下に置く）
-  if (Notes) { try { Notes.init({ game: 'SOCCER', title: 'SUPER VIRTUAL SOCCER', corner: 'bottom-right' }); } catch (e) { console.warn('[SOCCER] 改善メモを初期化できませんでした', e); } }
+  if (Notes) { try { Notes.init({ game: 'SOCCER', title: 'SUPER VIRTUAL SOCCER', corner: 'bottom-right', onToggle: toggleNotes }); } catch (e) { console.warn('[SOCCER] 改善メモを初期化できませんでした', e); } }
   window.addEventListener('resize', resize);
   resize();
   G.ready = true;

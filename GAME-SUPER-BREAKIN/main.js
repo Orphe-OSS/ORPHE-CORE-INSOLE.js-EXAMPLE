@@ -391,7 +391,6 @@ async function boot() {
     G.marks.push({ b, foot, c: A === you ? TIER_CSS[tier] : '#ff7a2a', r: tier === 0 ? 8 : 6 });
     if (sc) {
       const S = A.stats;
-      A.landing = { t: tMs, combo: S.combo, tier };          // 直後に hop が来たら、これはジャンプの着地だった（actHop で OFF BEAT を取り消す）
       S.tiers[tier]++; S.steps++; S.stepSum += TIER_VAL[tier];
       addHype(A, [0.035, 0.022, 0.008, 0][tier]);
       const pts = award(A, (fast ? [60, 45, 25, 5] : [100, 70, 40, 5])[tier] + (fast ? Math.min(30, A.footChain * 2) : 0), tier);
@@ -443,10 +442,6 @@ async function boot() {
   function actHop(A, tMs) {
     const P = A.perf, sc = scoring(A);
     if (P.mode === 'freeze') return;
-    // センサーでは、先に着いた足の stomp が 1 歩として判定されてから hop が来る。拍から外れた着地を OFF BEAT にはしない
-    const L = A.landing;
-    if (sc && L && L.tier === 3 && tMs - L.t >= 0 && tMs - L.t < 160) { const S = A.stats; S.combo = L.combo; S.tiers[3]--; S.steps--; }
-    A.landing = null;
     touch(A, tMs); A.lastStompT = tMs;
     const b = beatAt(tMs);
     const onBeat = G.state === 'play' && Math.abs(b - Math.round(b)) * BEAT_MS <= 130;
@@ -558,13 +553,17 @@ async function boot() {
     SM.on('stomp', (e) => {
       lampOn(lamps.stomp[e.foot]); watchTitleStomp(e);
       if (e.source === 'sensor') { stompTimes.push(e.t); if (stompTimes.length > 16) stompTimes.shift(); }
-      if (canAct()) actStomp(you, e.foot, evTime(e));
+      if (!canAct()) return;
+      const seg = G.seg, state = G.state;
+      SM.deferStomp(e, () => {
+        if (G.seg === seg && G.state === state && canAct()) actStomp(you, e.foot, evTime(e));
+      });
     });
     SM.on('spin', (e) => { lampOn(lamps.spin); if (e.source === 'sensor') practiced(); if (canAct()) actSpin(you, evTime(e)); });
     SM.on('hop', (e) => {
       lampOn(lamps.hop);
       logHop(e);
-      if (canAct()) actHop(you, evTime(e));
+      if (e.both && canAct()) actHop(you, evTime(e));
     });
   }
   let spinHeld = false, lastSpinKey = 0;
@@ -960,7 +959,7 @@ async function boot() {
     } else {
       const d = now - pausedAt;
       G.t0 += d; audio.t0 += d; audio.offset = null; audio.lastUpdate = now;
-      for (const A of [you, rival]) { A.lastStompT += d; A.lastActMs += d; A.perf.fzAt += d; if (A.landing) A.landing.t += d; }
+      for (const A of [you, rival]) { A.lastStompT += d; A.lastActMs += d; A.perf.fzAt += d; }
       if (demoAt) demoAt += d;
       if (G.state === 'title' || G.state === 'result') armGate(true);   // 閉じたら、2 秒の待ちを数え直す
       lastSpinKey = now; last = now;

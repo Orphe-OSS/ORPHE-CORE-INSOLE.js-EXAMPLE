@@ -28,9 +28,8 @@ export const CFG = {
   // --- getting back in after a miss (2026-12 playtest: one trip used to chain into more, 86 % of the time in TEAM) ---
   snagAfter: 2,          // the rope stops after this many misses in a row. One miss alone only clips the feet:
                          // the combo is lost but the rope keeps turning, so the rhythm is not cut (1 = every miss stops it)
-  sameJump: 0.16,        // sensors: a take-off this soon [s] after the "landing" of a short flight is the same jump seen
-  sameJumpFlight: 0.18,  // in two pieces (that landing was the push-off): the two pieces can clear one beat only.
-                         // Only when the first piece is shorter than this [s], or its take-off was not seen at all
+  sameJump: 0.20,        // link a dip or inferred landing to the next take-off during the rebound window [s]
+  sameJumpFlight: 0.12,  // longer measured flights are separate even before a fast double under
   easeBeats: 4,          // after a stop, the first turns come round slower ...
   easeSlow: 0.2,         // ... the first one by this share of a beat, then less each turn (+20 %, +15 %, +10 %, +5 %, then the stage tempo).
                          // The count-in bar before it runs at that same slow pulse (+20 %), so "3 · 2 · 1 · せーの" and the first
@@ -212,13 +211,15 @@ export class Conductor {
     // (or a push-off taken for a landing), then the real flight straight after it. They are linked and share one credit.
     // A full-length flight before it is another jump, however short the time on the ground looks.
     const piece = last && (last.synth || (last.flight != null && last.flight < this.cfg.sameJumpFlight));
-    if (sensor && piece && (last.sensor || last.synth) && t - last.ld < this.cfg.sameJump) { j.used = last.used; j.prev = last; last.next = j; }
+    if (sensor && piece && (last.sensor || last.synth) && t - last.ld < this.cfg.sameJump) {
+      j.used = last.used; j.prev = last; last.next = j;
+    }
     this.jumps.push(j);
     if (this.jumps.length > 24) { const old = this.jumps.shift(); if (old.next) old.next.prev = null; }
   }
   /** The jump has cleared a beat: it, and the other pieces of the same jump, cannot clear another. */
-  _use(j) {
-    j.used = true;
+  _use(j, b) {
+    j.used = true; j.beat = b.k;
     for (let x = j.next; x; x = x.next) x.used = true;
     for (let x = j.prev; x; x = x.prev) x.used = true;
   }
@@ -275,7 +276,12 @@ export class Conductor {
     const T = b.t + this.bias, tol = this.cfg.tol;
     for (let i = this.jumps.length - 1; i >= 0; i--) {
       const j = this.jumps[i];
-      if (j.used) continue;
+      if (j.used) {
+        // A tentative link must not swallow a distinct, well-timed jump after real ground contact.
+        if (j.beat != null || j.prev?.beat !== b.k - 1 || j.to - j.prev.ld < this.cfg.sameJumpFlight ||
+            j.ld == null || Math.abs((j.to + j.ld) / 2 - T) > this.cfg.great) continue;
+        j.prev.next = null; j.prev = null;
+      }
       if (j.to - tol > T) continue;
       if (j.ld != null && j.ld + tol < T) { if (j.ld < T - 1) break; continue; }
       return j;
@@ -398,7 +404,7 @@ export class Conductor {
         // look again, and call the miss only when the usual wait is over
         j = this._findJump(b);
         if (!j) { if (now >= b.t + missWait) this._miss(b, now, out, 'none'); continue; }
-        this._use(j); b.pending = j;
+        this._use(j, b); b.pending = j;
       }
       if (j.ld != null) this._finalizeJump(b, j, now, out);
       else if (now > b.t + 0.6) this._miss(b, now, out, 'none');
@@ -444,7 +450,7 @@ export class Conductor {
       if (now < b.t + (env.sensor ? 0.02 : 0)) break;
       const j = this._findJump(b);
       if (j) {
-        this._use(j);
+        this._use(j, b);
         if (!b._counted) { b._counted = true; if (b.type === 'double') this.stats.doubleTotal++; else this.stats.jumpTotal++; }
         if (j.ld != null) this._finalizeJump(b, j, now, out);
         else if (now > b.t + 0.6) this._miss(b, now, out, 'none');

@@ -18,7 +18,7 @@ const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 export class AudioEngine {
   constructor() {
     this.ctx = null;
-    this.scheduled = new Map();   // beat index -> live band and rope sources
+    this.scheduled = new Map();   // { k, passTime } -> live band or rope sources
     this.volume = 0.85;
     this.muted = false;
     try { this.muted = localStorage.getItem('jumprope.muted') === '1'; } catch { /* storage unavailable */ }
@@ -83,8 +83,8 @@ export class AudioEngine {
   get now() { return this.ctx ? this.ctx.currentTime : 0; }
 
   // Keep the band, whoosh and floor tick together. UI sounds and ambience stay outside the group.
-  forBeat(k, schedule) {
-    this.beat = k;
+  forBeat(k, schedule, passTime = null) {
+    this.beat = { k, passTime };
     try { schedule(); } finally { this.beat = null; }
   }
   _track(node) {
@@ -98,13 +98,14 @@ export class AudioEngine {
       if (!group.size && this.scheduled.get(k) === group) this.scheduled.delete(k);
     };
   }
-  cancelFrom(first) {
+  cancelFrom(first, pauseAt = null) {
     if (!this.ctx) return;
     const now = this.now;
-    for (const [k, group] of this.scheduled) {
-      if (k < first) continue;
+    for (const [beat, group] of this.scheduled) {
+      // A double under can be paused between its two passes, even on the last beat.
+      if (pauseAt != null && beat.passTime != null ? beat.passTime <= pauseAt : beat.k < first) continue;
       for (const source of group) source.stop(now);
-      this.scheduled.delete(k);
+      this.scheduled.delete(beat);
     }
     this.duck.gain.cancelScheduledValues(now);
     this.duck.gain.setTargetAtTime(1, now, 0.02);

@@ -47,11 +47,14 @@
   let lastLandAt = -1e9;
   let refractoryUntil = 0;
   let fallbackTimer = null;
+  let clearSamples, gapUntil = 0;
   let fbStreak = 0;            // 離地が見えないまま hop だけで着地にした回数（連続）。離地が 1 回見えたら 0 に戻る
   const stats = { takeoffs: 0, lands: 0, softs: 0, fallbacks: 0, cancels: 0, samples: 0 };
   const now = () => performance.now();
 
   function reset() {
+    clearSamples?.();
+    gapUntil = 0;
     clearTimeout(fallbackTimer); fallbackTimer = null;
     if (state === 'air') SM.emit('takeoffCancel', { t: toT, source: 'sensor' });
     state = 'ground'; toT = 0; refractoryUntil = 0;
@@ -76,6 +79,14 @@
   }
 
   function onSample(i, g, t) {
+    // 低 G の両端しか届いていない区間を滞空時間に足さない。補完着地にも使わない。
+    if (S[i].t && t - S[i].t > cfg.samplePeriodMs * 2.5) {
+      clearTimeout(fallbackTimer); fallbackTimer = null;
+      if (state === 'air') SM.emit('takeoffCancel', { t: toT, source: 'sensor' });
+      state = 'ground'; fbStreak = 0;
+      gapUntil = t + cfg.minFlightMs;
+      S[0] = mk(); S[1] = mk();
+    }
     const st = S[i];
     st.g = g; st.t = t; stats.samples++;
     if (g > st.peak) st.peak = g;
@@ -129,14 +140,17 @@
   function install() {
     if (installed || !SM) return false;
     installed = true;
-    SM.on('accSample', (e) => onSample(e.foot, e.g, e.t));
+    clearSamples = SM.onSamples('accSample', (a, b) => {
+      onSample(a.foot, a.g, a.t);
+      if (b) onSample(b.foot, b.g, b.t);
+    });
     SM.on('sensorReset', reset);
     // 自由落下が見えなかったジャンプ: 共通層の hop を着地として使う。
     // ただし hop は踏み切りで足が跳ね上がる瞬間にも出うるので、直後に自由落下が来ないかを少し待つ。
     SM.on('hop', (e) => {
       if (e.source !== 'sensor') return;
       const t = e.t;
-      if (state === 'air') return;                 // この着地は上の検出が自分で報告する
+      if (state === 'air' || t < gapUntil) return; // この着地は上の検出が自分で報告する
       if (t - lastLandAt < 150) return;            // いま報告した着地と同じ衝撃
       clearTimeout(fallbackTimer); fallbackTimer = null;
       const report = () => {

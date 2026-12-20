@@ -1,6 +1,6 @@
 // motion-ext.js — SUPER VIRTUAL SNOWBOARD だけで使う検出の追加分。共通の super-motion.js は編集しない。
 //
-// SuperMotion の生データ（feet[i].accMag / gyro）を毎フレーム読んで、次の 2 つを SuperMotion のイベントとして流す。
+// SuperMotion の加速度と角速度から、次の 2 つを SuperMotion のイベントとして流す。
 //
 //   1. airborne（踏み切り）… 足が床を離れて加速度が 0 G 近くまで落ちた瞬間に 'hop'（ext: true, early: true）を出す。
 //      共通層の hop は「着地の衝撃」で出るので、キッカーのリップで跳んでも 0.3〜0.4 秒遅れて届く。
@@ -24,18 +24,18 @@ export function createMotionExt(SM) {
   const foot = [0, 1].map(() => ({ fallSince: 0, activity: 0 }));
   const twist = { angle: 0, fired: 0, lastActive: 0, dir: 0 };
   let lastAir = -1e9, lastT = 0;
-  SM.on('sensorReset', () => {
+  function reset() {
+    clearSamples();
     for (const s of foot) s.fallSince = 0;
-    twist.angle = twist.fired = twist.dir = 0;
+    twist.angle = twist.fired = twist.dir = twist.lastActive = 0;
     lastT = 0; lastAir = -1e9;
-  });
+  }
+  SM.on('sensorReset', reset);
 
   /** 毎フレーム呼ぶ。 */
   function update() {
     const now = performance.now();
     const live = SM.feet.filter((f) => SM.live(f, now));
-    const dt = lastT ? Math.min(0.1, (now - lastT) / 1000) : 0;
-    lastT = now;
     for (const f of SM.feet) {
       const s = foot[f.id];
       const on = live.includes(f);
@@ -51,23 +51,26 @@ export function createMotionExt(SM) {
         }
       } else if (f.accMag > 0.7) s.fallSince = 0;
     }
-    // ---- ひねり: つながっている足のヨー角速度の平均を積分する
-    if (live.length && dt > 0) {
-      const rate = (live.reduce((a, f) => a + f.gyro.z, 0) / live.length) * th.yawSign;
-      if (Math.abs(rate) > th.twistStartDps) {
-        const dir = Math.sign(rate);
-        if (dir !== twist.dir) { twist.dir = dir; twist.angle = 0; twist.fired = 0; }
-        twist.angle += Math.abs(rate) * dt;
-        twist.lastActive = now;
-        while (twist.angle >= th.twistStepDeg * (twist.fired + 1) && twist.fired < 6) {
-          twist.fired++;
-          SM.emit('spin', { dir, dps: rate, ext: true, source: 'sensor' });
-        }
-      } else if (now - twist.lastActive > th.twistGapMs) { twist.angle = 0; twist.fired = 0; twist.dir = 0; }
-    }
   }
+  // ひねりは計測ごとに一度だけ積分する。欠損中は最後の角速度を引き延ばさない。
+  const clearSamples = SM.onSamples('gyroSample', (a, b) => {
+    if (!b && SM.feet[1 - a.foot].connected) return;
+    const t = b ? b.t : a.t, dt = t - lastT;
+    const rate = (b ? (a.z + b.z) / 2 : a.z) * th.yawSign;
+    if (t - twist.lastActive >= th.twistGapMs) twist.angle = twist.fired = twist.dir = 0;
+    lastT = t;
+    if (dt <= 0 || dt > 30 || Math.abs(rate) <= th.twistStartDps) return;
+    const dir = Math.sign(rate);
+    if (dir !== twist.dir) { twist.dir = dir; twist.angle = 0; twist.fired = 0; }
+    twist.angle += Math.abs(rate) * dt / 1000;
+    twist.lastActive = t;
+    while (twist.angle >= th.twistStepDeg * (twist.fired + 1) && twist.fired < 6) {
+      twist.fired++;
+      SM.emit('spin', { t, dir, dps: rate, ext: true, source: 'sensor' });
+    }
+  });
   return {
-    th, update,
+    th, update, reset,
     /** 直前に離地を検出したか（共通層の hop = 着地の衝撃を捨てるため）。 */
     recentlyAirborne: (t = performance.now(), ms = 900) => t - lastAir < ms,
     activity: (i) => foot[i].activity,

@@ -72,7 +72,7 @@ ORPHE CORE 2 台を両足の甲に着ける（CORE 01 = 左足、CORE 02 = 右�
 | カウントダウン中に静止 | `SuperMotion.calibrate()`（直近 0.5 秒の平均） | 傾きのゼロ点 | 「1」の表示と同時 |
 
 - GOOFY を選ぶと左右が入れ替わる（後ろ足 = 左足の CORE 01、つま先側 = 左、スケーターの表示も左右反転）。
-- 1 台だけ接続しているときは、その足の足踏みでプッシュ、その足の衝撃／離地でオーリーになる。
+- 1 台だけ接続しているときは、その足の足踏みでプッシュ。オーリーには離地の検出が必要で、着地の衝撃から拾う場合も直前 100 ms 以内の離地を確認する。
 - キーボードと自動プレイは `SuperMotion.emit('stomp' | 'hop' | 'spin' | 'kick', …)` と `SuperMotion.setVirtual({ lean })` に流し込み、
   `motion-ext.js` → `sim.js` の同じ経路を通る（`source: 'virtual'` のイベントはタイミングの読み替えをしない）。
 - 接続パネル（右上「ORPHE CORE」）: 2 スロットの CoreToolkit、接続状態（LIVE）、傾きメーター（HEEL—TOE）、

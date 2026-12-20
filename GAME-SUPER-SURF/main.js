@@ -429,7 +429,7 @@ function wireInput() {
     }
   });
   SM.on('hop', (e) => {
-    if (memoOpen()) return;
+    if (memoOpen() || (e.source === 'sensor' && !e.both)) return;
     ui.flashCheck('hop');
     if (G.phase === 'title' && shoeStage) { shoeStage.kick(0); shoeStage.kick(1); }
     // タイトルとリザルト: スタート／もう一度は restartGate（両足でかかと落とし 2 回）が受ける。ここでは何もしない

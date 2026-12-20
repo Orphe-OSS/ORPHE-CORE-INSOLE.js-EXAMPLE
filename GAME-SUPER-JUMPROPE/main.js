@@ -114,7 +114,7 @@ function setPaused(on) {
   if (on) {
     pausedAt = performance.now() / 1000;
     const next = S.cond?.beats.find((b) => b.t > clock() + 0.02);
-    if (next) audio.cancelFrom(next.k);
+    if (S.cond) audio.cancelFrom(next?.k ?? Infinity, clock());
     return;
   }
   pauseAcc += performance.now() / 1000 - pausedAt; pausedAt = null;
@@ -123,7 +123,7 @@ function setPaused(on) {
   const now = clock(), c = S.cond;
   if (!c) return;
   while (S.musicK > 0 && c.beats[S.musicK - 1].t > now + 0.02) S.musicK--;
-  for (const p of c.passes) if (p.t > now + 0.02) S.passSound.delete(p.k * 2 + p.sub);
+  for (const p of c.passes) if (p.t > now) S.passSound.delete(p.k * 2 + p.sub);
 }
 
 // checked every frame, and by a timer too, so the clock stops at once even when frames are slow
@@ -569,7 +569,7 @@ function scheduleAudio(now) {
     audio.forBeat(p.k, () => {
       audio.whoosh(p.t, b.type === 'double' ? CFG.doubleGap : b.period, team ? 1.25 : 0.9);
       audio.ropeTick(p.t, team ? 1.2 : 0.9, b.type === 'double');
-    });
+    }, p.t);
   }
 }
 /** The rope passes just before and after `now` that really happen (not while the rope is down). */

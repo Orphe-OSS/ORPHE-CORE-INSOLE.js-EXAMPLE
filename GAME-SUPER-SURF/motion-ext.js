@@ -21,17 +21,19 @@
     heelFull: 0.5,          // lean().forward が -この値で「かかと側いっぱい」（約 12.5°。つま先は上げにくいので小さめ）
     deadzone: 0.06,
   };
-  const lastStomp = [0, 0];
-  let lastHop = 0;
-  SM.on('sensorReset', () => { lastStomp.fill(-1e9); });
+  const lastStomp = [-1e9, -1e9];
+  let lastHop = -1e9;
+  SM.on('sensorReset', () => { lastStomp.fill(-1e9); lastHop = -1e9; });
   SM.on('hop', (e) => { lastHop = e.t; });
   SM.on('stomp', (e) => {
     if (e.source !== 'sensor') return;
+    if (e.paired || !ext.softHop) { lastStomp.fill(-1e9); return; }
     lastStomp[e.foot] = e.t;
     const other = lastStomp[1 - e.foot];
-    if (ext.softHop && Math.abs(e.t - other) < ext.softHopPairMs && e.t - lastHop > ext.softHopCooldownMs) {
+    if (Math.abs(e.t - other) < ext.softHopPairMs && e.t - lastHop > ext.softHopCooldownMs) {
+      lastStomp.fill(-1e9);
       lastHop = e.t;
-      SM.emit('hop', { foot: e.foot, both: true, soft: true, g: e.g, source: 'sensor' });
+      SM.emit('hop', { foot: e.foot, t: e.t, both: true, soft: true, g: e.g, source: 'sensor' });
     }
   });
   /** lean().forward を、つま先側・かかと側で別々の感度にして -1..1 に直す。 */

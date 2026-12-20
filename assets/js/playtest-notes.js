@@ -291,6 +291,7 @@
   function open() {
     const ui = build();
     S.open = true;
+    S.onToggle?.(true);
     ui.wrap.classList.add('on'); ui.toast.classList.remove('on');
     ui.sub.textContent = `${S.title || S.game} — 気づいたことをその場で。保存すると、入力方法と直近の結果、しきい値も一緒に残ります。`;
     ui.funStars._paint(); ui.feelStars._paint();
@@ -301,6 +302,7 @@
   function close() {
     if (!S.ui) return;
     S.open = false; S.ui.wrap.classList.remove('on');
+    S.onToggle?.(false);
     S.ui.list.classList.remove('on');
     if (document.activeElement && S.ui.wrap.contains(document.activeElement)) document.activeElement.blur();
   }
@@ -332,6 +334,7 @@
     opts = opts || {};
     S.game = String(opts.game || document.title || 'UNKNOWN').toUpperCase();
     S.title = opts.title || document.title || S.game;
+    S.onToggle = opts.onToggle;  // 開閉が同じ描画フレーム内でも、入力の候補を持ち越さない
     if (opts.corner) S.corner = opts.corner;
     build();
     return api;

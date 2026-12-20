@@ -98,6 +98,9 @@ const ball = rally.ball;
 const prevBall = createBall(), drawBall = createBall();
 const cpu = createCpu();
 let planMe = null, planCpu = null, cpuDec = null, pendingHit = null;
+SM.on('sensorReset', ({ foot }) => {
+  if (foot === 0 && pendingHit?.inp.source === 'sensor') pendingHit = null;
+});
 const bot = { swingAt: -1, inp: null, flickAt: -1 };
 const kb = { left: false, right: false, up: false, down: false, shift: false, charge: 0 };
 const newStats = () => ({ myHits: 0, perfect: 0, good: 0, ok: 0, whiff: 0, smash: 0, smashWin: 0, longest: 0, top: 0, drives: 0, cuts: 0, aces: 0, rallies: [] });
@@ -240,6 +243,10 @@ function clearWarmup() {
   G.warm = [];
 }
 SM.on('sensorReset', ({ foot }) => { if (foot === 0) clearWarmup(); });
+function toggleNotes(open) {
+  SM.pauseInput(open);
+  if (!open && (G.screen === 'title' || G.screen === 'result')) armRestart();
+}
 /** タイトル・リザルトを出したときに呼ぶ。ここから armMs のあいだは、強い振りを数えない */
 function armRestart() {
   clearWarmup();
@@ -1137,7 +1144,7 @@ async function init() {
   detector.hook();
   bindInput();
   // 改善メモ（左上 = ホーム、右上 = CORE パネル、左下 = クレジットなので、右下に置く）
-  if (Notes) { try { Notes.init({ game: 'TABLETENNIS', title: 'SUPER VIRTUAL TABLE TENNIS', corner: 'bottom-right' }); } catch (e) { console.warn('[TABLETENNIS] 改善メモを初期化できませんでした', e); } }
+  if (Notes) { try { Notes.init({ game: 'TABLETENNIS', title: 'SUPER VIRTUAL TABLE TENNIS', corner: 'bottom-right', onToggle: toggleNotes }); } catch (e) { console.warn('[TABLETENNIS] 改善メモを初期化できませんでした', e); } }
   if (DEMO) el.stage.classList.add('demo-clean');
   pixelRatio = DEBUG_PR || Math.min(window.devicePixelRatio || 1, LOW ? 1 : 1.5);
   window.addEventListener('resize', resize);

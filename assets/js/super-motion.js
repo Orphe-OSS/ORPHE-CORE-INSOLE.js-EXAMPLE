@@ -49,7 +49,9 @@
     hopG: 2.6,            // ホップ（着地）: |acc| がこれを超えた瞬間
     hopPairMs: 120,       // 両足の着地がこの時間内にそろえば両足ジャンプ
     hopCooldownMs: 220,
+    fallG: 0.45, fallMs: 35, // 1 台での hop は衝撃の直前に離地が必要
     dropRad: 8 * DEG,     // 再開用: かかとを上げて戻す角度（取り付け時の傾きは差し引く）
+    dropReturnMs: 60,     // 衝撃より姿勢の戻りが遅れたときに待つ時間
     spinDps: 300,         // スピン: ヨー方向の角速度がこれを超えた状態が続く
     spinHoldMs: 120,
     leanSmooth: 0.18,     // lean() の平滑化（0..1、大きいほど速く追う）
@@ -75,6 +77,7 @@
       // 検出の内部状態
       _lastStomp: 0, _lastToe: 0, _lastHeel: 0, _toeArmed: true, _heelArmed: true,
       _kick: null, _lastKick: 0, _lastHop: 0, _spinSince: 0, _spinFired: false,
+      _fallSince: null, _airAt: -Infinity,
       _hist: [],             // calibrate 用の直近オイラー角
     };
   }
@@ -84,6 +87,8 @@
   const virtual = { active: false, lean: { forward: 0, side: 0 }, feet: [null, null] };
   let leanState = { forward: 0, side: 0 };
   let lastHop = null;
+  let resumeAt = -Infinity;
+  const pendingSteps = new Set();
 
   function on(name, fn) { (listeners[name] ||= []).push(fn); return () => off(name, fn); }
   function off(name, fn) { const a = listeners[name]; if (a) { const i = a.indexOf(fn); if (i >= 0) a.splice(i, 1); } }
@@ -99,54 +104,135 @@
 
   function wrapPi(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; }
 
+  // 左右のまとめ配送を計測順に戻す。50 Hz の半周期程度のずれは同じ組として渡す。
+  // 片側だけの点も捨てず、切断・途絶・ゲーム初期化時には未処理の組を破棄する。
+  function onSamples(name, consume) {
+    const queues = [[], []];
+    const clear = () => { queues[0].length = queues[1].length = 0; };
+    on('sensorReset', clear);
+    on(name, (e) => {
+      if (!feet[1 - e.foot].connected) { consume(e); return; }
+      const q = queues[e.foot];
+      while (q.length && e.t - q[0].t >= th.staleMs) q.shift();
+      q.push(e);
+      const [left, right] = queues;
+      while (left.length && right.length) {
+        const [a, b] = left[0].t <= right[0].t ? [left, right] : [right, left];
+        const first = a.shift();
+        consume(first, b[0].t - first.t <= 12 ? b.shift() : null);
+      }
+    });
+    return clear;
+  }
+
   // CORE ごとにいちばん遅れの小さい受信を基準にする。時刻のない通知では受信時刻を使う。
-  function sampleTime(clock, v, arrive) {
+  function sampleTime(f, v, arrive) {
     if (!Number.isFinite(v?.timestamp)) return arrive;
+    const clock = f._clock;
     const d = arrive - v.timestamp;
-    if (clock.off == null || d < clock.off || v.timestamp < clock.last - 12 * 3600000) clock.off = d;
-    clock.last = v.timestamp; // 日付の境界をまたぐ大きな巻き戻りだけ時計を取り直す
+    // 時計の巻き戻りと古い通知を区別する。一括で届いた過去の点だけでは基準を変えない。
+    if (d - clock.off >= th.staleMs && (clock.probe || v.timestamp < clock.last)) {
+      let p = clock.probe;
+      if (!p || v.timestamp <= p.last || v.timestamp - p.last > 60 || arrive - p.arrive >= th.staleMs) {
+        p = clock.probe = { start: v.timestamp, first: arrive, off: d };
+      }
+      p.last = v.timestamp; p.arrive = arrive; p.off = Math.min(p.off, d);
+      const span = arrive - p.first;
+      if (span < 160 || Math.abs(v.timestamp - p.start - span) > 60) return -Infinity;
+      resetFoot(f, clock);
+      clock.off = p.off;
+    }
+    clock.probe = null;
+    if (clock.off == null || d < clock.off) clock.off = d;
+    if (d - clock.off < th.staleMs && (clock.last == null || v.timestamp > clock.last)) {
+      // 同一通知で複数点が届いた CORE だけ、次の通知まで 1 サンプル分の揺れを見込む。
+      if (f.connected && arrive - f.lastDataAt < 5) clock.batched = true;
+      clock.last = v.timestamp;
+    }
     return v.timestamp + clock.off;
   }
 
-  function resetFoot(f, clock = {}) {
+  function resetFoot(f, clock = {}, keepConnection = false) {
     lastHop = null;
+    pendingSteps.clear();
+    // 2 台から 1 台に変わった瞬間、残った足の途中の離地を単足ジャンプにしない。
+    const other = feet[1 - f.id];
+    other._fallSince = other._pairAt = null; other._airAt = -Infinity;
     // オブジェクトへの参照とゼロ点は保ち、切断前の姿勢・衝撃・振り候補は残さない。
     const { zero, steps } = f;
-    Object.assign(f, makeFoot(f.id), { zero, steps, _clock: clock, _impact: null, _pairAt: null });
+    const link = keepConnection && { connected: f.connected, lastDataAt: f.lastDataAt, sampleAt: f.sampleAt };
+    Object.assign(f, makeFoot(f.id), link, { zero, steps, _clock: clock, _impact: null, _pairAt: null });
     emit('sensorReset', { foot: f.id });
   }
   function live(f, now = performance.now()) {
     // 無通信時も時計の補正だけは保ち、復帰時にまとめて届く古いサンプルを除く。
-    if (f.connected && now - f.sampleAt >= th.staleMs) resetFoot(f, f._clock);
+    if (f.connected && now - f.sampleAt >= th.staleMs + (f._clock.batched ? 20 : 0)) resetFoot(f, f._clock);
     return f.connected;
+  }
+
+  // 改善メモの開閉時。閉じたあとに届くメモ中のサンプルも除外する。
+  function pauseInput(on) {
+    resumeAt = on ? Infinity : performance.now();
+    for (const f of feet) resetFoot(f, f._clock, true);
+  }
+
+  // 同じ衝撃がキックや両足着地に使われなかったときだけ、元の時刻で足踏みを確定。
+  // 描画や壁時計のタイマーではなく、判定に必要な足の次の計測を待つ。
+  function deferStomp(e, commit, { kick = false } = {}) {
+    if (e.source !== 'sensor' || (!kick && !feet[1 - e.foot].connected)) { commit(); return; }
+    pendingSteps.add({ foot: e.foot, t: e.t, commit, kick });
+  }
+  function settleSteps(f, kick, consumed = false) {
+    for (const s of pendingSteps) {
+      if (s.kick !== kick) continue;
+      if (kick) {
+        if (s.foot !== f.id || (!consumed && (f._kick || f.sampleAt - s.t <= th.kickImpactGuardMs))) continue;
+      } else if (consumed) {
+        if (Math.abs(f.sampleAt - s.t) >= th.hopPairMs) continue;
+      } else if (s.foot === f.id || f.sampleAt - s.t < th.hopPairMs) continue;
+      pendingSteps.delete(s);
+      if (!consumed) s.commit();
+    }
   }
 
   function onAcc(f, a) {
     const now = performance.now();
     for (const foot of feet) live(foot, now);
-    const t = sampleTime(f._clock, a, now);
+    const t = sampleTime(f, a, now);
+    // 配送が遅れても計測が続いていれば保つ。計測そのものが途絶えたら必ず破棄。
+    if (f.connected && t - f.sampleAt >= th.staleMs) resetFoot(f, f._clock);
     f._skip = now - t >= th.staleMs || (f.connected && t < f.sampleAt);
     if (f._skip) return;
+    if (t - f.sampleAt > 50) { f._fallSince = null; f._airAt = -Infinity; }
     f.lastDataAt = now; f.connected = true; f.sampleAt = t;
+    if (t < resumeAt) { f._skip = true; return; }
     f.acc = { x: a.x, y: a.y, z: a.z };
     f.accMag = Math.hypot(a.x, a.y, a.z);
     if (listeners.accSample) emit('accSample', { foot: f.id, g: f.accMag, t });
 
-    if (f.accMag > th.stompG && t - f._lastStomp > th.stompCooldownMs) {
-      f._lastStomp = t;
-      emit('stomp', { foot: f.id, g: f.accMag, t });
-    }
+    if (f.accMag < th.fallG) {
+      f._fallSince ??= t;
+      if (t - f._fallSince >= th.fallMs) f._airAt = t;
+    } else f._fallSince = null;
     // ホップ（着地の衝撃）。両足がほぼ同時なら both: true
     f._pairAt = null;
+    let single = false;
     if (f.accMag > th.hopG && t - f._lastHop > th.hopCooldownMs) {
       f._lastHop = t;
       const other = feet[1 - f.id];
       const pair = !!lastHop && lastHop.foot === other.id && Math.abs(t - lastHop.t) < th.hopPairMs;
-      const single = !other.connected;
+      single = !other.connected && t - f._airAt <= 100;
       if (pair) f._pairAt = lastHop.t;
-      lastHop = pair || single ? null : { foot: f.id, t };
-      if (pair || single) emit('hop', { foot: f.id, both: pair, g: f.accMag, t });
+      lastHop = pair || !other.connected ? null : { foot: f.id, t };
     }
+    const paired = f._pairAt != null;
+    if (f.accMag > th.stompG && t - f._lastStomp > th.stompCooldownMs) {
+      f._lastStomp = t;
+      emit('stomp', { foot: f.id, g: f.accMag, t, paired });
+    }
+    if (paired) settleSteps(f, false, true);
+    if (paired || single) emit('hop', { foot: f.id, both: paired, g: f.accMag, t });
+    if (pendingSteps.size) settleSteps(f, false);
   }
 
   /** 2 つの向き（オイラー角 ZYX、rad）のあいだの回転角 [rad]。キックの衝撃ガードで「足がどれだけ回ったか」に使う。 */
@@ -165,6 +251,7 @@
     const now = f.sampleAt;
     f.gyro = { x: g.x, y: g.y, z: g.z };
     f.gyroMag = Math.hypot(g.x, g.y, g.z);
+    if (listeners.gyroSample) emit('gyroSample', { foot: f.id, z: g.z, t: now });
 
     // キック: 振りの始まり（kickDps 超え）から kickWindowMs のピークで判定する
     //
@@ -183,7 +270,10 @@
     //   converted_acc は同じサンプルの converted_gyro より先に届くので、ここで f.accMag を見れば同じサンプルの衝撃がわかる。
     const guardMs = th.kickImpactGuardMs;
     // 50 Hz で 3 サンプルの遅れまで許容。窓ごと抜けた候補は復帰後に発火させない。
-    if (f._kick && (now - f._kick.start > th.kickWindowMs + 60 || now - f._kick.last > th.kickWindowMs)) f._kick = null;
+    if (f._kick && (now - f._kick.start > th.kickWindowMs + 60 || now - f._kick.last > th.kickWindowMs)) {
+      f._kick = null;
+      settleSteps(f, true, true);
+    }
     // f._impact = 直近の衝撃（|acc| > stompG）の時刻と強さ。このガードだけが使う
     if (guardMs > 0 && f.accMag > th.stompG) f._impact = { t: now, g: f.accMag };
     if (!f._kick && f.gyroMag > th.kickDps && now - f._lastKick > th.kickCooldownMs) {
@@ -213,7 +303,10 @@
           emit('kickRejected', { foot: f.id, peakDps: k.peak, g: k.g, turnDeg });
         } else {
           const power = Math.max(0, Math.min(1, (k.peak - th.kickDps) / (th.kickMaxDps - th.kickDps)));
-          if (power >= th.kickMinPower) f._lastKick = now;
+          if (power >= th.kickMinPower) {
+            f._lastKick = now;
+            settleSteps(f, true, true);
+          }
           // 狙い: 振りの間の足の向き（ヨー）。左右どちらに蹴り出したか（-1..1）
           const aim = Math.max(-1, Math.min(1, f.euler.yaw / (35 * DEG)));
           const e = { foot: f.id, power, peakDps: k.peak, aim, loft: Math.max(0, -f.euler.pitch) };
@@ -223,6 +316,7 @@
       }
     }
 
+    if (pendingSteps.size) settleSteps(f, true);
     // スピン: 足の向きが速く回り続けている（ブレイキンのウインドミル等）
     const yawRate = Math.abs(g.z);
     if (yawRate > th.spinDps) {
@@ -251,6 +345,7 @@
       f._pairAt = null;
       emit('pairedLanding', { foot: f.id, t: now, otherT });
     }
+    if (listeners.poseSample) emit('poseSample', { foot: f.id, t: now });
 
     // つま先上げ / かかと上げ（立ち上がりで 1 回。戻るまで再発火しない）
     if (f.euler.pitch < -th.toeUpRad) {
@@ -375,21 +470,25 @@
 
 
   // ---- もう一度（再開）の共通ルール ------------------------------------------------
-  // 全ゲーム共通: 「両足でかかと落とし 2 回」で再開する（2026-12 実機レビューの統一案）。
-  // 左右それぞれで、直前のかかと上げと着地までの戻りを確認。自由落下の続いたジャンプは除く。
+  // 足で再開するゲーム用。左右それぞれで、直前のかかと上げと衝撃直後までの戻りを確認。
   function heelDrop(f, t, since) {
-    let base = Infinity, peak = -Infinity, lowAt = null, freeAt = null, pitch;
+    let base = Infinity, peak = -Infinity, lowAt = null, freeAt = null, returned = false, shallow = false;
     for (const s of f._hist) {
-      if (s.t < since || s.t < t - 400 || s.t > t) continue;
+      if (s.t < since || s.t < t - 400 || s.t > t + th.dropReturnMs) continue;
+      if (s.t >= t) {
+        if (peak - s.pitch >= th.dropRad) returned = true;
+        continue;
+      }
       // 深い自由落下に加え、小さいジャンプで浅い低 G が長く続く場合も除く。
       lowAt = s.g < 0.9 ? (lowAt ?? s.t) : null;
       freeAt = s.g < 0.75 ? (freeAt ?? s.t) : null;
-      if ((lowAt != null && s.t - lowAt >= 80) || (freeAt != null && s.t - freeAt >= 40)) return false;
-      pitch = s.pitch;
-      base = Math.min(base, pitch);
-      if (pitch - base >= th.dropRad) peak = Math.max(peak, pitch);
+      if ((lowAt != null && s.t - lowAt >= 80) || (freeAt != null && s.t - freeAt >= 40)) return null;
+      // 浅い低 G が着地直前に 4 点続く場合は、両足で見えたときだけ小跳びとする。
+      if (lowAt != null && s.t - lowAt >= 60 && t - s.t <= 40) shallow = true;
+      base = Math.min(base, s.pitch);
+      if (s.pitch - base >= th.dropRad) peak = Math.max(peak, s.pitch);
     }
-    return pitch != null && peak - pitch >= th.dropRad;
+    return peak > -Infinity ? { returned, shallow } : null;
   }
   const RESTART_HOLD_MS = 180; // 最後の丸を点灯してから画面を切り替える
   //   const gate = SuperMotion.restartGate({ onRestart: () => startGame(), onProgress: (n, need) => ui.hint(n, need) });
@@ -399,12 +498,13 @@
   const RESTART_HINT = '両足でかかと落とし 2 回で もう一度';
   function restartGate(opts = {}) {
     const o = Object.assign({ armAfterMs: 2000, count: 2, windowMs: 2500, onRestart: () => {}, onProgress: null }, opts);
-    let opensAt = 0, since = 0, armed = false, hits = [], timer = null;
+    let opensAt = 0, since = 0, armed = false, hits = [], timer = null, pending = null;
     function progress(n) {
       if (o.onProgress) { try { o.onProgress(n, o.count); } catch (err) { /* UI の失敗で止めない */ } }
     }
     function clear() {
       clearTimeout(timer); timer = null;
+      pending = null;
       since = Math.max(opensAt, performance.now());
       const hadHits = hits.length > 0;
       hits = [];
@@ -417,10 +517,22 @@
     const offPair = on('pairedLanding', (e) => {
       if (e.source !== 'sensor' || timer != null || !ready()) return;
       if (Math.min(e.t, e.otherT) < since) return;
+      pending = { ...e, since };
+      since = Math.max(e.t, e.otherT);
+    });
+    const offPose = on('poseSample', () => {
+      if (!pending || !ready()) return;
+      const e = pending, f = feet[e.foot], other = feet[1 - e.foot];
+      const a = heelDrop(f, e.t, e.since), b = heelDrop(other, e.otherT, e.since);
+      pending = null;
+      if (!a || !b || (a.shallow && b.shallow)) return;
+      if (!a.returned || !b.returned) {
+        if ((!a.returned && f.sampleAt - e.t >= th.dropReturnMs) ||
+            (!b.returned && other.sampleAt - e.otherT >= th.dropReturnMs)) return;
+        pending = e;
+        return;
+      }
       const t = Math.max(e.t, e.otherT);
-      const drop = heelDrop(feet[e.foot], e.t, since) && heelDrop(feet[1 - e.foot], e.otherT, since);
-      since = t;
-      if (!drop) return;
       hits = hits.filter((h) => t - h < o.windowMs);
       hits.push(t);
       if (hits.length >= o.count) {
@@ -437,10 +549,10 @@
       disarm() { armed = false; clear(); },
       get armed() { return armed; },
       ready,
-      destroy() { offPair(); offReset(); armed = false; clear(); },
+      destroy() { offPair(); offPose(); offReset(); armed = false; clear(); },
       hint: RESTART_HINT,
     };
   }
 
-  root.SuperMotion = { th, feet, on, off, emit: (n, p) => emit(n, { source: 'virtual', ...p }), calibrate, lean, setVirtual, anyConnected, live, connect, bind, DEG, restartGate, RESTART_HINT, RESTART_HOLD_MS };
+  root.SuperMotion = { th, feet, on, off, emit: (n, p) => emit(n, { source: 'virtual', ...p }), calibrate, lean, setVirtual, anyConnected, live, connect, bind, onSamples, pauseInput, deferStomp, DEG, restartGate, RESTART_HINT, RESTART_HOLD_MS };
 })(typeof window !== 'undefined' ? window : globalThis);
