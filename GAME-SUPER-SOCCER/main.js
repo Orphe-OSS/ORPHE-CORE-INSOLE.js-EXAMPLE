@@ -504,12 +504,11 @@ function addRunup(foot) {
 
 // ------------------------------------------------------------------------------------------
 // セーブ（プレイヤーがキーパー）。sideWorld: +1 = +x（画面左・左足）、-1 = -x（画面右・右足）
-function playerDive(sideWorld, jump = false) {
+function playerDive(sideWorld, jump = false, { startT, tau } = diveTiming(G.turn)) {
   const t = G.turn;
   if (myK.commitT !== Infinity || t.outcome) return false;
   if (ball.state === 'fly' && ball.z < myK.z) return false;
   const c = t.cross;
-  const tau = ball.state === 'fly' ? ball.t : -(T.cpuImpact - t.cpuT);
   const remaining = Math.max(0.03, c.t - tau);
   const reach = 3.4 * clamp(remaining / 0.4, 0.22, 1);
   let tx, ty;
@@ -517,7 +516,7 @@ function playerDive(sideWorld, jump = false) {
   else if (Math.abs(c.x) < 0.45) { tx = c.x; ty = c.y; }
   else if (Math.sign(c.x) === sideWorld) { tx = sideWorld * Math.min(Math.abs(c.x), reach); ty = c.y; }
   else { tx = sideWorld * Math.min(reach, 2.5); ty = 0.9; }
-  S.keeperCommit(myK, G.simT, tx, ty, Math.max(0.16, remaining - 0.045));
+  S.keeperCommit(myK, startT, tx, ty, Math.max(0.16, remaining - 0.045));
   t.diveRemain = remaining; t.diveSide = jump ? 0 : sideWorld;
   audio.dive();
   addShake(0.05);
@@ -769,9 +768,19 @@ function onStomp(e) {
     return;
   }
   if (G.phase === 'cpuRun' && T.cpuImpact - t.cpuT > 0.2) { t.stepT = G.time; t.stepFoot = e.foot; return; }
-  if (G.phase === 'cpuRun' || G.phase === 'fly') SM.deferStomp(e, () => {
-    if (G.turn === t && G.screen === 'play' && (G.phase === 'cpuRun' || G.phase === 'fly') && !notesOpen()) playerDive(e.foot === 0 ? 1 : -1);
-  });
+  if (G.phase === 'cpuRun' || G.phase === 'fly') {
+    // 両足判定の間にキックをまたいだりスローの倍率が変わったりしても、踏み込み時点で判定する。
+    const lagMs = e.source === 'sensor' ? Math.max(0, SM.feet[e.foot].lastDataAt - e.t) : 0;
+    const impact = diveTiming(t, lagMs / 1000 * G.timeScale);
+    SM.deferStomp(e, () => {
+      if (G.turn === t && G.screen === 'play' && (G.phase === 'cpuRun' || G.phase === 'fly') && !notesOpen()) playerDive(e.foot === 0 ? 1 : -1, false, impact);
+    });
+  }
+}
+function diveTiming(t, lag = 0) {
+  // tau はキックからの経過秒。助走中はキックまでの時間を負の値で持つ。
+  const tau = G.phase === 'cpuRun' ? t.cpuT - T.cpuImpact : (t.launched ? ball.t : 0);
+  return { startT: G.simT - lag, tau: tau - lag };
 }
 function toggleNotes(writing) {
   SM.pauseInput(writing);
