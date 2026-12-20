@@ -41,7 +41,10 @@ export function createMotionExt(SM) {
         if (!s.fallSince) s.fallSince = now;
         else if (now - s.fallSince >= th.fallMs && now - lastAir > th.fallCooldownMs) {
           lastAir = now;
-          SM.emit('hop', { foot: f.id, both: live.length === 2, ext: true, early: true, source: 'sensor' });
+          // both は付けない: これは「どちらかの足が浮いた」合図で、両足の着地がそろったことを確かめていない。
+          // both: true にすると、共通の「もう一度」（両足でかかと落とし 2 回 = both の hop を数える）が、
+          // 片足を振っただけ・ジャンプ 1 回（離地 + 着地で 2 回分）で進んでしまう。ゲーム中の踏み切りは both を見ていない。
+          SM.emit('hop', { foot: f.id, both: false, ext: true, early: true, source: 'sensor' });
         }
       } else if (f.accMag > 0.7) s.fallSince = 0;
     }

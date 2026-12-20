@@ -7,23 +7,23 @@
   <title>SUPER VIRTUAL SKATEBOARD　STREET RUN</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261210c">
+  <link rel="stylesheet" href="style.css?v=20261219a">
   <!-- three.js とポストプロセスは import map 経由で読む。モジュールには同じ ?v= を付けて古いキャッシュとの混在を防ぐ。 -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./course.js": "./course.js?v=20261210c",
-        "./sim.js": "./sim.js?v=20261210c",
-        "./demo.js": "./demo.js?v=20261210c",
-        "./world.js": "./world.js?v=20261210c",
-        "./skater.js": "./skater.js?v=20261210c",
-        "./fx.js": "./fx.js?v=20261210c",
-        "./audio.js": "./audio.js?v=20261210c",
-        "./motion-ext.js": "./motion-ext.js?v=20261210c",
-        "./brand.js": "./brand.js?v=20261210c",
-        "./showcase.js": "./showcase.js?v=20261210c"
+        "./course.js": "./course.js?v=20261219a",
+        "./sim.js": "./sim.js?v=20261219a",
+        "./demo.js": "./demo.js?v=20261219a",
+        "./world.js": "./world.js?v=20261219a",
+        "./skater.js": "./skater.js?v=20261219a",
+        "./fx.js": "./fx.js?v=20261219a",
+        "./audio.js": "./audio.js?v=20261219a",
+        "./motion-ext.js": "./motion-ext.js?v=20261219a",
+        "./brand.js": "./brand.js?v=20261219a",
+        "./showcase.js": "./showcase.js?v=20261219a"
       }
     }
   </script>
@@ -31,12 +31,12 @@
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
-  <script src="../assets/js/super-motion.js"></script>
+  <script src="../assets/js/super-motion.js?v=20261219a"></script>
   <!-- ORPHE のロゴ・ループのマーク・シューズ CG（共通部品）と、改善メモ -->
   <script src="../assets/js/orphe-brand.js"></script>
   <script src="../assets/models/orphe-shoe-data.js"></script>
   <script src="../assets/js/playtest-notes.js"></script>
-  <script type="module" src="main.js?v=20261210c"></script>
+  <script type="module" src="main.js?v=20261219a"></script>
 </head>
 <body>
   <div id="stage" data-screen="loading">
@@ -134,7 +134,7 @@
         </div>
         <div class="cta-row">
           <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">スタート</span></button>
-          <span class="cta-hint"><kbd>Enter</kbd> / その場で両足ジャンプ</span>
+          <span class="cta-hint gate-hint" id="start-hint"><kbd>Enter</kbd> / <span class="gate-text">両足でかかと落とし 2 回で スタート</span><span class="gate-pips" aria-hidden="true"><i></i><i></i></span></span>
         </div>
         <div class="records">
           <span>自己ベスト BEST <b id="best-score">—</b></span>
@@ -207,7 +207,7 @@
         <div class="result-actions">
           <button type="button" class="hx-btn primary" id="retry"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
           <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
-          <span class="cta-hint"><kbd>Enter</kbd> / 両足ジャンプでもう一度</span>
+          <span class="cta-hint gate-hint" id="retry-hint"><kbd>Enter</kbd> / <span class="gate-text" id="retry-hint-text">両足でかかと落とし 2 回で もう一度</span><span class="gate-pips" aria-hidden="true"><i></i><i></i></span></span>
         </div>
         <div class="powered" aria-label="POWERED BY ORPHE CORE"><span>POWERED BY</span><b class="brand-logo" data-orphe-logo="full">ORPHE</b><span>CORE</span></div>
       </div>

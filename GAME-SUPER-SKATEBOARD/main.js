@@ -181,9 +181,41 @@ function mountLogos() {
   }
 }
 
+// ---------------------------------------------------------------- スタート／もう一度（共通ルール）
+// センサーでは「両足でかかと落とし 2 回」で始める（共通部品 SuperMotion.restartGate）。タイトルもリザルトも同じしぐさ。
+// 歩いて PC に近づく足音や、ジャンプ 1 回・片足だけでは始まらない。画面が出てから 2 秒は数えない。
+// タイトルでも同じにしたのは、接続の確認（足踏み・ジャンプでシューズやランプが光る）を、走り出さずに試せるようにするため。
+// キーボード（Enter / Space）とボタンは今まで通り。
+const gateUi = { hits: 0, hitAt: 0, shown: '' };
+const gate = typeof SM.restartGate === 'function'
+  ? SM.restartGate({
+    onRestart: () => { gateUi.hits = 0; if (!memoOpen() && (game.screen === 'title' || (game.screen === 'finish' && game.resultShown))) startRun(); },
+    onProgress: (n) => { gateUi.hits = n; gateUi.hitAt = performance.now(); updateGateHint(); },   // 丸はすぐ点ける（描画を待たない）
+  })
+  : null;                                                        // 古い super-motion.js のときは Enter / ボタンだけ
+const GATE_WINDOW_MS = 2500;                                     // restartGate の windowMs と同じ（1 回目の表示を消すまで）
+function armGate(on) {
+  if (!gate) return;
+  if (on) gate.arm(); else gate.disarm();
+  gateUi.hits = 0;
+}
+/** ヒントの横の 2 つの丸: 受け付けを始めたら明るくなり、かかと落としを数えるたびに 1 つ点く。 */
+function updateGateHint() {
+  if (gateUi.hits && performance.now() - gateUi.hitAt > GATE_WINDOW_MS) gateUi.hits = 0;
+  const key = `${gate && gate.ready() ? 'r' : ''}${gateUi.hits}`;
+  if (key === gateUi.shown) return;
+  gateUi.shown = key;
+  for (const id of ['start-hint', 'retry-hint']) {
+    const n = $(id); if (!n) continue;
+    n.classList.toggle('ready', key[0] === 'r');
+    n.dataset.hits = String(gateUi.hits);
+  }
+}
+
 // ---------------------------------------------------------------- 画面の切り替え
 function setScreen(name) {
   game.screen = name; game.screenT = 0;
+  armGate(name === 'title');                                     // リザルトでは、結果のカードが出たとき（showResult）に数え始める
   stage.dataset.screen = name;
   $('start-layer').style.display = name === 'title' ? '' : 'none';
   $('countdown-layer').style.display = name === 'countdown' ? '' : 'none';
@@ -254,8 +286,7 @@ function intentOllie(e) {
   if (memoOpen()) return;
   lamp('check-ollie');
   if (skater) { skater.flashFoot(0); skater.flashFoot(1); }
-  if (game.screen === 'title') { if (e.source === 'sensor' || !DEMO) startRun(); return; }
-  if (game.screen === 'finish') { if (game.resultShown && game.resultT > 1.2) startRun(); return; }
+  // スタート／もう一度は、ジャンプ 1 回では始めない（restartGate = 両足でかかと落とし 2 回、または Enter・ボタン）
   if (game.screen === 'race') sim.ollie({ source: e.source, power: e.power || 1 });
 }
 function intentSpin(e) {
@@ -440,6 +471,7 @@ function onFinish(r) {
 function showResult() {
   const r = game.result;
   game.resultShown = true; game.resultT = 0;
+  armGate(true);                                                 // ここから 2 秒は数えない（共通ルール）
   stage.classList.add('settled');
   setText($('res-time'), r.time.toFixed(1));
   setText($('res-combo'), `×${r.bestMult}`);
@@ -704,8 +736,10 @@ function frame(now) {
     game.paused = paused;
     stage.classList.toggle('paused', paused);
     if (paused) { game.keyL = game.keyR = false; audio.setGrind(false); audio.setRoll(0, false); }
+    // メモを書いている間は「もう一度」を数えない。閉じたら、あらためて 2 秒待ってから受け付ける
+    armGate(!paused && (game.screen === 'title' || (game.screen === 'finish' && game.resultShown)));
   }
-  if (paused) { ext.update(); fx.render(); return; }
+  if (paused) { updateGateHint(); ext.update(); fx.render(); return; }
   game.t += rawDt; game.screenT += rawDt;
   trackPerformance(rawDt);
   ext.update();
@@ -733,6 +767,7 @@ function frame(now) {
 
   updateHud(rawDt);
   updateDock(rawDt);
+  updateGateHint();
   updateVisuals(dt, rawDt);
   fx.render();
 }
@@ -778,6 +813,7 @@ async function boot() {
   }
 
   buildHud(); applyStance(); showBest();
+  if (SM.RESTART_HINT) setText($('retry-hint-text'), SM.RESTART_HINT);      // 「もう一度」の横の文は全ゲーム共通
   // 改善メモ（左下のボタン）。HUD の COMBO と重ならない位置は style.css の .ptn-btn で調整している
   if (Notes) Notes.init({ game: 'SKATEBOARD', title: 'SUPER VIRTUAL SKATEBOARD' });
   window.addEventListener('resize', resize);
@@ -811,7 +847,7 @@ async function boot() {
   try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], titles: ['01', '02'], messageElement: $('ble-support-message') }); }
   catch (err) { console.warn('[skate] CoreToolkit を初期化できませんでした。キーボードで遊べます。', err); }
 
-  window.skate = { game, sim, st, course, SM, ext, skater, showcase, camera };
+  window.skate = { game, sim, st, course, SM, ext, skater, showcase, camera, gate };
   resetRun();
   setScreen('title');
   if (DEMO) audio.unlock();
