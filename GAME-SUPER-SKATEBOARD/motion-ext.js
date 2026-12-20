@@ -56,8 +56,8 @@ export function createMotionExt(SM, { backFoot = () => 1 } = {}) {
   SM.onSamples('accSample', (a, b) => {
     const airborne = a.falling && (b ? b.falling : !SM.feet[1 - a.foot].connected);
     if (airborne) sensorOllie(1);
-    // a は組の早い方。低 G が始まったばかりなら離地か接地が分かるまで保留する。
-    if (airborne || a.g >= th.fallG || (b && b.g >= th.fallG)) fallCheckedAt = a.t;
+    // 片足が先に浮くことがある。離地が成立するか、両足が接地するまで PUSH を保留する。
+    if (airborne || (a.g >= th.fallG && (!b || b.g >= th.fallG))) fallCheckedAt = a.t;
   });
   SM.on('stomp', (e) => {
     if (e.source === 'virtual') { fire('push', { foot: e.foot, source: 'virtual' }); return; }

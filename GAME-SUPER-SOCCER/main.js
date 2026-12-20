@@ -145,7 +145,9 @@ function replayAnim(node, cls, off) {
 const txt = (node, s) => { if (node.textContent !== s) node.textContent = s; };
 const html = (node, s) => { if (node._h !== s) { node._h = s; node.innerHTML = s; } };
 
+let fanfareTimer = 0;
 function setScreen(name) {
+  clearTimeout(fanfareTimer);
   G.screen = name; G.screenT = 0;
   stage.dataset.screen = name;
   el['start-layer'].style.display = name === 'title' ? '' : 'none';
@@ -722,7 +724,6 @@ function endGame() {
   resetHud();
   audio.setChant(false);
   audio.whistle(true);
-  setTimeout(() => audio.fanfare(win || mode === 'fk'), 900);
   world.drawJumbo({ big: verdict, sub: `SCORE ${fmt(G.score)}  ·  GRADE ${grade}`, color: win ? '#ffd34d' : '#ffffff' });
   excite(win ? 1 : 0.45, win ? 0.3 : 0.04, win ? 1 : 0.3);
   if (win) { world.startWave(); fx.confetti(-5, 0.4, 8, 150, 2, 13, 3); fx.confetti(5, 0.4, 8, 150, -2, 13, 3); }
@@ -734,6 +735,7 @@ function endGame() {
   G.timeScale = 1;
   G.phase = 'result';
   setScreen('result');
+  fanfareTimer = setTimeout(() => audio.fanfare(win || mode === 'fk'), 900);
   camCut = true;
   armRestart(true);                               // 結果が出てから 2 秒は数えない。そのあと、両足でかかと落とし 2 回で もう一度
   // 改善メモ: 直近の結果を渡す（リザルトの下に「楽しかった？」の★が出る。デモでは出ない）
