@@ -70,7 +70,7 @@ ORPHE CORE 2 台（CORE 01 = 左足 / CORE 02 = 右足、足の甲）。入力�
 | 後ろ足に体重 | 同上（逆符号） | ブレーキ | 同上 |
 | その場で両足ジャンプ（離地） | `feet[i].accMag` が 0.45 G 未満で 35 ms 続く（`motion-ext.js` airborne）→ `hop`（ext, early） | 踏み切り（HOP）。キッカー以外ではオーリー。タイトル／リザルトでは何も始めない（HOP のランプが光るだけ） | `motion-ext.js` の `th.fallG` / `th.fallMs` |
 | 〃（着地） | 共通層の `hop`（|acc| > 2.6 G、両足 120 ms 以内） | 離地を取りこぼしたときの保険。離地で拾えていれば捨てる（900 ms 以内） | `SuperMotion.th.hopG` |
-| 足（体）をひねる | `gyroSample` の左右の平均を計測ごとに積分（`motion-ext.js` twist）→ 40° ごとに `spin`（dir） | スピン 180° ずつ。実際のひねり 40° = ゲームの 180°、90° ひねれば 360 | `th.twistStartDps` 110、`th.twistStepDeg` 40、向きは `th.yawSign` |
+| 足（体）をひねる | `gyroSample` を足ごとの計測時刻（なければ受信時刻）で積分し、2 台なら左右の角度を平均。30 ms 超〜50 ms は前後の角速度の平均で補い、50 ms 超でリセット（`motion-ext.js` twist） | スピン 180° ずつ。実際のひねり 40° = ゲームの 180°、90° ひねれば 360 | `th.twistStartDps` 110、`th.twistStepDeg` 40、向きは `th.yawSign` |
 | 空中でつま先側／かかと側に踏む | `lean().forward` が ±0.55 以上 | グラブ（つま先側 = INDY、かかと側 = MELON）。長く持つほど加点 | `sim.js` `TUNE.GRAB_TH` |
 | 空中で前足／後ろ足に体重 | `lean().side` | NOSE GRAB / TAIL GRAB | 0.7 |
 | 両足でかかと落とし 2 回 | 共通層の `SuperMotion.restartGate`（両足のかかとの上げ下げと 120 ms 以内にそろう衝撃を、2.5 秒以内に 2 回） | スタート／もう一度（タイトルとリザルト） | 画面が出てから 2 秒は数えない（`armAfterMs` 2000）。改善メモを開いている間は数えず、閉じてから 2 秒後に受け付ける |

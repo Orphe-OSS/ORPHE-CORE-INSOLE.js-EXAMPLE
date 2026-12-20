@@ -21,14 +21,21 @@ export function createMotionExt(SM) {
     twistGapMs: 160,      // 角速度がこの時間しきい値を下回ったら、ひねり終わり
     yawSign: 1,           // 実機で回る向きが逆なら -1 にする
   };
-  const foot = [0, 1].map(() => ({ fallSince: 0, activity: 0 }));
+  const foot = [0, 1].map(() => ({ fallSince: 0, activity: 0, gyro: null, yaw: 0, yawMs: 0 }));
   const twist = { angle: 0, fired: 0, lastActive: 0, dir: 0 };
-  let lastAir = -1e9, lastT = 0;
+  let lastAir = -1e9;
+  function clearYaw() {
+    for (const s of foot) s.yaw = s.yawMs = 0;
+  }
+  function resetTwist() {
+    clearYaw();
+    twist.angle = twist.fired = twist.dir = twist.lastActive = 0;
+  }
   function reset() {
     clearSamples();
-    for (const s of foot) s.fallSince = 0;
-    twist.angle = twist.fired = twist.dir = twist.lastActive = 0;
-    lastT = 0; lastAir = -1e9;
+    for (const s of foot) { s.fallSince = 0; s.gyro = null; }
+    resetTwist();
+    lastAir = -1e9;
   }
   SM.on('sensorReset', reset);
 
@@ -52,17 +59,34 @@ export function createMotionExt(SM) {
       } else if (f.accMag > 0.7) s.fallSince = 0;
     }
   }
-  // ひねりは計測ごとに一度だけ積分する。欠損中は最後の角速度を引き延ばさない。
+  // 同じ足の実測点の間だけ積分する。50 Hz の 1 点欠損（40 ms）程度なら
+  // 前後の平均で補い、それ以上の途絶では途中のひねりごと捨てる。
+  function addYaw(e) {
+    const s = foot[e.foot], prev = s.gyro;
+    s.gyro = e;
+    if (!prev) return false;
+    const dt = e.t - prev.t;
+    if (dt > 50) return false;
+    s.yaw += (dt > 30 ? (prev.z + e.z) / 2 : e.z) * dt;
+    s.yawMs += dt;
+    return true;
+  }
   const clearSamples = SM.onSamples('gyroSample', (a, b) => {
-    if (!b && SM.feet[1 - a.foot].connected) return;
-    const t = b ? b.t : a.t, dt = t - lastT;
-    const rate = (b ? (a.z + b.z) / 2 : a.z) * th.yawSign;
-    if (t - twist.lastActive >= th.twistGapMs) twist.angle = twist.fired = twist.dir = 0;
-    lastT = t;
-    if (dt <= 0 || dt > 30 || Math.abs(rate) <= th.twistStartDps) return;
+    const okA = addYaw(a), okB = !b || addYaw(b);
+    if (!okA || !okB) { resetTwist(); return; }
+    // 同時に届かなくても両足の計測が進めば角度を平均する。1 台ならそのまま。
+    const other = 1 - a.foot, both = SM.feet[other].connected;
+    if (!foot[a.foot].yawMs || (both && !foot[other].yawMs)) return;
+    const t = b ? b.t : a.t;
+    const sum = foot[0].yaw + foot[1].yaw;
+    const rate = sum / (foot[0].yawMs + foot[1].yawMs) * th.yawSign;
+    const angle = sum / (both ? 2 : 1) / 1000;
+    if (t - twist.lastActive >= th.twistGapMs) resetTwist();
+    else clearYaw();
+    if (Math.abs(rate) <= th.twistStartDps) return;
     const dir = Math.sign(rate);
     if (dir !== twist.dir) { twist.dir = dir; twist.angle = 0; twist.fired = 0; }
-    twist.angle += Math.abs(rate) * dt / 1000;
+    twist.angle += Math.abs(angle);
     twist.lastActive = t;
     while (twist.angle >= th.twistStepDeg * (twist.fired + 1) && twist.fired < 6) {
       twist.fired++;
