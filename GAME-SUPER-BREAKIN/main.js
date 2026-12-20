@@ -181,7 +181,7 @@ async function boot() {
     stage.classList.add('has-brand');
   }
   // 改善メモ: ボタンは左下。プレイ中の早見表とタイトルの著作権表示は、style.css で少し上へ逃がしてある
-  if (NOTES) NOTES.init({ game: 'BREAKIN', title: "SUPER VIRTUAL BREAKIN'" });
+  if (NOTES) NOTES.init({ game: 'BREAKIN', title: "SUPER VIRTUAL BREAKIN'", onToggle: SM?.pauseInput });
   const notesOpen = () => !!(NOTES && NOTES.isOpen());
   // LED ウォールや床の文字は canvas に描くので、先にフォントを読んでおく
   try { await Promise.race([document.fonts.load('120px "Bebas Neue"'), new Promise((r) => setTimeout(r, 2500))]); } catch { /* ignore */ }
@@ -487,7 +487,12 @@ async function boot() {
 
   // ---------------------------------------------------------------- 入力（センサー・キーボード・デモ → SuperMotion のイベント）
   const evTime = (e) => (e.source === 'sensor' ? e.t - cfg.latencyMs : e.t);
-  const canAct = () => !G.paused && (G.state === 'title' || scoring(you));   // 改善メモを開いている間（一時停止中）は動かさない
+  const canAct = (e) => {
+    if (G.paused || notesOpen()) return false;
+    // 片足の判定待ちでセットの終了が遅れても、終了後の動きは採点しない。
+    if (G.seg && beatAt(e.t) >= G.seg.start + G.seg.len) return false;
+    return G.state === 'title' || scoring(you);
+  };
   const lamps = { stomp: [$('lamp-stomp-0'), $('lamp-stomp-1')], spin: $('lamp-spin'), hop: $('lamp-hop') };
   const lampOn = (el) => { if (!el) return; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 160); };
 
@@ -553,17 +558,17 @@ async function boot() {
     SM.on('stomp', (e) => {
       lampOn(lamps.stomp[e.foot]); watchTitleStomp(e);
       if (e.source === 'sensor') { stompTimes.push(e.t); if (stompTimes.length > 16) stompTimes.shift(); }
-      if (!canAct()) return;
+      if (!canAct(e)) return;
       const seg = G.seg, state = G.state;
       SM.deferStomp(e, () => {
-        if (G.seg === seg && G.state === state && canAct()) actStomp(you, e.foot, evTime(e));
+        if (G.seg === seg && G.state === state && canAct(e)) actStomp(you, e.foot, evTime(e));
       });
     });
-    SM.on('spin', (e) => { lampOn(lamps.spin); if (e.source === 'sensor') practiced(); if (canAct()) actSpin(you, evTime(e)); });
+    SM.on('spin', (e) => { lampOn(lamps.spin); if (e.source === 'sensor') practiced(); if (canAct(e)) actSpin(you, evTime(e)); });
     SM.on('hop', (e) => {
       lampOn(lamps.hop);
       logHop(e);
-      if (e.both && canAct()) actHop(you, evTime(e));
+      if (e.both && canAct(e)) actHop(you, evTime(e));
     });
   }
   let spinHeld = false, lastSpinKey = 0;
@@ -724,6 +729,8 @@ async function boot() {
       const end = G.seg.start + G.seg.len;
       while (G.sched.length && G.sched[0].b <= b && G.sched[0].b < end) { const ev = G.sched.shift(); ev.fn(G.t0 + ev.b * BEAT_MS); }
       if (b < end) break;
+      // 終了直前の足踏みが片足なら、フリーズを解除してから採点する。
+      if (scoring(you) && SM?.hasPendingStomp()) return;
       endSeg(G.seg);
       if (G.segIdx + 1 < G.tl.segs.length) beginSeg(G.segIdx + 1); else { beginJudge(); return; }
     }
@@ -996,7 +1003,7 @@ async function boot() {
         }
         if (P.E <= 0.05 && P.t > 0.5) { P.set('groove', 0.36); A.lastStompT = -1e9; }
       } else if (P.mode === 'foot' && now - A.lastStompT > 0.95 * BEAT_MS && A.lastStompT > 0) { P.set('groove', 0.3); A.footChain = 0; }
-      if (P.mode === 'freeze' && A.freeze) {
+      if (P.mode === 'freeze' && A.freeze && !(A === you && SM?.hasPendingStomp())) {
         const F = A.freeze;
         while (!F.hold && b >= F.nextTick && F.ticks < RULE.holdMax) { F.ticks++; F.last = F.nextTick; F.nextTick++; onHoldTick(A, F, b); }
         if (F.ticks >= RULE.holdMax && !F.hold) {

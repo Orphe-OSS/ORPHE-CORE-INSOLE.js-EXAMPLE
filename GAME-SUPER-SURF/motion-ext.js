@@ -16,6 +16,7 @@
   const ext = {
     softHop: true,          // false の間は softHop を出さない（タイトルとリザルト。上の 1. を参照）
     softHopPairMs: 170,     // 両足の stomp がこの時間内にそろえば hop とみなす
+    pendingHop: null,
     softHopCooldownMs: 320,
     toeFull: 0.72,          // lean().forward がこの値で「つま先側いっぱい」（約 18°）
     heelFull: 0.5,          // lean().forward が -この値で「かかと側いっぱい」（約 12.5°。つま先は上げにくいので小さめ）
@@ -23,8 +24,8 @@
   };
   const lastStomp = [-1e9, -1e9];
   let lastHop = -1e9;
-  SM.on('sensorReset', () => { lastStomp.fill(-1e9); lastHop = -1e9; });
-  SM.on('hop', (e) => { lastHop = e.t; });
+  SM.on('sensorReset', () => { lastStomp.fill(-1e9); lastHop = -1e9; ext.pendingHop = null; });
+  SM.on('hop', (e) => { lastHop = e.t; ext.pendingHop = null; lastStomp.fill(-1e9); });
   SM.on('stomp', (e) => {
     if (e.source !== 'sensor') return;
     if (e.paired || !ext.softHop) { lastStomp.fill(-1e9); return; }
@@ -32,9 +33,16 @@
     const other = lastStomp[1 - e.foot];
     if (Math.abs(e.t - other) < ext.softHopPairMs && e.t - lastHop > ext.softHopCooldownMs) {
       lastStomp.fill(-1e9);
-      lastHop = e.t;
-      SM.emit('hop', { foot: e.foot, t: e.t, both: true, soft: true, g: e.g, source: 'sensor' });
+      ext.pendingHop = { foot: e.foot, t: Math.max(e.t, other), both: true, soft: true, g: e.g, source: 'sensor' };
     }
+  });
+  // 衝撃が次の 2 点で強まれば通常の hop が候補を消す。左右の計測が進んだときだけ補完する。
+  SM.on('accSample', ({ g }) => {
+    const hop = ext.pendingHop;
+    // この点自体の通常 hop は accSample の直後に届く。
+    if (!hop || g > SM.th.hopG || !SM.feet.every((f) => f.sampleAt > hop.t + 40)) return;
+    ext.pendingHop = null;
+    if (ext.softHop) SM.emit('hop', hop);
   });
   /** lean().forward を、つま先側・かかと側で別々の感度にして -1..1 に直す。 */
   ext.shape = function (forward) {

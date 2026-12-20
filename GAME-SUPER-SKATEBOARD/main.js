@@ -815,7 +815,7 @@ async function boot() {
   buildHud(); applyStance(); showBest();
   if (SM.RESTART_HINT) setText($('retry-hint-text'), SM.RESTART_HINT);      // 「もう一度」の横の文は全ゲーム共通
   // 改善メモ（左下のボタン）。HUD の COMBO と重ならない位置は style.css の .ptn-btn で調整している
-  if (Notes) Notes.init({ game: 'SKATEBOARD', title: 'SUPER VIRTUAL SKATEBOARD' });
+  if (Notes) Notes.init({ game: 'SKATEBOARD', title: 'SUPER VIRTUAL SKATEBOARD', onToggle: SM.pauseInput });
   window.addEventListener('resize', resize);
   resize();
 

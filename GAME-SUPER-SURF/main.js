@@ -418,7 +418,9 @@ function wireInput() {
     if (memoOpen()) return;
     ui.flashCheck(e.foot === 0 ? 'l' : 'r');
     if (G.phase === 'title' && shoeStage) shoeStage.kick(e.foot);     // 浜辺のシューズも同じ足で跳ねる
-    if (G.phase === 'lineup') {
+    if (G.phase !== 'lineup') return;
+    const stroke = () => {
+      if (G.phase !== 'lineup' || memoOpen()) return;
       const alt = paddle.last !== e.foot;
       paddle.power = Math.min(1, paddle.power + TUNE.paddleGain * (alt ? 1 : 0.33));
       paddle.last = e.foot; paddle.flash = true; paddle.strokes++;
@@ -426,7 +428,14 @@ function wireInput() {
       audio.stroke(paddle.power);
       const p = surfer.root.position, sgn = e.foot === 0 ? -1 : 1;
       for (let i = 0; i < 8; i++) fx.spray(p.x + sgn * 0.4 + rand(-0.1, 0.1), p.y + 0.1, p.z + 0.2 + rand(-0.2, 0.2), sgn * rand(0.3, 1.5), rand(1, 2.6), rand(-2, -0.5), 0.7, rand(0.3, 0.6), rand(0.05, 0.1), 1.5, 9.8, 0.6);
-    }
+    };
+    // 合図にかかる足踏みだけ、両足着地（弱い着地を含む）と区別してから漕ぐ。
+    const pairMs = EXT.softHopPairMs;
+    if (e.source === 'sensor' && G.pt + pairMs / 1000 >= TUNE.approachSec * TS - TUNE.popBefore) {
+      // 弱い着地の確認中に時計や残量が進んでも、両足がそろったときの値で採点する。
+      if (EXT.pendingHop) EXT.pendingHop.lineup = { pt: G.pt, power: paddle.power };
+      SM.deferStomp(e, () => { if (!EXT.pendingHop) stroke(); }, { pairMs });
+    } else stroke();
   });
   SM.on('hop', (e) => {
     if (memoOpen() || (e.source === 'sensor' && !e.both)) return;
@@ -436,9 +445,10 @@ function wireInput() {
     if (G.phase === 'title' || G.phase === 'finish') return;
     if (G.phase === 'lineup') {
       const T = TUNE.approachSec * TS;
-      if (G.pt > T - TUNE.popBefore) {
-        const timing = clamp(1 - Math.abs(G.pt - (T + 0.15)) / 0.95, 0, 1);
-        takeoff(clamp(0.45 * clamp(paddle.power / TUNE.paddleFull, 0, 1) + 0.55 * timing, 0, 1), false);
+      const pt = e.lineup?.pt ?? G.pt, power = e.lineup?.power ?? paddle.power;
+      if (pt > T - TUNE.popBefore) {
+        const timing = clamp(1 - Math.abs(pt - (T + 0.15)) / 0.95, 0, 1);
+        takeoff(clamp(0.45 * clamp(power / TUNE.paddleFull, 0, 1) + 0.55 * timing, 0, 1), false);
       }
       return;
     }
@@ -678,7 +688,9 @@ function stepLineup(dt, cfg) {
   posePaddle(surfer.target, mir ? paddle.sR : paddle.sL, mir ? paddle.sL : paddle.sR, G.t, inWindow ? sstep(T - TUNE.popBefore, T, G.pt) : 0);
   surfer.step(dt, 16);
   ui.cue(inWindow, 'POP UP!', '両足でジャンプ / Space', false);
-  if (G.pt > T + TUNE.popAfter) takeoff(0.12 + 0.2 * clamp(paddle.power / TUNE.paddleFull, 0, 1), true);
+  if (G.pt > T + TUNE.popAfter && !(EXT.pendingHop && SM.feet.every((f) => SM.live(f)))) {
+    takeoff(0.12 + 0.2 * clamp(paddle.power / TUNE.paddleFull, 0, 1), true);
+  }
 }
 
 function stepPopup(dt, cfg) {
@@ -1154,7 +1166,7 @@ function frame(now) {
 // ---------------------------------------------------------------- 起動
 function boot() {
   mountLogos();                                                     // タイトル・カウントダウン・リザルトの ORPHE ロゴ
-  if (NOTES) NOTES.init({ game: 'SURF', title: 'SUPER VIRTUAL SURF' });   // 改善メモ（左下のボタン）
+  if (NOTES) NOTES.init({ game: 'SURF', title: 'SUPER VIRTUAL SURF', onToggle: SM?.pauseInput });   // 改善メモ（左下のボタン）
   wireInput();
   if (SM) SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], messageElement: '#ble-support-message' });
   // スタンス: タイトルと接続パネルのボタン（同じ data-stance）。選んだスタンスはこの端末に覚える

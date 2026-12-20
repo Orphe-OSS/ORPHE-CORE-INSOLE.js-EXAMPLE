@@ -274,15 +274,18 @@ export class Conductor {
   }
   _findJump(b) {
     const T = b.t + this.bias, tol = this.cfg.tol;
+    b.waitLanding = false;
     for (let i = this.jumps.length - 1; i >= 0; i--) {
       const j = this.jumps[i];
+      if (j.to - tol > T) continue;
       if (j.used) {
         // A tentative link must not swallow a distinct, well-timed jump after real ground contact.
-        if (j.beat != null || j.prev?.beat !== b.k - 1 || j.to - j.prev.ld < this.cfg.sameJumpFlight ||
-            j.ld == null || Math.abs((j.to + j.ld) / 2 - T) > this.cfg.great) continue;
+        if (j.beat != null || j.prev?.beat !== b.k - 1 || j.to - j.prev.ld < this.cfg.sameJumpFlight) continue;
+        // A quiet landing can arrive after missWait. Wait for the midpoint before splitting the credit.
+        if (j.ld == null) { b.waitLanding = true; continue; }
+        if (Math.abs((j.to + j.ld) / 2 - T) > this.cfg.great) continue;
         j.prev.next = null; j.prev = null;
       }
-      if (j.to - tol > T) continue;
       if (j.ld != null && j.ld + tol < T) { if (j.ld < T - 1) break; continue; }
       return j;
     }
@@ -403,7 +406,7 @@ export class Conductor {
         // that take-off was not a jump after all (cancelTakeoff). The real jump may have come in since then:
         // look again, and call the miss only when the usual wait is over
         j = this._findJump(b);
-        if (!j) { if (now >= b.t + missWait) this._miss(b, now, out, 'none'); continue; }
+        if (!j) { if (now >= b.t + (b.waitLanding ? 0.6 : missWait)) this._miss(b, now, out, 'none'); continue; }
         this._use(j, b); b.pending = j;
       }
       if (j.ld != null) this._finalizeJump(b, j, now, out);
@@ -457,7 +460,7 @@ export class Conductor {
         else { b.pending = j; out.push({ type: 'clear', k: b.k, kind: b.type }); }
         this.cursor++; continue;
       }
-      if (now >= b.t + missWait) {
+      if (now >= b.t + (b.waitLanding ? 0.6 : missWait)) {
         if (b.type === 'double') this.stats.doubleTotal++; else this.stats.jumpTotal++;
         this._miss(b, now, out, 'none');
         this.cursor++; continue;

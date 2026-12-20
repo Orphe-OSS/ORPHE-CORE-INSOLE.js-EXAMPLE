@@ -1005,7 +1005,7 @@ function frame(now) {
   const dt = clamp(raw, 0, DEMO || AUTO ? 0.25 : 0.1);
   if (!detector.st.hooked && SM.feet[0].connected) detector.hook();
   detector.poll(now);
-  if (!G.paused) update(dt);
+  if (!G.paused && !Notes?.isOpen()) update(dt);  // 手動ポーズを保ち、メモ中の時間は進めない
   fx.render();
   // 重いときは解像度を下げる
   if (!AUTO && !DEBUG_PR) {
@@ -1077,7 +1077,7 @@ function bindInput() {
     else if (c === 'ArrowDown' || c === 'KeyS') kb.down = false;
     else if (c === 'ShiftLeft' || c === 'ShiftRight') kb.shift = false;
     else if (c === 'Space') {
-      if (kb.charge) { const p = chargePower(performance.now()); kb.charge = 0; if (G.screen === 'play' && !G.paused) keySwing(p); }
+      if (kb.charge) { const p = chargePower(performance.now()); kb.charge = 0; if (G.screen === 'play' && !G.paused && !Notes?.isOpen()) keySwing(p); }
     }
   });
   window.addEventListener('blur', () => { kb.left = kb.right = kb.up = kb.down = kb.shift = false; kb.charge = 0; });
