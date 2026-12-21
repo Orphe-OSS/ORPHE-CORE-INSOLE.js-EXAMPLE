@@ -3,30 +3,78 @@
     {
       "id": "shell-script",
       "tag": "script",
-      "required": { "src": "../assets/js/example-shell.js", "defer": "" },
+      "required": {
+        "src": "../assets/js/example-shell.js",
+        "defer": ""
+      },
       "dataAttributes": true,
       "comment": "Deferred shell infrastructure uses its own OrpheShell global and shell DOM; it must not alter globals or DOM contracts used by examples. The shared implementation is reviewed separately; network loads are still checked."
     },
     {
       "id": "shell-style",
       "tag": "link",
-      "required": { "rel": "stylesheet", "href": "../assets/css/example-shell.css" },
+      "required": {
+        "rel": "stylesheet",
+        "href": "../assets/css/example-shell.css"
+      },
       "comment": "Presentation CSS adds no executable globals or parser-time DOM changes. Existing DOM contracts and resource loads remain guarded."
     },
     {
       "id": "site-kit",
       "tag": "script",
-      "required": { "src": "../assets/js/site-kit.js", "defer": "" },
+      "required": {
+        "src": "../assets/js/site-kit.js",
+        "defer": ""
+      },
       "dataAttributes": true,
-      "replaces": { "src": "../assets/js/site-analytics.js" },
+      "replaces": {
+        "src": "../assets/js/site-analytics.js"
+      },
       "comment": "Deferred kit infrastructure owns OrpheSite, not example globals. Its apply step may replace exactly the legacy analytics tag in place. The kit implementation is reviewed separately and must preserve example DOM contracts."
     },
     {
       "id": "example-style",
       "tag": "link",
-      "required": { "rel": "stylesheet" },
+      "required": {
+        "rel": "stylesheet"
+      },
       "localCSSAttribute": "href",
       "comment": "A relative CSS path inside the example is presentation only: no globals or parser-time DOM mutation. CSS loads are still checked. Existing stylesheets retain their ordering contract."
+    },
+    {
+      "id": "sdk-site",
+      "tag": "script",
+      "required": {
+        "src": "https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole-site.min.js",
+        "defer": ""
+      },
+      "dataAttributes": true,
+      "replaces": {
+        "src": "../assets/js/site-analytics.js"
+      },
+      "comment": "SDK standalone owns OrpheSite. Toolkit pages use their existing bundle instead. The legacy rules remain for baseline fixtures only."
+    },
+    {
+      "id": "site-feedback-visibility",
+      "tag": "script",
+      "required": {
+        "src": "../assets/js/site-feedback.js",
+        "defer": ""
+      },
+      "comment": "Presentation-only adapter calls the SDK feedback.show() on pages without a toolkit header. No analytics, storage or report implementation."
     }
-  ]
+  ],
+  "sdkMigration": {
+    "from": "v0.5.0",
+    "to": "v0.6.0",
+    "attributes": [
+      "data-page",
+      "data-site",
+      "data-lang",
+      "data-feedback-button",
+      "data-feedback",
+      "data-feedback-position"
+    ],
+    "comment": "Task V reviewed SDK distribution migration only. Keep toolkit script order, sync/defer/type attributes and every example statement protected."
+  }
 }

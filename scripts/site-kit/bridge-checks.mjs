@@ -1,55 +1,36 @@
 #!/usr/bin/env node
-import { writeFileSync, mkdirSync } from 'node:fs';
-mkdirSync('.shots', { recursive: true });
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { enableSite, shadow, run, issues } from './bridge-utils.mjs';
+mkdirSync('.shots',{recursive:true});
 const scenarios = [
-  { name: 'keyboard-language', url: 'index.html?lang=ja&sitekit-debug=1', viewport: {w:390,h:844,mobile:true}, steps: [
-    {wait:300}, {click:'#languageToggle'}, {wait:100},
-    {eval:"OrpheSite.feedback.open({kind:'question'});document.querySelector('.orphe-sk-privacy').focus();",as:'open'},
-    {key:'Tab'}, {eval:"document.activeElement.getAttribute('aria-label')",as:'forward'},
-    {eval:"document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));",as:'reverseTab'},
-    {eval:"document.activeElement.className",as:'backward'}, {shot:'kit-keyboard-dialog.png'}, {key:'Escape'},
-    {eval:"({lang:OrpheSite.lang,closed:document.querySelector('.orphe-sk-overlay').hidden,inert:[...document.body.children].some(e=>e.inert)})",as:'check'}
-  ], check:(r,all)=>r.lang==='en'&&r.closed&&!r.inert&&all.forward==='Close'&&all.backward==='orphe-sk-privacy'},
-  { name: 'mobile-p5', url: 'GAME-PINGPONG/index.html?lang=ja&sitekit-debug=1', viewport: { w: 390, h: 844, mobile: true }, steps: [
-    { wait: 800 }, { click: '.orphe-sk-float' }, { shot: 'kit-p5-corrected-dialog.png' },
-    { eval: `({scale:visualViewport.scale, rootScale:document.querySelector('#orphe-sk-root').style.getPropertyValue('--orphe-sk-scale'),closeWidth:document.querySelector('.orphe-sk-head button').getBoundingClientRect().width * visualViewport.scale,dialogWidth:document.querySelector('.orphe-sk-dialog').getBoundingClientRect().width * visualViewport.scale,ready:!!OrpheSite})`, as: 'check' }
-  ], check: r => r.ready && r.closeWidth >= 43 && r.dialogWidth <= 390 && r.dialogWidth >= 300 },
-  { name: 'gallery-320', url: 'index.html?lang=en&sitekit-debug=1', viewport: { w: 320, h: 700, mobile: true }, initSource: `Object.defineProperty(navigator,'bluetooth',{value:undefined,configurable:true});Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(Error('fixture'))},configurable:true});document.execCommand=()=>false;`, steps: [
-    { wait: 300 }, { click: '.orphe-sk-float' },
-    { eval: `document.querySelector('#orphe-sk-message').value='歩容👟'.repeat(1500);document.querySelector('#orphe-sk-context').value='edited context';document.querySelector('#orphe-sk-message').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.orphe-sk-actions button').click();`, as: 'edit' },
-    { wait: 100 }, { shot: 'kit-gallery-320-copy.png' },
-    { eval: `({urlLength:document.querySelector('.orphe-sk-primary').href.length,copy:document.querySelector('#orphe-sk-copy').value.endsWith('edited context'),unsupported:OrpheSite.debug.hits.some(h=>h.path==='ble/gallery/unsupported'),lang:OrpheSite.lang,inside:document.querySelector('.orphe-sk-dialog').contains(document.activeElement),overflow:document.querySelector('.orphe-sk-dialog').scrollWidth>document.querySelector('.orphe-sk-dialog').clientWidth})`, as: 'check' },
-    { key: 'Escape' }
-  ], check: r => r.urlLength <= 2000 && r.copy && r.unsupported && r.lang === 'en' && r.inside && !r.overflow },
-  { name: 'stats-populated', url: 'stats/index.html?lang=en', viewport: { w: 1440, h: 900 }, initSource: `localStorage.setItem('orphe.site.results.v1',JSON.stringify([{game:'game-pingpong',outcome:'win',metrics:{score:12,durationS:63.2},at:Date.now(),mode:'2p'},{game:'game-pingpong',outcome:'lose',metrics:{score:5},at:Date.now()-1000}]));localStorage.setItem('orphe.site.activity.v1',JSON.stringify({'/examples/gallery':12,'door/gallery/play':7,'ble/game-pingpong/attempt':5,'ble/game-pingpong/ok':3,'feedback/game-pingpong/open':1}));window.confirm=()=>true;`, steps: [
-    { wait: 300 }, { shot: 'kit-stats-populated-desktop.png' }, { shot: 'kit-stats-populated-full.jpg', full: true, scale: .5 },
-    { viewport: { w: 390, h: 844, mobile: true } }, { shot: 'kit-stats-populated-mobile.png' },
-    { eval: `window.__fixtureBlob=null;URL.createObjectURL=function(blob){window.__fixtureBlob=blob;return 'blob:fixture';};HTMLAnchorElement.prototype.click=function(){};document.querySelector('#export').click();`, as: 'export' },
-    { eval: `(async()=>({plays:document.querySelector('#plays').textContent,rate:document.querySelector('#page-table').textContent.includes('60.0%'),csv:(await window.__fixtureBlob.text()).includes('"result","game-pingpong","win"')}))()`, as: 'check' },
-    { click: '#clear' }, { eval: `({cleared:OrpheSite.history().length===0&&OrpheSite.stats().pages.length===0})`, as: 'clear' }
-  ], check: (r, all) => r.plays === '2' && r.rate && r.csv && all.clear.cleared },
-  { name: 'privacy-switch', url: 'privacy/index.html?lang=en&sitekit-debug=1', viewport: { w: 320, h: 700, mobile: true }, steps: [
-    { wait: 300 }, { click: '#optout' }, { shot: 'kit-privacy-320.png' },
-    { eval: `OrpheSite.track('fixture-optout');({out:OrpheSite.optOut(),stored:localStorage.getItem('orphe.site.optout'),blocked:OrpheSite.debug.hits.slice(-1)[0].optedOut,overflow:document.documentElement.scrollWidth>innerWidth})`, as: 'check' }
-  ], check: r => r.out && r.stored === 'true' && r.blocked && !r.overflow },
-  { name: 'privacy-gpc', url: 'privacy/index.html?lang=ja&sitekit-debug=1', viewport: { w: 390, h: 844, mobile: true }, initSource: `Object.defineProperty(navigator,'globalPrivacyControl',{value:true});`, steps: [
-    { wait: 300 }, { shot: 'kit-privacy-gpc.png' }, { eval: `({out:OrpheSite.optOut(),disabled:document.querySelector('#optout').disabled,blocked:OrpheSite.debug.hits.every(h=>h.optedOut&&!h.sent)})`, as: 'check' }
-  ], check: r => r.out && r.disabled && r.blocked },
-  { name: 'hub-iframe', url: 'HUB/index.html?lang=ja&sitekit-debug=1', viewport: { w: 390, h: 844, mobile: true }, steps: [
-    { wait: 600 }, { eval: `window.__orpheHub.open('GAME-PINGPONG/');`, as: 'open' },
-    { waitFor: `document.querySelector('#frame').contentWindow.OrpheSite && document.querySelector('#frame').contentWindow.OrpheSite.version`, timeout: 15000 },
-    { wait: 300 }, { shot: 'kit-hub-iframe.png' },
-    { eval: `({parent:OrpheSite.feedback.isVisible(),child:document.querySelector('#frame').contentWindow.OrpheSite.feedback.isVisible()})`, as: 'embedded' },
-    { eval: `OrpheSite.feedback.hide();({child:document.querySelector('#frame').contentWindow.OrpheSite.feedback.isVisible()})`, as: 'parentHidden' },
-    { eval: `OrpheSite.feedback.show();Object.defineProperty(document,'fullscreenElement',{configurable:true,value:document.documentElement});document.dispatchEvent(new Event('fullscreenchange'));({parent:OrpheSite.feedback.isVisible(),child:document.querySelector('#frame').contentWindow.OrpheSite.feedback.isVisible()})`, as: 'fullscreen' },
-    { eval: `delete document.fullscreenElement;document.dispatchEvent(new Event('fullscreenchange'));({parent:OrpheSite.feedback.isVisible(),child:document.querySelector('#frame').contentWindow.OrpheSite.feedback.isVisible()})`, as: 'check' }
-  ], check: (r, all) => r.parent && !r.child && all.embedded.parent && !all.embedded.child && all.parentHidden.child && !all.fullscreen.parent && !all.fullscreen.child }
+ {name:'feedback-game-keyboard',url:'GAME-SHOOTING/index.html',steps:[{wait:700},
+ {eval:`gameOver();OrpheSite.feedback.open({kind:'bug'});${shadow}.querySelector('#orphe-sk-message').focus();`,as:'prepare'},
+ {key:'Space'},{key:'a'},{key:'Tab'},
+ {eval:`({gameOver:isGameOver,value:${shadow}.querySelector('#orphe-sk-message').value,tabMoved:${shadow}.activeElement.id!=='orphe-sk-message',open:${shadow}.querySelector('dialog').open})`,as:'check'},
+ {shot:'adopt-feedback-game-keyboard.png'},{key:'Escape'},
+ {eval:`!${shadow}.querySelector('dialog').open&&isGameOver`,as:'closed'}],check:(r,a)=>r.gameOver&&r.value===' a'&&r.tabMoved&&r.open&&a.closed},
+ { name:'dialog-keyboard-copy',url:'index.html?lang=en&sitekit-debug=1',viewport:{w:320,h:700,mobile:true},initSource:`Object.defineProperty(navigator,'clipboard',{value:{writeText:()=>Promise.reject(Error('fixture'))},configurable:true});document.execCommand=()=>false;`,steps:[
+ {wait:500},{eval:"document.querySelector('#feedback').scrollIntoView()"},{wait:150},{click:'#feedback'},
+ {eval:`(()=>{const s=${shadow};s.querySelector('#orphe-sk-message').value='歩容👟'.repeat(1500);s.querySelector('#orphe-sk-context').value='edited context';s.querySelector('#orphe-sk-message').dispatchEvent(new Event('input',{bubbles:true}));s.querySelector('.orphe-sk-actions button').click();return true})()`,as:'edit'},
+ {wait:100},{shot:'adopt-dialog-320.png'},
+ {eval:`(()=>{const s=${shadow};return {lang:OrpheSite.lang,open:s.querySelector('dialog').open,urlLength:s.querySelector('.orphe-sk-primary').href.length,copy:s.querySelector('#orphe-sk-copy').value.endsWith('edited context'),width:s.querySelector('.orphe-sk-dialog').getBoundingClientRect().width,active:!!s.activeElement}})()`,as:'check'},
+ {key:'Tab'},{key:'Escape'},{eval:`!${shadow}.querySelector('dialog').open`,as:'closed'}],check:(r,a)=>r.lang==='en'&&r.open&&r.copy&&r.urlLength<=2000&&r.width<=320&&r.active&&a.closed},
+ {name:'stats-history-csv-clear',url:'stats/index.html?lang=en',initSource:`localStorage.setItem('orphe.site.results.v1',JSON.stringify([{game:'game-pingpong',outcome:'win',metrics:{score:12,durationS:63.2},at:Date.now(),mode:'2p'},{game:'game-pingpong',outcome:'lose',metrics:{score:5},at:Date.now()-1000}]));localStorage.setItem('orphe.site.activity.v1',JSON.stringify({'/examples/gallery':12,'ble/game-pingpong/attempt':5,'ble/game-pingpong/ok':3}));window.confirm=()=>true;`,steps:[
+ {wait:300},{shot:'adopt-stats-history.png'},
+ {eval:`window.__fixtureBlob=null;URL.createObjectURL=function(blob){window.__fixtureBlob=blob;return 'blob:fixture';};HTMLAnchorElement.prototype.click=function(){};document.querySelector('#export').click();`,as:'export'},
+ {eval:`(async()=>({plays:document.querySelector('#plays').textContent,rate:document.querySelector('#page-table').textContent.includes('60.0%'),csv:(await window.__fixtureBlob.text()).includes('"result","game-pingpong","win"')}))()`,as:'check'},
+ {click:'#clear'},{eval:'OrpheSite.history().length===0&&OrpheSite.stats().pages.length===0',as:'cleared'}],check:(r,a)=>r.plays==='2'&&r.rate&&r.csv&&a.cleared},
+ {name:'privacy-optout',url:'privacy/index.html?lang=en&sitekit-debug=1',viewport:{w:390,h:844,mobile:true},steps:[
+ {wait:300},{click:'#optout'},{eval:`OrpheSite.track('ready');({out:OrpheSite.optOut(),stored:localStorage.getItem('orphe.site.optout'),blocked:OrpheSite.debug.hits.at(-1).optedOut})`,as:'check'},{shot:'adopt-privacy-optout.png'}],check:r=>r.out&&r.stored==='true'&&r.blocked},
+ {name:'privacy-gpc',url:'privacy/index.html?lang=ja&sitekit-debug=1',initSource:`Object.defineProperty(navigator,'globalPrivacyControl',{value:true});`,steps:[{wait:300},{eval:`({out:OrpheSite.optOut(),disabled:document.querySelector('#optout').disabled,blocked:OrpheSite.debug.hits.every(h=>h.optedOut&&!h.sent)})`,as:'check'}],check:r=>r.out&&r.disabled&&r.blocked},
+ {name:'shell-feedback',url:'GAME-PINGPONG/index.html?lang=ja',steps:[{wait:800},{click:'.shell-bar button[aria-label="不具合・要望"]'},{shot:'adopt-shell-dialog.png'},{eval:`({open:${shadow}.querySelector('dialog').open,headers:document.querySelectorAll('.orphe-toolkit-feedback').length,float:OrpheSite.feedback.isVisible()})`,as:'check'},{key:'Escape'}],check:r=>r.open&&r.headers===0&&!r.float},
+ {name:'toolkit-visibility',url:'SENSOR-DASHBOARD/index.html?sitekit-debug=1',steps:[{wait:800},{eval:'OrpheSite.feedback.hide()'},{wait:400},{eval:`getComputedStyle(document.querySelector('.orphe-toolkit-feedback')).visibility==='hidden'`,as:'hidden'},{eval:'OrpheSite.feedback.show()'},{wait:400},{eval:`(()=>{const b=document.querySelector('.orphe-toolkit-feedback');const shown=getComputedStyle(b).visibility!=='hidden';b.click();return {shown,open:${shadow}.querySelector('dialog').open,isVisible:OrpheSite.feedback.isVisible()}})()`,as:'check'},{shot:'adopt-toolkit-dialog.png'},{key:'Escape'}],check:(r,a)=>a.hidden&&r.shown&&r.open&&!r.isVisible},
+ {name:'play-api',url:'play/index.html?lang=ja&sitekit-debug=1',steps:[{wait:800},{eval:`(()=>{OrpheSite.track('start');OrpheSite.result({game:'GAME-PINGPONG',outcome:'finish',metrics:{score:12,durationS:63.2}});OrpheSite.feedback.hide();OrpheSite.feedback.show();return {record:OrpheSite.history('GAME-PINGPONG')[0],stats:OrpheSite.stats().games.length,float:OrpheSite.feedback.isVisible(),events:OrpheSite.debug.hits.map(h=>h.path)}})()`,as:'check'},{eval:"document.querySelector('#feedback').scrollIntoView()"},{wait:150},{click:'#feedback'},{shot:'adopt-play-dialog.png'},{eval:`${shadow}.querySelector('dialog').open`,as:'opened'},{key:'Escape'}],check:(r,a)=>r.record.metrics.score===12&&r.stats===1&&!r.float&&r.events.includes('ev/play/start')&&a.opened}
 ];
-for (const scenario of scenarios.filter(s => !process.argv[2] || s.name === process.argv[2])) {
-  const { name, check, ...options } = scenario;
-  const response = await fetch('http://127.0.0.1:4300/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ root: 'ex-kit', timeoutMs: 60000, ...options }), signal: AbortSignal.timeout(65000) });
-  const result = await response.json(); writeFileSync(`.shots/kit-check-${name}.json`, JSON.stringify(result, null, 2));
-  const pass = result.ok && check(result.results?.check, result.results);
-  console.log(JSON.stringify({ name, pass, error: result.error, results: result.results, logs: (result.logs || []).filter(l => /error|fail|warn/i.test(l)) }));
-  if (!pass) process.exitCode = 1;
+for(const scenario of scenarios.filter(s=>!process.argv[2]||s.name===process.argv[2])) {
+ const {name,check,...options}=scenario;
+ const result=await run({viewport:{w:1440,h:900},...options,initSource:enableSite+(options.initSource||'')});
+ writeFileSync(`.shots/adopt-check-${name}.json`,JSON.stringify(result,null,2));
+ let pass=false;try{pass=result.ok&&check(result.results?.check,result.results);}catch{}
+ console.log(JSON.stringify({name,pass,error:result.error,results:result.results,issues:issues(result.logs)}));if(!pass)process.exitCode=1;
 }

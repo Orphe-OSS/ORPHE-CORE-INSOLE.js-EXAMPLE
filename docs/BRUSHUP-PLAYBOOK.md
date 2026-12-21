@@ -28,7 +28,7 @@ Kit・SDKの処理を複製しません。Toolkit markupはSDK `src/toolkit/` �
 `data-example`は**フォルダ名**。大文字、小文字、dot、underscore、hyphen、空白を扱います。catalog idとは別です。
 bodyの元classを残して `shell-theme` を足すと本文も暗色になります。足さなければ本文は元テーマです。
 `home-button.js`（HUB接続引継ぎを含む）と `device-slot.js` は消しません。旧homeは単独時のみシェルが隠します。
-`site-analytics.js` の行は保持し、kit担当が移行します。kit未配置なら新たに存在しないscriptをロードしません。
+サイト機能は SDK v0.6.0 にあります。`node scripts/apply-site-kit.mjs` で toolkit 内蔵または同じ版の standalone に揃えます。shell 上部の報告ボタンがあるページでは `data-feedback-button="hidden"` で SDK 側の重複ボタンを抑えます。詳細は [SITE-KIT.md](SITE-KIT.md) を参照してください。
 
 | ページ型 | mode | theme・追加の選択 |
 |---|---|---|

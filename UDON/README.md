@@ -127,7 +127,7 @@ ORPHE-INSOLE.js の udon example で 2026-07 に収録した実機ログ（製�
 
 ### SDK の読み込み
 
-ORPHE-CORE-INSOLE.js は jsDelivr から、リリースタグ（`@v0.3.0`）で固定して読み込みます（`orphe-core-insole.js` と `orphe-core-insole-toolkit.js`）。
+ORPHE-CORE-INSOLE.js は jsDelivr から、リリースタグ（`@v0.6.0`）で固定して読み込みます（`orphe-core-insole.js` と `orphe-core-insole-toolkit.js`）。
 CORE は toolkit の `buildCoreToolkit` と、toolkit が用意する `bles`（= `cores`）を使います。
 INSOLE は公式の接続 UI（`buildInsoleToolkit`）を使わず、`insole-connect.js` が
 `new OrpheCoreInsole({ profile: insoleProfile(), id })` を直接使う小さなスイッチ（自動再接続つき、mode 3 = gyro + acc + press / 200Hz）を持っています。

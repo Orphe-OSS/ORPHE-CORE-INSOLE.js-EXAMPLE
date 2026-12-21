@@ -1,8 +1,9 @@
+import { sdkDistribution, toolkitMetadata } from './sdk-distribution.mjs';
 import { attrsKey, sha, lf } from './common.mjs';
 export function normalizedSrc(src) {
-  try { return new URL(src,'https://guard.invalid/example/').href; } catch { return src; }
+  try { return new URL(sdkDistribution(src),'https://guard.invalid/example/').href; } catch { return src; }
 }
-export const scriptAttrs=n=>attrsKey({...n.attrs,...('src' in n.attrs?{src:normalizedSrc(n.attrs.src)}:{})});
+export const scriptAttrs=n=>attrsKey({...toolkitMetadata(n.attrs),...('src' in n.attrs?{src:normalizedSrc(n.attrs.src)}:{})});
 export const scriptLabel=n=>`script #${n.ordinal+1} (${n.attrs.src ?? 'inline'}, base line ${n.line})`;
 const identity=n=>'src' in n.attrs?'src:'+normalizedSrc(n.attrs.src):'inline:'+sha(lf(n.body));
 // Longest common subsequence retains real anchors across insertions/removals.

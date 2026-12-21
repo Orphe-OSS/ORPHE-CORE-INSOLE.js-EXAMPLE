@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-const { aggregate } = createRequire(import.meta.url)('../assets/js/site-kit.js');
+import { aggregate } from './site-kit/aggregate.mjs';
 export { aggregate };
 export function rowsFromResponses(responses) {
   const seen = new Set(), rows = [];
@@ -65,6 +64,6 @@ async function main() {
   if (start >= end) throw new Error('--start must precede --end.');
   const rows = options.fixture ? rowsFromResponses(JSON.parse(readFileSync(options.fixture, 'utf8'))) : await fetchHits({ token: process.env.GOATCOUNTER_TOKEN, start, end });
   const summary = aggregate(rows);
-  console.log(options.json ? JSON.stringify(summary, null, 2) : `ORPHE site kit | ${start} → ${end}\nNew kit paths only; legacy URL counts excluded. Bluetooth = device selection outcome.\n\n${formatReport(summary)}`);
+  console.log(options.json ? JSON.stringify(summary, null, 2) : `ORPHE site kit | ${start} → ${end}\nNew kit paths only; legacy URL counts excluded. Bluetooth = toolkit connection outcome (standalone does not observe Bluetooth).\n\n${formatReport(summary)}`);
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch(error => { console.error(error.message); process.exitCode = 1; });

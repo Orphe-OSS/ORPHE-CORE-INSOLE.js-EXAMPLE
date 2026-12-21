@@ -13,9 +13,9 @@ ORPHE-CORE.js と ORPHE-INSOLE.js にあった examples を集め、ライブラ
 
 ```html
 <!-- SDK 本体。公開 API はグローバル OrpheCoreInsoleJS に入る -->
-<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole.js"></script>
 <!-- 接続 UI（buildCoreToolkit / buildInsoleToolkit / buildCoreCompanionToolkit）。使う example だけ -->
-<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole-toolkit.js"></script>
 ```
 
 example のコードはすべて新しい共通 API の `OrpheCoreInsole` で書いています。
@@ -39,7 +39,7 @@ insoles[0].on('press', (press) => draw(press.values));
 - 実機が無いときは `OrpheCoreInsoleJS.createInsoleSimulator()` で擬似 INSOLE を使えます（例: `quaternion-validation/?sim=1`）。
 - 旧 API との対応表は [ORPHE-CORE-INSOLE.js の README](https://github.com/Orphe-OSS/ORPHE-CORE-INSOLE.js#旧-api-からの移行) にあります。
 
-上記URLは公開済みの `v0.5.0` タグを参照します。未リリースのSDKを検証する場合は、下記のローカル切替手順を使ってください。
+上記 URL は `v0.6.0` タグを参照します。この移行は SDK v0.6.0 のリリース後にマージします。未リリースのSDKを検証する場合は、下記のローカル切替手順を使ってください。
 
 ## 構成
 
@@ -69,7 +69,7 @@ python3 -m http.server 8080
 ### 未リリースの SDK で試す
 
 1. ORPHE-CORE-INSOLE.js で `npm run build:browser` を実行します。
-2. 出力された `dist/browser/orphe-core-insole.js` と `orphe-core-insole-toolkit.js` を、このリポジトリの `vendor/` にコピーします（`vendor/` は .gitignore 済み）。
+2. 出力された `dist/browser/orphe-core-insole.js`、`orphe-core-insole-toolkit.js`、`orphe-core-insole-site.min.js` を、このリポジトリの `vendor/` にコピーします（`vendor/` は .gitignore 済み）。
 3. 読み込み先を切り替えます。
 
 ```bash
@@ -84,12 +84,12 @@ node scripts/check-links.mjs    # 参照切れ・旧ライブラリ / 互換 API
 node scripts/check-syntax.mjs   # 全 .js と HTML の inline script の構文
 ```
 
-`check-links.mjs` は相対パスの参照切れ、catalog.json のリンク・サムネイル、旧ライブラリの `<script>`、互換 API（`new Orphe(` や `got* =` など）の残り、`@v0.5.0` 以外の CDN 版、`../vendor/` 参照の戻し忘れを検出します。
+`check-links.mjs` は相対パスの参照切れ、catalog.json のリンク・サムネイル、旧ライブラリの `<script>`、互換 API（`new Orphe(` や `got* =` など）の残り、`@v0.6.0` 以外の CDN 版、`../vendor/` 参照の戻し忘れを検出します。
 PR と push では `.github/workflows/check.yml` が同じチェックを実行します。
 
 ## 共通の計測・結果・報告
 
-全ページで `assets/js/site-kit.js` を読み込みます。[SITE-KIT.md](docs/SITE-KIT.md) にタグ・結果保存 API・プライバシー・集計コマンドをまとめています。[このブラウザの記録](stats/) と [計測の設定](privacy/) も利用できます。example 追加時は `node scripts/apply-site-kit.mjs`、検証時は `node scripts/check-site-kit.mjs` を実行してください。
+全ページで SDK v0.6.0 のサイト機能を使います。toolkit を使うページは内蔵機能、それ以外は `orphe-core-insole-site.min.js` を読み込みます。[SITE-KIT.md](docs/SITE-KIT.md) にタグ・結果保存 API・プライバシー・集計コマンドをまとめています。[このブラウザの記録](stats/) と [計測の設定](privacy/) も利用できます。example 追加時は `node scripts/apply-site-kit.mjs`、検証時は `node scripts/check-site-kit.mjs` を実行してください。
 
 ## リリース（公開）の流れ
 

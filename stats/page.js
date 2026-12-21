@@ -19,8 +19,8 @@
   if (document.body.dataset.view === 'privacy') {
     var toggle = document.getElementById('optout'), status = document.getElementById('privacy-status');
     function syncPrivacy() {
-      toggle.checked = kit.optOut(); toggle.disabled = navigator.globalPrivacyControl === true;
-      status.textContent = toggle.disabled ? t('Global Privacy Control により送信を停止しています。', 'Global Privacy Control is blocking analytics.') : toggle.checked ? t('利用状況の送信を停止しています。プレイの結果は端末に保存します。', 'Analytics are off. Play results still save locally.') : t('利用状況の送信を許可しています。', 'Analytics are enabled.');
+      toggle.checked = kit.optOut(); toggle.disabled = kit.enabled === false || navigator.globalPrivacyControl === true;
+      status.textContent = kit.enabled === false ? t('このサイトでは計測と結果保存は無効です。公式サイトで設定できます。', 'Measurement and result storage are disabled on this site. Use the official site to change settings.') : toggle.disabled ? t('Global Privacy Control により送信を停止しています。', 'Global Privacy Control is blocking analytics.') : toggle.checked ? t('利用状況の送信を停止しています。プレイの結果は端末に保存します。', 'Analytics are off. Play results still save locally.') : t('利用状況の送信を許可しています。', 'Analytics are enabled.');
     }
     toggle.onchange = function () { kit.optOut(toggle.checked); syncPrivacy(); }; syncPrivacy();
     window.addEventListener('storage', syncPrivacy); return;
@@ -43,7 +43,7 @@
     document.getElementById('plays').textContent = history.length;
     document.getElementById('games').textContent = summary.games.length;
     document.getElementById('empty').hidden = history.length > 0;
-    table('page-table', [t('ページ', 'Page'), t('表示', 'Views'), t('はじめる', 'Start'), t('あそぶ', 'Play'), t('つくる', 'Build'), t('選択成功 / 試行', 'Selection OK / attempts'), t('成功率', 'Success rate'), t('報告を開く', 'Feedback opens')], summary.pages.map(function (p) { return [p.page, p.views, p.doors.start, p.doors.play, p.doors.build, p.ok + ' / ' + p.attempts, p.connectionRate === null ? '—' : (100 * p.connectionRate).toFixed(1) + '%', p.feedback]; }));
+    table('page-table', [t('ページ', 'Page'), t('表示', 'Views'), t('はじめる', 'Start'), t('あそぶ', 'Play'), t('つくる', 'Build'), t('接続成功 / 試行', 'Connection OK / attempts'), t('成功率', 'Success rate'), t('報告を開く', 'Feedback opens')], summary.pages.map(function (p) { return [p.page, p.views, p.doors.start, p.doors.play, p.doors.build, p.ok + ' / ' + p.attempts, p.connectionRate === null ? '—' : (100 * p.connectionRate).toFixed(1) + '%', p.feedback]; }));
     table('game-table', [t('ゲーム', 'Game'), t('プレイ', 'Plays'), t('終了', 'Finish'), t('勝ち', 'Win'), t('負け', 'Lose'), t('中断', 'Quit'), t('時間切れ', 'Timeout')], summary.games.map(function (g) { return [g.game, g.plays, g.outcomes.finish, g.outcomes.win, g.outcomes.lose, g.outcomes.quit, g.outcomes.timeout]; }));
     table('bucket-table', [t('ゲーム', 'Game'), t('項目', 'Metric'), t('区間', 'Range'), t('回数', 'Count')], distributions());
     table('history-table', [t('日時', 'Time'), t('ゲーム', 'Game'), t('結果', 'Outcome'), t('モード', 'Mode'), t('数値', 'Numbers')], history.slice(0, 50).map(function (r) { return [new Date(r.at).toLocaleString(root.lang === 'ja' ? 'ja-JP' : 'en-US'), r.game, r.outcome, r.mode || '—', Object.keys(r.metrics).map(function (key) { return key + ': ' + r.metrics[key]; }).join(' / ')]; }));

@@ -66,7 +66,7 @@ GAME-PINGPONGは勝利点到達時の `gamestage = 2` の直後に、kitだけ�
 ## 計測・出典・完了
 
 - [ ] analytics・結果履歴・feedbackはsite-kit契約だけです。未導入でもゲームは動きます。
-- [ ] kitの導入は担当者と統合します。既存 `site-analytics.js` と二重計測にしません。
+- [ ] SDK v0.6.0 の toolkit 内蔵または standalone を使い、`apply-site-kit.mjs --check` を通します。旧ローカル kit は読み込みません。
 - [ ] ソース、README、Playへの導線があります。既知の課題は次の操作を示す短い説明にします。
 - [ ] FW、日付、人、装着方向を推測しません。READMEの「作成情報」は変更しません。
 - [ ] `guide.json.sources` と報告に根拠を記載し、不明事項は `TODO(owner)` に残します。
