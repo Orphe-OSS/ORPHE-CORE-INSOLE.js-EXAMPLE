@@ -12,7 +12,10 @@
  * キーボードやデモ操作は SuperMotion.emit(name, payload) / SuperMotion.setVirtual(...) で
  * 同じイベント・連続値を流し込む。センサーとキーボードでゲーム側の処理は 1 本になる。
  *
- * 読み込み順: orphe-core-insole.js → orphe-core-insole-toolkit.js → super-motion.js
+ * 読み込み順: orphe-core-insole.js → orphe-core-insole-toolkit.js → super-motion.js（→ super-motion-insole.js）
+ *
+ * ORPHE INSOLE ×2 で遊ぶときは super-motion-insole.js も読み込み、connect({ device: 'insole' }) にする。
+ * INSOLE の圧力と IMU を、同じ feet[] の値とイベントに直す（CORE のときの動きはこのファイルのまま変わらない）。
  *
  *   SuperMotion.connect({ placeholders: ['#tk1', '#tk2'], notify: 'STEP_ANALYSIS_AND_SENSOR_VALUES' });
  *   SuperMotion.on('kick', (e) => shoot(e.power, e.aim));
@@ -87,6 +90,8 @@
   const feet = [makeFoot(0), makeFoot(1)];
   const listeners = {};
   const virtual = { active: false, lean: { forward: 0, side: 0 }, feet: [null, null] };
+  let leanSource = null;   // INSOLE 用の lean() の入口（setLeanSource）。null なら CORE の式
+  let dropSource = null;   // INSOLE 用の「かかと落とし」の判定（setHeelDropSource）。null なら CORE の姿勢の履歴
   let leanState = { forward: 0, side: 0 };
   let lastHop = null;
   let resumeAt = -Infinity;
@@ -249,7 +254,9 @@
     emit('lowGTakeoff', { foot: f.id, both: other.connected, t: f.sampleAt });
   }
 
-  function onAcc(f, a) {
+  // ext（super-motion-insole.js だけが渡す）: { low, hop, stomp, g }。圧力で決めた離地・着地・足踏みを、
+  // 加速度のしきい値の代わりに使う。CORE では ext がないので、下の判定はしきい値のまま。
+  function onAcc(f, a, ext) {
     const now = performance.now();
     for (const foot of feet) live(foot, now);
     const t = sampleTime(f, a, now);
@@ -264,7 +271,7 @@
     if (t < resumeAt) { f._skip = true; return; }
     f.acc = { x: a.x, y: a.y, z: a.z };
     f.accMag = Math.hypot(a.x, a.y, a.z);
-    if (f.accMag < th.fallG) {
+    if (ext ? !!ext.low : f.accMag < th.fallG) {
       if (!f._fall?.open) f._fall = { start: t, count: 0, open: true, used: false };
       f._fall.count++;
       f._fall.end = t;
@@ -276,7 +283,9 @@
     // ホップ（着地の衝撃）。両足がほぼ同時なら both: true
     f._pairAt = null;
     let single = false;
-    if (f.accMag > th.hopG && t - f._lastHop > th.hopCooldownMs) {
+    const g = ext && Number.isFinite(ext.g) ? ext.g : f.accMag;
+    const via = ext ? { via: 'pressure' } : null;
+    if ((ext ? !!ext.hop : f.accMag > th.hopG) && t - f._lastHop > th.hopCooldownMs) {
       f._lastHop = t;
       // 衝撃が段階的に強くなったときは、hop のしきい値を超えた点からもう片足を待つ。
       for (const s of pendingSteps) {
@@ -289,12 +298,12 @@
       lastHop = pair || !other.connected ? null : { foot: f.id, t };
     }
     const paired = f._pairAt != null;
-    if (f.accMag > th.stompG && t - f._lastStomp > th.stompCooldownMs) {
+    if ((ext ? !!ext.stomp : f.accMag > th.stompG) && t - f._lastStomp > th.stompCooldownMs) {
       f._lastStomp = t;
-      emit('stomp', { foot: f.id, g: f.accMag, t, paired });
+      emit('stomp', { foot: f.id, g, t, paired, ...via });
     }
     if (paired) settleSteps(f, false, true);
-    if (paired || single) emit('hop', { foot: f.id, both: paired, g: f.accMag, t });
+    if (paired || single) emit('hop', { foot: f.id, both: paired, g, t, ...via });
     if (pendingSteps.size) settleSteps(f, false);
   }
 
@@ -465,7 +474,9 @@
     } else {
       const active = feet.filter((f) => live(f));
       if (active.length < 2) leanState.side = 0;
-      if (!active.length) target = { forward: 0, side: 0 };
+      const fromSource = leanSource && active.length ? leanSource(active) : null;   // INSOLE の圧力。CORE では null
+      if (fromSource) target = fromSource;
+      else if (!active.length) target = { forward: 0, side: 0 };
       else {
         const fwd = active.reduce((a, f) => a + f.euler.pitch, 0) / active.length;
         // 片足のかかとが上がる＝もう片方に体重。左右の pitch の差を左右の体重移動として読む
@@ -514,6 +525,8 @@
    *   titles:       各スロットの表示名（既定 ['01 L', '02 R']）
    */
   function connect(opts = {}) {
+    // device: 'insole' なら ORPHE INSOLE ×2 の接続 UI（super-motion-insole.js を先に読み込む）
+    if (opts.device === 'insole' && root.SuperMotion && root.SuperMotion.insole) return root.SuperMotion.insole.connect(opts);
     const notify = opts.notify || 'STEP_ANALYSIS_AND_SENSOR_VALUES';
     const titles = opts.titles || ['01', '02'];
     const ph = (opts.placeholders || []).map((p) => (typeof p === 'string' ? document.querySelector(p) : p));
@@ -536,6 +549,8 @@
   // ---- もう一度（再開）の共通ルール ------------------------------------------------
   // 足で再開するゲーム用。左右それぞれで、直前のかかと上げと衝撃直後までの戻りを確認。
   function heelDrop(f, t, since) {
+    // INSOLE（圧力あり）は「かかとの圧力が抜けてつま先に荷重 → かかとの再荷重と衝撃」で判定する（super-motion-insole.js）
+    if (dropSource) { const r = dropSource(f, t, since); if (r !== undefined) return r; }
     let peak = -Infinity, peakAt = -Infinity, returned = false, shallow = false;
     let lowAt = null, lowCount = 0, freeAt = null, freeCount = 0;
     for (const s of f._hist) {
@@ -630,5 +645,13 @@
     };
   }
 
-  root.SuperMotion = { th, feet, on, off, emit: (n, p) => emit(n, { source: 'virtual', ...p }), calibrate, lean, setVirtual, anyConnected, live, falling, connect, bind, onSamples, pauseInput, deferStomp, hasPendingStomp, DEG, restartGate, RESTART_HINT, RESTART_HOLD_MS };
+  // super-motion-insole.js（INSOLE の入力変換）だけが使う内部の入口。ゲームからは使わない
+  const _sensor = {
+    onAcc, onGyro, onEuler, emit,
+    setLeanSource: (fn) => { leanSource = typeof fn === 'function' ? fn : null; },
+    setHeelDropSource: (fn) => { dropSource = typeof fn === 'function' ? fn : null; },
+    resetFoot: (f) => resetFoot(f),
+  };
+
+  root.SuperMotion = { th, feet, on, off, emit: (n, p) => emit(n, { source: 'virtual', ...p }), calibrate, lean, setVirtual, anyConnected, live, falling, connect, bind, onSamples, pauseInput, deferStomp, hasPendingStomp, DEG, restartGate, RESTART_HINT, RESTART_HOLD_MS, _sensor };
 })(typeof window !== 'undefined' ? window : globalThis);
