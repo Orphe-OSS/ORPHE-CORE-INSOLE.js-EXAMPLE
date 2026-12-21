@@ -62,6 +62,44 @@ ORPHE CORE 2 台を両足の甲に着ける（CORE 01 = 左足、CORE 02 = 右�
 | つま先側／かかと側に体重をのせる | `SuperMotion.lean().forward`（両足の pitch の平均 ÷ 25°）× 感度 | **曲がる**（レギュラー: つま先側 = 右）。グラインド中は**バランス** | 感度 1.6（接続パネルのスライダー 0.8〜3.0）、不感帯 0.06 |
 | 両足でかかと落とし 2 回 | 共通層の `SuperMotion.restartGate`（両足のかかとの上げ下げと 120 ms 以内にそろう衝撃を、2.5 秒以内に 2 回） | **スタート／もう一度**（タイトルとリザルト） | 画面が出てから 2 秒は数えない（`armAfterMs` 2000）。改善メモを開いている間は数えず、閉じてから 2 秒後に受け付ける |
 
+### ORPHE INSOLE ×2 で遊ぶとき（2026-12-21 追加。実機では未確認）
+
+接続パネルの「デバイス」で INSOLE ×2 を選ぶと、`../assets/js/super-motion-insole.js` が INSOLE の圧力と IMU を
+CORE と同じ `SuperMotion` の値とイベントに直す。ゲーム（`main.js` / `motion-ext.js` / `sim.js`）は同じ処理のまま動く。
+CORE は足の甲の「回転」を読むが、INSOLE は足を傾けなくても体重の移動が圧力に出るので、地面にいる間は圧力を主に使う。
+SDK は `begin('SENSOR_VALUES', { streamingMode: 4 })`（クォータニオン + 加速度 + 角速度 + 圧力 6ch、100 Hz、1 通知に 2 サンプル）。
+圧力は `converted_press` [N]（ADC 240 以下は 0）、センサー座標は `ble.profile.sensor_layout`（INSL1.0 / INSL1.1。左足は x を反転）。
+
+共通層（2026-12 の Astra レビュー後の `super-motion.js`）は、サンプルの計測時刻・足ごとの低 G 区間・左右の組で判定する。
+INSOLE ではそれを次のように満たす（CORE の判定そのものは変えず、INSOLE のときだけ `onAcc(f, acc, ext)` に圧力の結果を渡す）。
+
+- **時刻**: 1 サンプルごとに `timestamp`（INSOLE の時計）+ `packet_number` × 10 ms。つないだ直後は受信時刻から作り、INSOLE の時計が実時間どおりに
+  進むと確かめられたら（1 秒ごとに比べる）INSOLE の時計に切り替える（時刻は途切れずに続く）。時計が進まない FW でも受信時刻のまま動く。
+- **低 G 区間の代わり**（`ext.low`）: 両足の荷重が `takeoffPairMs` 以内に抜けて宙にいる間。片足を上げた・走って片足ずつ離れたときは低 G にしない。
+  これで共通層の `lowGTakeoff`（左右の区間の重なり、35 ms）がそのまま「両足ジャンプの離地」になり、`motion-ext` のオーリーになる。
+- **着地**（`ext.hop`）: その両足ジャンプから荷重が戻った瞬間。左右の組（`hopPairMs` 120 ms）は共通層が見て `hop`（`both: true`）にする。
+- **足踏み**（`ext.stomp`）: 片足を上げて（もう片足は接地）下ろした瞬間。`motion-ext` は CORE と同じく `deferStomp`（130 ms、離地の確認つき）を通してプッシュにする。
+- **かかと落とし**: 左右とも「つま先立ち → かかとの再荷重 + 衝撃」がそろうと `pairedLanding` を出し、`restartGate` は左右の足を
+  CORE の姿勢の履歴の代わりに圧力の記録で確かめる（`setHeelDropSource`）。ジャンプの着地の `pairedLanding` は、記録がないので数えない。
+- INSOLE が 1 足だけ、または圧力が届かない（streamingMode 1）ときは `ext` を渡さず、CORE と同じ加速度・オイラー角の判定になる。
+
+| 体の動き | INSOLE で使うデータ | ゲームの操作 | しきい値（`SuperMotion.insole.th`、初期値） |
+|---|---|---|---|
+| 後ろ足を上げて下ろす | 片足の荷重が抜け（立ったときの 12 % 未満）、もう片足は接地のまま 60〜1500 ms → 荷重が戻った瞬間に `stomp`（`via: 'pressure'`） | **プッシュ**（後ろ足だけ。CORE と同じ `deferStomp` の待ち 130 ms を通る。下ろしてから約 0.13 秒後） | `offFrac` 0.12、`onFrac` 0.30、`stompMinLiftMs` 60、`stompMaxLiftMs` 1500 |
+| その場で両足ジャンプ | 両足の荷重が 150 ms 以内に抜けて宙にいる間を、共通層の低 G 区間として渡す → 左右の区間が 35 ms 重なった時点で `lowGTakeoff` → オーリー。着地は荷重が戻った瞬間の `hop`（`both: true`。`landGuardMs` で捨てられる） | **オーリー**（床を離れた瞬間） | `takeoffPairMs` 150、`flightMinMs` 60、共通の `fallMs` 35・`hopPairMs` 120。走る・その場足踏みは片足ずつ離れるので数えない |
+| 跳びながら足をひねる | IMU のヨー（クォータニオン。鉛直軸まわりなので FW の軸の違いに影響されない） | **スピン** | CORE と同じ（`twist180Deg` 40 …）。インソールの Z が下向き（静止で acc.z < −0.5）なら符号を反転 |
+| 空中で片足を素早く振る | 角速度の大きさ（軸によらない）→ 共通層の `kick` | **フリップ** | CORE と同じ（`kickDps` 520） |
+| つま先側／かかと側に体重 | 足ごとの圧力の重心（前後）を角度に直し（0.2 足長 = 25°）、両足の荷重で重み付けした平均 → `lean().forward` | **曲がる**／**バランス** | `copFullY` 0.2、感度スライダーと不感帯は CORE と同じ。両足とも宙にいる間は IMU の足の傾き（CORE と同じ式） |
+| 両足でかかと落とし 2 回 | 足ごとに: つま先立ち（かかとの荷重の割合 < 8 %、前足に荷重 u > 0.3、80 ms 以上）→ 120 ms 以内に割合 > 25 % かつ前後 −80〜+60 ms の加速度の山 ≥ 1.35 G。両足が 150 ms 以内 → `pairedLanding`（`heelDrop: true`）。共通の `restartGate` が 2.5 秒以内に 2 回で再開（`hop` は出さないので、ゲーム中のかかと落としでオーリーにならない） | **スタート／もう一度** | `toesHeelShare` 0.08、`toesLoadFrac` 0.3、`heelOnShare` 0.25、`heelRiseMs` 120、`heelDropG` 1.35、`heelPairMs` 150。着地から 250 ms 以内のつま先立ちは数えない（ジャンプの着地と区別） |
+| カウントダウン中に静止 | `SuperMotion.calibrate()` のあと: 圧力の重心・左右の荷重の比・立ったときの荷重・IMU の傾きのゼロ点 | ゼロ点 | 呼ぶ前（タイトル）は、荷重の基準を自動で追う（最大値を 20 秒でゆっくり忘れる） |
+
+- 左右: INSOLE 本体の L / R（`device_information.mount_position`）に従う。01 / 02 のスロットを取り違えてつないでも正しい足になる（2 足が同じ側を名乗るときはスロット順）。
+- 空中の足の傾き（グラブなど）は IMU を使う。FW によって IMU の X / Y が 90° ずれる個体があるため（`showcase/viz-3d.js`）、
+  つま先上げが出る軸（roll / pitch）は片足を振り出したときの角速度から、向きはかかとから／つま先から着いた着地から自動で判定する
+  （`SuperMotion.insole.imu` で確認、`th.imuAxis` / `th.imuSign` で固定できる）。初期値は GAME-SUPER-HURDLE の約束（X = 右、Y = つま先、+roll = つま先上げ）。
+- streamingMode 1（圧力なし）にした場合は、CORE と同じ加速度・オイラー角の検出に戻る。1 台ずつ CORE と INSOLE を混ぜる使い方には対応しない。
+- 実機なしの確認: `?device=insole&insoleSim=1`（SDK のシミュレータ）。合成データでのテストは「⑥ 実機で調整が必要な点」の末尾を参照。
+
 ### スタート／もう一度（2026-12 の実機レビューで変更）
 
 - 以前はタイトルもリザルトも「両足ジャンプ 1 回」で始まり、タイトルは待ち時間なしだった。全ゲーム共通の「両足でかかと落とし 2 回」にそろえた。
@@ -162,6 +200,44 @@ URL パラメータ: `?demo=1`（自動プレイ）、`?demo=1&fast=1`（196 m �
 8. **BLE の遅延**（50〜100 ms 程度）ぶん、合図の窓を広げる必要があるかもしれない。
 9. **取り付け位置**: 足の甲（靴ひもの上）を想定。左右を逆に着けるとプッシュの足と傾きの左右が逆になる（GOOFY に切り替えれば同じ効果）。
 
+### ORPHE INSOLE で最初に確かめること（実機では未確認）
+
+机上の確認（2026-12-21、Astra レビュー後の共通層の上で）: SDK のシミュレータ（`createInsoleSimulator`）に、合成した圧力・加速度・角速度・クォータニオンを
+100 Hz で流し、実機と同じパケットのパースを通して確かめた。立つ・つま先側／かかと側への体重移動・前後の足への体重移動・後ろ足のプッシュ ×3・
+ジャンプ（まっすぐ／ひねり 70°／空中で前足を振る）・かかと落とし ×2（キャリブレーション前のタイトル）・その場歩き・その場走り・
+INSL1.1・左右を取り違えたスロット・streamingMode 1・INSOLE 1 足だけ。時刻は、INSOLE の時計が正しい／進まない／2 足で 7 秒ずれている場合と、
+つま先から着地してすぐかかとを下ろす・衝撃のないかかと落とし（どちらも再開しない）を、擬似デバイスで確かめた。
+CORE の入力経路は、Astra レビュー後（cafc5fe）と同じ入力（時刻のずれ・まとめ配送・途絶・切断・改善メモを含む 90 秒）に、同じイベント・`lean()`・再開を返す。
+
+0. **つなぐ**: 「デバイス」で INSOLE ×2 → 2 つのスイッチを ON にして左右の INSOLE を選ぶ。パネルの L / R の行が、実際の左足・右足で動くか
+   （片足ずつ体重をのせて傾きメーターと「YOUR FEET」を見る）。コンソールで `SuperMotion.insole.state()` を開き、両足とも `live: true`、
+   立っていると `contact: true`・`u` が 1 前後、`timeMode` が数秒で `'device'` になることを見る（`'arrival'` のままでも遊べる）。
+1. **曲がる感度**: 横向きに立って、つま先側／かかと側に体重をのせたときの傾きメーター（HEEL — TOE）の振れ。
+   振れが小さいなら `SuperMotion.insole.th.copFullY` を下げる（例 0.15）か感度スライダーを上げる。止まって立っているのに揺れるなら不感帯を広げる。
+2. **オーリー**: 小さく跳んでも出るか、プッシュ（片足上げ）で出ないか。両足が離れる時刻の差 `takeoffPairMs` 150 ms と、荷重が抜けたとみなす `offFrac` 0.12。
+   靴ひもをきつく締めると浮いた足にも荷重が残る。片足を上げたときの `SuperMotion.insole.state()[i].u` が 0.12 より下がるかを見る。
+3. **プッシュ**: 後ろ足を上げて下ろすたびに 1 回出るか。速く小刻みに踏むと 60 ms に届かず数えないことがある（`stompMinLiftMs`）。
+4. **かかと落とし**: 2 回で始まるか。`SuperMotion.insole.debug(true)` にすると、足ごとの「heel drop」「rejected: impact …」「heel back, not a drop（つま先立ちの長さ・戻りの速さ）」がコンソールに出る。
+   衝撃が足りずに捨てられるなら `heelDropG` を下げる（例 1.2）、戻りが遅いと言われるなら `heelRiseMs` を上げる（例 180）。
+   つま先側に乗ってから戻すだけで始まってしまうなら `heelDropG` を上げる。
+5. **ひねりの向き**: CORE と逆に回るなら、`ext.th.yawSign` ではなく INSOLE の Z の向きの問題かもしれない（`SuperMotion.insole.state()[i].zSign`）。
+
+### コンソールでの調整（INSOLE）
+
+ページを開いたまま Chrome のデベロッパーツールのコンソールで変えられる（読み直すと初期値に戻る。よい値が見つかったら `super-motion-insole.js` の `th` に書く）。
+
+| 書くこと | 意味 |
+|---|---|
+| `SuperMotion.insole.state()` | 足ごとの圧力 6ch [N]・荷重の比 `u`・接地・かかとの割合・圧力の重心・`pitchDeg`・宙にいるか・時刻の取り方 |
+| `SuperMotion.insole.debug(true)` | 接地／離地・着地（hop / stomp の候補）・かかと落としの判定をコンソールに出す（`false` で止める） |
+| `SuperMotion.insole.th.offFrac = 0.18` | 足が浮いたとみなす荷重の比（靴ひもがきつく、浮いた足に荷重が残るとき上げる）。`onFrac` は接地 |
+| `SuperMotion.insole.th.copFullY = 0.15` | 曲がる感度（圧力の重心がこれだけ動くと傾き 1.0。小さいほど敏感） |
+| `SuperMotion.insole.th.takeoffPairMs = 200` | 両足が離れる時刻の差の許容（跳んでもオーリーにならないとき上げる） |
+| `SuperMotion.insole.th.heelDropG = 1.2` / `heelRiseMs = 180` | かかと落としの衝撃 / かかとが戻る速さ |
+| `SuperMotion.insole.imu` / `th.imuAxis = 'pitch'` / `th.imuSign = -1` | 空中の足の傾きの軸と向き（自動判定の結果 / 固定） |
+| `SuperMotion.insole.th.timeMode = 'arrival'` | INSOLE の時計を使わず、受信時刻だけで判定する |
+| `skate.ext.th.yawSign = -1` / `SuperMotion.th.kickDps` | ひねりの向き / フリップの振りの強さ（CORE と共通） |
+
 ## ORPHE らしさ（ロゴ・シューズ・ループのマーク）
 
 ロゴとシューズは共通部品（`ORPHE_BRAND`）から取り、色は白の単色だけ。街の色は変えず、もともとある面に置いた。貼る場所は 1 画面に 1〜2 か所が目安。
@@ -195,7 +271,8 @@ URL パラメータ: `?demo=1`（自動プレイ）、`?demo=1&fast=1`（196 m �
 | `course.js` | コースの定義（セクションの位置、地面の高さ、リング）。three.js / DOM なし |
 | `sim.js` | ルール（速度、オーリー、トリック、グラインド、転倒、得点、評価）。three.js / DOM なし |
 | `demo.js` | 自動プレイ（ルールの状態だけを見て、人と同じ 4 つの入力 + 傾きを出す） |
-| `motion-ext.js` | SuperMotion のイベント・生データ → スケートボードの 5 つの操作（push / ollie / spin / twist / flip） |
+| `motion-ext.js` | SuperMotion のイベント・生データ → スケートボードの 5 つの操作（push / ollie / spin / twist / flip）。INSOLE でも同じ（離地・足踏みは共通層が圧力から作る） |
+| `../assets/js/super-motion-insole.js` | （共通）ORPHE INSOLE の圧力・IMU → SuperMotion と同じ値とイベント（「③ ORPHE INSOLE ×2 で遊ぶとき」） |
 | `world.js` | 街並み・空・光・観客・リング・障害物の 3D |
 | `skater.js` | スケーターと板（IK で姿勢を作る）。板だけを作る `buildBoard()` は展示でも使う |
 | `brand.js` | ORPHE の共通部品（`ORPHE_BRAND`）をこのゲームで使うための小さな道具（canvas にロゴを描く、ソールが光る 2 素材のシューズ） |

@@ -27,6 +27,10 @@ const DEMO = query.get('demo') === '1';
 const FAST = query.get('fast') === '1';
 const LOW = query.get('quality') === 'low';
 const PR_OVERRIDE = clamp(Number(query.get('pr')) || 0, 0, 2);     // 確認用: 描画解像度の倍率を固定する（?pr=0.4 など）
+// ORPHE CORE ×2 か ORPHE INSOLE ×2（ページ単位。toolkit の要素 ID が同じなので、切り替えはページの読み直し）
+//   ?device=insole / ?device=core で一時的に指定、?insoleSim=1（INSL1.1 は 11）で実機なしの擬似 INSOLE
+const DEVICE = SM.insole ? SM.insole.choice('snowboard.device') : 'core';
+document.documentElement.dataset.device = DEVICE;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
@@ -452,7 +456,7 @@ function showResult() {
     const bestTrick = tricks[0] ? `・ベスト ${trickName(tricks[0])}` : '';
     Notes.result({
       score: s.finalScore, grade: rank,
-      summary: `${FAST ? '短縮コース ' : ''}${s.time.toFixed(1)} 秒・ゲート ${s.gates}/${s.gatesTotal}・トリック ${s.tricks.length} 本${bestTrick}・転倒 ${s.crashes} 回`,
+      summary: `${FAST ? '短縮コース ' : ''}${s.time.toFixed(1)} 秒・ゲート ${s.gates}/${s.gatesTotal}・トリック ${s.tricks.length} 本${bestTrick}・転倒 ${s.crashes} 回${DEVICE === 'insole' ? '・INSOLE' : ''}`,
     });
   }
 }
@@ -685,8 +689,14 @@ function bindUi() {
   range.value = String(edgeGain); setText($('gain-value'), edgeGain.toFixed(1));
   range.addEventListener('input', () => { edgeGain = Number(range.value); setText($('gain-value'), edgeGain.toFixed(1)); store.set('snowboard.gain', edgeGain); });
   window.addEventListener('pointerdown', () => audio.init(), { once: true });
-  try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], titles: ['01', '02'], messageElement: $('ble-support-message') }); }
-  catch (err) { console.warn('[snowboard] CoreToolkit を初期化できませんでした。キーボードで遊べます。', err); }
+  try {
+    SM.connect({
+      placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], titles: ['01', '02'], messageElement: $('ble-support-message'),
+      device: DEVICE, simulator: SM.insole && DEVICE === 'insole' ? SM.insole.simulatorFromQuery() : null,
+    });
+  } catch (err) { console.warn('[snowboard] 接続 UI（Toolkit）を初期化できませんでした。キーボードで遊べます。', err); }
+  if (SM.insole) SM.insole.bindSwitch('#device-switch', { storageKey: 'snowboard.device', current: DEVICE, connected: () => SM.anyConnected() });
+  else $('device-switch').hidden = true;                          // 古い共通部品のときは CORE だけ
   if (DEMO) $('demo-badge').hidden = false;
   // ORPHE らしさ: ロゴ（タイトル上・リザルト下・読み込み中）とカウントダウンの輪、足の傾きどおりに動くシューズ
   mountDomLogos();
@@ -776,7 +786,7 @@ try { boot(); } catch (err) {
 //   await __snow.until((st, game) => st.air && st.air.t > 0.6)  … 条件を満たしたフレームで止める / __snow.resume() で再開
 const dbg = { until: null, resolve: null };
 window.__snow = {
-  sim, st, game, course, TUNE, SM, ext, cam, world, keys, input, shoeWidget, scene, gate,
+  sim, st, game, course, TUNE, SM, ext, cam, world, keys, input, shoeWidget, scene, gate, device: DEVICE,
   until(fn) { return new Promise((res) => { dbg.until = fn; dbg.resolve = res; }); },
   resume() { game.paused = false; last = performance.now(); return game.screen; },
 };

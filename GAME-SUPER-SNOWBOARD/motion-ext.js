@@ -24,6 +24,7 @@ export function createMotionExt(SM) {
   const foot = [0, 1].map(() => ({ fallSince: 0, activity: 0, gyro: null, yaw: 0, yawMs: 0 }));
   const twist = { angle: 0, fired: 0, lastActive: 0, dir: 0 };
   let lastAir = -1e9;
+  let popped = false;     // ORPHE INSOLE: このジャンプで離地を出した（着地するまで 2 回目を出さない）
   function clearYaw() {
     for (const s of foot) s.yaw = s.yawMs = 0;
   }
@@ -36,6 +37,7 @@ export function createMotionExt(SM) {
     for (const s of foot) { s.fallSince = 0; s.gyro = null; }
     resetTwist();
     lastAir = -1e9;
+    popped = false;
   }
   SM.on('sensorReset', reset);
 
@@ -49,15 +51,20 @@ export function createMotionExt(SM) {
       s.activity += ((on ? Math.min(1, Math.abs(f.accMag - 1) * 0.8 + f.gyroMag / 500) : 0) - s.activity) * 0.2;
       if (!on) { s.fallSince = 0; continue; }
       // ---- 離地: 0 G 近くが続く
-      if (f.accMag < th.fallG) {
+      // ORPHE INSOLE（2 足の圧力あり）では加速度の代わりに荷重を使う（feet[i].airborne = 両足とも浮いた、super-motion-insole.js）。
+      // 片足を上げただけでは跳ばない。CORE では airborne がないので、ここは加速度のまま
+      const byPressure = typeof f.airborne === 'boolean';
+      if (byPressure ? f.airborne : f.accMag < th.fallG) {
         if (!s.fallSince) s.fallSince = f.sampleAt;
-        else if (f.sampleAt - s.fallSince >= th.fallMs && now - lastAir > th.fallCooldownMs) {
+        else if (f.sampleAt - s.fallSince >= th.fallMs && now - lastAir > th.fallCooldownMs && !(byPressure && popped)) {
           lastAir = now;
+          if (byPressure) popped = true;   // 圧力では宙にいる間ずっと airborne なので、長い滞空で 2 回目を出さない
           // 片足の離地だけでは両足の着地は確認できない。
           SM.emit('hop', { foot: f.id, both: false, ext: true, early: true, source: 'sensor' });
         }
-      } else if (f.accMag > 0.7) s.fallSince = 0;
+      } else if (byPressure || f.accMag > 0.7) s.fallSince = 0;
     }
+    if (popped && !SM.feet.some((f) => f.airborne === true)) popped = false;
   }
   // 同じ足の実測点の間だけ積分する。50 Hz の 1 点欠損（40 ms）程度なら
   // 前後の平均で補い、それ以上の途絶では途中のひねりごと捨てる。

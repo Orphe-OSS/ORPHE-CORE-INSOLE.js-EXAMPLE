@@ -8,6 +8,8 @@
 //   ?demo=1          自動プレイ（タイトル → スタート → リザルト）
 //   ?demo=1&fast=1   短いコース（リザルトまで 25 秒ほど）
 //   ?quality=low     影・ブルームなし、低解像度（ソフトウェア描画での確認用）
+//   ?device=insole   ORPHE INSOLE ×2 で遊ぶ（接続パネルの CORE / INSOLE の切り替えと同じ。切り替えは保存される）
+//   ?insoleSim=1     実機なしの擬似 INSOLE（SDK のシミュレータ。?insoleSim=11 で INSL1.1 の配置）
 import * as THREE from 'three';
 import { buildCourse } from './course.js';
 import { createSim, TUNE } from './sim.js';
@@ -29,6 +31,9 @@ const FAST = query.get('fast') === '1';
 const LOW = query.get('quality') === 'low';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const PR_OVERRIDE = clamp(Number(query.get('pr')) || 0, 0, 2);     // 確認用: 描画解像度の倍率を固定する（?pr=0.5 など）
+// ORPHE CORE ×2 か ORPHE INSOLE ×2（ページ単位。toolkit の要素 ID が同じなので、切り替えはページの読み直し）
+const DEVICE = SM.insole ? SM.insole.choice('skate.device') : 'core';
+document.documentElement.dataset.device = DEVICE;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
@@ -503,7 +508,7 @@ function showResult() {
     const best = rows[0] ? `・ベスト ${rows[0].name}` : '';
     Notes.result({
       score: r.score, grade: r.rank,
-      summary: `${r.timeUp ? 'タイムアップ' : '完走'} ${r.time.toFixed(1)}秒・最大コンボ×${r.bestMult}・転倒${r.bails}回${best}${FAST ? '（短いコース）' : ''}`,
+      summary: `${r.timeUp ? 'タイムアップ' : '完走'} ${r.time.toFixed(1)}秒・最大コンボ×${r.bestMult}・転倒${r.bails}回${best}${FAST ? '（短いコース）' : ''}${DEVICE === 'insole' ? '・INSOLE' : ''}`,
     });
   }
 }
@@ -842,12 +847,18 @@ async function boot() {
   range.value = String(game.gain); setText($('gain-value'), game.gain.toFixed(1));
   range.addEventListener('input', () => { game.gain = clamp(Number(range.value) || 1.6, 0.8, 3); setText($('gain-value'), game.gain.toFixed(1)); store.set('skate.gain', game.gain); });
 
-  // ---- ORPHE CORE（共通入力層）。フリップは誤検出しやすいので、振りのしきい値を少し上げる
+  // ---- ORPHE CORE / INSOLE（共通入力層）。フリップは誤検出しやすいので、振りのしきい値を少し上げる
   SM.th.kickDps = 520;
-  try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], titles: ['01', '02'], messageElement: $('ble-support-message') }); }
-  catch (err) { console.warn('[skate] CoreToolkit を初期化できませんでした。キーボードで遊べます。', err); }
+  try {
+    SM.connect({
+      placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], titles: ['01', '02'], messageElement: $('ble-support-message'),
+      device: DEVICE, simulator: SM.insole && DEVICE === 'insole' ? SM.insole.simulatorFromQuery() : null,
+    });
+  } catch (err) { console.warn('[skate] 接続 UI（Toolkit）を初期化できませんでした。キーボードで遊べます。', err); }
+  if (SM.insole) SM.insole.bindSwitch('#device-switch', { storageKey: 'skate.device', current: DEVICE, connected: () => SM.anyConnected() });
+  else $('device-switch').hidden = true;                          // 古い共通部品のときは CORE だけ
 
-  window.skate = { game, sim, st, course, SM, ext, skater, showcase, camera, gate };
+  window.skate = { game, sim, st, course, SM, ext, skater, showcase, camera, gate, device: DEVICE };
   resetRun();
   setScreen('title');
   if (DEMO) audio.unlock();

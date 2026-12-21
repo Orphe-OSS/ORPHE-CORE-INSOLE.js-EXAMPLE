@@ -528,3 +528,18 @@ kbd {
 
 /* 改善メモのボタン（右下）と重ならないよう、速度計を少し上げる */
 .hud-speed { bottom: 3.5em; }
+
+/* ===== ORPHE CORE / INSOLE の切り替え（main.js が <html data-device="core|insole"> を付ける） ===== */
+html[data-device="insole"] .only-core { display: none !important; }
+html:not([data-device="insole"]) .only-insole { display: none !important; }
+.device-switch { display: flex; align-items: center; gap: 0.4em; margin: -0.2em 0 0.7em; pointer-events: auto; }
+.device-switch-label { font-size: 0.74em; color: var(--mute); letter-spacing: 0.08em; margin-right: 0.2em; white-space: nowrap; }
+.device-switch button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 0.05em; padding: 0.3em 0.5em 0.25em; cursor: pointer;
+  color: var(--mute); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 0.45em;
+  font-family: var(--display); font-size: 1em; letter-spacing: 0.1em; line-height: 1.1; transition: all 0.18s; }
+.device-switch button small { font-family: var(--jp); font-size: 0.66em; letter-spacing: 0.02em; opacity: 0.85; }
+.device-switch button:hover { background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+.device-switch button.on { color: var(--cyan); background: rgba(34, 227, 255, 0.12); border-color: var(--cyan); box-shadow: inset 0 -2px 0 var(--cyan); cursor: default; }
+.device-switch[hidden] { display: none; }
+/* INSOLE の接続 UI の FW バッジ（FW 名が長い）は、パネルからはみ出さないよう省略して表示する（全体は ⚙ の設定画面の Firmware） */
+.toolkit-slot [id^="fw_badge"] { display: inline-block; max-width: 10.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; font-size: 0.62em; }
