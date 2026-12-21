@@ -87,4 +87,18 @@ const SECTIONS = [
       { id: 4, do: 'ラリー中に改善メモを開いて書き、閉じる', expect: 'メモ中は球と時計が止まり、失点しない。閉じて 2 秒たってから振りを受け付ける' },
     ],
   },
+  {
+    id: 'I', title: '9. ORPHE INSOLE ×2（SKATEBOARD・SNOWBOARD）', url: '../../GAME-SUPER-SKATEBOARD/?device=insole',
+    why: 'INSOLE 版は実機ではまだ一度も動かしていません。値はすべて机上の初期値です。うまく反応しないときは開発者ツールのコンソールで SuperMotion.insole.state() と SuperMotion.insole.debug(true) の出力をメモに貼ってください。調整のしかたは各ゲームの SPEC.md「ORPHE INSOLE で最初に確かめること」にあります。SNOWBOARD は URL の GAME-SUPER-SKATEBOARD を GAME-SUPER-SNOWBOARD に替えて開きます。',
+    items: [
+      { id: 1, pri: 'A', do: '「デバイス」で INSOLE ×2 を選び、スイッチ 01・02 で左右の INSOLE をつなぐ。片足ずつ体重をのせる', expect: '両方「接続中 LIVE」になり、パネルの L / R と足の絵が実際の左右の足どおりに動く' },
+      { id: 2, pri: 'A', do: '横向きに立ち、つま先側／かかと側に体重をのせる', expect: '傾きメーター（HEEL — TOE）が振れて曲がる。止まって立っているときは揺れない' },
+      { id: 3, pri: 'A', do: 'タイトルでつま先立ち → 両足のかかとを同時にストンと落とす（を 2 回）', expect: 'ドットが 1 つずつ光って始まる。5 回試して何回反応したかをメモ' },
+      { id: 4, do: 'タイトルで歩く・その場で足踏み・小さく跳ぶ', expect: '始まらない' },
+      { id: 5, pri: 'A', do: 'SKATEBOARD で後ろ足を上げて下ろす（プッシュ）を何度か／その場で小さく跳ぶ（オーリー）', expect: 'プッシュで加速し、オーリーは出ない。跳ぶとオーリーが 1 回出る' },
+      { id: 6, do: 'SKATEBOARD で跳びながら体をひねる／空中で前足を振る', expect: 'ひねった向きに回る・フリップが出る（逆向きならメモ）' },
+      { id: 7, do: 'SNOWBOARD でキッカーから跳び、回す／回さずに跳ぶ', expect: '跳ぶと 1 回だけ浮き、回したぶんだけ回る' },
+      { id: 8, do: 'プレイ中に INSOLE を 1 足だけ電源を切る', expect: '曲がりっぱなしにならず、残りの足で遊び続けられる' },
+    ],
+  },
 ];
