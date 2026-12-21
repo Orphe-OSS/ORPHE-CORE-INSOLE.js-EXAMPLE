@@ -7,8 +7,9 @@ ORPHE CORE を両足の甲に着け（または ORPHE INSOLE を両足の靴に�
 
 | 項目 | 内容 |
 |---|---|
-| 作成者 | Claude（依頼: Yuya Kikukawa） |
-| 対応 FW | 未記入 |
+| 作成者（CORE 版） | Claude（依頼: Yuya Kikukawa） |
+| 作成者（INSOLE 版） | Claude（依頼: Yuya Kikukawa） |
+| 対応 FW | CORE: 未記入 / INSOLE: 未記入 |
 | 前提にしている仕様 | ORPHE CORE ×2（足の甲）/ STEP_ANALYSIS_AND_SENSOR_VALUES、または ORPHE INSOLE ×2（靴の中）/ SENSOR_VALUES streamingMode 4（クォータニオン + 加速度 + 角速度 + 圧力 6ch、100 Hz。圧力は `converted_press` [N]、配置は `hardware_revision` に合わせる）/ SDK v0.5.0 |
 
 ### 動作確認済み FW
@@ -70,6 +71,19 @@ ORPHE CORE を両足の甲に着け（または ORPHE INSOLE を両足の靴に�
 - 1 台だけ接続したときは、その足の足踏みでプッシュ、離地を検出したときにオーリーになります。
 - CORE がつながっている間は「やさしめ」のルールになります（回りきらない着地を転倒にしない、グラインドのバランスがゆっくり倒れる）。
   実機でしきい値を合わせる前でも、意図しない検出で転びにくくするためです。キーボードだけのときは通常のルールです。
+
+### ORPHE INSOLE ×2 で遊ぶ（実機）
+
+1. PC の Chrome でページを開きます（手元のリポジトリなら、リポジトリのルートで `python3 -m http.server 8130` → `http://localhost:8130/GAME-SUPER-SKATEBOARD/`）。
+2. 右上の接続パネルの「デバイス」で **INSOLE ×2** を押します。ページが読み直され、次からは INSOLE のまま開きます（戻すときは CORE ×2）。
+3. INSOLE を両足の靴に入れて電源を入れ、スイッチ 01 を ON → 一覧から INSOLE を 1 つ、02 を ON → もう 1 つを選びます。
+   左右は本体の L / R（バッジ）に合わせるので、どちらのスロットにつないでもかまいません。2 足とも「接続中 LIVE」になれば準備完了です。
+4. 片足ずつ体重をのせて、パネルの L / R の行と傾きメーター・シューズが実際の足どおりに動くか確かめます。
+5. 横向きに立ち（REGULAR は左足が前）、START・Enter、またはつま先立ちから両足のかかとを同時に「トン」と 2 回落としてスタートします。
+   カウントダウン中はまっすぐ立って静止してください（INSOLE の立ったときの荷重・体重のかけ方のゼロ点を取ります）。
+6. 後ろ足を上げて下ろすとプッシュ、その場で両足ジャンプするとオーリー、跳びながらひねると 180 / 360、つま先側／かかと側に体重をのせて曲がる。
+7. 反応が鈍い・出すぎるときは、Chrome のコンソール（F12）で `SuperMotion.insole.state()`（足ごとの圧力と接地）、`SuperMotion.insole.debug(true)`（判定のログ）を見て、
+   [SPEC.md](SPEC.md) の「ORPHE INSOLE で最初に確かめること」の順にしきい値を合わせます。
 
 ### URL パラメータ
 
