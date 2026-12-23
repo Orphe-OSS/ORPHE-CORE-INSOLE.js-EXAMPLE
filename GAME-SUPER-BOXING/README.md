@@ -2,7 +2,7 @@
 
 ORPHE CORE を両手に 1 個ずつ握って、本当にパンチして戦う一人称の 3D ボクシングです。キーボードだけでも同じ試合ができます。
 
-**ベータ版です。** パンチの認識は実機の収録で調整してあります。ガード・スリップ・しゃがみは 2026-12-11 の実機レビューで働くことを確かめましたが、そのレビューを受けて入れた変更（下記）は実機ではまだ確認していません。
+**ベータ版です。** 2026-12-23 に、パンチ・ガード・スリップ・しゃがみの判定を**加速度だけを使う方式**に作り直しました（ジャイロの角速度と、本体が計算した姿勢（クォータニオン）は判定にも動きの表示にも使いません）。**この版は実機ではまだ確認していません。** 確かめたのは合成したセンサーデータ（仮想 CORE）だけです。
 
 ## 作成情報
 
@@ -10,7 +10,7 @@ ORPHE CORE を両手に 1 個ずつ握って、本当にパンチして戦う一
 |---|---|
 | 作成者 | Yuya Kikukawa（kikyu） |
 | 対応 FW | 未記入 |
-| 前提にしている仕様 | ORPHE CORE 2 台（左右の手に 1 台ずつ握る）/ SENSOR_VALUES（Realtime、200 Hz）/ 加速度 ±16 g・角速度 ±2000 °/s / SDK v0.4.0（ビルドに同梱。CDN からは読み込まない） |
+| 前提にしている仕様 | ORPHE CORE 2 台（左右の手に 1 台ずつ握る）/ SENSOR_VALUES（Realtime、200 Hz）/ 加速度 ±16 g（ゲームが使うのは加速度だけ。CORE からは角速度 ±2000 °/s とクォータニオンも届き、収録とログにはそのまま残る）/ SDK v0.4.0（ビルドに同梱。CDN からは読み込まない） |
 
 ### 動作確認済み FW
 
@@ -22,11 +22,12 @@ ORPHE CORE を両手に 1 個ずつ握って、本当にパンチして戦う一
 - 2026-12-01 の確認は、CPU 戦 1 試合（66 発、1 ラウンド KO 勝ち）をカメラとセンサーの生データつきで収録し、動画と突き合わせたものです。FW の版は記録していません。
 - 2026-12-11 の確認は、初めて遊ぶ人による CPU 戦 3 試合です。左右の接続、タイトルの動作チェック、パンチの出方、強さの表示（LIGHT〜MAX に散らばる）、GUARD・スリップ・しゃがみの点灯を確かめました。
 - そのレビューで分かった問題（キャリブレーションをやり直せない、「前の手」が分かりにくい、失敗しても「準備完了」と出る、片手が取れないと左右のよけが効かない、練習する場所がない、相手のダウン中に動けない）を 2026-12-12 に直しました。この変更は模擬データと headless Chrome では確かめましたが、**実機ではまだ確認していません**。
+- 上の表と確認記録は、どれも加速度だけの方式にする前の版のものです。2026-12-23 の版は、左右の接続からやり直して実機で確かめる必要があります。
 
 ## What It Does
 
-- First-person 3D boxing with an ORPHE CORE held in each hand (acceleration, gyro and quaternion at 200 Hz).
-- A punch is not sorted into three fixed kinds: its rising angle and how far it comes round the side are measured, the glove flies at that angle, and a stroke near a border (a rising hook) counts as both kinds.
+- First-person 3D boxing with an ORPHE CORE held in each hand (200 Hz). The game reads the accelerometer only; gyro and quaternion are never used to decide a move or to draw one.
+- A punch is not sorted into three fixed kinds: its rising angle, how far inside your own straight it travels and how much its path bends are measured from acceleration, the glove flies at that angle, and a stroke near a border (a rising hook) counts as both kinds.
 - Read the opponent's guard and punch the opening; guard by holding both fists quiet; slip and duck out of your stance.
 - Three opponents, three difficulty levels, guided calibration with a live check before the bout, a motion lab, and optional recording of a bout (camera + raw IMU + game events, saved locally as a ZIP).
 
@@ -58,8 +59,27 @@ ORPHE CORE を両手に 1 個ずつ握って、本当にパンチして戦う一
 
 **まわりを片づけて、腕を伸ばしてもぶつからない場所で遊んでください。CORE はしっかり握ってください。**
 
+## 動きの見分け方
+
+どれも加速度だけから求めます。手首をひねる・回すといった回転そのものは、どの技の条件にもなりません。
+
+| 動き | 見ているもの |
+| --- | --- |
+| ストレート | キャリブレーションで打った自分のまっすぐに近い向きへ、まっすぐ加速した |
+| フック | その向きより内側へ進んだ角度と、進む向きに対して横へ引く加速度の割合（弧を描くほど大きい）を足した値が一定を超えた |
+| アッパー | 進む向きが上を向いている |
+| 威力 | 手の速さと加速度のピーク（自分のキャリブレーションのパンチとの比） |
+| スリップ | 両手がいっしょに左右どちらかへ押された |
+| しゃがみ | 両手がいっしょに下がった、または前に傾いた |
+| ガード | 両手の加速度が静か |
+
+グローブが飛ぶ弧の大きさも、フックと同じ値（角度と曲がり具合）で決まります。
+
 ## 既知の制限
 
+- フックは、キャリブレーションで覚えた正面を基準にします。キャリブレーションを省くと、フックとストレートの見分けが弱くなります。
+- 予備動作の大きいフックは、ストレートやアッパーになったり、拾えなかったりすることがあります（模擬データの、くせの強い打ち方で約 1 割）。
+- CORE 2（50 Hz）では、手首だけの動きをパンチと取り違えたり、同じ手の素早い 2 連打の 2 発目を落としたりすることが増えます。CORE 3.0 で遊んでください。
 - 手を下ろす動きとしゃがむ動きは、拳のセンサーでは同じ信号になるため、しゃがみと判定されることがあります。
 - 連打しながらのしゃがみは拾えません。
 - 座ったままのスリップは、しゃがみと判定されることがあります。
@@ -71,6 +91,7 @@ ORPHE CORE を両手に 1 個ずつ握って、本当にパンチして戦う一
 
 - ゲームのソースは SDK のリポジトリ [ORPHE-CORE-INSOLE.js](https://github.com/Orphe-OSS/ORPHE-CORE-INSOLE.js) で開発していて、まだ公開していません（`example/super-virtual-boxing/` として公開を準備しています）。
 - SDK（v0.4.0）は jsDelivr から読み込まず、ビルドの中に入っています。そのため `scripts/bump-sdk.mjs` の対象になりません。SDK を上げるときは、ソース側でビルドし直して `index.html` と `assets/` を置き換えます。
+- 2026-12-23 の版は、公開していたビルド（2026-12-12）の判定部分を直接書き換えて作りました。ソース側にはまだ同じ変更が入っていないので、**次にソースからビルドするときは、先にこの変更をソースへ移してください**。移さずにビルドすると、ジャイロを使う前の判定に戻ります。
 - スクリプトは `assets/*.min.js` です（`scripts/check-links.mjs` の互換 API チェックは、手書きの example コードが対象なので、ビルド済みの `*.min.js` は対象外です）。
 
 ## 素材とライセンス
