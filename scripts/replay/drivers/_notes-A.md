@@ -15,7 +15,6 @@ All clocks are **virtual**. `C0/C1` below means `#switch_ble0` / `#switch_ble1`;
 | GAME-SPRINT-100M-VS | partial | steps 57 / 69; P1 10.62 s result | steps 1 / 1, no finish | C0, C1, S | undefined playStep, 126 retained errors |
 | GAME-SHOOTING | ok | roll movement, 325 missiles at 8 s, game over | x stays 200; no missiles | C0 | callbacks continue accumulating missiles after game over |
 | GAME-SHOOTING2 | ok | both steering axes, lasers, displayed final 304 | no shots/movement; final 307 | C0 | 16 G three-axis boundary fixture; internal score 305 vs final 304 |
-| GAME-MARIO | ok | movement/jumps, 1 enemy + 1 coin, score 100 game over | x stays 200; score 0; no result | C0 | does not cover boss clear or restart |
 | GAME-RHYTHM | ok | score 1800 / max combo 3 / gameClear | score 0 / max combo 0 | inline connect handler, canvas START (0.5,0.85) | help says step; acc listener is empty; actual roll overlap scores |
 | GAME-BOXING | ok | 1810 points, 17 hits, 190 punches, completed 20 notes | 0 score/hits/punches, 20 misses | #connectLeft, #connectRight, #startBtn | alert recorded/dismissed; no calibration coverage |
 
@@ -48,7 +47,6 @@ All clocks are **virtual**. `C0/C1` below means `#switch_ble0` / `#switch_ble1`;
 - `GAME-SHOOTING/sketch.js`: sensor callbacks keep moving the player/adding missiles after `isGameOver`, while `draw` stops updating/removing them. Baseline exposes that growing count. Instructions mention high score, but this script has no score counter/result number.
 - `GAME-SHOOTING2/main.js`: the `acc` callback compares normalized magnitude to 1.5. Driver uses explicitly synthetic three-axis 16 G boundary pulses to exercise this path; it is not a recommended physical movement. `gameOver` records final score before `animate` increments it again (observed display 304 / internal 305).
 - `GAME-RHYTHM/sketch.js`: help text says step when notes overlap, but the `acc` listener does nothing and the roll-controlled overlap automatically scores. Driver records current behavior.
-- `GAME-MARIO/sketch.js`: `acc` (normalized) feeds movement/jump thresholds. The 4 Hz vertical trajectory triggers movement/jumps, a defeated enemy and a coin before game over. No boss-clear claim.
 - `GAME-BOXING/js/game.js`: default `maxAcceleration=10` permits start without calibration. The result is a native `alert`; driver records its entire text and dismisses it, then screenshots the final HUD. Calibration, pause/resume, native modal appearance and sound quality are not covered.
 
 ## Visual review
@@ -60,7 +58,7 @@ Opened desktop 1440×900 and mobile 390×844 result/diagnostic screenshots for a
 - Sprint: result panel is readable; connection/motion/HUD columns are crowded behind it on mobile.
 - Shooting: game-over result is readable, but canvas extends below the desktop viewport and fills the lower mobile viewport.
 - Shooting2: mobile result/UI remains a very small overlay in the upper-left while the WebGL view occupies the screen.
-- Mario / Rhythm: mobile page scales down the entire fixed-width content; instructions and result text are very small.
+- Rhythm: mobile page scales down the entire fixed-width content; instructions and result text are very small.
 - Boxing: final score/progress/punch statistics remain visible at both sizes; native result alert appearance is not captured.
 
 ## Facts and limits
@@ -894,94 +892,6 @@ Stand final probe:
 }
 ```
 
-### GAME-MARIO
-
-- Driver: `scripts/replay/drivers/GAME-MARIO.json`; scenario: `scripts/replay/scenarios/game-mario.json`.
-- Status: **ok**; clock: **virtual**. Baseline: `.replay-out/run-2026-12-12T09-12-10-112Z/GAME-MARIO/result.json`.
-- Stand: `.replay-out/run-2026-12-12T09-08-43-493Z/GAME-MARIO/result.json`; probe difference: confirmed; failed driving assertions: 2.
-- Baseline errors: 0; unsupported commands: 0.
-- Selector: #switch_ble0; connection starts countdown automatically.
-- Positions are game-world state only. Scenario uses normalized acceleration through the actual SDK, no keyboard movement.
-
-Baseline probes:
-
-```json
-{
-  "probe:game:2000": {
-    "state": "play",
-    "gamestage": 1,
-    "score": 100,
-    "hiScore": 0,
-    "clearTime": 0,
-    "player": {
-      "x": 762.5555555555563,
-      "y": 335.3999999999999,
-      "vx": 293.3333333333336,
-      "vy": 224,
-      "ground": false,
-      "power": "big"
-    },
-    "coins": 0,
-    "alive": 8
-  },
-  "probe:game:6000": {
-    "state": "play",
-    "gamestage": 1,
-    "score": 100,
-    "hiScore": 0,
-    "clearTime": 0,
-    "player": {
-      "x": 1870.6388888888857,
-      "y": 402,
-      "vx": 279.9999999999985,
-      "vy": 0,
-      "ground": true,
-      "power": "small"
-    },
-    "coins": 1,
-    "alive": 8
-  },
-  "probe:game:12000": {
-    "state": "over",
-    "gamestage": 2,
-    "score": 100,
-    "hiScore": 100,
-    "clearTime": 0,
-    "player": {
-      "x": 2298.7222222222254,
-      "y": 402,
-      "vx": -200,
-      "vy": -300,
-      "ground": true,
-      "power": "small"
-    },
-    "coins": 1,
-    "alive": 8
-  }
-}
-```
-
-Stand final probe:
-
-```json
-{
-  "state": "play",
-  "gamestage": 1,
-  "score": 0,
-  "hiScore": 0,
-  "clearTime": 0,
-  "player": {
-    "x": 200,
-    "y": 388,
-    "vx": 0,
-    "vy": 0,
-    "ground": true,
-    "power": "big"
-  },
-  "coins": 0,
-  "alive": 9
-}
-```
 
 ### GAME-RHYTHM
 

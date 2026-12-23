@@ -1216,56 +1216,6 @@
     ],
     "logs": []
   },
-  "GAME-MARIO": {
-    "ok": true,
-    "results": {
-      "desktop": {
-        "width": 1440,
-        "scrollWidth": 1440,
-        "height": 2084,
-        "title": "ORPHE CORE 2D ACTION!",
-        "lang": "en",
-        "bluetooth": true,
-        "smallControls": 9,
-        "canvas": [
-          {
-            "id": "defaultCanvas0",
-            "width": 900,
-            "height": 540,
-            "displayWidth": 900
-          }
-        ],
-        "text": "ORPHE CORE 2D ACTION!\n01\n\nORPHE COREを使った2Dアクションゲームです。\n\nThis is a 2D action game using ORPHE CORE.\n\nORPHE COREを足に装着し、前傾+振動で前進、後傾+振動でジャンプ、大きく後傾で後退！敵を倒してゴールを目指そう！\n\nAttach one ORPHE CORE to your foot. Lean forward + shake to move forward, lean back + shake to jump, keep leaning back to move backward! Defeat enemies and reach the goal!\n\n📊 センサー値モニター / Sensor Monitor\nORPHE CORE (Device 0)\nPitch: 0.000 rad\nAccel: 0.00\n\n📈 入力値 / Input\n\nPitch: --\nAccel: --\n⚙️ センサー設定 / Sensor Settings\n🏃 前進設定 / Forward Movement\n前進PITCH閾値 / Forward Pitch Threshold (rad):  0.00\n前進加速度閾値 / Forward Accel Threshold:  0.20\n⬆️ ジャンプ設定 / Jump Settings\nジャンプPITCH閾値 / Jump Pitch Threshold (rad):  0.00\nジャンプ加速度閾値 / Jump Accel Threshold:  0.50\n⬅️ 後退設定 / Backward Movement\n後退PITCH閾値 / Backward Pitch Threshold (rad):  -0.80\n🔊 音量設定 / Volume Settings\nBGM音量 / BGM Volume:  20%\n効果音音量 / SFX Volume:  20%\n\n🎮 操作方法 / Controls:\n\n• 前傾（PITCH≥0.0）＋ 足を振る（加速度>0.2） → 前進\n\n• 後傾（PITCH≤-0.4）＋ 足を振る（加速度>0.5） → ジャンプ\n\n• 大きく後傾（PITCH≤-0.8）を維持 → 後退\n\n• Lean forward + Shake → Move forward\n\n• Lean back + Shake → Jump\n\n• Keep leaning back → Move backward\n\n◀ 一覧\nSTART GAME"
-      },
-      "mobile": {
-        "width": 980,
-        "scrollWidth": 980,
-        "height": 2121,
-        "title": "ORPHE CORE 2D ACTION!",
-        "lang": "en",
-        "bluetooth": true,
-        "smallControls": 9,
-        "canvas": [
-          {
-            "id": "defaultCanvas0",
-            "width": 900,
-            "height": 540,
-            "displayWidth": 900
-          }
-        ],
-        "text": "ORPHE CORE 2D ACTION!\n01\n\nORPHE COREを使った2Dアクションゲームです。\n\nThis is a 2D action game using ORPHE CORE.\n\nORPHE COREを足に装着し、前傾+振動で前進、後傾+振動でジャンプ、大きく後傾で後退！敵を倒してゴールを目指そう！\n\nAttach one ORPHE CORE to your foot. Lean forward + shake to move forward, lean back + shake to jump, keep leaning back to move backward! Defeat enemies and reach the goal!\n\n📊 センサー値モニター / Sensor Monitor\nORPHE CORE (Device 0)\nPitch: 0.000 rad\nAccel: 0.00\n\n📈 入力値 / Input\n\nPitch: --\nAccel: --\n⚙️ センサー設定 / Sensor Settings\n🏃 前進設定 / Forward Movement\n前進PITCH閾値 / Forward Pitch Threshold (rad):  0.00\n前進加速度閾値 / Forward Accel Threshold:  0.20\n⬆️ ジャンプ設定 / Jump Settings\nジャンプPITCH閾値 / Jump Pitch Threshold (rad):  0.00\nジャンプ加速度閾値 / Jump Accel Threshold:  0.50\n⬅️ 後退設定 / Backward Movement\n後退PITCH閾値 / Backward Pitch Threshold (rad):  -0.80\n🔊 音量設定 / Volume Settings\nBGM音量 / BGM Volume:  20%\n効果音音量 / SFX Volume:  20%\n\n🎮 操作方法 / Controls:\n\n• 前傾（PITCH≥0.0）＋ 足を振る（加速度>0.2） → 前進\n\n• 後傾（PITCH≤-0.4）＋ 足を振る（加速度>0.5） → ジャンプ\n\n• 大きく後傾（PITCH≤-0.8）を維持 → 後退\n\n• Lean forward + Shake → Move forward\n\n• Lean back + Shake → Jump\n\n• Keep leaning back → Move backward\n\n◀ 一覧\nSTART GAME"
-      }
-    },
-    "shots": [
-      ".shots/audit-GAME-MARIO-desktop.png",
-      ".shots/audit-GAME-MARIO-full.jpg",
-      ".shots/audit-GAME-MARIO-mobile.png"
-    ],
-    "logs": [
-      "[log] \n🌸 p5.js says: you have used a p5.js reserved function \"camera\" make sure you change the function name to something else.\n\n+ More info: https://p5js.org/reference/#/p5/camera",
-      "[log:error] Failed to load resource: the server responded with a status of 404 (Not Found) http://127.0.0.1:4300/favicon.ico"
-    ]
-  },
   "GAME-SHOOTING": {
     "ok": true,
     "results": {

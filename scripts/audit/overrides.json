@@ -37,7 +37,6 @@
         "GAME-PK",
         "GAME-SHOOTING",
         "GAME-SHOOTING2",
-        "GAME-MARIO",
         "GESTURE-DEMO"
       ]
     },
@@ -115,8 +114,7 @@
       ],
       "examples": [
         "GAME-SHOOTING",
-        "GAME-SHOOTING2",
-        "GAME-MARIO"
+        "GAME-SHOOTING2"
       ],
       "limits": "2代表の組合せで角度と正規化acc経路のみを覆う。中立姿勢/閾値/衝突は各例のreplay必須。"
     },
@@ -756,26 +754,6 @@
       "evidence": [
         "GAME-SHOOTING2/main.js:158-215",
         "GAME-SHOOTING2/main.js:815-850"
-      ],
-      "todo": []
-    },
-    "GAME-MARIO": {
-      "summary": "傾きと振りで移動/ジャンプする2Dアクションです。",
-      "input": "正規化acc + euler.pitch → 前進/ジャンプ、pitch保持 → 後退",
-      "devices": "CORE ×1、靴。",
-      "connect": "CoreToolkit 01 / SENSOR_VALUES。1台の入力準備で開始可。",
-      "probes": "gamestage / state / score / hiScore / player / isGameInputReady",
-      "end": "gameOver() → gamestage=2。ゴール側のstate遷移も個別に確認。",
-      "fallback": "Start Game without device、矢印キー。",
-      "ui": [
-        "携帯では固定レイアウト全体が縮小され、設定値が読みにくいです。",
-        "ゲーム中と設定の文字に凝縮書体が多用されています。"
-      ],
-      "reason": "フォルダ名に関わらず表示はORPHE CORE 2D ACTION。必要台数は現在のコードで1台です。",
-      "evidence": [
-        "GAME-MARIO/index.html:170-227",
-        "GAME-MARIO/sketch.js:407-474",
-        "GAME-MARIO/sketch.js:1169-1244"
       ],
       "todo": []
     },

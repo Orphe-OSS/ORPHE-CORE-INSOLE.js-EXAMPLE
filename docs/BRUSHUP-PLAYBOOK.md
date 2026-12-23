@@ -135,7 +135,7 @@ URL `lang=en`だけ英語、その他は日本語。切替はシェルだけを�
 | `shell-light-surface` | 明るい図表の背景・周辺文字。canvasをfilterで変えない |
 | `shell-details` | 開閉する説明・数値表（details） |
 | `shell-fixed-top` | 既存fixedヘッダーをバーの下へ。Bootstrapのfixed-topはstackで自動対応 |
-| `shell-pin-action` | body直下の単一p5ボタンを画面下へ。MARIO/PINGPONGの絶対座標が画面外になる場合だけ |
+| `shell-pin-action` | body直下の単一p5ボタンを画面下へ。PINGPONGの絶対座標が画面外になる場合だけ |
 | `shell-surface` | 元テーマのまま、utilityに必要な色変数を局所提供 |
 
 ```html
@@ -177,13 +177,13 @@ Toolkitのクリック付きspanをbuttonに置換しません。アイコンの
 | 100vh、overflow:hidden、body:flex / drum, piano | dockで元の画面を保持。本文テーマはpianoでは保持 |
 | p5のcanvasよりfooterが先に出る / RHYTHM, WORKSHOP | body直下へのcanvas/main追加だけを監視し、footerを末尾へ。subtree監視なし |
 | dot入りフォルダで起動しない / FSR教材 | シェルのフォルダ名検証を修正済み |
-| 900px / 400px固定canvasがはみ出す / MARIO, RHYTHM | 既存親へframe。p5既定mainなら空のmain frameをHTMLに用意。縮尺変更は禁止 |
+| 900px / 400px固定canvasがはみ出す / RHYTHM | 既存親へframe。p5既定mainなら空のmain frameをHTMLに用意。縮尺変更は禁止 |
 | 左端が切れる / SHOOTING | frame + canvas-start。既存center CSSを明示解除 |
 | 固定2列やmin-width / SPRINT, CALIBRATION | 既存の設定コンテナへshell-grid。対戦の左右やcanvas寸法は保つ |
 | 白いゲージや暗い軸 / AIRWALKER, VISUALIZE, POSE | light-surfaceを選択。描画内の色が読めない場合は担当へ報告 |
 | 明るいbg-primary/bg-warning + 白文字 / AIRWALKER | テーマでcard背景と文字の組を変更。色の意味は上端線に残す |
 | Bootstrap modalや独自overlay | シェルバー1030、native dialogはtop layer。元のoverlayが1030未満ならplay selectorかdock |
-| body直下のp5開始ボタンが画面外 / MARIO | shell-pin-actionをbodyに追加。複数ボタンには使わない |
+| body直下のp5開始ボタンが画面外 | shell-pin-actionをbodyに追加。複数ボタンには使わない |
 | meta viewportなし / RHYTHM, TIME_SYNC, WORKSHOP | HTMLへviewportを追加。シェルはheadを書換えない |
 | 元タブ全体が白い / FSR教材 | 元scriptが名前付きpopupを開いてbodyを隠す。試験はwindow.name=ORPHE-COREでpopup相当を確認。製品の隠し方は変更しない |
 | camera拒否alertでbridge停止 / POSE | 実装課題を報告。試験用initでalertをログにして表示確認可。製品には入れない |

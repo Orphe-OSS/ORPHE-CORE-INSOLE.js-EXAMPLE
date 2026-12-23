@@ -801,55 +801,6 @@
         "en": "There are two sensor slots; the minimum setup for full gameplay is unverified."
       }
     },
-    "game-mario": {
-      "title": {
-        "ja": "2D アクション",
-        "en": "2D action"
-      },
-      "summary": {
-        "ja": "足を傾けたり動かしたりして、進みます。",
-        "en": "Tilt and move your foot to control the character."
-      },
-      "requirements": {
-        "core": {
-          "min": 1,
-          "max": 1
-        }
-      },
-      "wear": "shoe",
-      "space": "stepping",
-      "players": "1",
-      "minutes": 4,
-      "modes": [
-        "core"
-      ],
-      "controls": {
-        "ja": "",
-        "en": ""
-      },
-      "sources": [
-        "GAME-MARIO/README.md",
-        "GAME-MARIO/index.html"
-      ],
-      "resultKeys": [
-        "GAME-MARIO",
-        "game-mario"
-      ],
-      "first": {
-        "ja": "上の 01 で接続 → ゲーム画面の START GAME。足の傾きと動きで操作します。",
-        "en": "Connect 01 at the top → START GAME in the game area. Use foot tilt and movement."
-      },
-      "hub": false,
-      "spaceVerified": false,
-      "verificationNote": {
-        "ja": "実機の確認範囲は未確認です。カタログと README の確認記録が一致していません。",
-        "en": "Hardware verification scope is unconfirmed: the catalog and README records differ."
-      },
-      "searchTerms": [
-        "ジャンプ",
-        "jump"
-      ]
-    },
     "game-pk": {
       "title": {
         "ja": "ペナルティキック",
@@ -1930,16 +1881,6 @@
             "core"
           ],
           "id": "game-shooting2"
-        },
-        {
-          "minutes": 4,
-          "wear": "shoe",
-          "space": "stepping",
-          "players": "1",
-          "modes": [
-            "core"
-          ],
-          "id": "game-mario"
         }
       ]
     },
@@ -2041,16 +1982,6 @@
             "core"
           ],
           "id": "game-shooting2"
-        },
-        {
-          "minutes": 4,
-          "wear": "shoe",
-          "space": "stepping",
-          "players": "1",
-          "modes": [
-            "core"
-          ],
-          "id": "game-mario"
         },
         {
           "minutes": 5,

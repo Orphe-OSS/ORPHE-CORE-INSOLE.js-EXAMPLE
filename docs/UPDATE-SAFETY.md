@@ -1,6 +1,6 @@
 # 更新の安全性 / Presentation-only update safety
 
-旧29例を5laneに分け、**各例のコード保持・DOM保持・同じ入力による比較・代表実機試験**を重ねます。単独のPASSで動作全体を保証する方法ではありません。例本体、SDK、catalog、READMEのFW欄はこの作業で変更していません。
+旧28例を5laneに分け、**各例のコード保持・DOM保持・同じ入力による比較・代表実機試験**を重ねます。単独のPASSで動作全体を保証する方法ではありません。例本体、SDK、catalog、READMEのFW欄はこの作業で変更していません。
 
 | 層 | 証拠と担当 |
 |---|---|
@@ -23,7 +23,7 @@ node scripts/guard/guard-assets.mjs --base <git-ref> LIGHT GAME-PINGPONG
 node scripts/guard/check-hooks.mjs <game-results-worktree> origin/develop
 ```
 
-Node ≥22、追加依存なし。list省略は29例全部。**対象リポジトリのルートで実行します。** baseのgit object、head、`allow.json`は実行ディレクトリを基準に読みます。ガード本体が別worktreeにあっても、そのworktreeをheadと取り違えません。`--root <scratch-copy>` はheadだけを一時コピーに替えるテスト用です。出力冒頭のbase SHAとheadの絶対パスを確認してください。終了コードは0=違反なし（WAIVEDを含むので表も読む）、1=違反、2=実行/設定エラー。`guard.mjs` はPR用Markdown表とファイル/行/期待値/差分ハッシュを表示します。提出ではPRの分岐元を固定し、`--base HEAD` の自明な成功で代用しません。
+Node ≥22、追加依存なし。list省略は28例全部。**対象リポジトリのルートで実行します。** baseのgit object、head、`allow.json`は実行ディレクトリを基準に読みます。ガード本体が別worktreeにあっても、そのworktreeをheadと取り違えません。`--root <scratch-copy>` はheadだけを一時コピーに替えるテスト用です。出力冒頭のbase SHAとheadの絶対パスを確認してください。終了コードは0=違反なし（WAIVEDを含むので表も読む）、1=違反、2=実行/設定エラー。`guard.mjs` はPR用Markdown表とファイル/行/期待値/差分ハッシュを表示します。提出ではPRの分岐元を固定し、`--base HEAD` の自明な成功で代用しません。
 
 ## 基盤タグの許可リスト
 
@@ -82,7 +82,7 @@ scriptの照合は正規化した `src` またはinline本体のハッシュに�
 
 DOMは依存なしのquote-aware scannerと静的selector照合です。動的式を実行しません。全id/class/controlを保守的に保持し、未対応の複雑selectorがあるHTMLの構造変更は失敗させます。実行時に組み立てるURL・スコープをまたぐ値・JSONからの動的な資産選択、scriptが作るDOM、CSS計測・可視性、別窓、カメラ、ネットワーク成功、無線挙動はこれだけでは証明できません。動的式/基準版の欠けた参照/既存重複idは生成台帳に残し、新しい違反と分けます。site-kit hookは一度だけの終了地点、数値だけのmetrics、機器名や入力自由文を送らないこともレビューします。
 
-各laneは**1 PR**にまとめ、Markdown表、29例の該当replay結果、1440×900/390×844の画面、代表実機の実施範囲/未確認を添付します。ロールバックは**そのlane PRをrevert**。共有kitやSDKを同時に変えず、関連PRがある場合は順番と依存を明記します。基準版の既存不具合を見つけたら別の修正として扱い、表示変更のガード例外だけで隠しません。
+各laneは**1 PR**にまとめ、Markdown表、28例の該当replay結果、1440×900/390×844の画面、代表実機の実施範囲/未確認を添付します。ロールバックは**そのlane PRをrevert**。共有kitやSDKを同時に変えず、関連PRがある場合は順番と依存を明記します。基準版の既存不具合を見つけたら別の修正として扱い、表示変更のガード例外だけで隠しません。
 
 ## 最初の実差分での確認
 
