@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUPER VIRTUAL 実機確認チェックリスト（PR #43）</title>
+<style>
+  :root { --ink:#1b2a41; --sub:#5b6575; --line:#e3e7ee; --ok:#1f8a4c; --ng:#c0392b; --bg:#f6f7f9; --accent:#245b85; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Hiragino Sans","Noto Sans JP",system-ui,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:20px 28px 14px; position:sticky; top:0; z-index:5; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  .meta { color:var(--sub); font-size:13px; }
+  .progress { margin-top:10px; display:flex; gap:14px; align-items:center; font-size:13px; flex-wrap:wrap; }
+  .bar { flex:1; min-width:180px; height:8px; background:var(--line); border-radius:4px; overflow:hidden; display:flex; }
+  .bar i { display:block; height:100%; }
+  .bar .ok { background:var(--ok); } .bar .ng { background:var(--ng); }
+  main { max-width:980px; margin:0 auto; padding:20px 28px 80px; }
+  .box { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 20px; margin-bottom:18px; }
+  .box h2 { font-size:16px; margin:0 0 8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .box h2 a { font-size:13px; font-weight:600; color:#fff; background:var(--accent); padding:3px 10px; border-radius:6px; text-decoration:none; }
+  .why { font-size:13px; color:var(--sub); margin:0 0 10px; }
+  ol.prep { margin:6px 0 0 1.2em; padding:0; font-size:14px; }
+  code, kbd { font-family: ui-monospace,Menlo,monospace; font-size:12.5px; background:#eef1f5; padding:1px 5px; border-radius:4px; }
+  .item { border-top:1px solid var(--line); padding:10px 0; display:grid; grid-template-columns: 1fr auto; gap:6px 14px; }
+  .item:first-of-type { border-top:none; }
+  .item .what { font-size:14px; }
+  .item .what b { display:block; }
+  .item .expect { font-size:13px; color:var(--sub); }
+  .item .expect::before { content:"期待："; font-weight:600; }
+  .item .judge { display:flex; gap:6px; align-items:flex-start; }
+  .judge button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:4px 12px; font-size:13px; cursor:pointer; font-weight:600; color:var(--sub); }
+  .judge button.on.ok { background:var(--ok); color:#fff; border-color:var(--ok); }
+  .judge button.on.ng { background:var(--ng); color:#fff; border-color:var(--ng); }
+  .judge button.on.skip { background:#9aa3af; color:#fff; border-color:#9aa3af; }
+  .item textarea { grid-column:1 / -1; width:100%; min-height:30px; font:inherit; font-size:13px; border:1px solid var(--line); border-radius:6px; padding:5px 8px; resize:vertical; }
+  .tag { font-size:11px; font-weight:700; padding:1px 7px; border-radius:10px; background:#eef4fb; color:#1d4e89; }
+  .tag.a { background:#fdeeeb; color:var(--ng); }
+  .actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .actions button { border:none; background:var(--ink); color:#fff; padding:8px 16px; border-radius:8px; font-size:14px; cursor:pointer; }
+  .actions button.sub { background:#fff; color:var(--ink); border:1px solid var(--line); }
+  #copied { font-size:13px; color:var(--ok); align-self:center; }
+  .fields { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:8px 14px; font-size:13px; }
+  .fields label { display:flex; flex-direction:column; gap:3px; color:var(--sub); }
+  .fields input { font:inherit; font-size:14px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; color:var(--ink); }
+</style>
+</head>
+<body>
+<header>
+  <h1>SUPER VIRTUAL 実機確認チェックリスト（PR #43）</h1>
+  <div class="meta">対象ブランチ <code>feat/super-virtual-new-sports</code> ／ 判定とメモはこのブラウザに自動保存されます</div>
+  <div class="progress"><span id="count"></span><div class="bar"><i class="ok" id="bar-ok"></i><i class="ng" id="bar-ng"></i></div></div>
+</header>
+<main>
+  <section class="box">
+    <h2>準備</h2>
+    <ol class="prep">
+      <li>リポジトリのルートで <code>python3 scripts/devtest/serve.py</code> を起動し、Chrome で <code>http://localhost:8080/docs/super-virtual-device-check/</code> を開きます（Web Bluetooth は Chrome / Edge のみ）。ゲームは下の各ボタンから同じサーバーで開きます。</li>
+      <li>ORPHE CORE 3.0 を 2 台（左右）用意し、ゲーム画面で接続します。卓球だけは 1 台です。</li>
+      <li>結果画面から 2 秒待ち、足の CORE 2 台では <b>両足のかかと落とし 2 回</b>（つま先立ちから左右そろえて落とす）、卓球は手の CORE を強く 3 回振ります。足の CORE が 1 台なら <kbd>Enter</kbd> を使います。なわとびのタイトルは練習用で、開始は START か <kbd>Enter</kbd> です。</li>
+      <li>NG のときは、何をしたら・どうなったかをメモに一言。終わったら一番下の「結果をコピー」で、PR か担当者に貼ってください（名前や機器の識別情報は必要なぶんだけ）。</li>
+      <li id="devtest-info" hidden>接続・エラー・ゲーム結果・重さは devtest が自動で記録しています（<a id="devtest-report" target="_blank">記録の一覧</a>）。</li>
+    </ol>
+    <div class="fields" style="margin-top:12px">
+      <label>確認者<input id="f-who" placeholder="例：名前"></label>
+      <label>CORE の FW<input id="f-fw" placeholder="例：2026.10.01"></label>
+      <label>日時<input id="f-when"></label>
+    </div>
+  </section>
+  <div id="sections"></div>
+  <section class="box">
+    <h2>全体のメモ</h2>
+    <textarea id="f-overall" style="width:100%;min-height:70px;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:6px 8px" placeholder="気づいたこと、遊んだ感想など"></textarea>
+    <div class="actions" style="margin-top:12px">
+      <button id="copy">結果をコピー</button>
+      <button class="sub" id="download">ファイルに保存</button>
+      <button class="sub" id="reset">判定をすべて消す</button>
+      <span id="copied"></span>
+    </div>
+  </section>
+</main>
+<script src="tests.js"></script>
+<script>
+if (window.__devtestConfig) {
+  document.getElementById('devtest-report').href = '/__devtest/report.html';
+  document.getElementById('devtest-info').hidden = false;
+}
+const KEY = 'sv-device-check-pr43-v1';
+const state = JSON.parse(localStorage.getItem(KEY) || '{}');
+state.items = state.items || {};
+const save = () => { localStorage.setItem(KEY, JSON.stringify(state)); tally(); };
+
+const host = document.getElementById('sections');
+for (const sec of SECTIONS) {
+  const box = document.createElement('section'); box.className = 'box';
+  box.innerHTML = `<h2>${sec.title}${sec.url ? ` <a href="${sec.url}" target="_blank">ゲームを開く</a>` : ''}</h2>` +
+    (sec.why ? `<p class="why">${sec.why}</p>` : '');
+  for (const it of sec.items) {
+    const id = sec.id + '.' + it.id;
+    const s = state.items[id] = state.items[id] || { r: '', memo: '' };
+    const row = document.createElement('div'); row.className = 'item';
+    row.innerHTML = `<div class="what"><b>${it.pri === 'A' ? '<span class="tag a">最優先</span> ' : ''}${it.do}</b><div class="expect">${it.expect}</div></div>
+      <div class="judge"><button class="ok">OK</button><button class="ng">NG</button><button class="skip">未実施</button></div>
+      <textarea placeholder="メモ（NG のときは何をしたら・どうなったか）"></textarea>`;
+    const btns = row.querySelectorAll('.judge button');
+    const paint = () => btns.forEach(b => b.classList.toggle('on', b.classList.contains(s.r)));
+    btns.forEach(b => b.onclick = () => { const r = b.className.split(' ')[0]; s.r = s.r === r ? '' : r; paint(); save(); });
+    const ta = row.querySelector('textarea'); ta.value = s.memo; ta.oninput = () => { s.memo = ta.value; save(); };
+    paint(); box.appendChild(row);
+  }
+  host.appendChild(box);
+}
+for (const f of ['who','fw','when','overall']) {
+  const el = document.getElementById('f-' + f);
+  el.value = state[f] || (f === 'when' ? new Date().toLocaleString('ja-JP') : '');
+  el.oninput = () => { state[f] = el.value; save(); };
+}
+function tally() {
+  const all = SECTIONS.flatMap(s => s.items.map(i => state.items[s.id + '.' + i.id]));
+  const ok = all.filter(x => x.r === 'ok').length, ng = all.filter(x => x.r === 'ng').length, sk = all.filter(x => x.r === 'skip').length;
+  document.getElementById('count').textContent = `全 ${all.length} 項目 ／ OK ${ok} ・ NG ${ng} ・ 未実施 ${sk} ・ 残り ${all.length - ok - ng - sk}`;
+  document.getElementById('bar-ok').style.width = (ok / all.length * 100) + '%';
+  document.getElementById('bar-ng').style.width = (ng / all.length * 100) + '%';
+}
+function report() {
+  const L = ['# SUPER VIRTUAL 実機確認結果（PR #43 / feat/super-virtual-new-sports）', '',
+    `- 確認者: ${state.who || ''}`, `- FW: ${state.fw || ''}`, `- 日時: ${state.when || ''}`, ''];
+  const mark = { ok: 'OK', ng: 'NG', skip: '未実施', '': '—' };
+  for (const sec of SECTIONS) {
+    L.push(`## ${sec.title}`);
+    for (const it of sec.items) {
+      const s = state.items[sec.id + '.' + it.id];
+      L.push(`- [${mark[s.r]}] ${sec.id}.${it.id} ${it.do.replace(/<[^>]+>/g, '')}${s.memo ? ` — ${s.memo}` : ''}`);
+    }
+    L.push('');
+  }
+  if (state.overall) L.push('## 全体のメモ', state.overall, '');
+  return L.join('\n');
+}
+document.getElementById('copy').onclick = async () => {
+  await navigator.clipboard.writeText(report());
+  document.getElementById('copied').textContent = 'コピーしました';
+  setTimeout(() => document.getElementById('copied').textContent = '', 2500);
+};
+document.getElementById('download').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([report()], { type: 'text/markdown' }));
+  a.download = 'super-virtual-device-check-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '') + '.md';
+  a.click();
+};
+document.getElementById('reset').onclick = () => { if (confirm('判定とメモをすべて消しますか？')) { localStorage.removeItem(KEY); location.reload(); } };
+tally();
+</script>
+</body>
+</html>

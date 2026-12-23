@@ -27,6 +27,10 @@ const DEMO = query.get('demo') === '1';
 const FAST = query.get('fast') === '1';
 const LOW = query.get('quality') === 'low';
 const PR_OVERRIDE = clamp(Number(query.get('pr')) || 0, 0, 2);     // 確認用: 描画解像度の倍率を固定する（?pr=0.4 など）
+// ORPHE CORE ×2 か ORPHE INSOLE ×2（ページ単位。toolkit の要素 ID が同じなので、切り替えはページの読み直し）
+//   ?device=insole / ?device=core で一時的に指定、?insoleSim=1（INSL1.1 は 11）で実機なしの擬似 INSOLE
+const DEVICE = SM.insole ? SM.insole.choice('snowboard.device') : 'core';
+document.documentElement.dataset.device = DEVICE;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } },
@@ -150,9 +154,41 @@ function applyStance() {
   store.set('snowboard.stance', game.stance);
 }
 
+// ---------------------------------------------------------------- スタート／もう一度（共通ルール）
+// センサーでは「両足でかかと落とし 2 回」で始める（共通部品 SuperMotion.restartGate）。タイトルもリザルトも同じしぐさ。
+// 歩いて PC に近づく足音や、ジャンプ 1 回・片足だけでは始まらない。画面が出てから 2 秒は数えない。
+// タイトルでも同じにしたのは、接続の確認（傾きのメーターや HOP のランプ）を、滑り出さずに試せるようにするため。
+// キーボード（Enter / Space）とボタンは今まで通り。
+const gateUi = { hits: 0, hitAt: 0, shown: '' };
+const gate = typeof SM.restartGate === 'function'
+  ? SM.restartGate({
+    onRestart: () => { gateUi.hits = 0; if (!notesOpen() && (game.screen === 'title' || (game.screen === 'finish' && game.resultShown))) startCountdown(); },
+    onProgress: (n) => { gateUi.hits = n; gateUi.hitAt = performance.now(); updateGateHint(); },   // 丸はすぐ点ける（描画を待たない）
+  })
+  : null;                                                        // 古い super-motion.js のときは Enter / ボタンだけ
+const GATE_WINDOW_MS = 2500;                                     // restartGate の windowMs と同じ（1 回目の表示を消すまで）
+function armGate(on) {
+  if (!gate) return;
+  if (on) gate.arm(); else gate.disarm();
+  gateUi.hits = 0;
+}
+/** ヒントの横の 2 つの丸: 受け付けを始めたら明るくなり、かかと落としを数えるたびに 1 つ点く。 */
+function updateGateHint() {
+  if (gateUi.hits && performance.now() - gateUi.hitAt > GATE_WINDOW_MS) gateUi.hits = 0;
+  const key = `${gate && gate.ready() ? 'r' : ''}${gateUi.hits}`;
+  if (key === gateUi.shown) return;
+  gateUi.shown = key;
+  for (const id of ['start-hint', 'retry-hint']) {
+    const n = $(id); if (!n) continue;
+    n.classList.toggle('ready', key[0] === 'r');
+    n.dataset.hits = String(gateUi.hits);
+  }
+}
+
 // ---------------------------------------------------------------- 画面の切り替え
 function setScreen(name) {
   game.screen = name; game.screenT = 0;
+  armGate(name === 'title');                                     // リザルトでは、結果のカードが出たとき（showResult）に数え始める
   stage.dataset.screen = name;
   $('start-layer').style.display = name === 'title' ? '' : 'none';
   $('countdown-layer').style.display = name === 'countdown' ? '' : 'none';
@@ -167,7 +203,7 @@ function showBest() {
   setText($('best-rank'), best ? best.rank : '—');
 }
 function toTitle() {
-  sim.reset(); world.reset(); fx.reset(); resetHud();
+  ext.reset(); sim.reset(); world.reset(); fx.reset(); resetHud();
   cam.snap = true;
   showBest();
   setScreen('title');
@@ -175,7 +211,7 @@ function toTitle() {
 function startCountdown() {
   if (game.screen === 'countdown' || game.screen === 'race') return;
   audio.init();
-  sim.reset(); world.reset(); fx.reset(); resetHud();
+  ext.reset(); sim.reset(); world.reset(); fx.reset(); resetHud();
   ai = DEMO ? createAI(course, sim, { skill: 0.93, seed: 7 + game.runs * 13 }) : null; aiOut = null;
   game.countT = 0; game.countN = -1; game.calibrated = false; game.goT = 0;
   game.finishT = 0; game.summary = null; game.resultShown = false; game.runs++;
@@ -206,9 +242,10 @@ function countdownStep(h) {
     }
   }
 }
-function confirmAction(fromSensor = false) {
-  if (game.screen === 'title') { if (!fromSensor || game.screenT > 1.2) startCountdown(); }
-  else if (game.screen === 'finish' && game.resultShown && game.resultT > (fromSensor ? 1.5 : 0.4)) startCountdown();
+/** キーボードの決定（Enter / Space）。センサーのスタート／もう一度は restartGate（両足でかかと落とし 2 回）が受ける。 */
+function confirmAction() {
+  if (game.screen === 'title') startCountdown();
+  else if (game.screen === 'finish' && game.resultShown && game.resultT > 0.4) startCountdown();
 }
 
 // ---------------------------------------------------------------- 入力（センサー / キーボード / デモを SuperMotion に集める）
@@ -229,7 +266,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'Space') SM.emit('hop', { foot: 0, both: true, key: true });
   else if (k === 'KeyA') SM.emit('spin', { dir: -1, key: true });
   else if (k === 'KeyD') SM.emit('spin', { dir: 1, key: true });
-  else if (k === 'Enter') confirmAction(false);
+  else if (k === 'Enter') confirmAction();
 });
 window.addEventListener('keyup', (e) => { if (notesOpen()) return; keys.delete(e.code); });
 window.addEventListener('blur', () => keys.clear());
@@ -240,7 +277,7 @@ SM.on('hop', (e) => {
   if (notesOpen()) return;
   lamp('check-hop'); input.hopT = performance.now();
   if (game.screen === 'race') sim.hop();
-  else if (!e.auto) confirmAction(e.source === 'sensor');
+  else if (e.source !== 'sensor' && !e.auto) confirmAction();   // Space（キーボード）。センサーのジャンプ 1 回では始めない
 });
 SM.on('spin', (e) => {
   if (e.source === 'sensor' && !e.ext) return;      // センサーのひねりは motion-ext（角度の積分）で拾う
@@ -389,6 +426,7 @@ const COMMENTS = {
 function showResult() {
   const s = game.summary; if (!s) return;
   game.resultShown = true; game.resultT = 0;
+  armGate(true);                                                 // ここから 2 秒は数えない（共通ルール）
   const rank = rankOf(s.finalScore, FAST);
   const key = FAST ? 'snowboard.best.fast' : 'snowboard.best';
   const best = store.get(key, null);
@@ -418,7 +456,7 @@ function showResult() {
     const bestTrick = tricks[0] ? `・ベスト ${trickName(tricks[0])}` : '';
     Notes.result({
       score: s.finalScore, grade: rank,
-      summary: `${FAST ? '短縮コース ' : ''}${s.time.toFixed(1)} 秒・ゲート ${s.gates}/${s.gatesTotal}・トリック ${s.tricks.length} 本${bestTrick}・転倒 ${s.crashes} 回`,
+      summary: `${FAST ? '短縮コース ' : ''}${s.time.toFixed(1)} 秒・ゲート ${s.gates}/${s.gatesTotal}・トリック ${s.tricks.length} 本${bestTrick}・転倒 ${s.crashes} 回${DEVICE === 'insole' ? '・INSOLE' : ''}`,
     });
   }
 }
@@ -651,8 +689,14 @@ function bindUi() {
   range.value = String(edgeGain); setText($('gain-value'), edgeGain.toFixed(1));
   range.addEventListener('input', () => { edgeGain = Number(range.value); setText($('gain-value'), edgeGain.toFixed(1)); store.set('snowboard.gain', edgeGain); });
   window.addEventListener('pointerdown', () => audio.init(), { once: true });
-  try { SM.connect({ placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], titles: ['01', '02'], messageElement: $('ble-support-message') }); }
-  catch (err) { console.warn('[snowboard] CoreToolkit を初期化できませんでした。キーボードで遊べます。', err); }
+  try {
+    SM.connect({
+      placeholders: ['#toolkit_placeholder1', '#toolkit_placeholder2'], titles: ['01', '02'], messageElement: $('ble-support-message'),
+      device: DEVICE, simulator: SM.insole && DEVICE === 'insole' ? SM.insole.simulatorFromQuery() : null,
+    });
+  } catch (err) { console.warn('[snowboard] 接続 UI（Toolkit）を初期化できませんでした。キーボードで遊べます。', err); }
+  if (SM.insole) SM.insole.bindSwitch('#device-switch', { storageKey: 'snowboard.device', current: DEVICE, connected: () => SM.anyConnected() });
+  else $('device-switch').hidden = true;                          // 古い共通部品のときは CORE だけ
   if (DEMO) $('demo-badge').hidden = false;
   // ORPHE らしさ: ロゴ（タイトル上・リザルト下・読み込み中）とカウントダウンの輪、足の傾きどおりに動くシューズ
   mountDomLogos();
@@ -681,11 +725,13 @@ function frame(now) {
   // 改善メモを開いている間はゲームを止める（時間・入力・音）。閉じたら続きから
   const noting = notesOpen();
   if (noting !== game.noting) {
-    game.noting = noting; keys.clear();
+    game.noting = noting; keys.clear(); ext.reset();
     stage.classList.toggle('noting', noting);
+    // メモを書いている間は「もう一度」を数えない。閉じたら、あらためて 2 秒待ってから受け付ける
+    armGate(!noting && (game.screen === 'title' || (game.screen === 'finish' && game.resultShown)));
     if (audio.ctx) { try { if (noting) audio.ctx.suspend(); else audio.ctx.resume(); } catch { /* 音が止められなくても続ける */ } }
   }
-  if (dt <= 0 || game.paused || noting) return;
+  if (dt <= 0 || game.paused || noting) { updateGateHint(); return; }
   trackPerformance(dt);
   ext.update();
   // ルールは細かく刻んで進める（描画が遅くても、踏み切りやゲートの判定がずれない）
@@ -709,6 +755,7 @@ function frame(now) {
   fx.update(dt);
   updateHud(dt);
   updateDock(dt);
+  updateGateHint();
   updateShoeWidget(dt);
   audio.update({
     speed: racing || game.screen === 'finish' ? st.v : 0, edge: st.air ? 0 : st.edge, air: !!st.air && racing,
@@ -720,6 +767,7 @@ function frame(now) {
 // ---------------------------------------------------------------- 起動
 function boot() {
   buildHud(); applyStance(); bindUi(); resize();
+  if (SM.RESTART_HINT) setText($('retry-hint-text'), SM.RESTART_HINT);      // 「もう一度」の横の文は全ゲーム共通
   toTitle();
   updateRider(0.016); updateCamera(0.016);
   if (DEMO) { try { audio.init(); } catch { /* 自動再生が許可されていない */ } }
@@ -738,7 +786,7 @@ try { boot(); } catch (err) {
 //   await __snow.until((st, game) => st.air && st.air.t > 0.6)  … 条件を満たしたフレームで止める / __snow.resume() で再開
 const dbg = { until: null, resolve: null };
 window.__snow = {
-  sim, st, game, course, TUNE, SM, ext, cam, world, keys, input, shoeWidget, scene,
+  sim, st, game, course, TUNE, SM, ext, cam, world, keys, input, shoeWidget, scene, gate, device: DEVICE,
   until(fn) { return new Promise((res) => { dbg.until = fn; dbg.resolve = res; }); },
   resume() { game.paused = false; last = performance.now(); return game.screen; },
 };

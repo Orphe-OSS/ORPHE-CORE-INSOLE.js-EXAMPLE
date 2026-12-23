@@ -7,23 +7,23 @@
   <title>SUPER VIRTUAL SKATEBOARD　STREET RUN</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
-  <link rel="stylesheet" href="style.css?v=20261210c">
+  <link rel="stylesheet" href="style.css?v=20261221b">
   <!-- three.js とポストプロセスは import map 経由で読む。モジュールには同じ ?v= を付けて古いキャッシュとの混在を防ぐ。 -->
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./course.js": "./course.js?v=20261210c",
-        "./sim.js": "./sim.js?v=20261210c",
-        "./demo.js": "./demo.js?v=20261210c",
-        "./world.js": "./world.js?v=20261210c",
-        "./skater.js": "./skater.js?v=20261210c",
-        "./fx.js": "./fx.js?v=20261210c",
-        "./audio.js": "./audio.js?v=20261210c",
-        "./motion-ext.js": "./motion-ext.js?v=20261210c",
-        "./brand.js": "./brand.js?v=20261210c",
-        "./showcase.js": "./showcase.js?v=20261210c"
+        "./course.js": "./course.js?v=20261221b",
+        "./sim.js": "./sim.js?v=20261221b",
+        "./demo.js": "./demo.js?v=20261221b",
+        "./world.js": "./world.js?v=20261221b",
+        "./skater.js": "./skater.js?v=20261221b",
+        "./fx.js": "./fx.js?v=20261221b",
+        "./audio.js": "./audio.js?v=20261221b",
+        "./motion-ext.js": "./motion-ext.js?v=20261221b",
+        "./brand.js": "./brand.js?v=20261221b",
+        "./showcase.js": "./showcase.js?v=20261221b"
       }
     }
   </script>
@@ -31,12 +31,14 @@
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>
   <script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole-toolkit.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
-  <script src="../assets/js/super-motion.js"></script>
+  <script src="../assets/js/super-motion.js?v=20261221b"></script>
+  <!-- ORPHE INSOLE ×2 でも遊べるようにする変換層（圧力 → 同じ SuperMotion の値とイベント） -->
+  <script src="../assets/js/super-motion-insole.js?v=20261221b"></script>
   <!-- ORPHE のロゴ・ループのマーク・シューズ CG（共通部品）と、改善メモ -->
   <script src="../assets/js/orphe-brand.js"></script>
   <script src="../assets/models/orphe-shoe-data.js"></script>
   <script src="../assets/js/playtest-notes.js"></script>
-  <script type="module" src="main.js?v=20261210c"></script>
+  <script type="module" src="main.js?v=20261221b"></script>
 </head>
 <body>
   <div id="stage" data-screen="loading">
@@ -134,19 +136,26 @@
         </div>
         <div class="cta-row">
           <button type="button" class="hx-btn primary" id="start-btn"><span class="hx-main">START</span><span class="hx-sub">スタート</span></button>
-          <span class="cta-hint"><kbd>Enter</kbd> / その場で両足ジャンプ</span>
+          <span class="cta-hint gate-hint" id="start-hint"><kbd>Enter</kbd> / <span class="gate-text">両足でかかと落とし 2 回で スタート</span><span class="gate-pips" aria-hidden="true"><i></i><i></i></span></span>
         </div>
         <div class="records">
           <span>自己ベスト BEST <b id="best-score">—</b></span>
           <span>評価 RANK <b id="best-rank">—</b></span>
         </div>
         <div class="howto">
-          <div class="howto-col">
+          <div class="howto-col only-core">
             <span class="howto-head">ORPHE CORE（両足の甲）</span>
             <span><i class="bi bi-chevron-double-up"></i> 後ろ足で足踏み → プッシュ（加速）</span>
             <span><i class="bi bi-arrow-up-circle-fill"></i> 両足ジャンプ → オーリー</span>
             <span><i class="bi bi-arrow-repeat"></i> 跳んで足をひねる → 180 / 360</span>
             <span><i class="bi bi-arrow-left-right"></i> つま先／かかとに体重 → 曲がる・バランス</span>
+          </div>
+          <div class="howto-col only-insole">
+            <span class="howto-head">ORPHE INSOLE（両足の靴の中）</span>
+            <span><i class="bi bi-chevron-double-up"></i> 後ろ足を上げて下ろす → プッシュ（加速）</span>
+            <span><i class="bi bi-arrow-up-circle-fill"></i> 両足で跳ぶ（足が床を離れた瞬間）→ オーリー</span>
+            <span><i class="bi bi-arrow-repeat"></i> 跳んで足をひねる → 180 / 360</span>
+            <span><i class="bi bi-arrow-left-right"></i> つま先／かかとに体重（足裏の圧力）→ 曲がる・バランス</span>
           </div>
           <div class="howto-col">
             <span class="howto-head">KEYBOARD</span>
@@ -158,8 +167,8 @@
         </div>
       </div>
       <div class="showcase-cap" id="showcase-cap" aria-hidden="true">
-        <b>ORPHE SHOES <i>+</i> CORE</b>
-        <span>CORE をつなぐと、あなたの足と一緒に動きます</span>
+        <b>ORPHE SHOES <i>+</i> <span class="only-core">CORE</span><span class="only-insole">INSOLE</span></b>
+        <span><span class="only-core">CORE</span><span class="only-insole">INSOLE</span> をつなぐと、あなたの足と一緒に動きます</span>
       </div>
       <footer class="credit">
         © 2026 ORPHE Inc. ORPHE CORE is a registered trademark of ORPHE Inc.
@@ -207,9 +216,9 @@
         <div class="result-actions">
           <button type="button" class="hx-btn primary" id="retry"><span class="hx-main">RETRY</span><span class="hx-sub">もう一度</span></button>
           <button type="button" class="hx-btn ghost" id="btn-title"><i class="bi bi-house-fill"></i> タイトル</button>
-          <span class="cta-hint"><kbd>Enter</kbd> / 両足ジャンプでもう一度</span>
+          <span class="cta-hint gate-hint" id="retry-hint"><kbd>Enter</kbd> / <span class="gate-text" id="retry-hint-text">両足でかかと落とし 2 回で もう一度</span><span class="gate-pips" aria-hidden="true"><i></i><i></i></span></span>
         </div>
-        <div class="powered" aria-label="POWERED BY ORPHE CORE"><span>POWERED BY</span><b class="brand-logo" data-orphe-logo="full">ORPHE</b><span>CORE</span></div>
+        <div class="powered" aria-label="POWERED BY ORPHE"><span>POWERED BY</span><b class="brand-logo" data-orphe-logo="full">ORPHE</b><span class="only-core">CORE</span><span class="only-insole">INSOLE</span></div>
       </div>
     </div>
 
@@ -219,10 +228,16 @@
       <button type="button" class="icon-btn" id="btn-fullscreen" title="全画面 / Fullscreen"><i class="bi bi-arrows-fullscreen"></i></button>
     </div>
 
-    <!-- ===== ORPHE CORE 接続パネル（CoreToolkit の UI が入る） ===== -->
+    <!-- ===== ORPHE CORE / INSOLE 接続パネル（CoreToolkit / InsoleToolkit の UI が入る） ===== -->
     <aside id="core-dock" class="dock">
       <div class="dock-head">
-        <span class="dock-title">ORPHE CORE</span><span class="dock-sub">接続 / CONNECT</span>
+        <span class="dock-title"><span class="only-core">ORPHE CORE</span><span class="only-insole">ORPHE INSOLE</span></span><span class="dock-sub">接続 / CONNECT</span>
+      </div>
+      <!-- CORE ×2 か INSOLE ×2 を選ぶ（押すと保存してページを読み直す。super-motion-insole.js の bindSwitch） -->
+      <div class="device-switch" id="device-switch" role="radiogroup" aria-label="デバイス / Device">
+        <span class="device-switch-label">デバイス</span>
+        <button type="button" data-device="core" role="radio" aria-checked="true">CORE ×2<small>足の甲</small></button>
+        <button type="button" data-device="insole" role="radio" aria-checked="false">INSOLE ×2<small>靴の中</small></button>
       </div>
       <div class="dock-row" id="dock-row-0">
         <span class="foot-chip"><b>L</b><span id="dock-role-0">左足・前</span></span>
@@ -235,7 +250,7 @@
         <span class="dock-state" id="dock-state-1">未接続</span>
       </div>
       <div id="ble-support-message" class="dock-note" style="display:none;">
-        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE CORE.
+        Web Bluetooth is disabled in this browser. Open this page in Chrome to connect ORPHE <span class="only-core">CORE</span><span class="only-insole">INSOLE</span>.
       </div>
       <div class="dock-meter">
         <span id="dock-meter-l">HEEL</span>
@@ -252,7 +267,8 @@
         <span>傾きの感度 <b id="gain-value">1.6</b></span>
         <input type="range" id="gain-range" min="0.8" max="3" step="0.1" value="1.6">
       </label>
-      <p class="dock-hint" id="dock-hint">スイッチを ON にして CORE を選択。進行方向（画面）に前足を向けて横向きに立ちます。キーボードだけでも遊べます。</p>
+      <p class="dock-hint only-core" id="dock-hint">スイッチを ON にして CORE を選択。進行方向（画面）に前足を向けて横向きに立ちます。キーボードだけでも遊べます。</p>
+      <p class="dock-hint only-insole">スイッチを ON にして INSOLE を選択（左右は INSOLE の L / R に合わせます）。進行方向（画面）に前足を向けて横向きに立ちます。曲がるのは足裏の体重のかけ方です。キーボードだけでも遊べます。</p>
     </aside>
 
     <!-- ===== 読み込み中 ===== -->

@@ -493,11 +493,18 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
   const decalMat = (opts) => new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, toneMapped: true, ...opts });
 
   // ---------------------------------------------------------------- ゲート（旗門）
+  // 旗は遠くからでも「どこを通るか」が読める大きさにしてある（2026-12 実機レビュー: フラッグの位置が少しわかりにくい）。
+  //   パネル 1.0 × 0.72 m → 1.4 × 1.0 m（面積は約 2 倍）、ポール 2.3 → 2.6 m。白いふちで、木の影や遠景の前でも形が出る。
+  //   内側のポールの位置（通過判定の端 half のすぐ外）は変えていない。大きくしたぶんは外側へ広がる。
+  //   「次に通るゲート」だけ、旗が少し明るくなり、中心の真上に小さな目印（▼）が浮く（下の nextMark）。
   const GATE_COLORS = { red: new THREE.Color(0xff2a4d), blue: new THREE.Color(0x1f7bff) };
+  const GATE_CSS = { red: '#ff2a4d', blue: '#1f7bff' };
+  const PANEL_W = 1.4, PANEL_H = 1.0, POLE_H = 2.6;
   const gates = [];
+  const nextMark = { group: new THREE.Group(), mats: {}, gate: null, k: 0 };
   {
-    const poleGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.3, 6).translate(0, 1.15, 0);
-    const panelGeo = new THREE.PlaneGeometry(1.0, 0.72, 6, 1).translate(0, 1.86, 0);
+    const poleGeo = new THREE.CylinderGeometry(0.045, 0.045, POLE_H, 6).translate(0, POLE_H / 2, 0);
+    const panelGeo = new THREE.PlaneGeometry(PANEL_W, PANEL_H, 6, 1).translate(0, POLE_H - 0.04 - PANEL_H / 2, 0);
     function panelTexture(color, dir) {
       const c = makeCanvas(256, 184), ctx = c.getContext('2d');
       ctx.fillStyle = color; ctx.fillRect(0, 0, 256, 184);
@@ -509,7 +516,19 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
       ctx.beginPath(); ctx.moveTo(-58, -50); ctx.lineTo(-10, -50); ctx.lineTo(40, 0); ctx.lineTo(-10, 50); ctx.lineTo(-58, 50); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill();
       ctx.restore();
       if (hasBrand) drawLogo(ctx, { part: 'full', color: '#ffffff', cx: 128, cy: 151, h: 22, alpha: 0.95 });
-      ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, 0, 256, 10); ctx.fillRect(0, 174, 256, 10);
+      // 白いふち（外側に細い濃い線）: 雪の前では色の面が、木の影や遠景の前では白いふちが見える
+      ctx.lineWidth = 9; ctx.strokeStyle = 'rgba(255,255,255,0.96)'; ctx.strokeRect(7.5, 7.5, 241, 169);
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(6,18,44,0.55)'; ctx.strokeRect(1.5, 1.5, 253, 181);
+      return tex(c);
+    }
+    /** 次のゲートの目印: 下向きの山形（▼）。ゲートの色で塗り、白いふちを付ける。 */
+    function markTexture(color) {
+      const c = makeCanvas(160, 128), ctx = c.getContext('2d');
+      ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(22, 26); ctx.lineTo(80, 100); ctx.lineTo(138, 26); ctx.lineTo(104, 26); ctx.lineTo(80, 58); ctx.lineTo(56, 26); ctx.closePath();
+      ctx.lineWidth = 22; ctx.strokeStyle = 'rgba(6,18,44,0.5)'; ctx.stroke();       // 雪の前でも形が出るよう、いちばん外に細い濃い線
+      ctx.lineWidth = 16; ctx.strokeStyle = 'rgba(255,255,255,0.96)'; ctx.stroke();
+      ctx.fillStyle = color; ctx.fill();
       return tex(c);
     }
     const texes = {};
@@ -528,25 +547,35 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
       const poleMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.5, emissive: col, emissiveIntensity: 0.25 });
       const sides = [];
       for (const side of [-1, 1]) {
-        const mx = g.x + side * (g.half + 0.55);
+        const mx = g.x + side * (g.half + 0.05 + PANEL_W / 2);     // 内側のポールは half + 0.05 m（通れる幅のすぐ外）
         const marker = new THREE.Group();
         marker.position.set(mx, course.height(mx, g.s), -g.s);
-        for (const px of [-0.5, 0.5]) { const p = new THREE.Mesh(poleGeo, poleMat); p.position.x = px; p.castShadow = true; marker.add(p); }
+        for (const px of [-PANEL_W / 2, PANEL_W / 2]) { const p = new THREE.Mesh(poleGeo, poleMat); p.position.x = px; p.castShadow = true; marker.add(p); }
         const pm = new THREE.MeshStandardMaterial({ map: texes[g.color + (-side)], roughness: 0.7, side: THREE.DoubleSide, emissive: 0xffffff, emissiveMap: texes[g.color + (-side)], emissiveIntensity: 0.35 });
         const panel = new THREE.Mesh(panelGeo, pm);
         panel.castShadow = true;
         marker.add(panel);
         group.add(marker);
         sides.push({ marker, panel, mat: pm, kick: 0, vel: 0 });
-        bakeBoxShadow(mx, g.s, 1.0, 2.2, 0.7);
+        bakeBoxShadow(mx, g.s, PANEL_W, POLE_H - 0.1, 0.7);
       }
-      // 雪面の通過ライン
-      const line = new THREE.Mesh(drape(g.s - 0.5, g.s + 0.5, g.x, g.half * 2, { ns: 2, nx: 10, lift: 0.06 }),
+      // 雪面の通過ライン（通れる幅 = half × 2 を、ゲートの色の帯で示す）
+      const line = new THREE.Mesh(drape(g.s - 0.9, g.s + 0.9, g.x, g.half * 2, { ns: 3, nx: 10, lift: 0.06 }),
         decalMat({ map: lineTex, color: col, opacity: 0.85 }));
       group.add(line);
       scene.add(group);
-      gates.push({ def: g, group, sides, line, state: 'idle', flash: 0 });
+      gates.push({ def: g, group, sides, line, state: 'idle', flash: 0, next: 0 });
     }
+    // 次のゲートの目印（全ゲートで 1 つを使い回す）。色ごとの板を重ねて持ち、いまのゲートの色だけ見せる
+    const markGeo = new THREE.PlaneGeometry(1.5, 1.2);
+    for (const name of ['red', 'blue']) {
+      const m = new THREE.MeshBasicMaterial({ map: markTexture(GATE_CSS[name]), transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0 });
+      const mesh = new THREE.Mesh(markGeo, m);
+      mesh.visible = false; mesh.renderOrder = 3;
+      nextMark.group.add(mesh); nextMark.mats[name] = { mesh, mat: m };
+    }
+    nextMark.group.visible = false;
+    scene.add(nextMark.group);
   }
   function gateResult(index, passed, side = 0) {
     const g = gates[index]; if (!g) return;
@@ -556,26 +585,48 @@ export function createWorld({ scene, renderer, course, quality = 'high' }) {
   }
   function resetGates() {
     for (const g of gates) {
-      g.state = 'idle'; g.flash = 0;
+      g.state = 'idle'; g.flash = 0; g.next = 0;
       g.line.material.color.copy(GATE_COLORS[g.def.color]); g.line.material.opacity = 0.85;
-      for (const sd of g.sides) { sd.kick = 0; sd.vel = 0; sd.marker.rotation.x = 0; sd.mat.emissiveIntensity = 0.35; }
+      for (const sd of g.sides) { sd.kick = 0; sd.vel = 0; sd.marker.rotation.x = 0; sd.marker.scale.setScalar(1); sd.mat.emissiveIntensity = 0.35; }
     }
+    nextMark.gate = null; nextMark.k = 0; nextMark.group.visible = false;
   }
   animated.push((t, dt, riderS) => {
+    // 次に通るゲート = まだ結果の出ていない最初のゲート（sim.js が通過／ミスを決めた順に進む）
+    const next = gates.find((g) => g.state === 'idle') || null;
+    const pulse = 0.5 + 0.5 * Math.sin(t * 5.2);
     for (const g of gates) {
-      if (Math.abs(g.def.s - riderS) > 260 && g.flash <= 0) continue;
+      const isNext = g === next;
+      if (Math.abs(g.def.s - riderS) > 260 && g.flash <= 0 && !isNext && g.next <= 0) continue;
       g.flash = Math.max(0, g.flash - dt * 1.6);
+      g.next += ((isNext ? 1 : 0) - g.next) * Math.min(1, dt * 5);
+      if (!isNext && g.next < 0.01) g.next = 0;
       for (let i = 0; i < 2; i++) {
         const sd = g.sides[i];
         // ばね: 通過の風圧でしなる + 風でわずかにゆれる
         sd.vel += (-sd.kick * 60 - sd.vel * 5) * dt; sd.kick += sd.vel * dt;
         sd.marker.rotation.x = -sd.kick * 0.25 + Math.sin(t * 2.3 + g.def.index + i) * 0.015;
-        sd.mat.emissiveIntensity = 0.35 + g.flash * (g.state === 'pass' ? 2.2 : 0);
-        const pa = sd.panel.geometry.attributes.position;
-        if (i === 0 && g.def.index % 1 === 0) { /* パネルは共有ジオメトリ（静止）。旗のはためきは別の旗で */ }
-        void pa;
+        // 次のゲートの旗は少し明るく、わずかに大きく（ゆっくり脈を打つ）
+        sd.mat.emissiveIntensity = 0.35 + g.next * (0.3 + 0.25 * pulse) + g.flash * (g.state === 'pass' ? 2.2 : 0);
+        sd.marker.scale.setScalar(1 + g.next * 0.12);
       }
+      if (g.state === 'idle') g.line.material.opacity = 0.85 + g.next * 0.15 * pulse;
     }
+    // 目印（▼）: 次のゲートの中心の真上。遠いうちは出さず、近づくと現れる。くぐる直前に消える
+    const nm = nextMark;
+    if (next !== nm.gate) { nm.gate = next; nm.k = 0; }
+    if (!next) { nm.group.visible = false; return; }
+    const d = next.def.s - riderS;
+    nm.k = Math.min(1, nm.k + dt * 3.5);
+    const alpha = nm.k * (1 - smoothstep(120, 190, d)) * smoothstep(4, 14, d) * (0.86 + 0.12 * pulse);
+    nm.group.visible = alpha > 0.01;
+    if (!nm.group.visible) return;
+    const gd = next.def;
+    // 45 m より遠いあいだは、遠いほど大きくして見かけの大きさを保つ（105 m で 2.3 倍 = 幅 約 3.5 m）。近くでは幅 1.5 m のまま
+    const size = lerp(0.75, 1, nm.k) * lerp(1, 2.3, clamp((d - 45) / 60, 0, 1));
+    nm.group.position.set(gd.x, course.height(gd.x, gd.s) + POLE_H * 1.12 + 0.45 + 0.6 * size + Math.sin(t * 2.6) * 0.12, -gd.s);
+    nm.group.scale.setScalar(size);
+    for (const name of ['red', 'blue']) { const m = nm.mats[name]; m.mesh.visible = name === gd.color; m.mat.opacity = alpha; }
   });
 
   // ---------------------------------------------------------------- キッカーの飾り
