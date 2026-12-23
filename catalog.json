@@ -912,19 +912,17 @@
         "game-player",
         "educator"
       ],
-      "value": "First-person 3D boxing with an ORPHE CORE held in each hand: real punches are measured by speed and angle, so a rising hook flies as a rising hook and counts as both a hook and an uppercut. Read the opponent's guard and punch the opening, guard with quiet fists, slip and duck. Three opponents, guided calibration with a live check, a motion lab and optional recording of a bout. Also playable on a keyboard. Beta: shipped as a built bundle with the SDK inside; defence detection still needs real-device verification.",
+      "value": "First-person 3D boxing with an ORPHE CORE held in each hand: real punches are measured by speed and angle, so a rising hook flies as a rising hook and counts as both a hook and an uppercut. Read the opponent's guard and punch the opening, guard with quiet fists, slip and duck. Three opponents, guided calibration with a live check, a motion lab and optional recording of a bout. Also playable on a keyboard. Beta: shipped as a built bundle with the SDK inside; moves are recognised from acceleration only, and this version still needs real-device verification.",
       "topics": [
         "game",
         "virtual sports",
         "boxing",
         "punch",
-        "gyro",
-        "quaternion",
+        "accelerometer",
         "first person"
       ],
       "data": [
-        "sensorValues",
-        "quat"
+        "sensorValues"
       ],
       "devices": 2,
       "validation": [
