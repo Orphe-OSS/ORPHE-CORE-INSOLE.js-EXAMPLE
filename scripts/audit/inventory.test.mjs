@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { EXAMPLES } from './examples.mjs';
 import { analyzeJS } from './javascript.mjs';
 const read=name=>JSON.parse(readFileSync(new URL(name,import.meta.url),'utf8'));
-test('all 29 examples occur once in lanes and once in input groups',()=>{
+test('all 28 examples occur once in lanes and once in input groups',()=>{
  const x=read('overrides.json');
  for(const list of [x.lanes.flatMap(l=>l.examples),x.groups.flatMap(g=>g.examples),Object.keys(x.examples)]) assert.deepEqual([...list].sort(),[...EXAMPLES].sort());
  assert.equal(x.lanes.length,5);assert.ok(x.lanes.every(l=>l.examples.length>=5 && l.examples.length<=6));
@@ -27,7 +27,7 @@ test('nested templates do not invent SDK subscriptions',()=>{
  assert.deepEqual(a.calls.filter(c=>c.method==='on').map(c=>c.arg),['euler']);
 });
 test('generated inventory has all files, source locations, screenshots and explicit unresolved DOM records',()=>{
- const x=read('inventory.json');assert.equal(x.examples.length,29);
+ const x=read('inventory.json');assert.equal(x.examples.length,28);
  for(const e of x.examples) {assert.ok(e.files.length);assert.ok(e.pages.length);assert.ok(e.capture.shots.some(s=>s.endsWith('-desktop.png')),e.example);assert.ok(e.capture.shots.some(s=>s.endsWith('-mobile.png')),e.example);assert.ok(Array.isArray(e.domContract.dynamic));}
 });
 test('SDK subscriptions keep inline onclick modes and auxiliary test pages distinguishable',()=>{

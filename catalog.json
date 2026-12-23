@@ -1475,46 +1475,6 @@
       "device": "core"
     },
     {
-      "id": "game-mario",
-      "title": "2D Action Game",
-      "path": "GAME-MARIO/",
-      "type": "web-app",
-      "status": "public",
-      "audience": [
-        "game-player"
-      ],
-      "value": "Playable 2D action game controlled by one ORPHE CORE.",
-      "topics": [
-        "game",
-        "action"
-      ],
-      "data": [
-        "acc",
-        "euler"
-      ],
-      "devices": 1,
-      "validation": [
-        "real-device-validated"
-      ],
-      "issues": [
-        "test.html broken local SDK path was fixed in PR #40"
-      ],
-      "category": "playable-app",
-      "difficulty": "intermediate",
-      "featured": false,
-      "thumbnail": "_thumbnails/game-mario.png",
-      "sort_order": 320,
-      "links": {
-        "demo": "GAME-MARIO/index.html",
-        "source": "GAME-MARIO/"
-      },
-      "requires_device": true,
-      "device_count": 1,
-      "needs_real_device_validation": false,
-      "public_navigation": "listed",
-      "device": "core"
-    },
-    {
       "id": "game-pk",
       "title": "Penalty Kick Game",
       "path": "GAME-PK/",

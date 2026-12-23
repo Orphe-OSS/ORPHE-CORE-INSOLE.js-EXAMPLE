@@ -178,10 +178,6 @@ import { esc, pick, initialLanguage, language, bindFeedback, readJSON, isPublic,
       title: 'ステップビート',
       value: '音楽と足の動きを組み合わせたリズムゲームです。'
     },
-    'game-mario': {
-      title: '2Dアクションゲーム',
-      value: '足の動きでキャラクターを操作するアクションゲームです。'
-    },
     'game-pk': {
       title: 'PKゲーム',
       value: 'キック動作を使ったゲームExampleです。'

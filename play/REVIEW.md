@@ -88,7 +88,6 @@
 | `game-pk` | CORE: 1〜1 | 靴 / キック | 1 | 3 | 非対応 | [GAME-PK/README.md](../GAME-PK/README.md) / [GAME-PK/index.html](../GAME-PK/index.html) |
 | `game-shooting` | CORE: 1〜1 | 未確認 / 未確認 | 1 | 3 | 非対応 | [GAME-SHOOTING/README.md](../GAME-SHOOTING/README.md) / [GAME-SHOOTING/index.html](../GAME-SHOOTING/index.html) |
 | `game-shooting2` | CORE: 1〜1 | 靴 / 立位 | 1 | 3 | 非対応 | [GAME-SHOOTING2/README.md](../GAME-SHOOTING2/README.md) / [GAME-SHOOTING2/index.html](../GAME-SHOOTING2/index.html) |
-| `game-mario` | CORE: 1〜1 | 靴 / 足踏み | 1 | 4 | 非対応 | [GAME-MARIO/README.md](../GAME-MARIO/README.md) / [GAME-MARIO/index.html](../GAME-MARIO/index.html) |
 
 修正した事実・確度：
 
