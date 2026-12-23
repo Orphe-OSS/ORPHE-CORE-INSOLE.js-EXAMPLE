@@ -24,12 +24,6 @@
     "hash-of-diff": "948f6d836cfcedca7d5888a30b717fdb75245397e1b60118ca0ce42461f71577"
   },
   {
-    "example": "GAME-MARIO",
-    "file": "GAME-MARIO/sketch.js",
-    "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分はSTART GAMEとREGAMEのmousedown専用登録をnative clickに置換した2箇所と理由コメントだけ。Enter/Spaceによる開始と再開を両方確認。既存の開始関数・3秒カウントダウン・移動・センサー処理は保持。",
-    "hash-of-diff": "8a46080e843f181a994eece63fc3ad941c401ffc53029f721c8c44bcef8431d9"
-  },
-  {
     "example": "GAME-SHOOTING",
     "file": "GAME-SHOOTING/sketch.js",
     "reason": "Task Bの明示指示に基づく不具合修正。基準0217566の全文差分はacc通知の冒頭でisGameOver時だけreturnする1条件と理由コメント。プレイ中の発射閾値・描画は保持。既存30秒シナリオの終了後も届く通知による弾配列の増加を止め、終了後の弾数・座標・描画回数が変わらないことを検証。",
