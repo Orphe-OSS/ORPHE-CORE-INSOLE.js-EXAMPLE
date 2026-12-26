@@ -85,7 +85,7 @@ export function assetSnippet(descriptor, options, file) {
   return `import * as THREE from 'three';\nimport asset from ${JSON.stringify(url)};\n\nconst instance = asset.create(THREE, ${safeJSON(options)});\nscene.add(instance.object);\n// In your render loop: instance.update?.(dt, elapsedSeconds);\n// At teardown: scene.remove(instance.object); instance.dispose();`;
 }
 export function sceneHTML(items, { sensor = false, lang = 'ja', time = 'night', playing = true, view = null } = {}) {
-  const sdk = sensor ? '\n<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.5.0/dist/browser/orphe-core-insole.js"></script>' : '';
+  const sdk = sensor ? '\n<script src="https://cdn.jsdelivr.net/gh/Orphe-OSS/ORPHE-CORE-INSOLE.js@v0.6.0/dist/browser/orphe-core-insole.js"></script>' : '';
   const imports = items.map((item, i) => {
     const url = item.file.startsWith('fixtures/') ? new URL(`../../ASSET-KIT/${item.file}`, publicKitURL).href : new URL(item.file, publicKitURL).href;
     return `import asset${i} from ${JSON.stringify(url)};`;
